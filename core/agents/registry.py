@@ -1,0 +1,68 @@
+"""
+Dynamic Agent Registry for Scalable Clinical Multi-Agent Architecture.
+"""
+from typing import Dict, Any, Literal, Optional
+from pydantic import BaseModel
+
+class AgentSpec(BaseModel):
+    agent_id: str                   # Ví dụ: "diagnostic.ddx"
+    display_name: str               # "Differential Diagnosis Agent"
+    owner: str                      # "team-diagnostic-lead"
+    version: str                    # "1.0.0"
+    risk_tier: Literal["low", "medium", "high"] = "medium"
+    model: str = "gemini-1.5-pro"
+    prompt_version: str = "v1"
+    description: Optional[str] = None
+
+class AgentRegistry:
+    def __init__(self):
+        self._agents: Dict[str, AgentSpec] = {}
+
+    def register(self, spec: AgentSpec):
+        self._agents[spec.agent_id] = spec
+
+    def get(self, agent_id: str) -> Optional[AgentSpec]:
+        return self._agents.get(agent_id)
+
+    def list_all(self) -> Dict[str, AgentSpec]:
+        return self._agents
+
+agent_registry = AgentRegistry()
+
+# Đăng ký các agent mặc định cho 5 Giai đoạn lâm sàng
+agent_registry.register(AgentSpec(
+    agent_id="diagnostic.ddx",
+    display_name="Differential Diagnosis Agent",
+    owner="lead",
+    version="1.0.0",
+    risk_tier="high"
+))
+agent_registry.register(AgentSpec(
+    agent_id="therapeutic.order_builder",
+    display_name="CarePlan & Order Generation Agent",
+    owner="member_a",
+    version="1.0.0",
+    risk_tier="high"
+))
+agent_registry.register(AgentSpec(
+    agent_id="therapeutic.nursing_planner",
+    display_name="Hourly Nursing Schedule Agent",
+    owner="member_b",
+    version="1.0.0",
+    risk_tier="medium"
+))
+agent_registry.register(AgentSpec(
+    agent_id="monitoring.delta_analyzer",
+    display_name="Daily Delta Monitoring Agent",
+    owner="lead",
+    version="1.0.0",
+    risk_tier="medium"
+))
+agent_registry.register(AgentSpec(
+    agent_id="discharge.summary_synthesizer",
+    display_name="Discharge Summary Synthesizer",
+    owner="lead",
+    version="1.0.0",
+    risk_tier="medium"
+))
+

@@ -1,0 +1,22 @@
+version: "1.0.0"
+description: "CarePulse Dual-Root Knowledge Base Registry"
+last_updated: "2026-11-16"
+
+roots:
+  root1:
+    name: "Diagnostic Knowledge Base"
+    owner: "Lead"
+    scope: "Symptoms, Guidelines, LOINC Reference Ranges, DDx Rules, ICD-10"
+    version: "1.0.0"
+
+  root2:
+    name: "Therapeutic Knowledge Base"
+    owner: "Members A & B"
+    scope: "OrderSets, Drug Safety (DDI, eGFR, Allergy), NANDA/NIC Nursing, Daily Delta, Discharge"
+    version: "1.0.0"
+
+standards:
+  fhir_version: "R4"
+  loinc_version: "2.74-subset30"
+  icd10_version: "2019-VN"
+

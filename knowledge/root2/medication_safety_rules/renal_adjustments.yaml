@@ -1,0 +1,25 @@
+adjustments:
+  - drug: "levofloxacin"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 50.0
+    unit: "mL/min/1.73m2"
+    action: "Giảm 50% liều duy trì"
+    new_dose: "500mg ban đầu, sau đó 250mg mỗi 24 giờ"
+
+  - drug: "ceftriaxone"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 10.0
+    unit: "mL/min/1.73m2"
+    action: "Không cần chỉnh liều ở suy thận nhẹ/vừa (đào thải kép qua mật và thận)"
+    new_dose: "1g - 2g mỗi 24 giờ"
+
+  - drug: "paracetamol"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 50.0
+    unit: "mL/min/1.73m2"
+    action: "Kéo dài khoảng cách giữa các lần dùng"
+    new_dose: "500mg mỗi 6-8 giờ (thay vì mỗi 4-6 giờ)"
+

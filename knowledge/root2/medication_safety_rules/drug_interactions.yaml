@@ -1,0 +1,25 @@
+interactions:
+  - drug_a: "warfarin"
+    drug_b: "levofloxacin"
+    relation: "INTERACTS_WITH"
+    severity: "CRITICAL"
+    mechanism: "Levofloxacin ức chế enzyme gan CYP2C9 và cạnh tranh gắn protein huyết tương, làm tăng vọt nồng độ Warfarin tự do."
+    clinical_effect: "Tăng vọt chỉ số INR > 5.0, nguy cơ xuất huyết tiêu hóa và xuất huyết não đe dọa tính mạng."
+    management_advice: "CHỐNG CHỈ ĐỊNH PHỐI HỢP. Đổi sang Ceftriaxone hoặc Ampicillin/Sulbactam."
+
+  - drug_a: "warfarin"
+    drug_b: "azithromycin"
+    relation: "INTERACTS_WITH"
+    severity: "MAJOR"
+    mechanism: "Azithromycin làm thay đổi hệ vi sinh đường ruột tổng hợp Vitamin K."
+    clinical_effect: "Có thể làm tăng nhẹ INR sau 48-72h."
+    management_advice: "Cho phép dùng phối hợp nếu cần, nhưng BẮT BUỘC chỉ định kiểm tra INR sau 48 giờ."
+
+  - drug_a: "aspirin"
+    drug_b: "clopidogrel"
+    relation: "INTERACTS_WITH"
+    severity: "MODERATE"
+    mechanism: "Tác động hiệp đồng ức chế ngưng tập tiểu cầu."
+    clinical_effect: "Tăng nguy cơ chảy máu niêm mạc."
+    management_advice: "Cần theo dõi dấu hiệu xuất huyết tiêu hóa."
+

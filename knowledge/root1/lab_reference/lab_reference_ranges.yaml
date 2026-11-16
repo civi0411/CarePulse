@@ -1,0 +1,32 @@
+ranges:
+  - loinc: "1988-5"
+    display: "C-reactive protein (CRP)"
+    unit: "mg/L"
+    normal_min: 0.0
+    normal_max: 5.0
+    critical_high: 100.0
+
+  - loinc: "6690-2"
+    display: "Leukocytes [#/volume] in Blood (WBC)"
+    unit: "10^9/L"
+    normal_min: 4.0
+    normal_max: 10.0
+    critical_high: 25.0
+    critical_low: 2.0
+
+  - loinc: "33914-3"
+    display: "Glomerular filtration rate/1.73 sq M (eGFR)"
+    unit: "mL/min/1.73m2"
+    normal_min: 90.0
+    normal_max: 120.0
+    stage3a_cutoff: 60.0
+    stage3b_cutoff: 45.0
+    stage4_cutoff: 30.0
+
+  - loinc: "6301-6"
+    display: "INR in Blood"
+    unit: "ratio"
+    target_warfarin_min: 2.0
+    target_warfarin_max: 3.0
+    critical_high: 4.5
+

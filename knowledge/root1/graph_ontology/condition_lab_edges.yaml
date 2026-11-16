@@ -1,0 +1,19 @@
+edges:
+  - condition: "J18.9"  # Viêm phổi cộng đồng
+    lab_test: "1988-5"  # C-reactive protein (CRP)
+    relation: "MONITORED_BY"
+    frequency: "daily"
+    expected_trend: "decrease"
+
+  - condition: "J18.9"
+    lab_test: "6690-2"  # White blood cells (WBC)
+    relation: "MONITORED_BY"
+    frequency: "daily"
+    expected_trend: "decrease"
+
+  - condition: "J18.9"
+    lab_test: "33914-3" # eGFR
+    relation: "MONITORED_BY"
+    frequency: "admission_and_q48h"
+    expected_trend: "stable_or_increase"
+

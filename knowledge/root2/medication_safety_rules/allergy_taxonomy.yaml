@@ -1,0 +1,30 @@
+classes:
+  - drug: "ceftriaxone"
+    drug_class: "cephalosporin"
+    relation: "BELONGS_TO"
+
+  - drug: "levofloxacin"
+    drug_class: "fluoroquinolone"
+    relation: "BELONGS_TO"
+
+  - drug: "amoxicillin"
+    drug_class: "penicillin"
+    relation: "BELONGS_TO"
+
+cross_reactions:
+  - source_class: "penicillin"
+    target_class: "cephalosporin"
+    relation: "CROSS_REACTS_WITH"
+    risk_percentage: 0.02
+    severity: "WARNING"
+    clinical_note: "Nguy cơ dị ứng chéo giữa Penicillin (Type IV) và Cephalosporin thế hệ 3 là ~2%."
+    advice: "Cho phép dùng Ceftriaxone nhưng tự động thêm task điều dưỡng giám sát 30 phút đầu sau truyền."
+
+  - source_class: "penicillin"
+    target_class: "penicillin"
+    relation: "CROSS_REACTS_WITH"
+    risk_percentage: 1.00
+    severity: "CRITICAL"
+    clinical_note: "Trùng nhóm kháng sinh."
+    advice: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI."
+

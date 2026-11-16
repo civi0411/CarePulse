@@ -1,0 +1,43 @@
+{
+  "mappings": [
+    {
+      "icd10": "J18.9",
+      "nanda_code": "00030",
+      "diagnosis_label": "Thanh thải đường thở không hiệu quả",
+      "nic_tasks": [
+        {
+          "task_id": "TASK_SPO2_MONITOR",
+          "action_description": "Đo SpO2, nhịp thở và kiểu thở",
+          "default_hour": 8,
+          "interval_hours": 4,
+          "authority": "autonomous",
+          "checklist_type": "vital_signs"
+        },
+        {
+          "task_id": "TASK_CHEST_PHYSIO",
+          "action_description": "Hướng dẫn người bệnh ho có kiểm soát và vỗ rung lồng ngực",
+          "default_hour": 9,
+          "interval_hours": 8,
+          "authority": "autonomous",
+          "checklist_type": "procedure"
+        }
+      ]
+    },
+    {
+      "icd10": "J18.9",
+      "nanda_code": "00007",
+      "diagnosis_label": "Tăng thân nhiệt",
+      "nic_tasks": [
+        {
+          "task_id": "TASK_TEMP_MONITOR",
+          "action_description": "Đo thân nhiệt và chườm ấm khi sốt > 38.5°C",
+          "default_hour": 10,
+          "interval_hours": 4,
+          "authority": "autonomous",
+          "checklist_type": "vital_signs"
+        }
+      ]
+    }
+  ]
+}
+

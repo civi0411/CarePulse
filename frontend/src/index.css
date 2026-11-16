@@ -1,0 +1,181 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --color-ground: #f6f6f3;
+  --color-surface: #ffffff;
+  --color-sunken: #efefea;
+  --color-line: #dcdcd5;
+  --color-line-strong: #b4b4aa;
+
+  --color-ink: #1a1d21;
+  --color-ink-2: #3f454c;
+  --color-ink-3: #5a6068;
+
+  /* Màu chỉ mang nghĩa. Luôn đi kèm chữ và icon. */
+  --color-ai: #24448f;
+  --color-ai-bg: #edf2fc;
+  --color-edited: #5b3a96;
+  --color-edited-bg: #f3effb;
+  --color-ok: #05603a;
+  --color-ok-bg: #eaf8f0;
+  --color-wait: #93370d;
+  --color-wait-bg: #fff6e5;
+  --color-danger: #a1281d;
+  --color-danger-bg: #fdeeec;
+  --color-note: #3f454c;
+  --color-note-bg: #ecece7;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  scroll-padding-top: 6.5rem;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--color-line-strong) var(--color-ground);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  caret-color: var(--color-ink);
+}
+
+::selection {
+  background: #cdd8ee;
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+table,
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+textarea,
+input[type='text'] {
+  font: inherit;
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.drawer-in {
+  animation: drawer-in 200ms var(--ease-out);
+}
+
+.fade-in {
+  animation: fade-in 150ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-in,
+  .fade-in {
+    animation: none;
+  }
+  button {
+    transition: none;
+  }
+  button:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@media print {
+  header,
+  nav {
+    display: none;
+  }
+}
+
+/* ---------- Parallax ---------- */
+.layer {
+  will-change: transform;
+}
+
+/* Parallax chạy trên compositor, không qua JS: mượt cả khi luồng chính bận */
+@supports (animation-timeline: view()) {
+  .layer {
+    animation: parallax linear both;
+    animation-timeline: view();
+  }
+  @keyframes parallax {
+    from {
+      transform: translate3d(0, var(--d, 0px), 0);
+    }
+    to {
+      transform: translate3d(0, calc(var(--d, 0px) * -1), 0);
+    }
+  }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+  transition-delay: var(--delay, 0ms);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Người dùng tắt chuyển động: hiện ngay, không trôi */
+html[data-motion='off'] .layer {
+  animation: none !important;
+  transform: none !important;
+  will-change: auto;
+}
+html[data-motion='off'] .reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI service: tổng quan cho nhóm</title>
+<style>
+  :root{
+    --bg:#f6f7f8; --card:#fff; --ink:#1c2329; --muted:#5b6770; --line:#dde2e6;
+    --accent:#1f5f8b; --accent-soft:#e6f0f7;
+    --doctor:#1f5f8b; --pharm:#2f7a4d; --nurse:#8a5a14;
+    --warn:#8a5a14; --warn-soft:#fbf1df;
+    --mono:ui-monospace,"IBM Plex Mono",Consolas,monospace;
+    --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
+  header{background:var(--card);border-bottom:1px solid var(--line)}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header .wrap{padding-top:32px;padding-bottom:24px}
+  h1{margin:0 0 6px;font-size:28px;line-height:1.25}
+  header p{margin:0;color:var(--muted);max-width:720px}
+  nav{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+  nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+  nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:6px;white-space:nowrap;font-size:14px}
+  nav a:hover{background:var(--accent-soft);color:var(--accent)}
+  section{padding:36px 0 8px}
+  h2{font-size:22px;margin:0 0 6px}
+  h3{font-size:16px;margin:0 0 6px}
+  .lead{color:var(--muted);margin:0 0 18px;max-width:760px}
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .card ul{margin:6px 0 0;padding-left:18px}
+  .card li{margin:3px 0}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+  .t-doctor{color:var(--doctor)} .t-pharm{color:var(--pharm)} .t-nurse{color:var(--nurse)}
+  .role{border-top:4px solid currentColor}
+  .role h3{color:inherit}
+  .role .body{color:var(--ink)}
+  .flow{display:grid;gap:10px}
+  .step{display:grid;grid-template-columns:36px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+  .num{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+  .step b{display:block}
+  .step span{color:var(--muted);font-size:15px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:15px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#eef1f3;font-weight:600;font-size:14px}
+  tr:last-child td{border-bottom:0}
+  .scroll{overflow-x:auto}
+  code,pre{font-family:var(--mono);font-size:13.5px}
+  code{background:#eef1f3;padding:1px 5px;border-radius:4px}
+  pre{background:#1c2329;color:#e8edf0;padding:16px 18px;border-radius:10px;overflow-x:auto;line-height:1.55;margin:0}
+  pre .r-d{color:#7db8e6} pre .r-p{color:#8fd1a6} pre .r-n{color:#e6c27d} pre .r-s{color:#b3bcc3}
+  .note{background:var(--warn-soft);border:1px solid #ecd7aa;border-left:4px solid var(--warn);border-radius:8px;padding:12px 16px;margin:14px 0}
+  .note b{color:var(--warn)}
+  .rules{counter-reset:r;display:grid;gap:8px;padding:0;list-style:none;margin:0}
+  .rules li{counter-increment:r;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px 10px 48px;position:relative}
+  .rules li::before{content:counter(r);position:absolute;left:14px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+  .ok{color:var(--pharm);font-weight:600} .no{color:#a33a2a;font-weight:600}
+  footer{padding:36px 0 56px;color:var(--muted);font-size:14px}
+  @media (max-width:560px){h1{font-size:23px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>AI service: trợ lý y lệnh và kế hoạch điều dưỡng</h1>
+    <p>Tài liệu phổ biến cho nhóm CP04 (VinUni × Vinmec). Giải thích hệ thống làm gì, ba vai người dùng, ai phụ trách thư mục nào và các quy tắc để không đụng nhau. Trạng thái ngày 15/11/2026.</p>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#muc-tieu">Mục tiêu</a>
+    <a href="#luong">Luồng</a>
+    <a href="#vai">Ba vai</a>
+    <a href="#kien-truc">Kiến trúc</a>
+    <a href="#thu-muc">Thư mục</a>
+    <a href="#hop-dong">Hợp đồng</a>
+    <a href="#quy-tac">Quy tắc</a>
+    <a href="#nguon">Nguồn tri thức</a>
+    <a href="#bat-dau">Bắt đầu</a>
+    <a href="#mo">Còn mở</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="muc-tieu">
+  <h2>Mục tiêu</h2>
+  <p class="lead">Giao diện hiện chỉ dùng dữ liệu mock. Bước tiếp theo là đưa AI thật vào, theo đúng luồng làm việc của bệnh viện, chỉ khác ở chỗ ba người xác nhận cùng lúc trên một y lệnh nháp thay vì qua từng giai đoạn.</p>
+  <div class="grid g3">
+    <div class="card"><h3>AI service riêng</h3><p>FastAPI (Python). Chỉ lo phần AI: trích xuất tài liệu, RAG, soạn y lệnh nháp, soát thuốc, đề xuất kế hoạch, chatbox.</p></div>
+    <div class="card"><h3>Không động vào hệ thống bệnh viện</h3><p>Bác sĩ tải tài liệu lên, AI trả kết quả. Không kết nối OH hay database của bệnh viện ở giai đoạn này.</p></div>
+    <div class="card"><h3>Mọi dòng có nguồn</h3><p>Mỗi dòng AI tạo ra phải gắn nguồn mở xem được. Không có nguồn thì không hiển thị. Đây là yêu cầu quan trọng nhất.</p></div>
+  </div>
+</section>
+
+<section id="luong">
+  <h2>Luồng sản phẩm</h2>
+  <p class="lead">Hai giai đoạn nối tiếp, thêm phiếu chăm sóc sau cùng. Giai đoạn 2 chỉ bắt đầu khi y lệnh đã đủ ba xác nhận.</p>
+  <div class="flow">
+    <div class="step"><div class="num">1</div><div><b>Bác sĩ tải tài liệu</b><span>Hồ sơ, phiếu xét nghiệm, chẩn đoán lâm sàng. Thông tin định danh được che trước khi tới model.</span></div></div>
+    <div class="step"><div class="num">2</div><div><b>AI trích xuất, bác sĩ xem lại</b><span>Tài liệu thành dữ liệu visit có cấu trúc. Mỗi giá trị trỏ về vị trí trong tài liệu gốc. Bác sĩ sửa và xác nhận.</span></div></div>
+    <div class="step"><div class="num">3</div><div><b>AI soạn y lệnh nháp</b><span>Mỗi dòng có lý do, dữ liệu đã đọc, cảnh báo, nguồn và gợi ý đối chiếu.</span></div></div>
+    <div class="step"><div class="num">4</div><div><b>Ba vai duyệt cùng lúc</b><span>Bác sĩ sửa dòng. Dược sĩ đối chiếu UpToDate, eviQ, thông tư BHYT, IDSA rồi góp ý. Điều dưỡng góp ý về khả năng thực hiện. Mỗi dòng cần đủ ba xác nhận.</span></div></div>
+    <div class="step"><div class="num">5</div><div><b>Điều dưỡng lập kế hoạch</b><span>AI đề xuất đầu mục theo NANDA-I, NOC, NIC và Sổ tay. Điều dưỡng chọn hoặc viết thêm. Đầu mục cần chỉ định y khoa chuyển thành đề nghị gửi bác sĩ.</span></div></div>
+    <div class="step"><div class="num">6</div><div><b>Phiếu chăm sóc</b><span>Ghi tình trạng người bệnh mỗi ca thăm khám và việc đã làm theo y lệnh. Phạm vi AI hỗ trợ phần này chưa chốt.</span></div></div>
+  </div>
+</section>
+
+<section id="vai">
+  <h2>Ba vai và người phụ trách</h2>
+  <p class="lead">Mỗi thành viên nhận trọn một vai: cả phần AI, prompt, test và bộ ca thử của vai đó.</p>
+  <div class="grid g3">
+    <div class="card role t-doctor">
+      <span class="tag">Bác sĩ</span>
+      <div class="body">
+      <h3 style="margin-top:10px">Tài liệu vào, y lệnh ra</h3>
+      <ul>
+        <li>Tải tài liệu, OCR, che định danh</li>
+        <li>Trích xuất thành dữ liệu visit</li>
+        <li>Soạn y lệnh nháp (hàm tuần tự)</li>
+        <li>Sửa dòng, chốt y lệnh</li>
+      </ul>
+      <p style="margin:10px 0 0;font-size:14px;color:var(--muted)">Thư mục: <code>app/roles/doctor/</code></p>
+      </div>
+    </div>
+    <div class="card role t-pharm">
+      <span class="tag">Dược sĩ</span>
+      <div class="body">
+      <h3 style="margin-top:10px">Soát thuốc và đối chiếu</h3>
+      <ul>
+        <li>Quy tắc dị ứng, tương tác, eGFR, bảo hiểm</li>
+        <li>Gợi ý đối chiếu UpToDate, eviQ</li>
+        <li>Góp ý dòng thuốc, xác nhận</li>
+        <li>Chỉ góp ý, không sửa dòng</li>
+      </ul>
+      <p style="margin:10px 0 0;font-size:14px;color:var(--muted)">Thư mục: <code>app/roles/pharmacist/</code></p>
+      </div>
+    </div>
+    <div class="card role t-nurse">
+      <span class="tag">Điều dưỡng</span>
+      <div class="body">
+      <h3 style="margin-top:10px">Kế hoạch và phiếu chăm sóc</h3>
+      <ul>
+        <li>Đề xuất đầu mục NANDA, NIC, NOC</li>
+        <li>Phân loại đầu mục cần chỉ định y khoa</li>
+        <li>Góp ý khả năng thực hiện, xác nhận</li>
+        <li>Phiếu chăm sóc mỗi ca</li>
+      </ul>
+      <p style="margin:10px 0 0;font-size:14px;color:var(--muted)">Thư mục: <code>app/roles/nurse/</code></p>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>Nền tảng:</b> một người trong ba giữ <code>app/shared/</code> (schema, gọi LLM, RAG, lưu trữ), <code>main.py</code>, <code>sources.yaml</code>, <code>docs/</code>. Nên chọn người nhẹ việc nhất; vai điều dưỡng nặng hơn vì có thêm phiếu chăm sóc.</div>
+</section>
+
+<section id="kien-truc">
+  <h2>Kiến trúc</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Hiện tại: AI service đứng một mình</h3>
+      <p>Giao diện gọi thẳng vào FastAPI. Mọi request đã có sẵn trường <code>actor</code> (người dùng, vai) với giá trị cố định.</p>
+    </div>
+    <div class="card">
+      <h3>Sau này: Spring Boot đứng trước</h3>
+      <p>Spring Boot lo RBAC, database nghiệp vụ, đăng nhập; kiểm quyền rồi gọi AI service kèm người dùng và vai thật. Phía AI không phải viết lại, nhờ file OpenAPI tự sinh để sinh client.</p>
+    </div>
+    <div class="card">
+      <h3>Luồng chính là hàm tuần tự</h3>
+      <p>Trích xuất, truy xuất, soạn dòng, soát an toàn, kiểm nguồn chạy theo thứ tự cố định nên bước an toàn luôn chạy và dễ kiểm thử. Tool calling chỉ dùng ở chatbox.</p>
+    </div>
+    <div class="card">
+      <h3>An toàn thuốc bằng quy tắc cố định</h3>
+      <p>Dị ứng, tương tác, chỉnh liều theo eGFR viết bằng mã thường. LLM chỉ diễn giải kết quả, không quyết định cảnh báo.</p>
+    </div>
+  </div>
+</section>
+
+<section id="thu-muc">
+  <h2>Cấu trúc thư mục</h2>
+  <p class="lead">Nằm ở <code>Vinmec_AI_assistant/AI_service/</code>. Mỗi vai một nhánh thư mục; phần dùng chung chỉ một người giữ.</p>
+<pre><span class="r-s">AI_service/</span>
+├─ README.md  AGENTS.md  pyproject.toml  .env.example  docker-compose.yml
+├─ app/
+│  ├─ main.py                   <span class="r-s"># chỉ gắn router, không có logic</span>
+│  ├─ shared/                   <span class="r-s"># NỀN TẢNG (một người giữ)</span>
+│  │  ├─ schemas/               <span class="r-s">#   hợp đồng dữ liệu giữa các vai và FE</span>
+│  │  ├─ llm/  rag/  storage/  core/
+│  └─ roles/
+│     ├─ <span class="r-d">doctor/</span>                 <span class="r-s"># BÁC SĨ</span>
+│     │  ├─ router.py  ingestion/  extraction/  orders/  prompts/
+│     ├─ <span class="r-p">pharmacist/</span>             <span class="r-s"># DƯỢC SĨ</span>
+│     │  ├─ router.py  safety_rules/  verify_with/  prompts/
+│     └─ <span class="r-n">nurse/</span>                  <span class="r-s"># ĐIỀU DƯỠNG</span>
+│        ├─ router.py  care_plan/  care_record/  prompts/
+├─ knowledge/                   <span class="r-s"># sources.yaml dùng chung; thư mục con theo vai</span>
+├─ evals/   doctor/ pharmacist/ nurse/     <span class="r-s"># bộ ca thử do người dùng thật duyệt</span>
+├─ tests/   doctor/ pharmacist/ nurse/
+└─ docs/CONTRACTS.md</pre>
+  <div class="scroll" style="margin-top:14px">
+  <table>
+    <tr><th>Phụ trách</th><th>Sở hữu (chỉ người này sửa)</th></tr>
+    <tr><td><span class="tag t-doctor">Bác sĩ</span></td><td><code>app/roles/doctor/</code>, <code>knowledge/doctor/</code>, <code>evals/doctor/</code>, <code>tests/doctor/</code></td></tr>
+    <tr><td><span class="tag t-pharm">Dược sĩ</span></td><td><code>app/roles/pharmacist/</code>, <code>knowledge/pharmacist/</code>, <code>evals/pharmacist/</code>, <code>tests/pharmacist/</code></td></tr>
+    <tr><td><span class="tag t-nurse">Điều dưỡng</span></td><td><code>app/roles/nurse/</code>, <code>knowledge/nurse/</code>, <code>evals/nurse/</code>, <code>tests/nurse/</code></td></tr>
+    <tr><td><span class="tag">Nền tảng</span></td><td><code>app/shared/</code>, <code>app/main.py</code>, <code>knowledge/sources.yaml</code>, <code>docs/</code>, <code>docker-compose.yml</code>, <code>pyproject.toml</code></td></tr>
+  </table>
+  </div>
+</section>
+
+<section id="hop-dong">
+  <h2>Hợp đồng giữa các vai</h2>
+  <p class="lead">Dữ liệu đi giữa các vai chỉ qua <code>app/shared/schemas/</code>. Chốt sớm để ba người làm song song, dùng ca V2611-0042 làm dữ liệu giả cho phần của vai khác.</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Schema</th><th>Người tạo</th><th>Người đọc</th><th>Ghi chú</th></tr>
+    <tr><td><code>VisitData</code></td><td>Bác sĩ</td><td>Cả ba vai</td><td>Mỗi giá trị có <code>origin</code> về tài liệu gốc</td></tr>
+    <tr><td><code>DraftOrders</code></td><td>Bác sĩ</td><td>Cả ba vai</td><td><code>source_ids</code> bắt buộc; <code>verify_with</code> do dược sĩ gắn</td></tr>
+    <tr><td><code>PharmacistReview</code></td><td>Dược sĩ</td><td>Bác sĩ</td><td>Gửi góp ý là xác nhận dòng; mỗi lần một phiên bản</td></tr>
+    <tr><td><code>NurseFeedback</code></td><td>Điều dưỡng</td><td>Bác sĩ</td><td>Như trên</td></tr>
+    <tr><td><code>FinalOrders</code></td><td>Bác sĩ</td><td>Điều dưỡng</td><td>Chỉ khi mọi dòng đủ ba xác nhận</td></tr>
+    <tr><td><code>CarePlan</code></td><td>Điều dưỡng</td><td>Bác sĩ (xem, góp ý)</td><td>Không chứa chỉ định y khoa</td></tr>
+    <tr><td><code>MedicalOrderRequest</code></td><td>Điều dưỡng</td><td>Bác sĩ</td><td>Thuốc, truyền dịch, chế độ ăn, xét nghiệm</td></tr>
+    <tr><td><code>CareRecord</code></td><td>Điều dưỡng</td><td>Bác sĩ</td><td>Phạm vi AI hỗ trợ chưa chốt</td></tr>
+  </table>
+  </div>
+  <p style="margin-top:14px"><b>Hàm công khai giữa các vai.</b> Pipeline y lệnh của bác sĩ gọi <code>check_safety()</code> và <code>suggest_verification()</code> của dược sĩ. Cả ba vai gọi <code>retrieve()</code>, <code>verify_sources()</code> và <code>generate()</code> của nền tảng. Không import ruột của vai khác.</p>
+</section>
+
+<section id="quy-tac">
+  <h2>Quy tắc làm việc</h2>
+  <ol class="rules">
+    <li>Vai không import code của vai khác. Dữ liệu đi qua <code>shared/schemas</code>.</li>
+    <li>Sửa <code>app/shared/</code> phải qua pull request và báo cả nhóm. Cần thêm trường thì mở issue cho người giữ nền tảng. Đổi schema thì cập nhật <code>FE/src/types/index.ts</code>.</li>
+    <li>Mỗi vai một nhánh git (<code>feat/doctor</code>, <code>feat/pharmacist</code>, <code>feat/nurse</code>), mở pull request vào <code>main</code>, một người khác xem qua.</li>
+    <li>Router mỏng, logic nằm ở thư mục con. Gọi LLM qua <code>shared/llm</code>, truy xuất qua <code>shared/rag</code>.</li>
+    <li>Mỗi dòng AI tạo ra phải có <code>source_ids</code> hợp lệ. Không có nguồn thì không hiển thị.</li>
+    <li>Cảnh báo an toàn thuốc dùng quy tắc cố định, không giao cho LLM.</li>
+    <li>Chỉ bác sĩ sửa dòng y lệnh. Bác sĩ sửa thì xác nhận của dược sĩ và điều dưỡng trên dòng đó bị đặt lại.</li>
+    <li>Không commit: <code>.env</code>, <code>uploads/</code>, <code>data/</code>, nội dung có bản quyền trong <code>knowledge/*/raw</code>.</li>
+    <li>Với API bên ngoài chỉ dùng dữ liệu hư cấu hoặc đã khử định danh, cho tới khi Vinmec đồng ý bằng văn bản.</li>
+    <li><b>Chatbot không bao giờ lưu thông tin người bệnh</b> hay thông tin có thể suy ngược ra người bệnh (mã người bệnh, mã visit, tuổi, ngày cụ thể). Che định danh trước khi gọi model, không ghi nội dung hội thoại vào database hay log. Chi tiết: <code>docs/PRIVACY.md</code>.</li>
+  </ol>
+</section>
+
+<section id="nguon">
+  <h2>Nguồn tri thức và quyền sử dụng</h2>
+  <p class="lead">Đọc được nội dung không có nghĩa là được nạp vào hệ thống. UpToDate và eviQ dùng qua tài khoản riêng của dược sĩ, AI chỉ chỉ chỗ cần đối chiếu.</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Mức</th><th>Ý nghĩa</th><th>Nguồn</th></tr>
+    <tr><td><span class="ok">open</span></td><td>Được nạp vào kho tri thức</td><td>IDSA/ATS 2019, thông tư BHYT</td></tr>
+    <tr><td><span class="tag t-nurse">licensed</span></td><td>Chỉ nạp khi có xác nhận bản quyền bằng văn bản</td><td>NANDA-I, NIC, NOC, Sổ tay can thiệp tập 1 và 2</td></tr>
+    <tr><td><span class="no">reference-only</span></td><td>Chỉ trỏ tới trang gốc, không nạp nội dung</td><td>UpToDate, eviQ, OH (thuốc, xét nghiệm, tiền sử)</td></tr>
+  </table>
+  </div>
+  <div class="note"><b>Phân biệt hai trường trên mỗi dòng y lệnh.</b> <code>source_ids</code> là nguồn AI thật sự đã dùng để soạn. <code>verify_with</code> là tài liệu người nên đối chiếu, AI không đọc nội dung. Dược sĩ thấy danh sách đối chiếu và tích "đã đối chiếu".</div>
+  <p>Thay thế cho OH khi chưa được động vào hệ thống bệnh viện: tờ hướng dẫn sử dụng thuốc, Dược thư Quốc gia, và tài liệu bác sĩ tải lên.</p>
+</section>
+
+<section id="bat-dau">
+  <h2>Bắt đầu</h2>
+<pre>cd AI_service
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[dev]"
+copy .env.example .env
+uvicorn app.main:app --reload --port 8000    <span class="r-s"># mở http://localhost:8000/docs</span>
+pytest</pre>
+  <p style="margin-top:14px">Hiện mọi endpoint nghiệp vụ trả 501 (chưa cài đặt), chỉ <code>/health</code> chạy được. Mỗi người mở <code>README.md</code> trong thư mục vai của mình, rồi thay 501 bằng lời gọi hàm thật.</p>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Tuần đầu, không ai chờ ai</h3>
+      <ul>
+        <li>Cả nhóm (2 đến 3 ngày): rà lại <code>schemas/</code>, FE chuyển sang gọi API.</li>
+        <li>Bác sĩ: thử trích xuất bằng vài tài liệu mẫu.</li>
+        <li>Dược sĩ: viết quy tắc soát thuốc và bộ ca thử từ ca V2611-0042.</li>
+        <li>Điều dưỡng: dựng đề xuất đầu mục và phân loại cần chỉ định y khoa.</li>
+        <li>Nền tảng: nạp IDSA và Sổ tay vào kho, <code>retrieve()</code> chạy được.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Cho AI làm việc cùng</h3>
+      <p>File <code>AGENTS.md</code> trong <code>AI_service/</code> nói AI chỉ sửa thư mục của vai bạn, không import chéo vai, không sửa <code>shared/</code> và không thêm dữ liệu người bệnh thật. Cho AI đọc file này, <code>README.md</code> và <code>docs/CONTRACTS.md</code> trước khi nhờ viết mã.</p>
+    </div>
+  </div>
+</section>
+
+<section id="mo">
+  <h2>Còn mở</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Chờ khoa Nội</h3>
+      <ul>
+        <li>Dược sĩ hoặc điều dưỡng sửa góp ý thì xác nhận của vai khác có bị đặt lại không.</li>
+        <li>Kế hoạch điều dưỡng có cần điều dưỡng trưởng hoặc bác sĩ xác nhận không.</li>
+        <li>AI hỗ trợ phiếu chăm sóc đến đâu.</li>
+        <li>Tài liệu bác sĩ tải lên ở định dạng nào (PDF xuất từ hệ thống, scan hay ảnh chụp).</li>
+        <li>Khoa Nội sẽ thử những bệnh nào, dùng phác đồ nào.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Chờ Vinmec</h3>
+      <ul>
+        <li>Cho phép dùng tài liệu người bệnh thật, và cách khử định danh.</li>
+        <li>Model gọi API bên ngoài hay chạy nội bộ.</li>
+        <li>Quyền nạp nội dung UpToDate, eviQ, OH. Đầu mối hỏi: người hướng dẫn chương trình, rồi khoa Dược hoặc thư viện y khoa.</li>
+        <li>Dược sĩ lâm sàng rà nội dung thuốc, liều và cảnh báo trước khi trình bày.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><b>Lưu ý:</b> nội dung lâm sàng trong dữ liệu mock chỉ để minh họa, chưa được dược sĩ lâm sàng rà soát. Không thêm dữ liệu người bệnh thật vào mã nguồn hoặc kho tri thức.</div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Nguồn: <code>PRODUCT.md</code>, <code>AI_service/README.md</code>, <code>AI_service/docs/CONTRACTS.md</code>.</div>
+</footer>
+
+</body>
+</html>

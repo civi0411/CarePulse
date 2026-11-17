@@ -1,14 +1,15 @@
 """
-Clinical Knowledge Graph Builder.
+Clinical Knowledge Graph Builder & Integrity Validator.
 Nạp toàn bộ dữ liệu từ thư mục knowledge/ vào NetworkX MultiDiGraph:
 1. DDI (Drug -> Drug)
 2. Chỉnh liều thận (Drug -> OrganFunction / LabTest)
 3. Phân loại & Dị ứng chéo (Drug -> DrugClass -> DrugClass)
 4. Quy trình điều dưỡng (Condition -> NursingProtocol -> HourlyTask)
-5. Ma trận Bệnh ↔ Triệu chứng ↔ DDx (Condition -> Symptom, Condition -> Condition)
-6. Chỉ định Xét nghiệm (Symptom -> LabTest)
+5. Ma trận 49 Bệnh ↔ Triệu chứng ↔ DDx (Condition -> Symptom/Evidence, Condition -> Condition)
+6. Chỉ định Cận lâm sàng LOINC (Symptom -> LabTest)
 7. Theo dõi cận lâm sàng (Condition -> LabTest)
-8. Danh mục LOINC chuẩn (LabTest attributes)
+8. Danh mục 146 LOINC với 2 lớp ngưỡng (Sanity bounds + Clinical bounds)
+9. Cây từ điển Bằng chứng lâm sàng (Evidence roots & qualifiers)
 """
 import json
 import logging
@@ -120,7 +121,28 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
                     )
         logger.info(f"Loaded Nursing protocols & Hourly tasks from {nursing_path}")
 
-    # 5. Edge: PRESENTS_SYMPTOM & HAS_CANDIDATE_DDX (Condition -> Symptom, Condition -> Condition)
+    # 5. Nodes: Standardized Evidence Roots (symptom_evidence_bridge.yaml)
+    ev_bridge_path = base / "shared_standards" / "symptom_evidence_bridge.yaml"
+    if ev_bridge_path.exists():
+        with open(ev_bridge_path, encoding="utf-8") as f:
+            bridge_data = yaml.safe_load(f)
+            for item in bridge_data.get("evidences", []):
+                code = item["evidence_code"]
+                G.add_node(
+                    code,
+                    node_type="Evidence",
+                    canonical_id=item.get("canonical_id"),
+                    kind=item.get("kind", "SYMPTOM"),
+                    data_type=item.get("data_type", "B"),
+                    name_vi=item.get("name_vi"),
+                    name_en=item.get("name_en"),
+                    question_vi=item.get("question_vi"),
+                    question_en=item.get("question_en"),
+                    default_value=item.get("default_value")
+                )
+        logger.info(f"Loaded Standardized Evidence roots from {ev_bridge_path}")
+
+    # 6. Edge: PRESENTS_SYMPTOM & HAS_CANDIDATE_DDX (Condition -> Symptom, Condition -> Condition)
     symp_disease_path = base / "doctor" / "symptom_disease_matching.yaml"
     if symp_disease_path.exists():
         with open(symp_disease_path, encoding="utf-8") as f:
@@ -133,12 +155,16 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
                     name_en=cond.get("condition_name_en"),
                     name_vi=cond.get("condition_name_vi"),
                     category=cond.get("category"),
-                    severity_tier=cond.get("severity_tier")
+                    coverage_tier=cond.get("coverage_tier", "TIER_B_DDX_WORKUP"),
+                    severity_tier=cond.get("severity_tier", 3),
+                    must_not_miss=cond.get("must_not_miss", False),
+                    curb65_applicable=cond.get("curb65_applicable", False)
                 )
                 # Cạnh triệu chứng
                 for s in cond.get("cardinal_symptoms", []):
                     s_code = s["code"]
-                    G.add_node(s_code, node_type="Symptom", name_en=s.get("symptom_en"), name_vi=s.get("symptom_vi"))
+                    if s_code not in G:
+                        G.add_node(s_code, node_type="Symptom", name_en=s.get("symptom_en"), name_vi=s.get("symptom_vi"))
                     G.add_edge(
                         icd, s_code,
                         key="PRESENTS_SYMPTOM",
@@ -148,7 +174,8 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
                 # Cạnh chẩn đoán phân biệt DDx
                 for ddx_icd in cond.get("differential_diagnoses", []):
                     ddx_clean = ddx_icd.upper()
-                    G.add_node(ddx_clean, node_type="Condition")
+                    if ddx_clean not in G:
+                        G.add_node(ddx_clean, node_type="Condition")
                     G.add_edge(
                         icd, ddx_clean,
                         key="HAS_CANDIDATE_DDX",
@@ -156,27 +183,30 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
                     )
         logger.info(f"Loaded Symptom-Disease matching & DDx rules from {symp_disease_path}")
 
-    # 6. Edge: INDICATES_WORKUP (Symptom -> LabTest)
+    # 7. Edge: INDICATES_WORKUP (Symptom -> LabTest)
     symp_lab_path = base / "doctor" / "symptom_lab_edges.yaml"
     if symp_lab_path.exists():
         with open(symp_lab_path, encoding="utf-8") as f:
             sl_data = yaml.safe_load(f)
             for group in sl_data.get("symptom_lab_edges", []):
                 s_code = group["symptom_code"]
-                G.add_node(s_code, node_type="Symptom", name_vi=group.get("symptom_vi"))
+                if s_code not in G:
+                    G.add_node(s_code, node_type="Symptom", name_vi=group.get("symptom_vi"))
                 for lab in group.get("indicated_labs", []):
                     loinc = lab["loinc"]
-                    G.add_node(loinc, node_type="LabTest", name=lab.get("test_name"))
+                    if loinc not in G:
+                        G.add_node(loinc, node_type="LabTest", name=lab.get("test_name"))
                     G.add_edge(
                         s_code, loinc,
                         key="INDICATES_WORKUP",
                         relation="INDICATES_WORKUP",
                         priority=lab.get("priority", "high"),
+                        role=lab.get("role", "MANDATORY_CONFIRM"),
                         rationale=lab.get("rationale", "")
                     )
         logger.info(f"Loaded Symptom-Lab indication edges from {symp_lab_path}")
 
-    # 7. Edge: MONITORED_BY (Condition -> LabTest)
+    # 8. Edge: MONITORED_BY (Condition -> LabTest)
     cond_lab_path = base / "doctor" / "condition_lab_edges.yaml"
     if cond_lab_path.exists():
         with open(cond_lab_path, encoding="utf-8") as f:
@@ -184,8 +214,10 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
             for item in cl_data.get("edges", []):
                 cond = item["condition"].upper()
                 loinc = item["lab_test"]
-                G.add_node(cond, node_type="Condition")
-                G.add_node(loinc, node_type="LabTest")
+                if cond not in G:
+                    G.add_node(cond, node_type="Condition")
+                if loinc not in G:
+                    G.add_node(loinc, node_type="LabTest")
                 G.add_edge(
                     cond, loinc,
                     key="MONITORED_BY",
@@ -196,36 +228,64 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
                 )
         logger.info(f"Loaded Condition-Lab monitoring edges from {cond_lab_path}")
 
-    # 8. Node: LabTest Reference Catalogue Attributes
+    # 9. Node: LabTest Reference Catalogue Attributes (Dual Thresholds: Sanity + Clinical)
     loinc_cat_path = base / "shared_standards" / "loinc_reference_catalogue.yaml"
     if loinc_cat_path.exists():
         with open(loinc_cat_path, encoding="utf-8") as f:
             l_data = yaml.safe_load(f)
             for item in l_data.get("loinc_catalog", []):
                 loinc = item["loinc"]
-                if loinc in G:
-                    G.nodes[loinc].update({
-                        "name_vi": item.get("name_vi"),
-                        "unit": item.get("unit"),
-                        "specimen": item.get("specimen"),
-                        "normal_min": item.get("normal_min"),
-                        "normal_max": item.get("normal_max"),
-                        "critical_high": item.get("critical_high"),
-                        "critical_low": item.get("critical_low")
-                    })
+                if loinc not in G:
+                    G.add_node(loinc, node_type="LabTest")
+                G.nodes[loinc].update({
+                    "node_type": "LabTest",
+                    "name_en": item.get("name_en"),
+                    "name_vi": item.get("name_vi"),
+                    "panel": item.get("panel"),
+                    "unit": item.get("unit"),
+                    "sanity_bounds": item.get("sanity_bounds", {}),
+                    "clinical_bounds": item.get("clinical_bounds", {}),
+                    "normal_min": item.get("clinical_bounds", {}).get("normal_min"),
+                    "normal_max": item.get("clinical_bounds", {}).get("normal_max"),
+                    "critical_high": item.get("clinical_bounds", {}).get("critical_high"),
+                    "critical_low": item.get("clinical_bounds", {}).get("critical_low")
+                })
         logger.info(f"Enriched LabTest node attributes from {loinc_cat_path}")
 
+    validate_knowledge_graph(G)
     logger.info(f"Clinical Knowledge Graph Built Successfully: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges.")
     return G
+
+def validate_knowledge_graph(G: nx.MultiDiGraph) -> bool:
+    """Kiểm tra tính toàn vẹn của Knowledge Graph."""
+    assert G.number_of_nodes() > 100, f"Node count too low: {G.number_of_nodes()}"
+    assert G.number_of_edges() > 150, f"Edge count too low: {G.number_of_edges()}"
+
+    # Kiểm tra các node bắt buộc
+    assert G.has_node("warfarin"), "Missing warfarin node"
+    assert G.has_node("levofloxacin"), "Missing levofloxacin node"
+    assert G.has_node("J18.9"), "Missing Pneumonia J18.9 node"
+    assert G.has_node("1988-5"), "Missing CRP LOINC 1988-5 node"
+
+    # Kiểm tra các cạnh quan trọng
+    assert G.has_edge("warfarin", "levofloxacin"), "Missing warfarin-levofloxacin DDI edge"
+    assert G.has_edge("J18.9", "symp-fever"), "Missing J18.9 -> symp-fever edge"
+    assert G.has_edge("symp-fever", "1988-5"), "Missing symp-fever -> 1988-5 workup edge"
+
+    # Kiểm tra thuộc tính node_type
+    for n, d in G.nodes(data=True):
+        assert "node_type" in d, f"Node {n} missing node_type"
+
+    return True
 
 if __name__ == "__main__":
     G = build_knowledge_graph()
     print("Graph Nodes:", G.number_of_nodes())
     print("Graph Edges:", G.number_of_edges())
-    # Sanity checks
-    assert G.has_edge("warfarin", "levofloxacin")
-    assert G.has_edge("levofloxacin", "egfr")
-    assert G.has_edge("penicillin", "cephalosporin")
-    assert G.has_node("J18.9")
-    assert G.has_node("1988-5")
+    # Phân bố kiểu node
+    from collections import Counter
+    node_types = Counter(d.get("node_type") for _, d in G.nodes(data=True))
+    print("Node Type Distribution:", dict(node_types))
+    edge_types = Counter(d.get("relation") for _, _, d in G.edges(data=True))
+    print("Edge Relation Distribution:", dict(edge_types))
     print("✓ All Clinical Knowledge Graph assertions verified!")

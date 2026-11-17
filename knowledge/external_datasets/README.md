@@ -20,6 +20,10 @@ knowledge/external_datasets/
 │   ├── loinc_lab_reasonable_ranges.csv # 13 KB - Bảng mã LOINC, Đơn vị, Khoảng tham chiếu (Min/Max/Mean)
 │   └── loinc_data_dictionary.csv       # 3.5 KB - Từ điển định nghĩa các trường dữ liệu LOINC
 │
+├── patient_cases/                      # 134,529 Hồ sơ ca bệnh lâm sàng thực nghiệm (Mila DDXPlus)
+│   ├── release_test_patients.zip       # 18.9 MB (Nén)
+│   └── release_test_patients           # 84 MB (CSV) - Tuổi, Giới tính, Triệu chứng khởi phát, Bệnh học, DDx
+│
 └── icd10_codes/                        # Danh mục Chẩn đoán Quốc tế ICD-10
     └── icd10_full_catalogue.csv        # 14.6 MB - Toàn bộ 70,000+ mã ICD-10-CM kèm mô tả chi tiết
 ```
@@ -27,6 +31,19 @@ knowledge/external_datasets/
 ---
 
 ## 2. CHI TIẾT TỪNG BỘ DỮ LIỆU (DATASET PROVENANCE & SCHEMAS)
+
+### 2.0. Hồ sơ ca bệnh thực nghiệm (`patient_cases/`)
+
+1. **`release_test_patients` (134,529 ca bệnh)**:
+   * **Nguồn**: Viện AI Mila (NeurIPS 2022).
+   * **Các trường dữ liệu**:
+     * `AGE`: Độ tuổi bệnh nhân (từ 1 đến 100+ tuổi).
+     * `SEX`: Giới tính (`M`/`F`).
+     * `INITIAL_EVIDENCE`: Triệu chứng ban đầu khiến bệnh nhân đến khám (Chief Complaint, ví dụ `E_53` là ho khạc, `E_201` là khó thở).
+     * `EVIDENCES`: Mảng toàn bộ bằng chứng/triệu chứng xuất hiện trên bệnh nhân kèm giá trị đo lường (`E_48` sốt, `E_54` tính chất đau ngực, v.v.).
+     * `PATHOLOGY`: Chẩn đoán bệnh lý gốc đã được xác định (Ground Truth).
+     * `DIFFERENTIAL_DIAGNOSIS`: Phân bố xác suất chẩn đoán phân biệt giữa các bệnh lý tương đồng.
+
 
 ### 2.1. Phân nhóm Triệu chứng & Bệnh lý (`symptoms_and_diagnoses/`)
 

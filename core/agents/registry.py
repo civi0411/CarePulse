@@ -1,8 +1,10 @@
 """
 Dynamic Agent Registry for Scalable Clinical Multi-Agent Architecture.
 """
-from typing import Dict, Any, Literal, Optional
+from typing import Literal
+
 from pydantic import BaseModel
+
 
 class AgentSpec(BaseModel):
     agent_id: str                   # Ví dụ: "diagnostic.ddx"
@@ -12,19 +14,19 @@ class AgentSpec(BaseModel):
     risk_tier: Literal["low", "medium", "high"] = "medium"
     model: str = "gemini-1.5-pro"
     prompt_version: str = "v1"
-    description: Optional[str] = None
+    description: str | None = None
 
 class AgentRegistry:
     def __init__(self):
-        self._agents: Dict[str, AgentSpec] = {}
+        self._agents: dict[str, AgentSpec] = {}
 
     def register(self, spec: AgentSpec):
         self._agents[spec.agent_id] = spec
 
-    def get(self, agent_id: str) -> Optional[AgentSpec]:
+    def get(self, agent_id: str) -> AgentSpec | None:
         return self._agents.get(agent_id)
 
-    def list_all(self) -> Dict[str, AgentSpec]:
+    def list_all(self) -> dict[str, AgentSpec]:
         return self._agents
 
 agent_registry = AgentRegistry()

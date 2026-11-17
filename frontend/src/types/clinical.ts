@@ -172,6 +172,52 @@ export interface EmarRecord {
   administeredBy?: string
   witnessBy?: string
   notes?: string
+  // Cảnh báo an toàn điều dưỡng (Kế thừa CP03 - M3)
+  isHighAlert?: boolean
+  highAlertReason?: string
+  isLasa?: boolean
+  lasaPair?: string
+  safetyWarnings?: string[]
+}
+
+export type DongPhieuLoai =
+  | 'nhan_benh'
+  | 'theo_doi'
+  | 'dem'
+  | 'ban_giao_tua'
+  | 'nhan_ca'
+  | 'thu_thuat'
+  | 'sua_ho_so'
+
+export interface DongPhieuChamSoc {
+  id: string
+  ngay: string
+  gio: string
+  loai: DongPhieuLoai
+  theo_doi_dien_bien: string[]
+  thuc_hien_y_lenh_cham_soc: string[]
+  ky_ten?: string
+  lien_ket?: {
+    chan_doan?: string[]
+    hanh_dong?: string[]
+    luong_gia?: string[]
+  }
+}
+
+export interface PhieuChamSocDoc {
+  ten_phieu: 'PHIẾU CHĂM SÓC'
+  mau_so: 'MS: 09/BV-01'
+  phieu_so: string
+  dong: DongPhieuChamSoc[]
+}
+
+export interface ProcedureDoc {
+  id: string
+  code: string
+  title: string
+  category: string
+  effectiveDate: string
+  steps: { order: number; title: string; content: string }[]
 }
 
 export interface SbarHandover {
@@ -188,6 +234,7 @@ export interface NursingCareData {
   interventions: NursingIntervention[]
   emar: EmarRecord[]
   sbar: SbarHandover
+  phieuChamSoc: PhieuChamSocDoc
 }
 
 export interface DischargeData {

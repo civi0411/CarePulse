@@ -1,0 +1,4 @@
+#!/bin/sh
+# Quét bí mật + thông tin định danh người bệnh trên file sắp commit.
+# Bật một lần: make hooks   (tương đương: git config core.hooksPath .githooks)
+exec python scripts/security/scan_repo.py --staged

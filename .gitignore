@@ -18,7 +18,11 @@ venv/
 .impeccable/config.local.json
 
 # File chạy của Impeccable (cài lại bằng npx impeccable install)
-.claude
+# .claude: chỉ commit harness (settings.json + hooks), phần còn lại bỏ qua
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+.claude/hooks/__pycache__/
 .agents
 .codex
 .impeccable

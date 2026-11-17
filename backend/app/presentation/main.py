@@ -30,6 +30,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+from backend.app.presentation.nurse_api import router as nurse_router  # noqa: E402
+
+app.include_router(nurse_router)
+
 @app.get("/health")
 def health():
     return {"status": "ok", "app": "CarePulse", "version": "1.0.0"}

@@ -1,0 +1,121 @@
+loinc_catalog:
+- loinc: 1988-5
+  name_vi: Định lượng CRP (C-reactive protein)
+  specimen: Huyết thanh
+  normal_min: 0.0
+  normal_max: 5.0
+  critical_high: 100.0
+  unit: mg/L
+  rationale: Dấu ấn viêm cấp tính nhạy nhất
+- loinc: 6690-2
+  name_vi: Tổng số lượng Bạch cầu (WBC)
+  specimen: Máu toàn phần
+  normal_min: 4.0
+  normal_max: 10.0
+  critical_high: 25.0
+  unit: 10^9/L
+  rationale: Đáp ứng viêm toàn thân
+- loinc: 770-8
+  name_vi: Tỷ lệ Bạch cầu đa nhân trung tính (%)
+  specimen: Máu toàn phần
+  normal_min: 45.0
+  normal_max: 75.0
+  critical_high: 90.0
+  unit: '%'
+  rationale: Chuyển trái trong nhiễm khuẩn cấp
+- loinc: 3094-0
+  name_vi: Urê máu (BUN / Urea)
+  specimen: Huyết thanh
+  normal_min: 2.5
+  normal_max: 7.5
+  critical_high: 20.0
+  unit: mmol/L
+  rationale: Tiêu chí U trong CURB-65 (> 7.0)
+- loinc: 33914-3
+  name_vi: Mức lọc cầu thận (eGFR)
+  specimen: Tính toán CKD-EPI
+  normal_min: 90.0
+  normal_max: 120.0
+  critical_low: 15.0
+  unit: mL/min/1.73m2
+  rationale: Chỉnh liều thuốc kháng sinh đào thải qua thận
+- loinc: 2160-0
+  name_vi: Định lượng Creatinine huyết thanh
+  specimen: Huyết thanh
+  normal_min: 62.0
+  normal_max: 115.0
+  critical_high: 350.0
+  unit: umol/L
+  rationale: Đánh giá tổn thương thận cấp AKI
+- loinc: 6301-6
+  name_vi: Tỷ lệ Chuẩn hóa Quốc tế (INR)
+  specimen: Huyết tương Citrate
+  normal_min: 0.8
+  normal_max: 1.2
+  critical_high: 4.5
+  unit: ratio
+  rationale: Mục tiêu chống đông Warfarin (2.0 - 3.0)
+- loinc: 777-3
+  name_vi: Số lượng Tiểu cầu (Platelets)
+  specimen: Máu toàn phần
+  normal_min: 150.0
+  normal_max: 450.0
+  critical_low: 50.0
+  unit: 10^9/L
+  rationale: Chống chỉ định chống đông nếu < 50
+- loinc: 2823-3
+  name_vi: Kali máu (K+)
+  specimen: Huyết thanh
+  normal_min: 3.5
+  normal_max: 5.0
+  critical_high: 6.0
+  unit: mmol/L
+  rationale: Nguy cơ loạn nhịp thất chết người
+- loinc: 2951-2
+  name_vi: Natri máu (Na+)
+  specimen: Huyết thanh
+  normal_min: 135.0
+  normal_max: 145.0
+  critical_low: 120.0
+  unit: mmol/L
+  rationale: Hạ natri máu do phù hoặc SIADH
+- loinc: 2744-1
+  name_vi: pH Máu động mạch
+  specimen: Máu động mạch
+  normal_min: 7.35
+  normal_max: 7.45
+  critical_low: 7.2
+  unit: pH
+  rationale: Toan kiềm máu động mạch
+- loinc: 2019-8
+  name_vi: Phân áp CO2 (PaCO2)
+  specimen: Máu động mạch
+  normal_min: 35.0
+  normal_max: 45.0
+  critical_high: 65.0
+  unit: mmHg
+  rationale: Đánh giá ứ CO2 trong đợt cấp COPD
+- loinc: 2703-7
+  name_vi: Phân áp O2 (PaO2)
+  specimen: Máu động mạch
+  normal_min: 80.0
+  normal_max: 100.0
+  critical_low: 50.0
+  unit: mmHg
+  rationale: Suy hô hấp giảm oxy máu (< 60)
+- loinc: 2345-7
+  name_vi: Glucose máu lúc đói
+  specimen: Huyết thanh
+  normal_min: 3.9
+  normal_max: 6.4
+  critical_high: 25.0
+  unit: mmol/L
+  rationale: Kiểm soát đường huyết trên bệnh nhân đái tháo đường
+- loinc: 36554-4
+  name_vi: Chụp X-quang Ngực Thẳng
+  specimen: Hình ảnh X-quang
+  normal_min: null
+  normal_max: null
+  critical_high: null
+  unit: Report
+  rationale: Tiêu chuẩn vàng xác nhận viêm phổi theo QĐ 4815

@@ -1,0 +1,395 @@
+conditions:
+- icd10: J18.9
+  condition_name_en: Pneumonia
+  condition_name_vi: Viêm phổi mắc phải cộng đồng (CAP)
+  category: Hô hấp
+  severity_tier: 3
+  curb65_applicable: true
+  mandatory_diagnostic_criteria: Có triệu chứng hô hấp cấp + tổn thương thâm nhiễm
+    mới trên X-quang phổi
+  cardinal_symptoms:
+  - code: symp-fever
+    symptom_en: Fever (T >= 38.0 C)
+    symptom_vi: Sốt cao cấp tính (>= 38.0°C)
+    weight: 0.95
+  - code: symp-productive-cough
+    symptom_en: Productive cough with purulent sputum
+    symptom_vi: Ho khạc đờm mủ đục / rỉ sắt
+    weight: 0.95
+  - code: symp-dyspnea-hypoxemia
+    symptom_en: Dyspnea / tachypnea / SpO2 <= 92%
+    symptom_vi: Khó thở, thở nhanh, SpO2 giảm <= 92%
+    weight: 0.85
+  - code: symp-confusion-elderly
+    symptom_en: Acute confusion in elderly
+    symptom_vi: Lú lẫn, giảm tỉnh táo ở người cao tuổi
+    weight: 0.75
+  - code: E_220
+    symptom_en: Do you have pain that is increased when you breathe in deeply?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_53
+    symptom_en: Do you have pain somewhere, related to your reason for consulting?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_57
+    symptom_en: Does the pain radiate to another location?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_54
+    symptom_en: 'Characterize your pain:'
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_59
+    symptom_en: How fast did the pain appear?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  indicated_lab_tests:
+  - 1988-5
+  - 6690-2
+  - 770-8
+  - 3094-0
+  - 33914-3
+  - 36554-4
+  differential_diagnoses:
+  - J44.1
+  - I50.9
+  - I26.9
+  - J20.9
+- icd10: J44.1
+  condition_name_en: Acute COPD exacerbation / infection
+  condition_name_vi: Đợt cấp Bệnh phổi tắc nghẽn mạn tính (AECOPD)
+  category: Hô hấp
+  severity_tier: 3
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tam chứng Anthonisen (tăng khó thở, tăng lượng đờm,
+    tăng độ mủ của đờm)
+  cardinal_symptoms:
+  - code: symp-dyspnea-hypoxemia
+    symptom_en: Worsening shortness of breath
+    symptom_vi: Khó thở tăng dần, SpO2 giảm
+    weight: 0.95
+  - code: symp-productive-cough
+    symptom_en: Increased sputum volume and purulence
+    symptom_vi: Tăng tiết đờm mủ đục (Tam chứng Anthonisen)
+    weight: 0.95
+  - code: symp-fever
+    symptom_en: Low-grade fever
+    symptom_vi: Sốt nhẹ hoặc nhiễm trùng hô hấp kèm theo
+    weight: 0.7
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Ho khạc
+    weight: 0.8
+  - code: E_214
+    symptom_en: Have you noticed a wheezing sound when you exhale?
+    symptom_vi: Ran rít, ran ngáy lan tỏa 2 phế trường
+    weight: 0.8
+  - code: E_77
+    symptom_en: Do you have a cough that produces colored or more abundant sputum
+      than usual?
+    symptom_vi: Ho khạc
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Khó thở khi gắng sức
+    weight: 0.8
+  indicated_lab_tests:
+  - 2744-1
+  - 2019-8
+  - 2703-7
+  - 6690-2
+  - 36554-4
+  differential_diagnoses:
+  - J18.9
+  - I50.9
+  - J45.9
+- icd10: I50.9
+  condition_name_en: Acute pulmonary edema
+  condition_name_vi: Suy tim sung huyết mất bù cấp / Phù phổi cấp
+  category: Tim mạch
+  severity_tier: 1
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Khó thở khi nằm, ran ẩm dâng 2 đáy phổi, NT-proBNP
+    tăng cao
+  cardinal_symptoms:
+  - code: symp-orthopnea-edema
+    symptom_en: Orthopnea / bilateral leg edema
+    symptom_vi: Khó thở khi nằm đầu bằng, phù 2 chi dưới
+    weight: 0.95
+  - code: symp-dyspnea-hypoxemia
+    symptom_en: Acute paroxysmal nocturnal dyspnea
+    symptom_vi: Khó thở kịch phát cấp tính
+    weight: 0.9
+  - code: E_218
+    symptom_en: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    symptom_vi: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_53
+    symptom_en: Do you have pain somewhere, related to your reason for consulting?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_57
+    symptom_en: Does the pain radiate to another location?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_54
+    symptom_en: 'Characterize your pain:'
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_59
+    symptom_en: How fast did the pain appear?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  indicated_lab_tests:
+  - 33762-6
+  - 2951-2
+  - 2823-3
+  - 33914-3
+  - 36554-4
+  differential_diagnoses:
+  - J18.9
+  - J44.1
+  - I26.9
+- icd10: I26.9
+  condition_name_en: Pulmonary embolism
+  condition_name_vi: Thuyên tắc động mạch phổi
+  category: Tim mạch
+  severity_tier: 2
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Khó thở và đau ngực màng phổi đột ngột, D-Dimer tăng,
+    CTPA có huyết khối
+  cardinal_symptoms:
+  - code: symp-dyspnea-hypoxemia
+    symptom_en: Sudden onset dyspnea
+    symptom_vi: Khó thở khởi phát đột ngột
+    weight: 0.9
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_53
+    symptom_en: Do you have pain somewhere, related to your reason for consulting?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_57
+    symptom_en: Does the pain radiate to another location?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_54
+    symptom_en: 'Characterize your pain:'
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_59
+    symptom_en: How fast did the pain appear?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_56
+    symptom_en: How intense is the pain?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  indicated_lab_tests:
+  - 48065-7
+  - 2744-1
+  - 6301-6
+  - 36554-4
+  differential_diagnoses:
+  - J18.9
+  - I21.9
+  - J93.9
+- icd10: I48
+  condition_name_en: Atrial fibrillation
+  condition_name_vi: Rung nhĩ và cuồng nhĩ
+  category: Tim mạch
+  severity_tier: 3
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiếng tim loạn nhịp hoàn toàn, ECG mất sóng P thay
+    bằng sóng f lăn tăn
+  cardinal_symptoms:
+  - code: symp-warfarin-anticoagulation
+    symptom_en: Atrial fibrillation under oral anticoagulant
+    symptom_vi: Rung nhĩ đang dùng kháng đông Warfarin
+    weight: 0.85
+  - code: E_155
+    symptom_en: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    symptom_vi: Hồi hộp, đánh trống ngực, tim đập nhanh
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Khó thở khi gắng sức
+    weight: 0.8
+  - code: E_76
+    symptom_en: Do you feel slightly dizzy or lightheaded?
+    symptom_vi: Do you feel slightly dizzy or lightheaded?
+    weight: 0.8
+  - code: E_218
+    symptom_en: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    symptom_vi: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    weight: 0.8
+  - code: E_164
+    symptom_en: Do you feel your heart is beating very irregularly or in a disorganized
+      pattern?
+    symptom_vi: Do you feel your heart is beating very irregularly or in a disorganized
+      pattern?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6301-6
+  - 2823-3
+  - 33914-3
+  differential_diagnoses:
+  - I47.1
+  - I50.9
+- icd10: I21.9
+  condition_name_en: Possible NSTEMI / STEMI
+  condition_name_vi: Nhồi máu cơ tim cấp
+  category: Tim mạch
+  severity_tier: 1
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Đau thắt ngực kiểu đè nghẹt sau xương ức > 20 phút,
+    Troponin tăng động học
+  cardinal_symptoms:
+  - code: symp-dyspnea-hypoxemia
+    symptom_en: Dyspnea / diaphoresis
+    symptom_vi: Khó thở, vã mồ hôi
+    weight: 0.8
+  - code: E_161
+    symptom_en: Have you recently had a loss of appetite or do you get full more quickly
+      then usually?
+    symptom_vi: Have you recently had a loss of appetite or do you get full more quickly
+      then usually?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_53
+    symptom_en: Do you have pain somewhere, related to your reason for consulting?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_57
+    symptom_en: Does the pain radiate to another location?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_54
+    symptom_en: 'Characterize your pain:'
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_59
+    symptom_en: How fast did the pain appear?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  indicated_lab_tests:
+  - 49563-0
+  - 6690-2
+  - 2160-0
+  differential_diagnoses:
+  - I26.9
+  - I30.9
+  - K21
+- icd10: J20.9
+  condition_name_en: Bronchitis
+  condition_name_vi: Viêm phế quản cấp
+  category: Hô hấp
+  severity_tier: 4
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Ho đờm không có khó thở nặng, X-quang phổi sáng bình
+    thường
+  cardinal_symptoms:
+  - code: symp-productive-cough
+    symptom_en: Cough with sputum without pneumonia
+    symptom_vi: Ho khạc đờm cấp tính, không tổn thương nhu mô
+    weight: 0.95
+  - code: symp-fever
+    symptom_en: Mild fever
+    symptom_vi: Sốt nhẹ hoặc vừa
+    weight: 0.7
+  - code: E_219
+    symptom_en: Are your symptoms more prominent at night?
+    symptom_vi: Are your symptoms more prominent at night?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Ho khạc
+    weight: 0.8
+  - code: E_97
+    symptom_en: Do you have a sore throat?
+    symptom_vi: Do you have a sore throat?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  - code: E_77
+    symptom_en: Do you have a cough that produces colored or more abundant sputum
+      than usual?
+    symptom_vi: Ho khạc
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  - 36554-4
+  differential_diagnoses:
+  - J18.9
+  - J44.1
+- icd10: J93.9
+  condition_name_en: Spontaneous pneumothorax
+  condition_name_vi: Tràn khí màng phổi tự phát
+  category: Hô hấp
+  severity_tier: 2
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Đau ngực đột ngột, tam chứng Galliard (gõ vang, rung
+    thanh giảm, rì rào mất), CXR có viền màng phổi
+  cardinal_symptoms:
+  - code: symp-dyspnea-hypoxemia
+    symptom_en: Acute dyspnea
+    symptom_vi: Khó thở cấp tính
+    weight: 0.85
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_53
+    symptom_en: Do you have pain somewhere, related to your reason for consulting?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_57
+    symptom_en: Does the pain radiate to another location?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_54
+    symptom_en: 'Characterize your pain:'
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_59
+    symptom_en: How fast did the pain appear?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  - code: E_56
+    symptom_en: How intense is the pain?
+    symptom_vi: Đau tức ngực hoặc đau vị trí bệnh
+    weight: 0.8
+  indicated_lab_tests:
+  - 2708-6
+  - 36554-4
+  differential_diagnoses:
+  - I26.9
+  - J18.9

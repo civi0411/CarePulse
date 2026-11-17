@@ -28,3 +28,7 @@ venv/
 
 .pytest_cache/
 .DS_Store
+
+# Dữ liệu ngoại vi kích thước lớn (>10MB)
+knowledge/external_datasets/icd10_codes/*.csv
+

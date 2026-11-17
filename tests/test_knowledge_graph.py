@@ -94,3 +94,39 @@ def test_case_10_penicillin_allergy_amoxicillin_direct_block(safety_grid):
     assert len(res["blocks"]) == 1
     assert "100%" in res["blocks"][0]["risk"]
 
+# ==========================================
+# 4 TEST CASES: CHUỖI LÂM SÀNG (TRIỆU CHỨNG -> XÉT NGHIỆM -> CHẨN ĐOÁN -> DDx)
+# ==========================================
+
+def test_case_11_symptom_disease_matching(graph):
+    """Case 11: Bệnh lý Viêm phổi J18.9 liên kết triệu chứng sốt và ho khạc đờm đục."""
+    assert graph.has_node("J18.9")
+    assert graph.has_edge("J18.9", "symp-fever")
+    assert graph.has_edge("J18.9", "symp-productive-cough")
+    fever_edge = graph.get_edge_data("J18.9", "symp-fever")["PRESENTS_SYMPTOM"]
+    assert fever_edge["weight"] >= 0.9
+
+def test_case_12_symptom_indicates_lab_workup(graph):
+    """Case 12: Triệu chứng sốt chỉ định xét nghiệm CRP (1988-5) và Tổng phân tích bạch cầu WBC (6690-2)."""
+    assert graph.has_edge("symp-fever", "1988-5")
+    assert graph.has_edge("symp-fever", "6690-2")
+    crp_edge = graph.get_edge_data("symp-fever", "1988-5")["INDICATES_WORKUP"]
+    assert crp_edge["priority"] == "high"
+
+def test_case_13_differential_diagnosis_candidates(graph):
+    """Case 13: Viêm phổi (J18.9) liên kết chẩn đoán phân biệt với Đợt cấp COPD (J44.1) và Suy tim cấp (I50.9)."""
+    assert graph.has_edge("J18.9", "J44.1")
+    assert graph.has_edge("J18.9", "I50.9")
+    ddx_edge = graph.get_edge_data("J18.9", "J44.1")["HAS_CANDIDATE_DDX"]
+    assert ddx_edge["relation"] == "HAS_CANDIDATE_DDX"
+
+def test_case_14_loinc_reference_range_and_critical_bounds(graph):
+    """Case 14: Node LOINC 1988-5 (CRP) được nạp đầy đủ thuộc tính chuẩn hóa và ngưỡng báo động."""
+    assert graph.has_node("1988-5")
+    node = graph.nodes["1988-5"]
+    assert node["node_type"] == "LabTest"
+    assert node["unit"] == "mg/L"
+    assert node["normal_max"] == 5.0
+    assert node["critical_high"] == 100.0
+
+

@@ -1,0 +1,71 @@
+symptom_lab_edges:
+- symptom_code: symp-fever
+  symptom_vi: Sốt cao cấp tính (>= 38.0°C)
+  indicated_labs:
+  - loinc: 1988-5
+    test_name: CRP định lượng
+    priority: high
+    rationale: Đánh giá phản ứng viêm cấp tính
+  - loinc: 6690-2
+    test_name: Tổng phân tích tế bào máu ngoại vi (WBC)
+    priority: high
+    rationale: Kiểm tra tăng bạch cầu
+  - loinc: 33959-8
+    test_name: Procalcitonin (PCT)
+    priority: medium
+    rationale: Phân biệt nhiễm khuẩn vi khuẩn với virus
+- symptom_code: symp-productive-cough
+  symptom_vi: Ho khạc đờm mủ đục / rỉ sắt
+  indicated_labs:
+  - loinc: 36554-4
+    test_name: X-quang ngực thẳng (CXR)
+    priority: urgent
+    rationale: Tiêu chuẩn vàng phát hiện đông đặc thùy phổi
+- symptom_code: symp-dyspnea-hypoxemia
+  symptom_vi: Khó thở, thở nhanh, SpO2 giảm <= 92%
+  indicated_labs:
+  - loinc: 2744-1
+    test_name: pH Khí máu động mạch
+    priority: urgent
+    rationale: Đánh giá toan kiềm máu hô hấp
+  - loinc: 2019-8
+    test_name: PaCO2
+    priority: urgent
+    rationale: Đánh giá mức độ ứ trệ CO2 ở bệnh nhân tắc nghẽn
+  - loinc: 2703-7
+    test_name: PaO2
+    priority: urgent
+    rationale: Xác định suy hô hấp giảm oxy máu PaO2 < 60
+- symptom_code: symp-confusion-elderly
+  symptom_vi: Lú lẫn, giảm tỉnh táo, mệt mỏi ở người cao tuổi
+  indicated_labs:
+  - loinc: 3094-0
+    test_name: Urea / BUN máu
+    priority: high
+    rationale: Tiêu chuẩn U trong thang điểm CURB-65 (> 7.0 mmol/L)
+  - loinc: 33914-3
+    test_name: Mức lọc cầu thận (eGFR)
+    priority: high
+    rationale: Đánh giá suy thận và chỉnh liều kháng sinh
+  - loinc: 2951-2
+    test_name: Natri máu (Na+)
+    priority: medium
+    rationale: Phát hiện hạ natri máu do SIADH
+- symptom_code: symp-warfarin-anticoagulation
+  symptom_vi: Bệnh nhân rung nhĩ đang dùng Warfarin / Nguy cơ xuất huyết
+  indicated_labs:
+  - loinc: 6301-6
+    test_name: Đông máu INR
+    priority: urgent
+    rationale: Mục tiêu 2.0 - 3.0, phát hiện nguy cơ xuất huyết do tương tác thuốc
+  - loinc: 777-3
+    test_name: Số lượng Tiểu cầu
+    priority: high
+    rationale: Chống chỉ định chống đông nếu tiểu cầu < 50
+- symptom_code: symp-orthopnea-edema
+  symptom_vi: Khó thở khi nằm đầu bằng, phù 2 chi dưới
+  indicated_labs:
+  - loinc: 33762-6
+    test_name: Định lượng NT-proBNP
+    priority: urgent
+    rationale: Dấu ấn căng thành cơ tim, phân biệt suy tim cấp với viêm phổi

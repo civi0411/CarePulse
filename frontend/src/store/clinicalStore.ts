@@ -52,6 +52,7 @@ interface ClinicalStoreState {
   simulateReceiveLabResults: (encId: string) => void
   approveDiagnosisGate3: (encId: string, diagnosisData: Partial<DiagnosisData>, doctorName: string) => void
   prescribeMedication: (encId: string, item: Omit<MedicationOrderItem, 'id'>) => void
+  applyDailyOrderSet: (encId: string, orders: Omit<MedicationOrderItem, 'id' | 'status'>[]) => void
   removeMedicationOrder: (encId: string, orderId: string) => void
   approveOrdersGate4: (encId: string, doctorName: string) => { success: boolean; error?: string }
   requestNurseOrder: (req: Omit<NurseOrderRequest, 'id' | 'requestedAt' | 'status'>) => void
@@ -441,6 +442,37 @@ export const useClinicalStore = create<ClinicalStoreState>()(
 
         set((state) => ({
           encounters: { ...state.encounters, [encId]: updatedEncounter },
+        }))
+      },
+
+      applyDailyOrderSet: (encId, orders) => {
+        const enc = get().encounters[encId]
+        if (!enc) return
+
+        const timestamp = Date.now()
+        const newOrders: MedicationOrderItem[] = orders.map((o, idx) => ({
+          ...o,
+          id: `mo-${timestamp}-${idx}`,
+          status: 'draft',
+        }))
+
+        const updatedEncounter: Encounter = {
+          ...enc,
+          medicationOrders: newOrders,
+        }
+
+        const event: DomainEvent = {
+          eventId: `EVT-${Date.now()}`,
+          timestamp: new Date().toLocaleString('vi-VN'),
+          aggregateId: encId,
+          eventType: 'DAILY_ORDER_SET_APPLIED',
+          actor: { id: 'usr-doc', name: 'BS. Phan Hoàng', role: 'DOCTOR' },
+          payload: { count: newOrders.length, drugs: newOrders.map((d) => d.drugName) },
+        }
+
+        set((state) => ({
+          encounters: { ...state.encounters, [encId]: updatedEncounter },
+          domainEvents: [event, ...state.domainEvents],
         }))
       },
 

@@ -147,6 +147,41 @@ export function DiagnosisStep({
                 </button>
               </div>
             </div>
+
+            {/* Inpatient Clinical Pathway & Daily Rounding Roadmap */}
+            <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-[13px] text-violet-950 flex items-center gap-1.5">
+                  <span>📋 Phác Đồ Điều Trị & Lộ Trình Đi Buồng Từng Ngày (IDSA/ATS & BYT)</span>
+                </span>
+                <span className="rounded bg-violet-500/15 text-violet-900 font-mono text-[10px] font-bold px-2 py-0.5">
+                  Phác đồ CAP Nội trú
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11.5px]">
+                <div className="rounded border border-line bg-surface p-2.5 space-y-1">
+                  <div className="font-bold text-ink">Ngày 1: Cấp tính</div>
+                  <p className="text-ink-2 leading-relaxed">
+                    Kháng sinh IV kép (Ceftriaxone + Azithromycin), bù dịch, đo DHST mỗi 4h, làm xét nghiệm nền (CBC, CRP, eGFR, INR).
+                  </p>
+                </div>
+
+                <div className="rounded border border-line bg-surface p-2.5 space-y-1">
+                  <div className="font-bold text-ink">Ngày 2: Theo dõi 48h</div>
+                  <p className="text-ink-2 leading-relaxed">
+                    Đánh giá đáp ứng lâm sàng, đờm loãng, làm lại INR sau 48h đối soát tương tác Warfarin, theo dõi hạ sốt.
+                  </p>
+                </div>
+
+                <div className="rounded border border-line bg-surface p-2.5 space-y-1">
+                  <div className="font-bold text-ink">Ngày 3: Step-Down</div>
+                  <p className="text-ink-2 leading-relaxed">
+                    Delta CRP giảm &gt; 50%, hạ sốt &gt; 24h ➔ Chuyển kháng sinh uống (Cefuroxime), ngưng dịch truyền, chuẩn bị ra viện.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* AI Differential Diagnoses Ranking */}

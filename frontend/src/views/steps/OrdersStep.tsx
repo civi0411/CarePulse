@@ -1,16 +1,23 @@
 import {
+  Activity,
   AlertOctagon,
+  AlertTriangle,
   ArrowRight,
+  Calendar,
   CheckCircle2,
+  Clock,
   FileSignature,
   Pill,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Trash2,
+  Zap,
 } from 'lucide-react'
 import { useState } from 'react'
 import { SafetyAlertBanner } from '../../components/clinical/SafetyAlertBanner'
 import { SignGateDialog } from '../../components/clinical/SignGateDialog'
+import { SEED_DAILY_CARE_PATHWAYS } from '../../mock/seedData'
 import { useClinicalStore } from '../../store/clinicalStore'
 import type { Encounter, Patient } from '../../types/clinical'
 
@@ -26,16 +33,30 @@ export function OrdersStep({
   const {
     prescribeMedication,
     removeMedicationOrder,
+    applyDailyOrderSet,
     approveOrdersGate4,
     advanceStage,
   } = useClinicalStore()
 
   const [signModalOpen, setSignModalOpen] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [successBanner, setSuccessBanner] = useState<string | null>(null)
+
+  // Daily Pathway State (Day 1, 2, 3, 4)
+  const [selectedDay, setSelectedDay] = useState<number>(1)
+  const activePathway =
+    SEED_DAILY_CARE_PATHWAYS.find((p) => p.day === selectedDay) || SEED_DAILY_CARE_PATHWAYS[0]
 
   const meds = encounter.medicationOrders
   const isApproved = meds.some((m) => m.status === 'approved_gate4')
   const hasHardBlock = meds.some((m) => m.safetyStatus === 'HARD_BLOCK')
+
+  const handleApplyDailyOrderSet = () => {
+    applyDailyOrderSet(encounter.id, activePathway.suggestedOrders)
+    setSuccessBanner(`Đã nạp thành công bộ y lệnh gợi ý cho ${activePathway.dayLabel} vào CPOE!`)
+    setTimeout(() => setSuccessBanner(null), 4000)
+    setErrorMessage(null)
+  }
 
   const handleSimulateLevofloxacinHardBlock = () => {
     // Prescribe Levofloxacin which has known lethal DDI with Warfarin
@@ -92,12 +113,14 @@ export function OrdersStep({
         <div>
           <div className="flex items-center gap-2">
             <span className="rounded bg-line px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
-              GATE 4
+              GATE 4 • CPOE
             </span>
-            <h2 className="text-[18px] font-bold text-ink">Giai đoạn 5: Ra Y lệnh & Phanh An toàn Dược (CPOE)</h2>
+            <h2 className="text-[18px] font-bold text-ink">
+              Giai đoạn 5: Ra Y Lệnh Từng Ngày & Phanh An Toàn Dược Lâm Sàng
+            </h2>
           </div>
           <p className="text-[12px] text-ink-2 mt-0.5">
-            Kê đơn điện tử, đối soát tương tác thuốc (DDI), dị ứng và hiệu chỉnh liều theo chức năng thận
+            Lộ trình phác đồ đi buồng từng ngày (Day 1 - Day 4), kế hoạch theo dõi cận lâm sàng và phanh an toàn thuốc tự động (DDI, eGFR, Dị ứng, High-Alert)
           </p>
         </div>
 
@@ -105,7 +128,7 @@ export function OrdersStep({
           {!isApproved ? (
             <button
               type="button"
-              disabled={hasHardBlock}
+              disabled={hasHardBlock || meds.length === 0}
               onClick={() => setSignModalOpen(true)}
               className="inline-flex items-center gap-2 rounded-lg border border-ink bg-ink px-4 py-2 text-[13px] font-semibold text-surface hover:bg-ink-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-xs"
             >
@@ -131,6 +154,174 @@ export function OrdersStep({
           )}
         </div>
       </div>
+
+      {/* SECTION: PHÁC ĐỒ ĐIỀU TRỊ & GỢI Ý Y LỆNH TỪNG NGÀY (DAILY CARE PATHWAY) */}
+      <div className="rounded-xl border border-line bg-surface p-5 shadow-2xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-violet-600" />
+            <h3 className="text-[15px] font-bold text-ink">
+              Phác Đồ Đi Buồng & Gợi Ý Y Lệnh Theo Ngày (Clinical Pathway)
+            </h3>
+            <span className="rounded bg-line px-2 py-0.5 font-mono text-[11px] text-ink-2">
+              QĐ 4815/QĐ-BYT & IDSA/ATS
+            </span>
+          </div>
+
+          {/* Day Selector Pills */}
+          <div className="flex items-center gap-1.5 bg-sunken p-1 rounded-lg border border-line">
+            {SEED_DAILY_CARE_PATHWAYS.map((p) => (
+              <button
+                key={p.day}
+                type="button"
+                onClick={() => setSelectedDay(p.day)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12px] font-semibold transition-all ${
+                  selectedDay === p.day
+                    ? 'bg-ink text-surface shadow-2xs'
+                    : 'text-ink-2 hover:text-ink hover:bg-surface'
+                }`}
+              >
+                <Calendar className="h-3.5 w-3.5" />
+                <span>{p.dayLabel}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Selected Day Details Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Left: Monitoring & Goals Protocol (6 cols) */}
+          <div className="lg:col-span-6 space-y-3 rounded-lg border border-line bg-sunken/30 p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="rounded bg-violet-500/10 border border-violet-500/20 px-2 py-0.5 font-mono text-[11px] font-bold text-violet-800">
+                  {activePathway.phaseBadge}
+                </span>
+                <span className="font-bold text-[13px] text-ink">{activePathway.phaseTitle}</span>
+              </div>
+            </div>
+
+            {/* Clinical Goals */}
+            <div>
+              <span className="font-semibold text-[12px] text-ink block mb-1">
+                🎯 Mục tiêu lâm sàng trọng tâm:
+              </span>
+              <ul className="list-disc pl-5 text-[12px] text-ink-2 space-y-0.5">
+                {activePathway.clinicalGoals.map((g, i) => (
+                  <li key={i}>{g}</li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Daily Monitoring Protocol */}
+            <div className="border-t border-line pt-2.5 space-y-2 text-[12px]">
+              <div>
+                <span className="font-semibold text-ink flex items-center gap-1">
+                  <Activity className="h-3.5 w-3.5 text-ink-2" />
+                  <span>Theo dõi Sinh hiệu & Khám phổi:</span>
+                </span>
+                <p className="text-ink-2 pl-4">
+                  {activePathway.monitoringGuide.vitalsFrequency} •{' '}
+                  {activePathway.monitoringGuide.physicalExamFocus}
+                </p>
+              </div>
+
+              <div>
+                <span className="font-semibold text-ink flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5 text-ink-2" />
+                  <span>Cận lâm sàng theo dõi định kỳ:</span>
+                </span>
+                <div className="flex flex-wrap gap-1.5 pl-4 mt-1">
+                  {activePathway.monitoringGuide.followUpLabs.map((lab, i) => (
+                    <span
+                      key={i}
+                      className="rounded bg-line px-2 py-0.5 font-mono text-[11px] font-medium text-ink"
+                    >
+                      {lab}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Red Flags Alert Box */}
+              <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-2.5 text-[11.5px] space-y-1">
+                <span className="font-bold text-red-900 flex items-center gap-1 font-mono uppercase text-[10.5px]">
+                  <AlertTriangle className="h-3.5 w-3.5 text-red-700" />
+                  <span>Dấu hiệu Cảnh Báo Nguy Cơ (Red Flags):</span>
+                </span>
+                <ul className="list-disc pl-4 text-red-800 space-y-0.5">
+                  {activePathway.monitoringGuide.redFlags.map((rf, i) => (
+                    <li key={i}>{rf}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Suggested Orders & 1-Click Action (6 cols) */}
+          <div className="lg:col-span-6 space-y-3 rounded-lg border border-line bg-surface p-4 flex flex-col justify-between">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between border-b border-line pb-2">
+                <span className="font-bold text-[13px] text-ink flex items-center gap-1.5">
+                  <Pill className="h-4 w-4 text-emerald-600" />
+                  <span>Bộ Y Lệnh Thuốc Gợi Ý ({activePathway.suggestedOrders.length} khoản)</span>
+                </span>
+                <span className="text-[11px] text-emerald-700 font-semibold font-mono">
+                  Đã đối soát an toàn DDI & eGFR
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                {activePathway.suggestedOrders.map((ord, i) => (
+                  <div
+                    key={i}
+                    className="rounded-lg border border-line bg-sunken/40 p-2.5 text-[12px] flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <div className="font-bold text-ink flex items-center gap-1.5">
+                        <span>{ord.drugName}</span>
+                        <span className="rounded bg-line px-1.5 py-0.2 font-mono text-[10px] text-ink">
+                          {ord.route}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-ink-2 mt-0.5">
+                        {ord.dosage} • {ord.frequency} • {ord.duration}
+                      </div>
+                      <div className="text-[10.5px] text-ink-2 italic">{ord.reason}</div>
+                    </div>
+
+                    {ord.warnings && ord.warnings.length > 0 && (
+                      <span className="shrink-0 rounded bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 font-mono">
+                        Theo dõi
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 1-Click Apply Button */}
+            <div className="pt-3 border-t border-line">
+              <button
+                type="button"
+                onClick={handleApplyDailyOrderSet}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-ink bg-ink px-4 py-2.5 text-[13px] font-bold text-surface hover:bg-ink-2 transition-all shadow-xs"
+              >
+                <Zap className="h-4 w-4 text-amber-400" />
+                <span>Nạp Bộ Y Lệnh {activePathway.dayLabel} vào Kê Đơn (1-Click CPOE)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Success Notification */}
+      {successBanner && (
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-[13px] text-emerald-800 font-medium flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          <span>{successBanner}</span>
+        </div>
+      )}
 
       {/* Safety Simulator Bar (Simulate DDI Invariant) */}
       <div className="rounded-xl border border-line bg-sunken/40 p-4 flex flex-wrap items-center justify-between gap-3">
@@ -181,7 +372,19 @@ export function OrdersStep({
       )}
 
       {/* Medication Orders Table */}
-      <div className="rounded-xl border border-line bg-surface overflow-hidden shadow-2xs">
+      <div className="rounded-xl border border-line bg-surface overflow-hidden shadow-2xs space-y-0">
+        <div className="p-4 border-b border-line flex items-center justify-between bg-sunken/30">
+          <div>
+            <h4 className="text-[14px] font-bold text-ink">Bảng Y Lệnh Hiện Tại Trong Hồ Sơ (CPOE)</h4>
+            <p className="text-[11.5px] text-ink-2">
+              Danh sách thuốc đã kê sẽ chuyển xuống Bảng dùng thuốc eMAR sau khi ký duyệt GATE_4
+            </p>
+          </div>
+          <span className="font-mono text-[12px] font-bold text-ink bg-line px-2 py-0.5 rounded">
+            {meds.length} khoản
+          </span>
+        </div>
+
         <table className="w-full text-left text-[13px] border-collapse">
           <thead>
             <tr className="border-b border-line bg-sunken/60 text-[11px] font-semibold uppercase tracking-wider text-ink-2">
@@ -247,6 +450,14 @@ export function OrdersStep({
                 </td>
               </tr>
             ))}
+
+            {meds.length === 0 && (
+              <tr>
+                <td colSpan={7} className="py-8 text-center text-[13px] text-ink-2">
+                  Chưa có y lệnh thuốc nào. Nhấp vào nút "Nạp Bộ Y Lệnh" ở trên để đưa phác đồ vào kê đơn.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

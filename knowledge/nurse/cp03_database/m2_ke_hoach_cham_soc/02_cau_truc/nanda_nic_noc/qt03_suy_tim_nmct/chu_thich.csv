@@ -1,0 +1,36 @@
+﻿quy_trinh,so,he_phan_loai,ma,ten_en,trang,ghi_chu,tai_lieu
+qt03,1,NIC,3390,Ventilation assistance,79,,sach_nanda_nic_noc
+qt03,2,NOC,0415,Respiratory status,79,,sach_nanda_nic_noc
+qt03,3,NOC,0402,Respiratory status: Gas exchange,79,,sach_nanda_nic_noc
+qt03,4,NIC,3350,Respiratory monitoring,79,,sach_nanda_nic_noc
+qt03,5,NIC,4170,Hypervolemia management,79,,sach_nanda_nic_noc
+qt03,6,NOC,0603,Fluid overload severity,79,,sach_nanda_nic_noc
+qt03,7,NIC,4254,Shock management: Cardiac,79,,sach_nanda_nic_noc
+qt03,8,NOC,0400,Cardiac pump effectiveness,79,,sach_nanda_nic_noc
+qt03,9,NOC,0418,Shock severity: Cardiogenic,79,,sach_nanda_nic_noc
+qt03,10,NIC,4090,Dysrhythmia management,79,,sach_nanda_nic_noc
+qt03,11,NOC,0802,Vital signs,79,,sach_nanda_nic_noc
+qt03,12,NOC,1852,Knowledge: Dysrhythmia management,79,,sach_nanda_nic_noc
+qt03,13,NIC,0180,Energy management,79,,sach_nanda_nic_noc
+qt03,14,NOC,0001,Endurance,79,,sach_nanda_nic_noc
+qt03,15,NOC,0002,Energy conservation,79,,sach_nanda_nic_noc
+qt03,16,NIC,4044,Cardiac care: Acute,79,,sach_nanda_nic_noc
+qt03,17,NOC,2102,Pain level,79,,sach_nanda_nic_noc
+qt03,18,NOC,1605,Pain control,79,,sach_nanda_nic_noc
+qt03,19,NIC,4040,Cardiac care,79,,sach_nanda_nic_noc
+qt03,20,NIC,3540,Pressure ulcer prevention,79,,sach_nanda_nic_noc
+qt03,21,NOC,1942,Risk control: Pressure injury,79,,sach_nanda_nic_noc
+qt03,22,NIC,1850,Sleep enhancement,79,,sach_nanda_nic_noc
+qt03,23,NOC,0004,Sleep,79,,sach_nanda_nic_noc
+qt03,24,NOC,0007,Fatigue level,79,,sach_nanda_nic_noc
+qt03,25,NIC,4010,Bleeding precautions,79,,sach_nanda_nic_noc
+qt03,26,NOC,0413,Blood loss severity,79,,sach_nanda_nic_noc
+qt03,27,NIC,4020,Bleeding reduction,79,,sach_nanda_nic_noc
+qt03,28,NIC,5602,Teaching: Disease process,79,,sach_nanda_nic_noc
+qt03,29,NOC,3106,Self -management: Heart failure,79,,sach_nanda_nic_noc
+qt03,30,NOC,1617,Self-management: Cardiac disease,79,,sach_nanda_nic_noc
+qt03,31,NIC,5820,Anxiety reduction,79,,sach_nanda_nic_noc
+qt03,32,NOC,1211,Anxiety level,79,,sach_nanda_nic_noc
+qt03,33,NOC,1402,Anxiety self-control,79,,sach_nanda_nic_noc
+qt03,34,NOC,1830,Knowledge: Cardiac disease management,79,,sach_nanda_nic_noc
+qt03,35,NIC,4050,Cardiac risk management,79,,sach_nanda_nic_noc

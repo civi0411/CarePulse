@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tra_loi.schema.json",
+  "title": "Module 1 · Câu trả lời tra cứu quy trình, quy định (có trích nguồn)",
+  "type": "object",
+  "required": ["cau_hoi", "trang_thai", "tra_loi", "trich_dan"],
+  "additionalProperties": false,
+  "properties": {
+    "cau_hoi": {"type": "string", "description": "Câu hỏi của điều dưỡng, không chứa thông tin người bệnh"},
+    "trang_thai": {
+      "enum": ["tra_loi_duoc", "khong_du_nguon", "ngoai_pham_vi"],
+      "description": "khong_du_nguon: kho không có đoạn nào đủ căn cứ -> tra_loi phải nói rõ là không tìm thấy, không tự suy diễn"
+    },
+    "tra_loi": {"type": "string", "description": "Câu trả lời ngắn, chỉ diễn đạt lại nội dung các đoạn trong trich_dan"},
+    "cac_buoc": {"type": "array", "items": {"type": "string"}, "description": "Tuỳ chọn: danh sách bước theo thứ tự (ví dụ thứ tự mặc, tháo PPE)"},
+    "trich_dan": {
+      "type": "array",
+      "description": "Bắt buộc >= 1 phần tử khi trang_thai = tra_loi_duoc",
+      "items": {
+        "type": "object",
+        "required": ["doan_id", "ma_van_ban", "phien_ban", "muc", "trich_nguyen_van"],
+        "additionalProperties": false,
+        "properties": {
+          "doan_id": {"type": "string", "pattern": "^vb\\d{3}\\.d\\d{3}$", "description": "Id trong 02_cau_truc/doan.csv"},
+          "ma_van_ban": {"type": "string"},
+          "ten_van_ban": {"type": "string"},
+          "phien_ban": {"type": "string"},
+          "ngay_hieu_luc": {"type": "string", "pattern": "^\\d{2}/\\d{2}/\\d{4}$"},
+          "muc": {"type": "string"},
+          "trang": {"type": ["string", "integer"]},
+          "trich_nguyen_van": {"type": "string", "description": "Đoạn nguyên văn làm căn cứ, để người dùng đối chiếu"}
+        }
+      }
+    },
+    "canh_bao": {"type": "array", "items": {"type": "string"}, "description": "Ví dụ: 'Văn bản có bản mới hơn chưa được duyệt vào kho'"}
+  }
+}

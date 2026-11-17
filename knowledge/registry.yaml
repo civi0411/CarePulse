@@ -46,6 +46,7 @@ domains:
       - care_plans/
       - protocols/
       - order_verification/
+      - cp03_database/   # Bản sao database CP03 (NANDA-NIC-NOC: QT01, QT03, QT04; chunk RAG; phiếu MS 09/BV-01). Chỉ đồng bộ bằng scripts/sync_cp03_database.py; xem cp03_database/CAREPULSE_INTEGRATION.md
 
 # BẢO TỒN TƯƠNG THÍCH NGƯỢC (LEGACY ROOTS MAPPING)
 roots:

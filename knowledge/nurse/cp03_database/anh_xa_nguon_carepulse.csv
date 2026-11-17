@@ -1,0 +1,12 @@
+nguon_id_cp03,source_id_carepulse,muc_do,ghi_chu
+tt_23_2011_byt,src-by-tt23-2011,trung,Cùng Thông tư 23/2011/TT-BYT
+ismp_high_alert_2024,src-ismp-highalert-2024,trung,Cùng danh mục ISMP High-Alert (Acute Care) 2024
+mau_phieu_09bv01,src-by-tt32-2023,lien_quan,Phiếu chăm sóc MS 09/BV-01 thuộc biểu mẫu hồ sơ bệnh án theo TT 32/2023/TT-BYT
+sach_nanda_nic_noc,src-nanda-i-2023;src-nic-noc-7th,lien_quan,"Sách Việt Nam (BV ĐH Y Dược TP.HCM) áp dụng NANDA-I/NIC/NOC cho từng quy trình; không phải bản gốc của các bộ phân loại → cần thêm source_id riêng"
+sotay_nic_t1,src-nic-noc-7th,lien_quan,Bản tiếng Việt của NIC (Tập 1) → cần thêm source_id riêng
+sotay_nic_t2,src-nic-noc-7th,lien_quan,Bản tiếng Việt của NIC (Tập 2) → cần thêm source_id riêng
+cdc_isolation_2007,,chua_co,Chưa có trong knowledge/sources.yaml
+who_hand_hygiene_2009,,chua_co,Chưa có trong knowledge/sources.yaml
+ismp_error_prone_2024,,chua_co,Chưa có trong knowledge/sources.yaml
+ismp_confused_names,,chua_co,Chưa có trong knowledge/sources.yaml
+gia_lap_cp03,,khong_ap_dung,Dữ liệu giả lập để kiểm thử; không được dùng làm nguồn cho khuyến cáo hiển thị với người dùng

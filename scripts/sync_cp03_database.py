@@ -29,8 +29,15 @@ GIU_LAI = {"CAREPULSE_INTEGRATION.md", "anh_xa_nguon_carepulse.csv", "MANIFEST.j
 BO_QUA = {"__pycache__", ".DS_Store", "Thumbs.db"}
 
 
+TEXT = {".csv", ".jsonl", ".json", ".md", ".html", ".txt"}
+
+
 def _sha(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    """sha256 của nội dung; file chữ được chuẩn hoá CRLF → LF để không lệch khi git checkout trên Windows."""
+    b = p.read_bytes()
+    if p.suffix.lower() in TEXT:
+        b = b.replace(b"\r\n", b"\n")
+    return hashlib.sha256(b).hexdigest()
 
 
 def _files(base: Path) -> list[Path]:

@@ -1,0 +1,2268 @@
+conditions:
+- icd10: J93.9
+  condition_name_en: Spontaneous pneumothorax
+  condition_name_vi: Tràn khí màng phổi tự phát
+  category: Hô hấp
+  coverage_tier: TIER_A_FULL_PATHWAY
+  severity_tier: 2
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Đau ngực đột ngột, tam chứng Galliard (gõ vang, rung
+    thanh giảm, rì rào mất), CXR có viền màng phổi
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_220
+    symptom_en: Do you have pain that is increased when you breathe in deeply?
+    symptom_vi: Do you have pain that is increased when you breathe in deeply?
+    weight: 0.8
+  - code: E_218
+    symptom_en: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    symptom_vi: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    weight: 0.8
+  - code: E_14
+    symptom_en: Do you have chest pain even at rest?
+    symptom_vi: Do you have chest pain even at rest?
+    weight: 0.8
+  - code: E_151
+    symptom_en: Do you have swelling in one or more areas of your body?
+    symptom_vi: Do you have swelling in one or more areas of your body?
+    weight: 0.8
+  indicated_lab_tests:
+  - 2708-6
+  - 36554-4
+  differential_diagnoses:
+  - I26.9
+  - J18.9
+- icd10: G44.0
+  condition_name_en: Cluster headache
+  condition_name_vi: Đau đầu từng chuỗi (Cluster)
+  category: Thần kinh
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_127
+    symptom_en: Do you feel that your eyes produce excessive tears?
+    symptom_vi: Do you feel that your eyes produce excessive tears?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  - code: E_176
+    symptom_en: Did you previously, or do you currently, have any weakness/paralysis
+      in one or more of your limbs or in your face?
+    symptom_vi: Did you previously, or do you currently, have any weakness/paralysis
+      in one or more of your limbs or in your face?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - G70.0
+  - G61.0
+  - G24.0
+- icd10: K22.3
+  condition_name_en: Boerhaave
+  condition_name_vi: Vỡ thực quản tự phát (Hội chứng Boerhaave)
+  category: Cấp cứu
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 2
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_210
+    symptom_en: Have you recently thrown up blood or something resembling coffee beans?
+    symptom_vi: Have you recently thrown up blood or something resembling coffee beans?
+    weight: 0.8
+  - code: E_211
+    symptom_en: Have you vomited several times or have you made several efforts to
+      vomit?
+    symptom_vi: Have you vomited several times or have you made several efforts to
+      vomit?
+    weight: 0.8
+  - code: E_148
+    symptom_en: Are you feeling nauseous or do you feel like vomiting?
+    symptom_vi: Are you feeling nauseous or do you feel like vomiting?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - T78.0
+  - J05.1
+  - T61.1
+  - J38.5
+- icd10: S22.3
+  condition_name_en: Spontaneous rib fracture
+  condition_name_vi: Gãy xương sườn tự phát
+  category: Cơ xương khớp
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_220
+    symptom_en: Do you have pain that is increased when you breathe in deeply?
+    symptom_vi: Do you have pain that is increased when you breathe in deeply?
+    weight: 0.8
+  - code: E_216
+    symptom_en: Do you have pain that is increased with movement?
+    symptom_vi: Do you have pain that is increased with movement?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_151
+    symptom_en: Do you have swelling in one or more areas of your body?
+    symptom_vi: Do you have swelling in one or more areas of your body?
+    weight: 0.8
+  - code: E_203
+    symptom_en: Do you have intense coughing fits?
+    symptom_vi: Do you have intense coughing fits?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses: []
+- icd10: K21.9
+  condition_name_en: GERD
+  condition_name_vi: Trào ngược dạ dày thực quản (GERD)
+  category: Tiêu hóa
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_173
+    symptom_en: Do you have a burning sensation that starts in your stomach then goes
+      up into your throat, and can be associated with a bitter taste in your mouth?
+    symptom_vi: Do you have a burning sensation that starts in your stomach then goes
+      up into your throat, and can be associated with a bitter taste in your mouth?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_215
+    symptom_en: Do you have symptoms that get worse after eating?
+    symptom_vi: Do you have symptoms that get worse after eating?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_217
+    symptom_en: Are your symptoms worse when lying down and alleviated while sitting
+      up?
+    symptom_vi: Are your symptoms worse when lying down and alleviated while sitting
+      up?
+    weight: 0.8
+  - code: E_210
+    symptom_en: Have you recently thrown up blood or something resembling coffee beans?
+    symptom_vi: Have you recently thrown up blood or something resembling coffee beans?
+    weight: 0.8
+  - code: E_140
+    symptom_en: Have you recently had stools that were black (like coal)?
+    symptom_vi: Have you recently had stools that were black (like coal)?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses: []
+- icd10: B20
+  condition_name_en: HIV (initial infection)
+  condition_name_vi: Nhiễm HIV giai đoạn sơ nhiễm
+  category: Nhiễm trùng
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_88
+    symptom_en: Do you feel so tired that you are unable to do your usual activities
+      or are you stuck in your bed all day long?
+    symptom_vi: Do you feel so tired that you are unable to do your usual activities
+      or are you stuck in your bed all day long?
+    weight: 0.8
+  - code: E_144
+    symptom_en: Do you have diffuse (widespread) muscle pain?
+    symptom_vi: Do you have diffuse (widespread) muscle pain?
+    weight: 0.8
+  - code: E_162
+    symptom_en: Have you had an involuntary weight loss over the last 3 months?
+    symptom_vi: Have you had an involuntary weight loss over the last 3 months?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_97
+    symptom_en: Do you have a sore throat?
+    symptom_vi: Do you have a sore throat?
+    weight: 0.8
+  - code: E_9
+    symptom_en: Do you have swollen or painful lymph nodes?
+    symptom_vi: Do you have swollen or painful lymph nodes?
+    weight: 0.8
+  - code: E_51
+    symptom_en: Have you had diarrhea or an increase in stool frequency?
+    symptom_vi: Have you had diarrhea or an increase in stool frequency?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - A37.9
+  - B57.2
+- icd10: D64.9
+  condition_name_en: Anemia
+  condition_name_vi: Thiếu máu
+  category: Huyết học
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 4
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_76
+    symptom_en: Do you feel slightly dizzy or lightheaded?
+    symptom_vi: Do you feel slightly dizzy or lightheaded?
+    weight: 0.8
+  - code: E_89
+    symptom_en: Do you constantly feel fatigued or do you have non-restful sleep?
+    symptom_vi: Do you constantly feel fatigued or do you have non-restful sleep?
+    weight: 0.8
+  - code: E_88
+    symptom_en: Do you feel so tired that you are unable to do your usual activities
+      or are you stuck in your bed all day long?
+    symptom_vi: Do you feel so tired that you are unable to do your usual activities
+      or are you stuck in your bed all day long?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_154
+    symptom_en: Is your skin much paler than usual?
+    symptom_vi: Is your skin much paler than usual?
+    weight: 0.8
+  - code: E_82
+    symptom_en: Do you feel lightheaded and dizzy or do you feel like you are about
+      to faint?
+    symptom_vi: Do you feel lightheaded and dizzy or do you feel like you are about
+      to faint?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_179
+    symptom_en: Have you noticed light red blood or blood clots in your stool?
+    symptom_vi: Have you noticed light red blood or blood clots in your stool?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses: []
+- icd10: J02.9
+  condition_name_en: Viral pharyngitis
+  condition_name_vi: Viêm họng do virus
+  category: Hô hấp
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 4
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_45
+    symptom_en: Have you been coughing up blood?
+    symptom_vi: Have you been coughing up blood?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - J04.0
+  - J47.9
+  - A15.0
+  - J45.9
+- icd10: K40.9
+  condition_name_en: Inguinal hernia
+  condition_name_vi: Thoát vị bẹn
+  category: Ngoại khoa
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_133
+    symptom_en: Where is the affected region located?
+    symptom_vi: Where is the affected region located?
+    weight: 0.8
+  - code: E_30
+    symptom_en: Do you feel your abdomen is bloated or distended (swollen due to pressure
+      from inside)?
+    symptom_vi: Do you feel your abdomen is bloated or distended (swollen due to pressure
+      from inside)?
+    weight: 0.8
+  - code: E_203
+    symptom_en: Do you have intense coughing fits?
+    symptom_vi: Do you have intense coughing fits?
+    weight: 0.8
+  - code: E_221
+    symptom_en: Are the symptoms or pain increased with coughing, with an effort like
+      lifting a weight or from forcing a bowel movement?
+    symptom_vi: Are the symptoms or pain increased with coughing, with an effort like
+      lifting a weight or from forcing a bowel movement?
+    weight: 0.8
+  - code: E_150
+    symptom_en: Have you been able to pass stools or gas since your symptoms increased?
+    symptom_vi: Have you been able to pass stools or gas since your symptoms increased?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses: []
+- icd10: G70.0
+  condition_name_en: Myasthenia gravis
+  condition_name_vi: Bệnh nhược cơ
+  category: Thần kinh
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_65
+    symptom_en: Do you have difficulty swallowing, or have a feeling of discomfort/blockage
+      when swallowing?
+    symptom_vi: Do you have difficulty swallowing, or have a feeling of discomfort/blockage
+      when swallowing?
+    weight: 0.8
+  - code: E_63
+    symptom_en: Do you have difficulty articulating words/speaking?
+    symptom_vi: Do you have difficulty articulating words/speaking?
+    weight: 0.8
+  - code: E_52
+    symptom_en: Do you have the perception of seeing two images of a single object
+      seen overlapping or adjacent to each other (double vision)?
+    symptom_vi: Do you have the perception of seeing two images of a single object
+      seen overlapping or adjacent to each other (double vision)?
+    weight: 0.8
+  - code: E_172
+    symptom_en: Do you have a hard time opening/raising one or both eyelids?
+    symptom_vi: Do you have a hard time opening/raising one or both eyelids?
+    weight: 0.8
+  - code: E_84
+    symptom_en: Do you feel weakness in both arms and/or both legs?
+    symptom_vi: Do you feel weakness in both arms and/or both legs?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_90
+    symptom_en: Do your symptoms of muscle weakness increase with fatigue and/or stress?
+    symptom_vi: Do your symptoms of muscle weakness increase with fatigue and/or stress?
+    weight: 0.8
+  - code: E_38
+    symptom_en: Do you have pain or weakness in your jaw?
+    symptom_vi: Do you have pain or weakness in your jaw?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - G44.0
+  - G61.0
+  - G24.0
+- icd10: A37.9
+  condition_name_en: Whooping cough
+  condition_name_vi: Ho gà
+  category: Nhiễm trùng
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 4
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_166
+    symptom_en: Did you vomit after coughing?
+    symptom_vi: Did you vomit after coughing?
+    weight: 0.8
+  - code: E_203
+    symptom_en: Do you have intense coughing fits?
+    symptom_vi: Do you have intense coughing fits?
+    weight: 0.8
+  - code: E_112
+    symptom_en: Do you wheeze while inhaling or is your breathing noisy after coughing
+      spells?
+    symptom_vi: Do you wheeze while inhaling or is your breathing noisy after coughing
+      spells?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - B20
+  - B57.2
+- icd10: T78.0
+  condition_name_en: Anaphylaxis
+  condition_name_vi: Phản vệ / Sốc phản vệ
+  category: Cấp cứu
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 1
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_42
+    symptom_en: Have you been in contact with or ate something that you have an allergy
+      to?
+    symptom_vi: Have you been in contact with or ate something that you have an allergy
+      to?
+    weight: 0.8
+  - code: E_82
+    symptom_en: Do you feel lightheaded and dizzy or do you feel like you are about
+      to faint?
+    symptom_vi: Do you feel lightheaded and dizzy or do you feel like you are about
+      to faint?
+    weight: 0.8
+  - code: E_159
+    symptom_en: Did you lose consciousness?
+    symptom_vi: Did you lose consciousness?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_214
+    symptom_en: Have you noticed a wheezing sound when you exhale?
+    symptom_vi: Have you noticed a wheezing sound when you exhale?
+    weight: 0.8
+  - code: E_194
+    symptom_en: Have you noticed a high pitched sound when breathing in?
+    symptom_vi: Have you noticed a high pitched sound when breathing in?
+    weight: 0.8
+  - code: E_152
+    symptom_en: Where is the swelling located?
+    symptom_vi: Where is the swelling located?
+    weight: 0.8
+  - code: E_51
+    symptom_en: Have you had diarrhea or an increase in stool frequency?
+    symptom_vi: Have you had diarrhea or an increase in stool frequency?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - K22.3
+  - J05.1
+  - T61.1
+  - J38.5
+- icd10: J05.1
+  condition_name_en: Epiglottitis
+  condition_name_vi: Viêm nắp thanh quản cấp
+  category: Cấp cứu
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 2
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_190
+    symptom_en: Have you noticed that you produce more saliva than usual?
+    symptom_vi: Have you noticed that you produce more saliva than usual?
+    weight: 0.8
+  - code: E_33
+    symptom_en: Do you have pain that improves when you lean forward?
+    symptom_vi: Do you have pain that improves when you lean forward?
+    weight: 0.8
+  - code: E_65
+    symptom_en: Do you have difficulty swallowing, or have a feeling of discomfort/blockage
+      when swallowing?
+    symptom_vi: Do you have difficulty swallowing, or have a feeling of discomfort/blockage
+      when swallowing?
+    weight: 0.8
+  - code: E_212
+    symptom_en: Have you noticed that the tone of your voice has become deeper, softer
+      or hoarse?
+    symptom_vi: Have you noticed that the tone of your voice has become deeper, softer
+      or hoarse?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_194
+    symptom_en: Have you noticed a high pitched sound when breathing in?
+    symptom_vi: Have you noticed a high pitched sound when breathing in?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - K22.3
+  - T78.0
+  - T61.1
+  - J38.5
+- icd10: G61.0
+  condition_name_en: Guillain-Barré syndrome
+  condition_name_vi: Hội chứng Guillain-Barré
+  category: Thần kinh
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 2
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_84
+    symptom_en: Do you feel weakness in both arms and/or both legs?
+    symptom_vi: Do you feel weakness in both arms and/or both legs?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_83
+    symptom_en: Have you noticed weakness in your facial muscles and/or eyes?
+    symptom_vi: Have you noticed weakness in your facial muscles and/or eyes?
+    weight: 0.8
+  - code: E_157
+    symptom_en: Have you recently had numbness, loss of sensation or tingling, in
+      both arms and legs and around your mouth?
+    symptom_vi: Have you recently had numbness, loss of sensation or tingling, in
+      both arms and legs and around your mouth?
+    weight: 0.8
+  - code: E_93
+    symptom_en: Do you have numbness, loss of sensation or tingling in the feet?
+    symptom_vi: Do you have numbness, loss of sensation or tingling in the feet?
+    weight: 0.8
+  - code: E_156
+    symptom_en: Have you had weakness or paralysis on one side of the face, which
+      may still be present or completely resolved?
+    symptom_vi: Have you had weakness or paralysis on one side of the face, which
+      may still be present or completely resolved?
+    weight: 0.8
+  - code: E_176
+    symptom_en: Did you previously, or do you currently, have any weakness/paralysis
+      in one or more of your limbs or in your face?
+    symptom_vi: Did you previously, or do you currently, have any weakness/paralysis
+      in one or more of your limbs or in your face?
+    weight: 0.8
+  - code: E_177
+    symptom_en: Do you currently, or did you ever, have numbness, loss of sensitivity
+      or tingling anywhere on your body?
+    symptom_vi: Do you currently, or did you ever, have numbness, loss of sensitivity
+      or tingling anywhere on your body?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - G44.0
+  - G70.0
+  - G24.0
+- icd10: J04.0
+  condition_name_en: Acute laryngitis
+  condition_name_vi: Viêm thanh quản cấp
+  category: Hô hấp
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 4
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_212
+    symptom_en: Have you noticed that the tone of your voice has become deeper, softer
+      or hoarse?
+    symptom_vi: Have you noticed that the tone of your voice has become deeper, softer
+      or hoarse?
+    weight: 0.8
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - J02.9
+  - J47.9
+  - A15.0
+  - J45.9
+- icd10: J05.0
+  condition_name_en: Croup
+  condition_name_vi: Viêm thanh khí phế quản cấp (Croup)
+  category: Nhi khoa
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 2
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_194
+    symptom_en: Have you noticed a high pitched sound when breathing in?
+    symptom_vi: Have you noticed a high pitched sound when breathing in?
+    weight: 0.8
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  - code: E_202
+    symptom_en: Does the person have a whooping cough?
+    symptom_vi: Does the person have a whooping cough?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_219
+    symptom_en: Are your symptoms more prominent at night?
+    symptom_vi: Are your symptoms more prominent at night?
+    weight: 0.8
+  - code: E_190
+    symptom_en: Have you noticed that you produce more saliva than usual?
+    symptom_vi: Have you noticed that you produce more saliva than usual?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - J21.9
+- icd10: I47.1
+  condition_name_en: PSVT
+  condition_name_vi: Cơn nhịp nhanh kịch phát trên thất
+  category: Tim mạch
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 2
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_155
+    symptom_en: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    symptom_vi: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    weight: 0.8
+  - code: E_76
+    symptom_en: Do you feel slightly dizzy or lightheaded?
+    symptom_vi: Do you feel slightly dizzy or lightheaded?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_82
+    symptom_en: Do you feel lightheaded and dizzy or do you feel like you are about
+      to faint?
+    symptom_vi: Do you feel lightheaded and dizzy or do you feel like you are about
+      to faint?
+    weight: 0.8
+  - code: E_16
+    symptom_en: Do you feel anxious?
+    symptom_vi: Do you feel anxious?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - I40.9
+  - I20.0
+  - I20.9
+  - I30.9
+- icd10: I48
+  condition_name_en: Atrial fibrillation
+  condition_name_vi: Rung nhĩ và cuồng nhĩ
+  category: Tim mạch
+  coverage_tier: TIER_A_FULL_PATHWAY
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiếng tim loạn nhịp hoàn toàn, ECG mất sóng P thay
+    bằng sóng f lăn tăn
+  cardinal_symptoms:
+  - code: E_155
+    symptom_en: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    symptom_vi: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_76
+    symptom_en: Do you feel slightly dizzy or lightheaded?
+    symptom_vi: Do you feel slightly dizzy or lightheaded?
+    weight: 0.8
+  - code: E_218
+    symptom_en: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    symptom_vi: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    weight: 0.8
+  - code: E_164
+    symptom_en: Do you feel your heart is beating very irregularly or in a disorganized
+      pattern?
+    symptom_vi: Do you feel your heart is beating very irregularly or in a disorganized
+      pattern?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6301-6
+  - 2823-3
+  - 33914-3
+  differential_diagnoses:
+  - I47.1
+  - I50.9
+- icd10: J47.9
+  condition_name_en: Bronchiectasis
+  condition_name_vi: Giãn phế quản
+  category: Hô hấp
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_77
+    symptom_en: Do you have a cough that produces colored or more abundant sputum
+      than usual?
+    symptom_vi: Do you have a cough that produces colored or more abundant sputum
+      than usual?
+    weight: 0.8
+  - code: E_45
+    symptom_en: Have you been coughing up blood?
+    symptom_vi: Have you been coughing up blood?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - J02.9
+  - J04.0
+  - A15.0
+  - J45.9
+- icd10: J30.1
+  condition_name_en: Allergic sinusitis
+  condition_name_vi: Viêm mũi xoang dị ứng
+  category: Dị ứng
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 4
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  - code: E_170
+    symptom_en: Do you have severe itching in one or both eyes?
+    symptom_vi: Do you have severe itching in one or both eyes?
+    weight: 0.8
+  - code: E_169
+    symptom_en: Is your nose or the back of your throat itchy?
+    symptom_vi: Is your nose or the back of your throat itchy?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses: []
+- icd10: B57.2
+  condition_name_en: Chagas
+  condition_name_vi: Bệnh Chagas
+  category: Nhiễm trùng
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_175
+    symptom_en: Have you noticed any new fatigue, generalized and vague discomfort,
+      diffuse (widespread) muscle aches or a change in your general well-being related
+      to your consultation today?
+    symptom_vi: Have you noticed any new fatigue, generalized and vague discomfort,
+      diffuse (widespread) muscle aches or a change in your general well-being related
+      to your consultation today?
+    weight: 0.8
+  - code: E_174
+    symptom_en: Have you been unintentionally losing weight or have you lost your
+      appetite?
+    symptom_vi: Have you been unintentionally losing weight or have you lost your
+      appetite?
+    weight: 0.8
+  - code: E_148
+    symptom_en: Are you feeling nauseous or do you feel like vomiting?
+    symptom_vi: Are you feeling nauseous or do you feel like vomiting?
+    weight: 0.8
+  - code: E_51
+    symptom_en: Have you had diarrhea or an increase in stool frequency?
+    symptom_vi: Have you had diarrhea or an increase in stool frequency?
+    weight: 0.8
+  - code: E_9
+    symptom_en: Do you have swollen or painful lymph nodes?
+    symptom_vi: Do you have swollen or painful lymph nodes?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_152
+    symptom_en: Where is the swelling located?
+    symptom_vi: Where is the swelling located?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - B20
+  - A37.9
+- icd10: T61.1
+  condition_name_en: Scombroid food poisoning
+  condition_name_vi: Ngộ độc histamine do cá biển (Scombroid)
+  category: Cấp cứu
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 2
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_82
+    symptom_en: Do you feel lightheaded and dizzy or do you feel like you are about
+      to faint?
+    symptom_vi: Do you feel lightheaded and dizzy or do you feel like you are about
+      to faint?
+    weight: 0.8
+  - code: E_133
+    symptom_en: Where is the affected region located?
+    symptom_vi: Where is the affected region located?
+    weight: 0.8
+  - code: E_51
+    symptom_en: Have you had diarrhea or an increase in stool frequency?
+    symptom_vi: Have you had diarrhea or an increase in stool frequency?
+    weight: 0.8
+  - code: E_148
+    symptom_en: Are you feeling nauseous or do you feel like vomiting?
+    symptom_vi: Are you feeling nauseous or do you feel like vomiting?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_92
+    symptom_en: Did your cheeks suddenly turn red?
+    symptom_vi: Did your cheeks suddenly turn red?
+    weight: 0.8
+  - code: E_214
+    symptom_en: Have you noticed a wheezing sound when you exhale?
+    symptom_vi: Have you noticed a wheezing sound when you exhale?
+    weight: 0.8
+  - code: E_155
+    symptom_en: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    symptom_vi: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - K22.3
+  - T78.0
+  - J05.1
+  - J38.5
+- icd10: I40.9
+  condition_name_en: Myocarditis
+  condition_name_vi: Viêm cơ tim cấp
+  category: Tim mạch
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 2
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_175
+    symptom_en: Have you noticed any new fatigue, generalized and vague discomfort,
+      diffuse (widespread) muscle aches or a change in your general well-being related
+      to your consultation today?
+    symptom_vi: Have you noticed any new fatigue, generalized and vague discomfort,
+      diffuse (widespread) muscle aches or a change in your general well-being related
+      to your consultation today?
+    weight: 0.8
+  - code: E_155
+    symptom_en: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    symptom_vi: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_114
+    symptom_en: Are you more irritable or has your mood been very unstable recently?
+    symptom_vi: Are you more irritable or has your mood been very unstable recently?
+    weight: 0.8
+  - code: E_64
+    symptom_en: Do you feel out of breath with minimal physical effort?
+    symptom_vi: Do you feel out of breath with minimal physical effort?
+    weight: 0.8
+  - code: E_217
+    symptom_en: Are your symptoms worse when lying down and alleviated while sitting
+      up?
+    symptom_vi: Are your symptoms worse when lying down and alleviated while sitting
+      up?
+    weight: 0.8
+  - code: E_218
+    symptom_en: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    symptom_vi: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - I47.1
+  - I20.0
+  - I20.9
+  - I30.9
+- icd10: J38.5
+  condition_name_en: Larygospasm
+  condition_name_vi: Co thắt thanh quản cấp
+  category: Cấp cứu
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 1
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_194
+    symptom_en: Have you noticed a high pitched sound when breathing in?
+    symptom_vi: Have you noticed a high pitched sound when breathing in?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - K22.3
+  - T78.0
+  - J05.1
+  - T61.1
+- icd10: G24.0
+  condition_name_en: Acute dystonic reactions
+  condition_name_vi: Phản ứng loạn trương lực cơ cấp do thuốc
+  category: Thần kinh
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 2
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_128
+    symptom_en: Have you ever felt like you were suffocating for a very short time
+      associated with inability to breathe or speak?
+    symptom_vi: Have you ever felt like you were suffocating for a very short time
+      associated with inability to breathe or speak?
+    weight: 0.8
+  - code: E_193
+    symptom_en: Do you have annoying muscle spasms in your face, neck or any other
+      part of your body?
+    symptom_vi: Do you have annoying muscle spasms in your face, neck or any other
+      part of your body?
+    weight: 0.8
+  - code: E_205
+    symptom_en: Do you suddenly have difficulty or an inability to open your mouth
+      or have jaw pain when opening it?
+    symptom_vi: Do you suddenly have difficulty or an inability to open your mouth
+      or have jaw pain when opening it?
+    weight: 0.8
+  - code: E_192
+    symptom_en: Do you feel that muscle spasms or soreness in your neck are keeping
+      you from turning your head to one side?
+    symptom_vi: Do you feel that muscle spasms or soreness in your neck are keeping
+      you from turning your head to one side?
+    weight: 0.8
+  - code: E_168
+    symptom_en: Do you have trouble keeping your tongue in your mouth?
+    symptom_vi: Do you have trouble keeping your tongue in your mouth?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_172
+    symptom_en: Do you have a hard time opening/raising one or both eyelids?
+    symptom_vi: Do you have a hard time opening/raising one or both eyelids?
+    weight: 0.8
+  - code: E_180
+    symptom_en: Are you unable to control the direction of your eyes?
+    symptom_vi: Are you unable to control the direction of your eyes?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - G44.0
+  - G70.0
+  - G61.0
+- icd10: R60.0
+  condition_name_en: Localized edema
+  condition_name_vi: Phù khu trú
+  category: Tổng quát
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 4
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_152
+    symptom_en: Where is the swelling located?
+    symptom_vi: Where is the swelling located?
+    weight: 0.8
+  - code: E_217
+    symptom_en: Are your symptoms worse when lying down and alleviated while sitting
+      up?
+    symptom_vi: Are your symptoms worse when lying down and alleviated while sitting
+      up?
+    weight: 0.8
+  - code: E_67
+    symptom_en: Do you have bouts of choking or shortness of breath that wake you
+      up at night?
+    symptom_vi: Do you have bouts of choking or shortness of breath that wake you
+      up at night?
+    weight: 0.8
+  - code: E_96
+    symptom_en: Have you gained weight recently?
+    symptom_vi: Have you gained weight recently?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses: []
+- icd10: M32.9
+  condition_name_en: SLE
+  condition_name_vi: Lupus ban đỏ hệ thống (SLE)
+  category: Miễn dịch
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 4
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_133
+    symptom_en: Where is the affected region located?
+    symptom_vi: Where is the affected region located?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_206
+    symptom_en: Do you have painful mouth ulcers or sores?
+    symptom_vi: Do you have painful mouth ulcers or sores?
+    weight: 0.8
+  - code: E_89
+    symptom_en: Do you constantly feel fatigued or do you have non-restful sleep?
+    symptom_vi: Do you constantly feel fatigued or do you have non-restful sleep?
+    weight: 0.8
+  - code: E_151
+    symptom_en: Do you have swelling in one or more areas of your body?
+    symptom_vi: Do you have swelling in one or more areas of your body?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - D86.9
+- icd10: A15.0
+  condition_name_en: Tuberculosis
+  condition_name_vi: Lao phổi
+  category: Hô hấp
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_45
+    symptom_en: Have you been coughing up blood?
+    symptom_vi: Have you been coughing up blood?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_162
+    symptom_en: Have you had an involuntary weight loss over the last 3 months?
+    symptom_vi: Have you had an involuntary weight loss over the last 3 months?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - J02.9
+  - J04.0
+  - J47.9
+  - J45.9
+- icd10: I20.0
+  condition_name_en: Unstable angina
+  condition_name_vi: Cơn đau thắt ngực không ổn định
+  category: Tim mạch
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 2
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_218
+    symptom_en: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    symptom_vi: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    weight: 0.8
+  - code: E_13
+    symptom_en: Do you find that your symptoms have worsened over the last 2 weeks
+      and that progressively less effort is required to cause the symptoms?
+    symptom_vi: Do you find that your symptoms have worsened over the last 2 weeks
+      and that progressively less effort is required to cause the symptoms?
+    weight: 0.8
+  - code: E_14
+    symptom_en: Do you have chest pain even at rest?
+    symptom_vi: Do you have chest pain even at rest?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_89
+    symptom_en: Do you constantly feel fatigued or do you have non-restful sleep?
+    symptom_vi: Do you constantly feel fatigued or do you have non-restful sleep?
+    weight: 0.8
+  - code: E_148
+    symptom_en: Are you feeling nauseous or do you feel like vomiting?
+    symptom_vi: Are you feeling nauseous or do you feel like vomiting?
+    weight: 0.8
+  - code: E_50
+    symptom_en: Have you had significantly increased sweating?
+    symptom_vi: Have you had significantly increased sweating?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - I47.1
+  - I40.9
+  - I20.9
+  - I30.9
+- icd10: I20.9
+  condition_name_en: Stable angina
+  condition_name_vi: Cơn đau thắt ngực ổn định
+  category: Tim mạch
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 2
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_218
+    symptom_en: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    symptom_vi: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_89
+    symptom_en: Do you constantly feel fatigued or do you have non-restful sleep?
+    symptom_vi: Do you constantly feel fatigued or do you have non-restful sleep?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - I47.1
+  - I40.9
+  - I20.0
+  - I30.9
+- icd10: A98.4
+  condition_name_en: Ebola
+  condition_name_vi: Bệnh do virus Ebola
+  category: Truyền nhiễm
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 1
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_178
+    symptom_en: Have you noticed any unusual bleeding or bruising related to your
+      consultation today?
+    symptom_vi: Have you noticed any unusual bleeding or bruising related to your
+      consultation today?
+    weight: 0.8
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_148
+    symptom_en: Are you feeling nauseous or do you feel like vomiting?
+    symptom_vi: Are you feeling nauseous or do you feel like vomiting?
+    weight: 0.8
+  - code: E_51
+    symptom_en: Have you had diarrhea or an increase in stool frequency?
+    symptom_vi: Have you had diarrhea or an increase in stool frequency?
+    weight: 0.8
+  - code: E_39
+    symptom_en: Have you felt confused or disorientated lately?
+    symptom_vi: Have you felt confused or disorientated lately?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_144
+    symptom_en: Do you have diffuse (widespread) muscle pain?
+    symptom_vi: Do you have diffuse (widespread) muscle pain?
+    weight: 0.8
+  - code: E_89
+    symptom_en: Do you constantly feel fatigued or do you have non-restful sleep?
+    symptom_vi: Do you constantly feel fatigued or do you have non-restful sleep?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses: []
+- icd10: H66.9
+  condition_name_en: Acute otitis media
+  condition_name_vi: Viêm tai giữa cấp
+  category: Tai Mũi Họng
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 4
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_114
+    symptom_en: Are you more irritable or has your mood been very unstable recently?
+    symptom_vi: Are you more irritable or has your mood been very unstable recently?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - J01.9
+  - J32.9
+- icd10: F41.0
+  condition_name_en: Panic attack
+  condition_name_vi: Cơn hoảng loạn cấp (Panic Attack)
+  category: Tâm thần
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 5
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_155
+    symptom_en: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    symptom_vi: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    weight: 0.8
+  - code: E_75
+    symptom_en: Do you feel like you are (or were) choking or suffocating?
+    symptom_vi: Do you feel like you are (or were) choking or suffocating?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_16
+    symptom_en: Do you feel anxious?
+    symptom_vi: Do you feel anxious?
+    weight: 0.8
+  - code: E_177
+    symptom_en: Do you currently, or did you ever, have numbness, loss of sensitivity
+      or tingling anywhere on your body?
+    symptom_vi: Do you currently, or did you ever, have numbness, loss of sensitivity
+      or tingling anywhere on your body?
+    weight: 0.8
+  - code: E_50
+    symptom_en: Have you had significantly increased sweating?
+    symptom_vi: Have you had significantly increased sweating?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_148
+    symptom_en: Are you feeling nauseous or do you feel like vomiting?
+    symptom_vi: Are you feeling nauseous or do you feel like vomiting?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses: []
+- icd10: J45.9
+  condition_name_en: Bronchospasm / acute asthma exacerbation
+  condition_name_vi: Cơn hen phế quản cấp
+  category: Hô hấp
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_214
+    symptom_en: Have you noticed a wheezing sound when you exhale?
+    symptom_vi: Have you noticed a wheezing sound when you exhale?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - J02.9
+  - J04.0
+  - J47.9
+  - A15.0
+- icd10: J20.9
+  condition_name_en: Bronchitis
+  condition_name_vi: Viêm phế quản cấp
+  category: Hô hấp
+  coverage_tier: TIER_A_FULL_PATHWAY
+  severity_tier: 4
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Ho đờm không có khó thở nặng, X-quang phổi sáng bình
+    thường
+  cardinal_symptoms:
+  - code: symp-fever
+    symptom_en: Fever (T >= 38.0 C)
+    symptom_vi: Sốt cao cấp tính (>= 38.0°C)
+    weight: 0.95
+  - code: symp-productive-cough
+    symptom_en: Productive cough with purulent sputum
+    symptom_vi: Ho khạc đờm mủ đục / rỉ sắt
+    weight: 0.95
+  - code: symp-dyspnea-hypoxemia
+    symptom_en: Dyspnea / tachypnea / SpO2 <= 92%
+    symptom_vi: Khó thở, thở nhanh, SpO2 giảm <= 92%
+    weight: 0.85
+  - code: E_219
+    symptom_en: Are your symptoms more prominent at night?
+    symptom_vi: Are your symptoms more prominent at night?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_97
+    symptom_en: Do you have a sore throat?
+    symptom_vi: Do you have a sore throat?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  - code: E_77
+    symptom_en: Do you have a cough that produces colored or more abundant sputum
+      than usual?
+    symptom_vi: Do you have a cough that produces colored or more abundant sputum
+      than usual?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  - 36554-4
+  differential_diagnoses:
+  - J18.9
+  - J44.1
+- icd10: J44.1
+  condition_name_en: Acute COPD exacerbation / infection
+  condition_name_vi: Đợt cấp Bệnh phổi tắc nghẽn mạn tính (AECOPD)
+  category: Hô hấp
+  coverage_tier: TIER_A_FULL_PATHWAY
+  severity_tier: 3
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tam chứng Anthonisen (tăng khó thở, tăng lượng đờm,
+    tăng độ mủ của đờm)
+  cardinal_symptoms:
+  - code: symp-fever
+    symptom_en: Fever (T >= 38.0 C)
+    symptom_vi: Sốt cao cấp tính (>= 38.0°C)
+    weight: 0.95
+  - code: symp-productive-cough
+    symptom_en: Productive cough with purulent sputum
+    symptom_vi: Ho khạc đờm mủ đục / rỉ sắt
+    weight: 0.95
+  - code: symp-dyspnea-hypoxemia
+    symptom_en: Dyspnea / tachypnea / SpO2 <= 92%
+    symptom_vi: Khó thở, thở nhanh, SpO2 giảm <= 92%
+    weight: 0.85
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_214
+    symptom_en: Have you noticed a wheezing sound when you exhale?
+    symptom_vi: Have you noticed a wheezing sound when you exhale?
+    weight: 0.8
+  - code: E_77
+    symptom_en: Do you have a cough that produces colored or more abundant sputum
+      than usual?
+    symptom_vi: Do you have a cough that produces colored or more abundant sputum
+      than usual?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  indicated_lab_tests:
+  - 2744-1
+  - 2019-8
+  - 2703-7
+  - 6690-2
+  - 36554-4
+  differential_diagnoses:
+  - J18.9
+  - I50.9
+  - J45.9
+- icd10: I26.9
+  condition_name_en: Pulmonary embolism
+  condition_name_vi: Thuyên tắc động mạch phổi
+  category: Tim mạch
+  coverage_tier: TIER_A_FULL_PATHWAY
+  severity_tier: 2
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Khó thở và đau ngực màng phổi đột ngột, D-Dimer tăng,
+    CTPA có huyết khối
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_152
+    symptom_en: Where is the swelling located?
+    symptom_vi: Where is the swelling located?
+    weight: 0.8
+  - code: E_159
+    symptom_en: Did you lose consciousness?
+    symptom_vi: Did you lose consciousness?
+    weight: 0.8
+  - code: E_45
+    symptom_en: Have you been coughing up blood?
+    symptom_vi: Have you been coughing up blood?
+    weight: 0.8
+  - code: E_220
+    symptom_en: Do you have pain that is increased when you breathe in deeply?
+    symptom_vi: Do you have pain that is increased when you breathe in deeply?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  indicated_lab_tests:
+  - 48065-7
+  - 2744-1
+  - 6301-6
+  - 36554-4
+  differential_diagnoses:
+  - J18.9
+  - I21.9
+  - J93.9
+- icd10: J06.9
+  condition_name_en: URTI
+  condition_name_vi: Nhiễm trùng đường hô hấp trên cấp (URTI)
+  category: Hô hấp
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 5
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_50
+    symptom_en: Have you had significantly increased sweating?
+    symptom_vi: Have you had significantly increased sweating?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  - code: E_97
+    symptom_en: Do you have a sore throat?
+    symptom_vi: Do you have a sore throat?
+    weight: 0.8
+  - code: E_144
+    symptom_en: Do you have diffuse (widespread) muscle pain?
+    symptom_vi: Do you have diffuse (widespread) muscle pain?
+    weight: 0.8
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_77
+    symptom_en: Do you have a cough that produces colored or more abundant sputum
+      than usual?
+    symptom_vi: Do you have a cough that produces colored or more abundant sputum
+      than usual?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - J02.9
+  - J04.0
+  - J47.9
+  - A15.0
+- icd10: J10.1
+  condition_name_en: Influenza
+  condition_name_vi: Cúm mùa (Influenza)
+  category: Hô hấp
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_133
+    symptom_en: Where is the affected region located?
+    symptom_vi: Where is the affected region located?
+    weight: 0.8
+  - code: E_161
+    symptom_en: Have you recently had a loss of appetite or do you get full more quickly
+      then usually?
+    symptom_vi: Have you recently had a loss of appetite or do you get full more quickly
+      then usually?
+    weight: 0.8
+  - code: E_94
+    symptom_en: Have you had chills or shivers?
+    symptom_vi: Have you had chills or shivers?
+    weight: 0.8
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_50
+    symptom_en: Have you had significantly increased sweating?
+    symptom_vi: Have you had significantly increased sweating?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_88
+    symptom_en: Do you feel so tired that you are unable to do your usual activities
+      or are you stuck in your bed all day long?
+    symptom_vi: Do you feel so tired that you are unable to do your usual activities
+      or are you stuck in your bed all day long?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - J02.9
+  - J04.0
+  - J47.9
+  - A15.0
+- icd10: J18.9
+  condition_name_en: Pneumonia
+  condition_name_vi: Viêm phổi mắc phải cộng đồng (CAP)
+  category: Hô hấp
+  coverage_tier: TIER_A_FULL_PATHWAY
+  severity_tier: 3
+  must_not_miss: true
+  curb65_applicable: true
+  mandatory_diagnostic_criteria: Có triệu chứng hô hấp cấp + tổn thương thâm nhiễm
+    mới trên X-quang phổi
+  cardinal_symptoms:
+  - code: symp-fever
+    symptom_en: Fever (T >= 38.0 C)
+    symptom_vi: Sốt cao cấp tính (>= 38.0°C)
+    weight: 0.95
+  - code: symp-productive-cough
+    symptom_en: Productive cough with purulent sputum
+    symptom_vi: Ho khạc đờm mủ đục / rỉ sắt
+    weight: 0.95
+  - code: symp-dyspnea-hypoxemia
+    symptom_en: Dyspnea / tachypnea / SpO2 <= 92%
+    symptom_vi: Khó thở, thở nhanh, SpO2 giảm <= 92%
+    weight: 0.85
+  - code: E_220
+    symptom_en: Do you have pain that is increased when you breathe in deeply?
+    symptom_vi: Do you have pain that is increased when you breathe in deeply?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_45
+    symptom_en: Have you been coughing up blood?
+    symptom_vi: Have you been coughing up blood?
+    weight: 0.8
+  - code: E_133
+    symptom_en: Where is the affected region located?
+    symptom_vi: Where is the affected region located?
+    weight: 0.8
+  - code: E_175
+    symptom_en: Have you noticed any new fatigue, generalized and vague discomfort,
+      diffuse (widespread) muscle aches or a change in your general well-being related
+      to your consultation today?
+    symptom_vi: Have you noticed any new fatigue, generalized and vague discomfort,
+      diffuse (widespread) muscle aches or a change in your general well-being related
+      to your consultation today?
+    weight: 0.8
+  indicated_lab_tests:
+  - 1988-5
+  - 6690-2
+  - 770-8
+  - 3094-0
+  - 33914-3
+  - 36554-4
+  differential_diagnoses:
+  - J44.1
+  - I50.9
+  - I26.9
+  - J20.9
+- icd10: J01.9
+  condition_name_en: Acute rhinosinusitis
+  condition_name_vi: Viêm mũi xoang cấp
+  category: Tai Mũi Họng
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 4
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_182
+    symptom_en: Do you have greenish or yellowish nasal discharge?
+    symptom_vi: Do you have greenish or yellowish nasal discharge?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_103
+    symptom_en: Have you lost your sense of smell?
+    symptom_vi: Have you lost your sense of smell?
+    weight: 0.8
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - H66.9
+  - J32.9
+- icd10: J32.9
+  condition_name_en: Chronic rhinosinusitis
+  condition_name_vi: Viêm mũi xoang mạn tính
+  category: Tai Mũi Họng
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 5
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_182
+    symptom_en: Do you have greenish or yellowish nasal discharge?
+    symptom_vi: Do you have greenish or yellowish nasal discharge?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_103
+    symptom_en: Have you lost your sense of smell?
+    symptom_vi: Have you lost your sense of smell?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - H66.9
+  - J01.9
+- icd10: J21.9
+  condition_name_en: Bronchiolitis
+  condition_name_vi: Viêm tiểu phế quản cấp
+  category: Nhi khoa
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_32
+    symptom_en: Do you have a decrease in appetite?
+    symptom_vi: Do you have a decrease in appetite?
+    weight: 0.8
+  - code: E_181
+    symptom_en: Do you have nasal congestion or a clear runny nose?
+    symptom_vi: Do you have nasal congestion or a clear runny nose?
+    weight: 0.8
+  - code: E_91
+    symptom_en: Do you have a fever (either felt or measured with a thermometer)?
+    symptom_vi: Do you have a fever (either felt or measured with a thermometer)?
+    weight: 0.8
+  - code: E_214
+    symptom_en: Have you noticed a wheezing sound when you exhale?
+    symptom_vi: Have you noticed a wheezing sound when you exhale?
+    weight: 0.8
+  - code: E_23
+    symptom_en: Do you ever temporarily stop breathing while you’re asleep?
+    symptom_vi: Do you ever temporarily stop breathing while you’re asleep?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - J05.0
+- icd10: C34.9
+  condition_name_en: Pulmonary neoplasm
+  condition_name_vi: U ác tính của phế quản và phổi
+  category: Ung bướu
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_45
+    symptom_en: Have you been coughing up blood?
+    symptom_vi: Have you been coughing up blood?
+    weight: 0.8
+  - code: E_162
+    symptom_en: Have you had an involuntary weight loss over the last 3 months?
+    symptom_vi: Have you had an involuntary weight loss over the last 3 months?
+    weight: 0.8
+  - code: E_161
+    symptom_en: Have you recently had a loss of appetite or do you get full more quickly
+      then usually?
+    symptom_vi: Have you recently had a loss of appetite or do you get full more quickly
+      then usually?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_89
+    symptom_en: Do you constantly feel fatigued or do you have non-restful sleep?
+    symptom_vi: Do you constantly feel fatigued or do you have non-restful sleep?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - C25.9
+- icd10: I21.9
+  condition_name_en: Possible NSTEMI / STEMI
+  condition_name_vi: Nhồi máu cơ tim cấp
+  category: Tim mạch
+  coverage_tier: TIER_A_FULL_PATHWAY
+  severity_tier: 1
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Đau thắt ngực kiểu đè nghẹt sau xương ức > 20 phút,
+    Troponin tăng động học
+  cardinal_symptoms:
+  - code: E_161
+    symptom_en: Have you recently had a loss of appetite or do you get full more quickly
+      then usually?
+    symptom_vi: Have you recently had a loss of appetite or do you get full more quickly
+      then usually?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_89
+    symptom_en: Do you constantly feel fatigued or do you have non-restful sleep?
+    symptom_vi: Do you constantly feel fatigued or do you have non-restful sleep?
+    weight: 0.8
+  - code: E_148
+    symptom_en: Are you feeling nauseous or do you feel like vomiting?
+    symptom_vi: Are you feeling nauseous or do you feel like vomiting?
+    weight: 0.8
+  - code: E_50
+    symptom_en: Have you had significantly increased sweating?
+    symptom_vi: Have you had significantly increased sweating?
+    weight: 0.8
+  indicated_lab_tests:
+  - 49563-0
+  - 6690-2
+  - 2160-0
+  differential_diagnoses:
+  - I26.9
+  - I30.9
+  - K21
+- icd10: D86.9
+  condition_name_en: Sarcoidosis
+  condition_name_vi: Bệnh Sarcoidosis
+  category: Miễn dịch
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 4
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_133
+    symptom_en: Where is the affected region located?
+    symptom_vi: Where is the affected region located?
+    weight: 0.8
+  - code: E_74
+    symptom_en: Have you noticed a diffuse (widespread) redness in one or both eyes?
+    symptom_vi: Have you noticed a diffuse (widespread) redness in one or both eyes?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_43
+    symptom_en: Have you lost consciousness associated with violent and sustained
+      muscle contractions or had an absence episode?
+    symptom_vi: Have you lost consciousness associated with violent and sustained
+      muscle contractions or had an absence episode?
+    weight: 0.8
+  - code: E_9
+    symptom_en: Do you have swollen or painful lymph nodes?
+    symptom_vi: Do you have swollen or painful lymph nodes?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_163
+    symptom_en: Have you had any vaginal discharge?
+    symptom_vi: Have you had any vaginal discharge?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - M32.9
+- icd10: C25.9
+  condition_name_en: Pancreatic neoplasm
+  condition_name_vi: U ác tính tụy
+  category: Ung bướu
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 3
+  must_not_miss: false
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_133
+    symptom_en: Where is the affected region located?
+    symptom_vi: Where is the affected region located?
+    weight: 0.8
+  - code: E_51
+    symptom_en: Have you had diarrhea or an increase in stool frequency?
+    symptom_vi: Have you had diarrhea or an increase in stool frequency?
+    weight: 0.8
+  - code: E_89
+    symptom_en: Do you constantly feel fatigued or do you have non-restful sleep?
+    symptom_vi: Do you constantly feel fatigued or do you have non-restful sleep?
+    weight: 0.8
+  - code: E_201
+    symptom_en: Do you have a cough?
+    symptom_vi: Do you have a cough?
+    weight: 0.8
+  - code: E_188
+    symptom_en: Do you have pale stools and dark urine?
+    symptom_vi: Do you have pale stools and dark urine?
+    weight: 0.8
+  - code: E_148
+    symptom_en: Are you feeling nauseous or do you feel like vomiting?
+    symptom_vi: Are you feeling nauseous or do you feel like vomiting?
+    weight: 0.8
+  - code: E_162
+    symptom_en: Have you had an involuntary weight loss over the last 3 months?
+    symptom_vi: Have you had an involuntary weight loss over the last 3 months?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - C34.9
+- icd10: I50.9
+  condition_name_en: Acute pulmonary edema
+  condition_name_vi: Suy tim sung huyết mất bù cấp / Phù phổi cấp
+  category: Tim mạch
+  coverage_tier: TIER_A_FULL_PATHWAY
+  severity_tier: 1
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Khó thở khi nằm, ran ẩm dâng 2 đáy phổi, NT-proBNP
+    tăng cao
+  cardinal_symptoms:
+  - code: E_218
+    symptom_en: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    symptom_vi: Do you have symptoms that are increased with physical exertion but
+      alleviated with rest?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_152
+    symptom_en: Where is the swelling located?
+    symptom_vi: Where is the swelling located?
+    weight: 0.8
+  - code: E_175
+    symptom_en: Have you noticed any new fatigue, generalized and vague discomfort,
+      diffuse (widespread) muscle aches or a change in your general well-being related
+      to your consultation today?
+    symptom_vi: Have you noticed any new fatigue, generalized and vague discomfort,
+      diffuse (widespread) muscle aches or a change in your general well-being related
+      to your consultation today?
+    weight: 0.8
+  - code: E_50
+    symptom_en: Have you had significantly increased sweating?
+    symptom_vi: Have you had significantly increased sweating?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_67
+    symptom_en: Do you have bouts of choking or shortness of breath that wake you
+      up at night?
+    symptom_vi: Do you have bouts of choking or shortness of breath that wake you
+      up at night?
+    weight: 0.8
+  - code: E_217
+    symptom_en: Are your symptoms worse when lying down and alleviated while sitting
+      up?
+    symptom_vi: Are your symptoms worse when lying down and alleviated while sitting
+      up?
+    weight: 0.8
+  indicated_lab_tests:
+  - 33762-6
+  - 2951-2
+  - 2823-3
+  - 33914-3
+  - 36554-4
+  differential_diagnoses:
+  - J18.9
+  - J44.1
+  - I26.9
+- icd10: I30.9
+  condition_name_en: Pericarditis
+  condition_name_vi: Viêm màng ngoài tim cấp
+  category: Tim mạch
+  coverage_tier: TIER_B_DDX_WORKUP
+  severity_tier: 4
+  must_not_miss: true
+  curb65_applicable: false
+  mandatory_diagnostic_criteria: Tiêu chuẩn chẩn đoán lâm sàng và cận lâm sàng
+  cardinal_symptoms:
+  - code: E_220
+    symptom_en: Do you have pain that is increased when you breathe in deeply?
+    symptom_vi: Do you have pain that is increased when you breathe in deeply?
+    weight: 0.8
+  - code: E_217
+    symptom_en: Are your symptoms worse when lying down and alleviated while sitting
+      up?
+    symptom_vi: Are your symptoms worse when lying down and alleviated while sitting
+      up?
+    weight: 0.8
+  - code: E_55
+    symptom_en: Do you feel pain somewhere?
+    symptom_vi: Do you feel pain somewhere?
+    weight: 0.8
+  - code: E_66
+    symptom_en: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    symptom_vi: Are you experiencing shortness of breath or difficulty breathing in
+      a significant way?
+    weight: 0.8
+  - code: E_155
+    symptom_en: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    symptom_vi: Do you feel your heart is beating fast (racing), irregularly (missing
+      a beat) or do you feel palpitations?
+    weight: 0.8
+  indicated_lab_tests:
+  - 6690-2
+  - 1988-5
+  differential_diagnoses:
+  - I47.1
+  - I40.9
+  - I20.0
+  - I20.9

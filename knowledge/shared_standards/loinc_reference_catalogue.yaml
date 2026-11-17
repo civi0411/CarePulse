@@ -1,0 +1,2201 @@
+loinc_catalog:
+- loinc: 1988-5
+  name_en: Dấu ấn viêm cấp tính nhạy nhất
+  name_vi: Định lượng CRP (C-reactive protein)
+  panel: INFLAMMATION_SEPSIS
+  unit: mg/L
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: 0.0
+    normal_max: 5.0
+    critical_low: null
+    critical_high: 100.0
+  clinical_rationale: Dấu ấn viêm cấp tính nhạy nhất
+- loinc: 6690-2
+  name_en: Đáp ứng viêm toàn thân
+  name_vi: Tổng số lượng Bạch cầu (WBC)
+  panel: HEMATOLOGY
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 60.0
+  clinical_bounds:
+    normal_min: 4.0
+    normal_max: 10.0
+    critical_low: 2.0
+    critical_high: 25.0
+  clinical_rationale: Đáp ứng viêm toàn thân
+- loinc: 770-8
+  name_en: Chuyển trái trong nhiễm khuẩn cấp
+  name_vi: Tỷ lệ Bạch cầu đa nhân trung tính (%)
+  panel: HEMATOLOGY
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: 45.0
+    normal_max: 75.0
+    critical_low: null
+    critical_high: 90.0
+  clinical_rationale: Chuyển trái trong nhiễm khuẩn cấp
+- loinc: 777-3
+  name_en: Chống chỉ định chống đông nếu < 50
+  name_vi: Số lượng Tiểu cầu (Platelets)
+  panel: HEMATOLOGY
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: 150.0
+    normal_max: 450.0
+    critical_low: 50.0
+    critical_high: 1000.0
+  clinical_rationale: Chống chỉ định chống đông nếu < 50
+- loinc: 3094-0
+  name_en: Tiêu chí U trong CURB-65 (> 7.0)
+  name_vi: Urê máu (BUN / Urea)
+  panel: RENAL_METABOLIC
+  unit: standard
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: 2.5
+    normal_max: 7.5
+    critical_low: null
+    critical_high: 20.0
+  clinical_rationale: Tiêu chí U trong CURB-65 (> 7.0)
+- loinc: 2160-0
+  name_en: Đánh giá tổn thương thận cấp AKI
+  name_vi: Định lượng Creatinine huyết thanh
+  panel: RENAL_METABOLIC
+  unit: standard
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: 62.0
+    normal_max: 115.0
+    critical_low: null
+    critical_high: 350.0
+  clinical_rationale: Đánh giá tổn thương thận cấp AKI
+- loinc: 33914-3
+  name_en: Chỉnh liều thuốc đào thải qua thận
+  name_vi: Mức lọc cầu thận ước tính (eGFR)
+  panel: RENAL_METABOLIC
+  unit: standard
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: 90.0
+    normal_max: 120.0
+    critical_low: 15.0
+    critical_high: null
+  clinical_rationale: Chỉnh liều thuốc đào thải qua thận
+- loinc: 2823-3
+  name_en: Nguy cơ loạn nhịp thất chết người
+  name_vi: Kali máu (K+)
+  panel: RENAL_METABOLIC
+  unit: standard
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: 3.5
+    normal_max: 5.0
+    critical_low: 2.8
+    critical_high: 6.0
+  clinical_rationale: Nguy cơ loạn nhịp thất chết người
+- loinc: 2951-2
+  name_en: Hạ natri máu do SIADH hoặc phù
+  name_vi: Natri máu (Na+)
+  panel: RENAL_METABOLIC
+  unit: standard
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: 135.0
+    normal_max: 145.0
+    critical_low: 120.0
+    critical_high: 160.0
+  clinical_rationale: Hạ natri máu do SIADH hoặc phù
+- loinc: 6301-6
+  name_en: Mục tiêu chống đông Warfarin (2.0 - 3.0)
+  name_vi: Tỷ lệ Chuẩn hóa Quốc tế (INR)
+  panel: CARDIAC_COAGULATION
+  unit: standard
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: 0.8
+    normal_max: 1.2
+    critical_low: null
+    critical_high: 4.5
+  clinical_rationale: Mục tiêu chống đông Warfarin (2.0 - 3.0)
+- loinc: 2744-1
+  name_en: Toan kiềm máu động mạch
+  name_vi: pH Máu động mạch
+  panel: ARTERIAL_BLOOD_GAS
+  unit: standard
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: 7.35
+    normal_max: 7.45
+    critical_low: 7.2
+    critical_high: 7.6
+  clinical_rationale: Toan kiềm máu động mạch
+- loinc: 2019-8
+  name_en: Ứ CO2 trong đợt cấp COPD
+  name_vi: Phân áp CO2 (PaCO2)
+  panel: ARTERIAL_BLOOD_GAS
+  unit: standard
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: 35.0
+    normal_max: 45.0
+    critical_low: 20.0
+    critical_high: 65.0
+  clinical_rationale: Ứ CO2 trong đợt cấp COPD
+- loinc: 2703-7
+  name_en: Suy hô hấp giảm oxy máu (< 60)
+  name_vi: Phân áp O2 (PaO2)
+  panel: ARTERIAL_BLOOD_GAS
+  unit: standard
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: 80.0
+    normal_max: 100.0
+    critical_low: 50.0
+    critical_high: null
+  clinical_rationale: Suy hô hấp giảm oxy máu (< 60)
+- loinc: 2345-7
+  name_en: Kiểm soát đường huyết
+  name_vi: Glucose máu lúc đói
+  panel: ENDOCRINE
+  unit: mg/dL
+  sanity_bounds:
+    min_reasonable: 40.0
+    max_reasonable: 400.0
+  clinical_bounds:
+    normal_min: 3.9
+    normal_max: 6.4
+    critical_low: 2.8
+    critical_high: 25.0
+  clinical_rationale: Kiểm soát đường huyết
+- loinc: 36554-4
+  name_en: Tiêu chuẩn vàng xác nhận tổn thương đông đặc phổi
+  name_vi: Chụp X-quang Ngực Thẳng (CXR)
+  panel: IMAGING
+  unit: Report
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Tiêu chuẩn vàng xác nhận tổn thương đông đặc phổi
+- loinc: 2339-0
+  name_en: Glucose [Mass/volume] in Blood
+  name_vi: Glucose [Mass/volume] in Blood
+  panel: GENERAL_LAB
+  unit: mg/dL
+  sanity_bounds:
+    min_reasonable: 40.0
+    max_reasonable: 400.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 2341-6
+  name_en: Glucose [Mass/volume] in Blood by Test strip manual
+  name_vi: Glucose [Mass/volume] in Blood by Test strip manual
+  panel: GENERAL_LAB
+  unit: mg/dL
+  sanity_bounds:
+    min_reasonable: 20.0
+    max_reasonable: 600.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 15074-8
+  name_en: Glucose [Moles/volume] in Blood
+  name_vi: Glucose [Moles/volume] in Blood
+  panel: GENERAL_LAB
+  unit: mmol/L
+  sanity_bounds:
+    min_reasonable: 2.5
+    max_reasonable: 22.5
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30412-1
+  name_en: Abnormal lymphocytes [#/volume] in Blood
+  name_vi: Abnormal lymphocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 2.5
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 29262-3
+  name_en: Abnormal lymphocytes [#/volume] in Blood by Manual count
+  name_vi: Abnormal lymphocytes [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 2.5
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30413-9
+  name_en: Abnormal lymphocytes/Leukocytes in Blood
+  name_vi: Abnormal lymphocytes/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 29261-5
+  name_en: Abnormal lymphocytes/Leukocytes in Blood by Manual count
+  name_vi: Abnormal lymphocytes/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26507-4
+  name_en: Band form neutrophils [#/volume] in Blood
+  name_vi: Band form neutrophils [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 13.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30229-9
+  name_en: Band form neutrophils [#/volume] in Blood by Automated count
+  name_vi: Band form neutrophils [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 13.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 763-3
+  name_en: Band form neutrophils [#/volume] in Blood by Manual count
+  name_vi: Band form neutrophils [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 13.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26508-2
+  name_en: Band form neutrophils/Leukocytes in Blood
+  name_vi: Band form neutrophils/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 35332-6
+  name_en: Band form neutrophils/Leukocytes in Blood by Automated count
+  name_vi: Band form neutrophils/Leukocytes in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 764-1
+  name_en: Band form neutrophils/Leukocytes in Blood by Manual count
+  name_vi: Band form neutrophils/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26444-0
+  name_en: Basophils [#/volume] in Blood
+  name_vi: Basophils [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 0.6
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 704-7
+  name_en: Basophils [#/volume] in Blood by Automated count
+  name_vi: Basophils [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 0.6
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 705-4
+  name_en: Basophils [#/volume] in Blood by Manual count
+  name_vi: Basophils [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 0.6
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 32349-3
+  name_en: Basophils+Eosinophils+Monocytes [#/volume] in Blood
+  name_vi: Basophils+Eosinophils+Monocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.1
+    max_reasonable: 9.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 32154-7
+  name_en: Basophils+Eosinophils+Monocytes [#/volume] in Blood by Automated count
+  name_vi: Basophils+Eosinophils+Monocytes [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.1
+    max_reasonable: 9.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30180-4
+  name_en: Basophils/Leukocytes in Blood
+  name_vi: Basophils/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 6.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 706-2
+  name_en: Basophils/Leukocytes in Blood by Automated count
+  name_vi: Basophils/Leukocytes in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 6.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 707-0
+  name_en: Basophils/Leukocytes in Blood by Manual count
+  name_vi: Basophils/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 6.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30376-8
+  name_en: Blasts [#/volume] in Blood
+  name_vi: Blasts [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 50.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 708-8
+  name_en: Blasts [#/volume] in Blood by Manual count
+  name_vi: Blasts [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 50.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26446-5
+  name_en: Blasts/Leukocytes in Blood
+  name_vi: Blasts/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 709-6
+  name_en: Blasts/Leukocytes in Blood by Manual count
+  name_vi: Blasts/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 19225-2
+  name_en: Deoxyhemoglobin/Hemoglobin.total in Arterial blood
+  name_vi: Deoxyhemoglobin/Hemoglobin.total in Arterial blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.1
+    max_reasonable: 50.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 4536-9
+  name_en: Deoxyhemoglobin/Hemoglobin.total in Blood
+  name_vi: Deoxyhemoglobin/Hemoglobin.total in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.1
+    max_reasonable: 60.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 19227-8
+  name_en: Deoxyhemoglobin/Hemoglobin.total in Venous blood
+  name_vi: Deoxyhemoglobin/Hemoglobin.total in Venous blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.1
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30384-2
+  name_en: Deprecated Erythrocyte distribution width [Entitic volume]
+  name_vi: Deprecated Erythrocyte distribution width [Entitic volume]
+  panel: GENERAL_LAB
+  unit: fL
+  sanity_bounds:
+    min_reasonable: 8.0
+    max_reasonable: 95.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 21000-5
+  name_en: Deprecated Erythrocyte distribution width [Entitic volume] by Automated
+    count
+  name_vi: Deprecated Erythrocyte distribution width [Entitic volume] by Automated
+    count
+  panel: GENERAL_LAB
+  unit: fL
+  sanity_bounds:
+    min_reasonable: 8.0
+    max_reasonable: 95.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 35003-3
+  name_en: Deprecated Polymorphonuclear cells [#/volume] in Blood
+  name_vi: Deprecated Polymorphonuclear cells [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 10.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 34999-3
+  name_en: Deprecated Polymorphonuclear cells/100 leukocytes in Blood
+  name_vi: Deprecated Polymorphonuclear cells/100 leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26449-9
+  name_en: Eosinophils [#/volume] in Blood
+  name_vi: Eosinophils [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 2.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 711-2
+  name_en: Eosinophils [#/volume] in Blood by Automated count
+  name_vi: Eosinophils [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 2.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 712-0
+  name_en: Eosinophils [#/volume] in Blood by Manual count
+  name_vi: Eosinophils [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 2.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26450-7
+  name_en: Eosinophils/Leukocytes in Blood
+  name_vi: Eosinophils/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 713-8
+  name_en: Eosinophils/Leukocytes in Blood by Automated count
+  name_vi: Eosinophils/Leukocytes in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 714-6
+  name_en: Eosinophils/Leukocytes in Blood by Manual count
+  name_vi: Eosinophils/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30385-9
+  name_en: Erythrocyte [DistWidth] in Blood
+  name_vi: Erythrocyte [DistWidth] in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 10.0
+    max_reasonable: 90.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 788-0
+  name_en: Erythrocyte [DistWidth] in Blood by Automated count
+  name_vi: Erythrocyte [DistWidth] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 10.0
+    max_reasonable: 90.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30341-2
+  name_en: Erythrocyte [Sedimentation Rate] in Blood
+  name_vi: Erythrocyte [Sedimentation Rate] in Blood
+  panel: GENERAL_LAB
+  unit: mm/h
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 4537-7
+  name_en: Erythrocyte [Sedimentation Rate] in Blood by Westergren method
+  name_vi: Erythrocyte [Sedimentation Rate] in Blood by Westergren method
+  panel: GENERAL_LAB
+  unit: mm/h
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26453-1
+  name_en: Erythrocytes [#/volume] in Blood
+  name_vi: Erythrocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(6)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 8.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 789-8
+  name_en: Erythrocytes [#/volume] in Blood by Automated count
+  name_vi: Erythrocytes [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(6)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 8.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30394-1
+  name_en: Granulocytes [#/volume] in Blood
+  name_vi: Granulocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 20482-6
+  name_en: Granulocytes [#/volume] in Blood by Automated count
+  name_vi: Granulocytes [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 51588-2
+  name_en: Granulocytes [#/volume] in Blood by Manual count
+  name_vi: Granulocytes [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30395-8
+  name_en: Granulocytes/Leukocytes in Blood
+  name_vi: Granulocytes/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 19023-1
+  name_en: Granulocytes/Leukocytes in Blood by Automated count
+  name_vi: Granulocytes/Leukocytes in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 31160-5
+  name_en: Granulocytes/Leukocytes in Blood by Manual count
+  name_vi: Granulocytes/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 4544-3
+  name_en: Hematocrit [Volume Fraction] of Blood by Automated count
+  name_vi: Hematocrit [Volume Fraction] of Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 15.0
+    max_reasonable: 90.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 20570-8
+  name_en: Hematocrit [Volume Fraction] of Blood by calculation
+  name_vi: Hematocrit [Volume Fraction] of Blood by calculation
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 15.0
+    max_reasonable: 90.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 42810-2
+  name_en: Hemoglobin [Entitic mass] in Reticulocytes
+  name_vi: Hemoglobin [Entitic mass] in Reticulocytes
+  panel: GENERAL_LAB
+  unit: pg
+  sanity_bounds:
+    min_reasonable: 2.0
+    max_reasonable: 50.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 71694-4
+  name_en: Hemoglobin [Entitic mass] in Reticulocytes by Automated count
+  name_vi: Hemoglobin [Entitic mass] in Reticulocytes by Automated count
+  panel: GENERAL_LAB
+  unit: pg
+  sanity_bounds:
+    min_reasonable: 2.0
+    max_reasonable: 50.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30313-1
+  name_en: Hemoglobin [Mass/volume] in Arterial blood
+  name_vi: Hemoglobin [Mass/volume] in Arterial blood
+  panel: GENERAL_LAB
+  unit: g/dL
+  sanity_bounds:
+    min_reasonable: 5.0
+    max_reasonable: 25.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 718-7
+  name_en: Hemoglobin [Mass/volume] in Blood
+  name_vi: Hemoglobin [Mass/volume] in Blood
+  panel: GENERAL_LAB
+  unit: g/dL
+  sanity_bounds:
+    min_reasonable: 5.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 20509-6
+  name_en: Hemoglobin [Mass/volume] in Blood by calculation
+  name_vi: Hemoglobin [Mass/volume] in Blood by calculation
+  panel: GENERAL_LAB
+  unit: g/dL
+  sanity_bounds:
+    min_reasonable: 5.0
+    max_reasonable: 25.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30352-9
+  name_en: Hemoglobin [Mass/volume] in Capillary blood
+  name_vi: Hemoglobin [Mass/volume] in Capillary blood
+  panel: GENERAL_LAB
+  unit: g/dL
+  sanity_bounds:
+    min_reasonable: 5.0
+    max_reasonable: 25.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30351-1
+  name_en: Hemoglobin [Mass/volume] in Mixed venous blood
+  name_vi: Hemoglobin [Mass/volume] in Mixed venous blood
+  panel: GENERAL_LAB
+  unit: g/dL
+  sanity_bounds:
+    min_reasonable: 5.0
+    max_reasonable: 25.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30350-3
+  name_en: Hemoglobin [Mass/volume] in Venous blood
+  name_vi: Hemoglobin [Mass/volume] in Venous blood
+  panel: GENERAL_LAB
+  unit: g/dL
+  sanity_bounds:
+    min_reasonable: 5.0
+    max_reasonable: 25.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 55433-7
+  name_en: Immature cells/Leukocytes in Blood
+  name_vi: Immature cells/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 50.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 51584-1
+  name_en: Immature granulocytes [#/volume] in Blood
+  name_vi: Immature granulocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 2.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 53115-2
+  name_en: Immature granulocytes [#/volume] in Blood by Automated count
+  name_vi: Immature granulocytes [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 2.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 38518-7
+  name_en: Immature granulocytes/Leukocytes in Blood
+  name_vi: Immature granulocytes/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 10.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 71695-1
+  name_en: Immature granulocytes/Leukocytes in Blood by Automated count
+  name_vi: Immature granulocytes/Leukocytes in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 10.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26463-0
+  name_en: Large unstained cells/Leukocytes in Blood
+  name_vi: Large unstained cells/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 70.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 12227-5
+  name_en: Leukocytes [#/volume] corrected for nucleated erythrocytes in Blood
+  name_vi: Leukocytes [#/volume] corrected for nucleated erythrocytes in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 40.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26464-8
+  name_en: Leukocytes [#/volume] in Blood
+  name_vi: Leukocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 60.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 804-5
+  name_en: Leukocytes [#/volume] in Blood by Manual count
+  name_vi: Leukocytes [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 60.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26474-7
+  name_en: Lymphocytes [#/volume] in Blood
+  name_vi: Lymphocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 20.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 731-0
+  name_en: Lymphocytes [#/volume] in Blood by Automated count
+  name_vi: Lymphocytes [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 20.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 732-8
+  name_en: Lymphocytes [#/volume] in Blood by Manual count
+  name_vi: Lymphocytes [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 20.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26478-8
+  name_en: Lymphocytes/Leukocytes in Blood
+  name_vi: Lymphocytes/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 736-9
+  name_en: Lymphocytes/Leukocytes in Blood by Automated count
+  name_vi: Lymphocytes/Leukocytes in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 737-7
+  name_en: Lymphocytes/Leukocytes in Blood by Manual count
+  name_vi: Lymphocytes/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 28539-5
+  name_en: MCH [Entitic mass]
+  name_vi: MCH [Entitic mass]
+  panel: GENERAL_LAB
+  unit: pg
+  sanity_bounds:
+    min_reasonable: 15.0
+    max_reasonable: 90.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 785-6
+  name_en: MCH [Entitic mass] by Automated count
+  name_vi: MCH [Entitic mass] by Automated count
+  panel: GENERAL_LAB
+  unit: pg
+  sanity_bounds:
+    min_reasonable: 15.0
+    max_reasonable: 90.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 28540-3
+  name_en: MCHC [Entitic Mass/volume] in Red Blood Cells
+  name_vi: MCHC [Entitic Mass/volume] in Red Blood Cells
+  panel: GENERAL_LAB
+  unit: g/dL
+  sanity_bounds:
+    min_reasonable: 15.0
+    max_reasonable: 90.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 786-4
+  name_en: MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count
+  name_vi: MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count
+  panel: GENERAL_LAB
+  unit: g/dL
+  sanity_bounds:
+    min_reasonable: 15.0
+    max_reasonable: 90.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30428-7
+  name_en: MCV [Entitic mean volume] in Red Blood Cells
+  name_vi: MCV [Entitic mean volume] in Red Blood Cells
+  panel: GENERAL_LAB
+  unit: fL
+  sanity_bounds:
+    min_reasonable: 10.0
+    max_reasonable: 140.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 787-2
+  name_en: MCV [Entitic mean volume] in Red Blood Cells by Automated count
+  name_vi: MCV [Entitic mean volume] in Red Blood Cells by Automated count
+  panel: GENERAL_LAB
+  unit: fL
+  sanity_bounds:
+    min_reasonable: 10.0
+    max_reasonable: 140.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30433-7
+  name_en: Metamyelocytes [#/volume] in Blood
+  name_vi: Metamyelocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 3.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 739-3
+  name_en: Metamyelocytes [#/volume] in Blood by Manual count
+  name_vi: Metamyelocytes [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 3.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 28541-1
+  name_en: Metamyelocytes/Leukocytes in Blood
+  name_vi: Metamyelocytes/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 10.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 740-1
+  name_en: Metamyelocytes/Leukocytes in Blood by Manual count
+  name_vi: Metamyelocytes/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 10.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26484-6
+  name_en: Monocytes [#/volume] in Blood
+  name_vi: Monocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 4.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 742-7
+  name_en: Monocytes [#/volume] in Blood by Automated count
+  name_vi: Monocytes [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 4.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 743-5
+  name_en: Monocytes [#/volume] in Blood by Manual count
+  name_vi: Monocytes [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 4.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26485-3
+  name_en: Monocytes/Leukocytes in Blood
+  name_vi: Monocytes/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 50.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 5905-5
+  name_en: Monocytes/Leukocytes in Blood by Automated count
+  name_vi: Monocytes/Leukocytes in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 50.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 744-3
+  name_en: Monocytes/Leukocytes in Blood by Manual count
+  name_vi: Monocytes/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 50.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30446-9
+  name_en: Myelocytes [#/volume] in Blood
+  name_vi: Myelocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 5.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 748-4
+  name_en: Myelocytes [#/volume] in Blood by Manual count
+  name_vi: Myelocytes [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 5.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26498-6
+  name_en: Myelocytes/Leukocytes in Blood
+  name_vi: Myelocytes/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 20.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 749-2
+  name_en: Myelocytes/Leukocytes in Blood by Manual count
+  name_vi: Myelocytes/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 20.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26499-4
+  name_en: Neutrophils [#/volume] in Blood
+  name_vi: Neutrophils [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 751-8
+  name_en: Neutrophils [#/volume] in Blood by Automated count
+  name_vi: Neutrophils [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 753-4
+  name_en: Neutrophils [#/volume] in Blood by Manual count
+  name_vi: Neutrophils [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 53797-7
+  name_en: Neutrophils.immature/Leukocytes in Blood
+  name_vi: Neutrophils.immature/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 2.5
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26511-6
+  name_en: Neutrophils/Leukocytes in Blood
+  name_vi: Neutrophils/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 23761-0
+  name_en: Neutrophils/Leukocytes in Blood by Manual count
+  name_vi: Neutrophils/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30392-5
+  name_en: Nucleated erythrocytes [#/volume] in Blood
+  name_vi: Nucleated erythrocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 771-6
+  name_en: Nucleated erythrocytes [#/volume] in Blood by Automated count
+  name_vi: Nucleated erythrocytes [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 1.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 772-4
+  name_en: Nucleated erythrocytes [#/volume] in Blood by Manual count
+  name_vi: Nucleated erythrocytes [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 40.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 19048-8
+  name_en: Nucleated erythrocytes/Leukocytes [Ratio] in Blood
+  name_vi: Nucleated erythrocytes/Leukocytes [Ratio] in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 4.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 58413-6
+  name_en: Nucleated erythrocytes/Leukocytes [Ratio] in Blood by Automated count
+  name_vi: Nucleated erythrocytes/Leukocytes [Ratio] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 4.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 18309-5
+  name_en: Nucleated erythrocytes/Leukocytes [Ratio] in Blood by Manual count
+  name_vi: Nucleated erythrocytes/Leukocytes [Ratio] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 51585-8
+  name_en: Other cells [#/volume] in Blood by Manual count
+  name_vi: Other cells [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 10.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 58409-4
+  name_en: Other cells/Leukocytes in Blood by Automated count
+  name_vi: Other cells/Leukocytes in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 90.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 51586-6
+  name_en: Other cells/Leukocytes in Blood by Manual count
+  name_vi: Other cells/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 10.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 24103-4
+  name_en: Plasma cells [#/volume] in Blood by Manual count
+  name_vi: Plasma cells [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 2.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 13047-6
+  name_en: Plasma cells/Leukocytes in Blood
+  name_vi: Plasma cells/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 79426-3
+  name_en: Plasma cells/Leukocytes in Blood by Manual count
+  name_vi: Plasma cells/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 28542-9
+  name_en: Platelet [Entitic mean volume] in Blood
+  name_vi: Platelet [Entitic mean volume] in Blood
+  panel: GENERAL_LAB
+  unit: fL
+  sanity_bounds:
+    min_reasonable: 5.0
+    max_reasonable: 15.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 32623-1
+  name_en: Platelet [Entitic mean volume] in Blood by Automated count
+  name_vi: Platelet [Entitic mean volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: fL
+  sanity_bounds:
+    min_reasonable: 5.0
+    max_reasonable: 15.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 32207-3
+  name_en: Platelet distribution width [Entitic volume] in Blood by Automated count
+  name_vi: Platelet distribution width [Entitic volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: fL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26515-7
+  name_en: Platelets [#/volume] in Blood
+  name_vi: Platelets [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 49497-1
+  name_en: Platelets [#/volume] in Blood by Estimate
+  name_vi: Platelets [#/volume] in Blood by Estimate
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 778-1
+  name_en: Platelets [#/volume] in Blood by Manual count
+  name_vi: Platelets [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 1000.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 51633-6
+  name_en: Platelets reticulated/Platelets in Blood
+  name_vi: Platelets reticulated/Platelets in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 71693-6
+  name_en: Platelets reticulated/Platelets in Blood by Automated count
+  name_vi: Platelets reticulated/Platelets in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30465-9
+  name_en: Prolymphocytes/Leukocytes in Blood
+  name_vi: Prolymphocytes/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 20.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 6746-2
+  name_en: Prolymphocytes/Leukocytes in Blood by Manual count
+  name_vi: Prolymphocytes/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 20.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26523-1
+  name_en: Promyelocytes [#/volume] in Blood
+  name_vi: Promyelocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 3.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 781-5
+  name_en: Promyelocytes [#/volume] in Blood by Manual count
+  name_vi: Promyelocytes [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 3.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26524-9
+  name_en: Promyelocytes/Leukocytes in Blood
+  name_vi: Promyelocytes/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 10.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 783-1
+  name_en: Promyelocytes/Leukocytes in Blood by Manual count
+  name_vi: Promyelocytes/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 10.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 14196-0
+  name_en: Reticulocytes [#/volume] in Blood
+  name_vi: Reticulocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 800.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 60474-4
+  name_en: Reticulocytes [#/volume] in Blood by Automated count
+  name_vi: Reticulocytes [#/volume] in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 1.0
+    max_reasonable: 500.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 4679-7
+  name_en: Reticulocytes/Erythrocytes in Blood
+  name_vi: Reticulocytes/Erythrocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.001
+    max_reasonable: 70.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 17849-1
+  name_en: Reticulocytes/Erythrocytes in Blood by Automated count
+  name_vi: Reticulocytes/Erythrocytes in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.5
+    max_reasonable: 20.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 31112-6
+  name_en: Reticulocytes/Erythrocytes in Blood by Manual
+  name_vi: Reticulocytes/Erythrocytes in Blood by Manual
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.5
+    max_reasonable: 20.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 30451-9
+  name_en: Segmented neutrophils [#/volume] in Blood
+  name_vi: Segmented neutrophils [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 768-2
+  name_en: Segmented neutrophils [#/volume] in Blood by Manual count
+  name_vi: Segmented neutrophils [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26505-8
+  name_en: Segmented neutrophils/Leukocytes in Blood
+  name_vi: Segmented neutrophils/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 32200-8
+  name_en: Segmented neutrophils/Leukocytes in Blood by Automated count
+  name_vi: Segmented neutrophils/Leukocytes in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 769-0
+  name_en: Segmented neutrophils/Leukocytes in Blood by Manual count
+  name_vi: Segmented neutrophils/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 100.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 26477-0
+  name_en: Variant lymphocytes [#/volume] in Blood
+  name_vi: Variant lymphocytes [#/volume] in Blood
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 5.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 734-4
+  name_en: Variant lymphocytes [#/volume] in Blood by Manual count
+  name_vi: Variant lymphocytes [#/volume] in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: x10(3)/mcL
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 5.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 13046-8
+  name_en: Variant lymphocytes/Leukocytes in Blood
+  name_vi: Variant lymphocytes/Leukocytes in Blood
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 42250-1
+  name_en: Variant lymphocytes/Leukocytes in Blood by Automated count
+  name_vi: Variant lymphocytes/Leukocytes in Blood by Automated count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu
+- loinc: 735-1
+  name_en: Variant lymphocytes/Leukocytes in Blood by Manual count
+  name_vi: Variant lymphocytes/Leukocytes in Blood by Manual count
+  panel: GENERAL_LAB
+  unit: Percent
+  sanity_bounds:
+    min_reasonable: 0.0
+    max_reasonable: 30.0
+  clinical_bounds:
+    normal_min: null
+    normal_max: null
+    critical_low: null
+    critical_high: null
+  clinical_rationale: Xét nghiệm cận lâm sàng tham chiếu

@@ -3,10 +3,13 @@ import {
   ArrowRight,
   HeartPulse,
   Plus,
+  ShieldCheck,
+  Sparkles,
   Stethoscope,
   Trash2,
 } from 'lucide-react'
 import { useState } from 'react'
+import { clinicalApi, type NLPResult } from '../../api/client'
 import { useClinicalStore } from '../../store/clinicalStore'
 import type { Encounter, Patient, SymptomItem, VitalsMeasurement } from '../../types/clinical'
 
@@ -34,6 +37,48 @@ export function IntakeStep({
   const [newSymptomLabel, setNewSymptomLabel] = useState('')
   const [newSymptomOnset, setNewSymptomOnset] = useState(2)
   const [newSymptomSeverity, setNewSymptomSeverity] = useState<'mild' | 'moderate' | 'severe'>('moderate')
+
+  // Clinical NLP state
+  const [isNlpLoading, setIsNlpLoading] = useState(false)
+  const [nlpResult, setNlpResult] = useState<NLPResult | null>(null)
+  const [nlpError, setNlpError] = useState<string | null>(null)
+
+  const handleRunNlp = async () => {
+    const textToAnalyze = `${chiefComplaint} ${notes}`.trim()
+    if (!textToAnalyze) return
+
+    setIsNlpLoading(true)
+    setNlpError(null)
+    try {
+      const res = await clinicalApi.extractNLP(textToAnalyze)
+      setNlpResult(res)
+
+      // Tự động bổ sung các triệu chứng dương tính chưa có vào danh sách
+      const existingLabels = new Set(symptoms.map((s) => s.label.toLowerCase()))
+      const newItems: SymptomItem[] = []
+
+      res.entities.forEach((ent) => {
+        if (!ent.is_negated && !existingLabels.has(ent.raw_term.toLowerCase())) {
+          existingLabels.add(ent.raw_term.toLowerCase())
+          newItems.push({
+            id: `sym-nlp-${Date.now()}-${ent.evidence_code}`,
+            code: ent.evidence_code,
+            label: ent.raw_term,
+            onsetDays: ent.duration ? parseInt(ent.duration) || 2 : 2,
+            severity: ent.severity === 'dữ dội' ? 'severe' : 'moderate',
+          })
+        }
+      })
+
+      if (newItems.length > 0) {
+        setSymptoms((prev) => [...prev, ...newItems])
+      }
+    } catch (err: unknown) {
+      setNlpError(err instanceof Error ? err.message : 'Không thể kết nối đến NLP Backend')
+    } finally {
+      setIsNlpLoading(false)
+    }
+  }
 
   const handleAddSymptom = () => {
     if (!newSymptomLabel.trim()) return
@@ -115,6 +160,73 @@ export function IntakeStep({
               placeholder="Ghi nhận diễn tiến sốt, tính chất ho, thời điểm xuất hiện các triệu chứng..."
               className="w-full rounded-md border border-line bg-sunken px-3 py-2 text-[13px] text-ink focus:border-ink focus:bg-surface focus:outline-hidden"
             />
+
+            {/* Clinical NLP Assistant Button & Badges */}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={handleRunNlp}
+                disabled={isNlpLoading || (!chiefComplaint && !notes)}
+                className="inline-flex items-center gap-2 rounded-lg border border-purple-500/30 bg-purple-500/10 px-3 py-1.5 text-[12px] font-semibold text-purple-700 hover:bg-purple-500/20 disabled:opacity-50 transition-colors"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>{isNlpLoading ? 'Đang phân tích NLP Y khoa...' : '⚡ Bóc tách Triệu chứng & Phủ định (Medical NegEx)'}</span>
+              </button>
+
+              {nlpError && (
+                <p className="mt-2 text-[11px] text-red-600 font-medium">{nlpError}</p>
+              )}
+
+              {nlpResult && (
+                <div className="mt-3 rounded-lg border border-purple-500/20 bg-purple-500/5 p-3 space-y-2">
+                  <div className="flex items-center gap-2 text-[12px] font-bold text-purple-800">
+                    <Sparkles className="h-4 w-4" />
+                    <span>Kết quả bóc tách NLP & Liên kết Knowledge Graph</span>
+                  </div>
+
+                  {/* Positive Symptoms */}
+                  <div>
+                    <span className="text-[11px] font-semibold text-ink-2">Triệu chứng Dương tính:</span>
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      {nlpResult.entities
+                        .filter((e) => !e.is_negated)
+                        .map((e, idx) => (
+                          <span
+                            key={idx}
+                            className="inline-flex items-center gap-1 rounded bg-purple-500/10 border border-purple-500/30 px-2 py-0.5 text-[11px] font-medium text-purple-900"
+                          >
+                            <span>{e.raw_term}</span>
+                            <span className="font-mono text-[9px] text-purple-600">[{e.evidence_code}]</span>
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+
+                  {/* Negated Symptoms (Medical NegEx) */}
+                  {nlpResult.negated_symptoms.length > 0 && (
+                    <div className="pt-1 border-t border-purple-500/10">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
+                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                        <span>Phủ định An toàn (Medical NegEx - Loại trừ khỏi Chẩn đoán):</span>
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {nlpResult.entities
+                          .filter((e) => e.is_negated)
+                          .map((e, idx) => (
+                            <span
+                              key={idx}
+                              className="inline-flex items-center gap-1 rounded bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-medium text-emerald-800"
+                            >
+                              <span>Không {e.raw_term}</span>
+                              <span className="font-mono text-[9px] text-emerald-600">[{e.evidence_code}]</span>
+                            </span>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Structured Symptoms Checklist */}

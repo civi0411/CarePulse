@@ -14,6 +14,7 @@ from core.agents.orchestrator import orchestrator
 from core.agents.registry import agent_registry
 from core.contracts import GATE_MAPPING, GATE_ORDER
 from core.events.store import event_store
+from core.rag.clinical_nlp import clinical_nlp_extractor
 from core.safety.deterministic_grid import safety_grid
 
 app = FastAPI(
@@ -22,9 +23,15 @@ app = FastAPI(
     description="Backend API phục vụ Doctor Workstation và Nurse Station (Tích hợp AI Safety Shield & Human Gates)"
 )
 
+# Cấu hình CORS an toàn theo tiêu chuẩn W3C
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -90,6 +97,10 @@ def approve_gate(gate_id: str, req: ApproveGateRequest):
         return {"status": "success", "gate": updated_gate.model_dump()}
     except KeyError as ke:
         raise HTTPException(status_code=404, detail=str(ke)) from ke
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe)) from pe
+    except ValueError as ve:
+        raise HTTPException(status_code=409, detail=str(ve)) from ve
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
@@ -158,3 +169,64 @@ def get_events(aggregate_id: str | None = None, event_type: str | None = None):
     else:
         events = event_store.query(event_type=event_type)
     return {"total": len(events), "events": [e.model_dump() for e in events]}
+
+# ==========================================
+# 4. CLINICAL NLP & ENCOUNTER RAG WORKSPACE
+# ==========================================
+
+class NLPExtractRequest(BaseModel):
+    text: str
+
+@app.post("/api/v1/clinical/nlp/extract")
+def extract_clinical_nlp(req: NLPExtractRequest):
+    """Bóc tách thực thể triệu chứng tự do và phủ định (Medical NegEx)."""
+    res = clinical_nlp_extractor.extract(req.text)
+    return {
+        "raw_text": req.text,
+        "positive_symptoms": res.positive_symptoms,
+        "negated_symptoms": res.negated_symptoms,
+        "positive_antecedents": res.positive_antecedents,
+        "entities": [
+            {
+                "raw_term": e.raw_term,
+                "canonical_id": e.canonical_id,
+                "evidence_code": e.evidence_code,
+                "is_negated": e.is_negated,
+                "duration": e.duration,
+                "severity": e.severity,
+                "confidence": e.confidence
+            }
+            for e in res.entities
+        ]
+    }
+
+@app.get("/api/v1/encounters/{encounter_id}/gates")
+def get_encounter_gates(encounter_id: str):
+    """Lấy trạng thái 4 Human Gates của một Encounter cụ thể."""
+    gates = orchestrator.get_gate_states(encounter_id)
+    return {
+        "encounter_id": encounter_id,
+        "gates": {k: v.model_dump() for k, v in gates.items()}
+    }
+
+@app.post("/api/v1/encounters/{encounter_id}/gates/{gate_id}/approve")
+def approve_encounter_gate(encounter_id: str, gate_id: str, req: ApproveGateRequest):
+    """Phê duyệt một Human Gate gắn liền với Encounter ID cụ thể."""
+    try:
+        updated_gate = orchestrator.approve_gate(
+            gate_id=gate_id,
+            actor_role=req.actor_role,
+            actor_id=req.actor_id,
+            payload=req.payload,
+            override_reason=req.override_reason,
+            encounter_id=encounter_id
+        )
+        return {"status": "success", "encounter_id": encounter_id, "gate": updated_gate.model_dump()}
+    except KeyError as ke:
+        raise HTTPException(status_code=404, detail=str(ke)) from ke
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe)) from pe
+    except ValueError as ve:
+        raise HTTPException(status_code=409, detail=str(ve)) from ve
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e

@@ -6,8 +6,11 @@ import {
   ExternalLink,
   FileCheck2,
   FileSignature,
+  HelpCircle,
+  Sparkles,
 } from 'lucide-react'
 import { useContext, useState } from 'react'
+import { clinicalApi, type DiagnosticAgentResult } from '../../api/client'
 import { SignGateDialog } from '../../components/clinical/SignGateDialog'
 import { SourceContext } from '../../components/SourceContext'
 import { useClinicalStore } from '../../store/clinicalStore'
@@ -26,6 +29,10 @@ export function DiagnosisStep({
   const { approveDiagnosisGate3, advanceStage } = useClinicalStore()
   const [signModalOpen, setSignModalOpen] = useState(false)
 
+  // AI Diagnostic Agent State
+  const [aiResult, setAiResult] = useState<DiagnosticAgentResult | null>(null)
+  const [isAiRunning, setIsAiRunning] = useState(false)
+
   // CURB-65 criteria state
   const [curbC, setCurbC] = useState(false) // Confusion
   const [curbU, setCurbU] = useState(false) // Urea > 7
@@ -40,7 +47,56 @@ export function DiagnosisStep({
 
   const isApproved = encounter.diagnosis.status === 'approved_gate3'
 
-  const handleSignConfirm = (doctorName: string) => {
+  const handleRunAiDiagnosis = async () => {
+    setIsAiRunning(true)
+    try {
+      const labMap: Record<string, number> = {}
+      ;(encounter.labResults || []).forEach((item) => {
+        const num = typeof item.value === 'number' ? item.value : parseFloat(item.value)
+        if (!isNaN(num)) {
+          labMap[item.name.toLowerCase()] = num
+          labMap[item.code.toLowerCase()] = num
+        }
+      })
+
+      const res = await clinicalApi.runDiagnosis({
+        patient_id: patient.pid,
+        encounter_id: encounter.id,
+        patient_name: patient.fullName,
+        age: patient.age,
+        gender: patient.gender,
+        chief_complaint: encounter.intake.chiefComplaint,
+        symptoms: encounter.intake.symptoms.map((s) => s.label),
+        vitals: encounter.intake.vitals,
+        active_medications: patient.currentMedications,
+        allergies: patient.allergies.map((a) => a.allergen),
+        lab_results: labMap,
+      })
+      setAiResult(res)
+
+      // Đồng bộ điểm CURB-65 nếu AI trả về
+      if (res.data.curb65) {
+        setCurb65(patient.age >= 65)
+        setCurbR(encounter.intake.vitals.respiratoryRate >= 30)
+      }
+    } catch (err) {
+      console.error('Lỗi khi kích hoạt AI Diagnostic Agent:', err)
+    } finally {
+      setIsAiRunning(false)
+    }
+  }
+
+  const handleSignConfirm = async (doctorName: string) => {
+    try {
+      await clinicalApi.approveGate('GATE_3', {
+        actor_role: 'attending_physician',
+        actor_id: doctorName,
+        payload: { encounter_id: encounter.id },
+      })
+    } catch (err) {
+      console.warn('Lỗi Event Store ghi nhận cổng GATE_3:', err)
+    }
+
     approveDiagnosisGate3(
       encounter.id,
       {
@@ -103,6 +159,107 @@ export function DiagnosisStep({
           )}
         </div>
       </div>
+
+      {/* Live AI Hybrid RAG Trigger Bar */}
+      <div className="rounded-xl border border-violet-500/30 bg-violet-500/5 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-600 text-white shadow-xs">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-[14px] font-bold text-violet-950">AI Differential Diagnosis Engine (F0–F7 Hybrid RAG)</h3>
+              <span className="rounded bg-violet-600/10 px-2 py-0.2 font-mono text-[10px] font-bold text-violet-700">
+                469 Nodes | 502 Edges
+              </span>
+            </div>
+            <p className="text-[12px] text-violet-900/80">
+              Đối chiếu 204 triệu chứng Mila DDXPlus, mô hình xác suất MIT EMR 270k bệnh án và phát hiện bệnh cấp cứu nguy kịch (Must-Not-Miss)
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleRunAiDiagnosis}
+          disabled={isAiRunning}
+          className="inline-flex items-center gap-2 rounded-lg border border-violet-700 bg-violet-700 px-4 py-2 text-[12.5px] font-bold text-white hover:bg-violet-800 disabled:opacity-50 transition-colors shadow-xs"
+        >
+          <Bot className="h-4 w-4" />
+          <span>{isAiRunning ? 'Đang suy luận Knowledge Graph...' : '🧠 Chạy Phân tầng Chẩn đoán AI'}</span>
+        </button>
+      </div>
+
+      {/* AI Inference Results Banner (if available) */}
+      {aiResult && (
+        <div className="space-y-4">
+          {/* Active Questions from Knowledge Graph */}
+          {aiResult.data.active_questions && aiResult.data.active_questions.length > 0 && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-[13px] font-bold text-amber-900">
+                <HelpCircle className="h-4 w-4 text-amber-600" />
+                <span>Câu hỏi Khám bệnh Phân tách Lâm sàng (Active Questioning từ Knowledge Graph):</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1">
+                {aiResult.data.active_questions.map((q, idx) => (
+                  <div key={idx} className="rounded-lg border border-amber-500/20 bg-surface p-3 space-y-1">
+                    <span className="font-mono text-[10px] font-bold text-amber-700">[{q.evidence_code}]</span>
+                    <p className="text-[12px] font-medium text-ink leading-snug">{q.question_vi}</p>
+                    <p className="text-[11px] text-ink-2 italic">{q.rationale}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 3-Tier LOINC Workup Panel */}
+          {aiResult.data.workup_panel && (
+            <div className="rounded-xl border border-line bg-surface p-4 space-y-3">
+              <div className="flex items-center justify-between border-b border-line pb-2">
+                <span className="text-[13px] font-bold text-ink">Bộ Xét nghiệm LOINC 3 Tầng Khuyến nghị:</span>
+                <span className="text-[11px] font-mono text-ink-2">Chuẩn hóa LOINC & Dual-Bounds</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {/* Urgent STAT */}
+                <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3 space-y-2">
+                  <span className="text-[11px] font-bold text-red-700 uppercase tracking-wide">1. Khẩn cấp (STAT / Urgent):</span>
+                  <div className="space-y-1.5">
+                    {aiResult.data.workup_panel.urgent_stat.map((lab, i) => (
+                      <div key={i} className="text-[11.5px] font-medium text-ink">
+                        • {lab.name} <span className="font-mono text-[10px] text-ink-2">[{lab.loinc}]</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Diagnostic */}
+                <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 p-3 space-y-2">
+                  <span className="text-[11px] font-bold text-blue-700 uppercase tracking-wide">2. Chẩn đoán & Theo dõi:</span>
+                  <div className="space-y-1.5">
+                    {aiResult.data.workup_panel.diagnostic.map((lab, i) => (
+                      <div key={i} className="text-[11.5px] font-medium text-ink">
+                        • {lab.name} <span className="font-mono text-[10px] text-ink-2">[{lab.loinc}]</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Baseline Safety */}
+                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-2">
+                  <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wide">3. An toàn Nền:</span>
+                  <div className="space-y-1.5">
+                    {aiResult.data.workup_panel.baseline_safety.map((lab, i) => (
+                      <div key={i} className="text-[11.5px] font-medium text-ink">
+                        • {lab.name} <span className="font-mono text-[10px] text-ink-2">[{lab.loinc}]</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column (7 cols): Primary & Differential Diagnoses */}

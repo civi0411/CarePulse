@@ -1,19 +1,64 @@
+# ÁNH XẠ MỐI QUAN HỆ BỆNH HỌC VÀ CẬN LÂM SÀNG THEO DÕI (CONDITION TO LAB MONITORING EDGES)
+# Graph Edge: (Condition) ──MONITORED_BY──► (LabTest)
+# Phục vụ hệ thống đề xuất cận lâm sàng tự động cho Bác sĩ điều trị
+
 edges:
-  - condition: "J18.9"  # Viêm phổi cộng đồng
-    lab_test: "1988-5"  # C-reactive protein (CRP)
+  # 1. Viêm phổi mắc phải cộng đồng (J18.9)
+  - condition: "J18.9"
+    lab_test: "1988-5"  # CRP
     relation: "MONITORED_BY"
     frequency: "daily"
     expected_trend: "decrease"
+    clinical_rationale: "Theo dõi đáp ứng kháng sinh; mục tiêu giảm > 50% sau 48-72h để xét chuyển sang kháng sinh uống."
 
   - condition: "J18.9"
-    lab_test: "6690-2"  # White blood cells (WBC)
+    lab_test: "6690-2"  # WBC
     relation: "MONITORED_BY"
     frequency: "daily"
     expected_trend: "decrease"
+    clinical_rationale: "Kiểm tra sự thuyên giảm của hội chứng đáp ứng viêm toàn thân."
 
   - condition: "J18.9"
     lab_test: "33914-3" # eGFR
     relation: "MONITORED_BY"
     frequency: "admission_and_q48h"
     expected_trend: "stable_or_increase"
+    clinical_rationale: "Theo dõi tổn thương thận cấp do sốt mất nước hoặc độc tính kháng sinh."
 
+  - condition: "J18.9"
+    lab_test: "3094-0"  # Urea / BUN
+    relation: "MONITORED_BY"
+    frequency: "admission"
+    expected_trend: "normal"
+    clinical_rationale: "Đánh giá tiêu chuẩn U trong thang điểm CURB-65 (Urea > 7 mmol/L)."
+
+  # 2. Rung nhĩ dùng thuốc chống đông kháng Vitamin K (I48)
+  - condition: "I48"
+    lab_test: "6301-6"  # INR
+    relation: "MONITORED_BY"
+    frequency: "admission_and_q48h"
+    expected_trend: "target_range_2_to_3"
+    clinical_rationale: "Kiểm soát cửa sổ điều trị hẹp của Warfarin; phòng ngừa biến chứng xuất huyết não/nội tạng."
+
+  # 3. Đợt cấp Bệnh phổi tắc nghẽn mạn tính (J44.1)
+  - condition: "J44.1"
+    lab_test: "2744-1"  # Khí máu động mạch pH
+    relation: "MONITORED_BY"
+    frequency: "admission_and_prn"
+    expected_trend: "normal_7_35_to_7_45"
+    clinical_rationale: "Phát hiện toan hô hấp mất bù (pH < 7.35) để chỉ định thở máy không xâm lấn BiPAP sớm."
+
+  - condition: "J44.1"
+    lab_test: "2019-8"  # PaCO2
+    relation: "MONITORED_BY"
+    frequency: "admission_and_prn"
+    expected_trend: "decrease"
+    clinical_rationale: "Theo dõi mức độ ứ trệ CO2 (Hypercapnia) trong đợt cấp."
+
+  # 4. Nhiễm khuẩn huyết (A41.9)
+  - condition: "A41.9"
+    lab_test: "2524-7"  # Blood Lactate
+    relation: "MONITORED_BY"
+    frequency: "q2h_to_q4h"
+    expected_trend: "clearance_gt_10_percent"
+    clinical_rationale: "Chỉ số tưới máu mô; Lactate > 2.0 mmol/L là dấu hiệu sốc nhiễm khuẩn đe dọa tử vong."

@@ -1,0 +1,34 @@
+# TIÊU CHUẨN THANG ĐIỂM ĐÁNH GIÁ NGUY CƠ VIÊM PHỔI (CURB-65 & PSI RISK STRATIFICATION)
+# Tham chiếu: BTS Pneumonia Guidelines & IDSA/ATS 2019
+
+curb65_definition:
+  name: "Thang điểm CURB-65"
+  items:
+    - code: "C"
+      parameter: "Confusion (Lú lẫn)"
+      threshold: "Điểm nghiệm thức tâm thần viết tắt (AMTS) <= 8 hoặc mất định hướng bản thân/thời gian/không gian"
+      points: 1
+    - code: "U"
+      parameter: "Urea (Nồng độ Urê máu)"
+      threshold: "Urea máu > 7 mmol/L (hoặc BUN > 19 mg/dL)"
+      points: 1
+    - code: "R"
+      parameter: "Respiratory Rate (Tần số thở)"
+      threshold: "Nhịp thở >= 30 lần/phút"
+      points: 1
+    - code: "B"
+      parameter: "Blood Pressure (Huyết áp)"
+      threshold: "Huyết áp tâm thu < 90 mmHg hoặc Huyết áp tâm trương <= 60 mmHg"
+      points: 1
+    - code: "65"
+      parameter: "Age (Tuổi)"
+      threshold: "Tuổi >= 65 tuổi"
+      points: 1
+
+action_plan:
+  - score_range: "0 - 1"
+    management: "Nhóm nguy cơ thấp. Thích hợp điều trị ngoại trú với kháng sinh đường uống (Amoxicillin/Clavulanate hoặc Macrolide)."
+  - score_range: "2"
+    management: "Nhóm nguy cơ trung bình. Nhập viện điều trị nội trú tại Khoa Nội / Hô hấp. Khởi động kháng sinh tĩnh mạch (Ceftriaxone + Azithromycin)."
+  - score_range: "3 - 5"
+    management: "Nhóm nguy cơ cao. Bắt buộc nhập viện nội trú; nếu điểm 4-5 hoặc suy hô hấp cần chuyển Khoa Hồi sức tích cực (ICU)."

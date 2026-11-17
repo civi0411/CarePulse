@@ -107,3 +107,4 @@ def test_api_kg_patient_subgraph():
     assert resp.status_code == 200
     data = resp.json()
     assert len(data["nodes"]) >= 3
+

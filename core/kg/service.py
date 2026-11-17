@@ -386,3 +386,4 @@ class ClinicalKnowledgeGraphService:
 
 # Singleton instance
 kg_service = ClinicalKnowledgeGraphService()
+

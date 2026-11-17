@@ -109,6 +109,10 @@ export interface DiagnosisData {
     confidence: number
     curb65Score?: number
     curb65Details?: string
+    psiScore?: number
+    psiClass?: string
+    smartCopScore?: number
+    qsofaScore?: number
     rationale: string
     sourceId: string
   }

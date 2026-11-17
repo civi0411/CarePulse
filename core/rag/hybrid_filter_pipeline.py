@@ -16,7 +16,13 @@ from dataclasses import dataclass, field
 import networkx as nx
 
 from core.safety.deterministic_grid import DeterministicSafetyGrid
-from core.safety.red_flags import calculate_curb65, check_red_flags
+from core.safety.red_flags import (
+    calculate_curb65,
+    calculate_psi,
+    calculate_smart_cop,
+    calculate_qsofa,
+    check_red_flags
+)
 from core.rag.clinical_nlp import clinical_nlp_extractor, ClinicalNLPResult
 
 logger = logging.getLogger("HybridRAGFilterPipeline")
@@ -352,18 +358,79 @@ class HybridRAGFilterPipeline:
             "evidence_level": "A"
         }
 
-        # CURB-65 Calculation
+        # Multidimensional Clinical Risk Stratification (CURB-65, PSI, SMART-COP, qSOFA)
         vitals = context.vitals or {}
         rr = vitals.get("rr", 20)
         sbp = vitals.get("sbp", 120)
         dbp = vitals.get("dbp", 80)
+        hr = vitals.get("hr", vitals.get("heart_rate", vitals.get("pulse", 80)))
+        temp = vitals.get("temp", vitals.get("temperature", 37.0))
+        spo2 = vitals.get("spo2", 98)
         bun = context.lab_results.get("bun", context.lab_results.get("urea", 5.0))
+        ph = context.lab_results.get("ph", 7.4)
+        na = context.lab_results.get("na", context.lab_results.get("sodium", 140.0))
+        glucose = context.lab_results.get("glucose", 6.0)
+        hct = context.lab_results.get("hct", context.lab_results.get("hematocrit", 40.0))
+        albumin = context.lab_results.get("albumin", 40.0)
+        is_male = context.sex in ["M", "MALE", "Nam", "nam"]
+
+        # 1. CURB-65 (Triage site-of-care)
         curb_res = calculate_curb65(
             confusion=False,
             urea_high=bun > 7.0,
             rr_high=rr >= 30,
             bp_low=(sbp < 90 or dbp <= 60),
             age=context.age
+        )
+
+        # 2. PSI (Pneumonia Severity Index / Fine Score - 20 variables)
+        psi_res = calculate_psi(
+            age=context.age,
+            is_male=is_male,
+            nursing_home=False,
+            neoplastic_disease=False,
+            liver_disease=False,
+            congestive_heart_failure=any("tim" in m.lower() for m in context.active_meds),
+            cerebrovascular_disease=False,
+            renal_disease=context.lab_results.get("egfr", 90.0) < 60.0 or bun >= 10.7,
+            altered_mental_status=False,
+            respiratory_rate_high=rr >= 30,
+            systolic_bp_low=sbp < 90,
+            temp_abnormal=temp < 35.0 or temp >= 40.0,
+            pulse_high=hr >= 125,
+            arterial_ph_low=ph < 7.35,
+            bun_high=bun >= 10.7,
+            sodium_low=na < 130.0,
+            glucose_high=glucose >= 13.9,
+            hematocrit_low=hct < 30.0,
+            hypoxemia=spo2 < 90,
+            pleural_effusion=False
+        )
+
+        # 3. SMART-COP (Intensive Respiratory / Vasopressor Support IRVS)
+        smart_cop_res = calculate_smart_cop(
+            systolic_bp_low=sbp < 90,
+            multilobar_cxr=False,
+            albumin_low=albumin < 35.0,
+            respiratory_rate_high=(rr >= 25 if context.age <= 50 else rr >= 30),
+            tachycardia=hr >= 125,
+            confusion=False,
+            oxygen_low=(spo2 <= 93 if context.age <= 50 else spo2 <= 90),
+            arterial_ph_low=ph < 7.35
+        )
+
+        # 4. qSOFA (Quick Sepsis Organ Failure Assessment)
+        qsofa_res = calculate_qsofa(
+            altered_mental_status=False,
+            respiratory_rate_high=rr >= 22,
+            systolic_bp_low=sbp <= 100
+        )
+
+        # 5. Red Flags & Panic Lab Values (ISO 15189)
+        red_flags_res = check_red_flags(
+            symptoms=context.symptoms,
+            vitals=vitals,
+            labs=context.lab_results
         )
 
         # F4: Active Questioning & LOINC Workup
@@ -380,8 +447,12 @@ class HybridRAGFilterPipeline:
 
         candidate_result = {
             "curb65": curb_res,
+            "psi": psi_res,
+            "smart_cop": smart_cop_res,
+            "qsofa": qsofa_res,
+            "red_flags": red_flags_res,
             "primary_diagnosis": primary_cond,
-            "differential_diagnoses": ranked_ddx[:3],
+            "differential_diagnoses": ranked_ddx[:5],
             "active_questions": f4_res.get("suggested_questions", []),
             "workup_panel": f4_res.get("workup_panel", {}),
             "suggested_workup": [

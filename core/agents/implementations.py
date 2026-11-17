@@ -54,8 +54,12 @@ class DiagnosticAgent(BaseClinicalAgent):
         pipeline = get_hybrid_pipeline()
         pipeline_res = pipeline.execute_diagnostic_pipeline(filter_ctx)
 
-        # 3. Tính toán thang điểm CURB-65 & Cờ đỏ nguy kịch tính mạng
+        # 3. Tính toán thang điểm CURB-65, PSI, SMART-COP, qSOFA & Cờ đỏ nguy kịch tính mạng
         curb_res = pipeline_res.get("curb65")
+        psi_res = pipeline_res.get("psi")
+        smart_cop_res = pipeline_res.get("smart_cop")
+        qsofa_res = pipeline_res.get("qsofa")
+
         if not curb_res:
             bun = context.lab_results.get("bun", context.lab_results.get("urea", 5.0))
             curb_res = calculate_curb65(
@@ -66,7 +70,7 @@ class DiagnosticAgent(BaseClinicalAgent):
                 age=context.age
             )
 
-        red_flags = check_red_flags(context.symptoms, vitals)
+        red_flags = pipeline_res.get("red_flags") or check_red_flags(context.symptoms, vitals, labs=context.lab_results)
 
         # 4. Trích xuất ứng viên DDx và Đề xuất Workup từ Knowledge Graph
         primary_diag = pipeline_res.get("primary_diagnosis", {})
@@ -99,6 +103,9 @@ class DiagnosticAgent(BaseClinicalAgent):
             status="warning" if (red_flags or warnings) else "ok",
             data={
                 "curb65": curb_res,
+                "psi": psi_res,
+                "smart_cop": smart_cop_res,
+                "qsofa": qsofa_res,
                 "red_flags": red_flags,
                 "primary_diagnosis": primary_diag,
                 "differential_diagnoses": ddx_candidates,

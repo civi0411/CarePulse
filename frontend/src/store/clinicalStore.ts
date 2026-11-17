@@ -50,6 +50,7 @@ interface ClinicalStoreState {
   updateIntake: (encId: string, intakeData: Partial<Encounter['intake']>) => void
   submitWorkupLabOrders: (encId: string, labOrders: LabOrderItem[]) => void
   simulateReceiveLabResults: (encId: string) => void
+  updateDiagnosisDraft: (encId: string, diagnosisData: Partial<DiagnosisData>) => void
   approveDiagnosisGate3: (encId: string, diagnosisData: Partial<DiagnosisData>, doctorName: string) => void
   prescribeMedication: (encId: string, item: Omit<MedicationOrderItem, 'id'>) => void
   applyDailyOrderSet: (encId: string, orders: Omit<MedicationOrderItem, 'id' | 'status'>[]) => void
@@ -385,6 +386,23 @@ export const useClinicalStore = create<ClinicalStoreState>()(
         set((state) => ({
           encounters: { ...state.encounters, [encId]: updatedEncounter },
           domainEvents: [event, ...state.domainEvents],
+        }))
+      },
+
+      updateDiagnosisDraft: (encId, diagnosisData) => {
+        const enc = get().encounters[encId]
+        if (!enc) return
+
+        const updatedEncounter: Encounter = {
+          ...enc,
+          diagnosis: {
+            ...enc.diagnosis,
+            ...diagnosisData,
+          },
+        }
+
+        set((state) => ({
+          encounters: { ...state.encounters, [encId]: updatedEncounter },
         }))
       },
 

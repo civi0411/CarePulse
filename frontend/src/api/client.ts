@@ -79,10 +79,32 @@ export interface DiagnosticAgentResult {
   data: {
     curb65?: {
       score: number
-      criteria_met: string[]
+      criteria_met?: string[]
+      factors?: string[]
       recommendation: string
+      severity?: string
     }
-    red_flags?: Array<{ type: string; message: string; severity: string }>
+    psi?: {
+      score: number
+      psi_class: string
+      mortality_30d: string
+      recommendation: string
+      breakdown?: Array<{ factor: string; points: number }>
+    }
+    smart_cop?: {
+      score: number
+      risk_tier: string
+      irvs_risk: string
+      recommendation: string
+      factors?: string[]
+    }
+    qsofa?: {
+      score: number
+      is_positive: boolean
+      recommendation: string
+      factors?: string[]
+    }
+    red_flags?: Array<{ code?: string; type?: string; message: string; severity?: string }>
     primary_diagnosis?: {
       icd10: string
       title: string

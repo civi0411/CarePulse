@@ -312,3 +312,18 @@ export interface DomainEvent {
   payload: Record<string, any>
   provenanceSourceId?: string
 }
+
+export interface DailyCarePlan {
+  day: number
+  dayLabel: string
+  phaseTitle: string
+  phaseBadge: string
+  clinicalGoals: string[]
+  monitoringGuide: {
+    vitalsFrequency: string
+    physicalExamFocus: string
+    followUpLabs: string[]
+    redFlags: string[]
+  }
+  suggestedOrders: Omit<MedicationOrderItem, 'id' | 'status'>[]
+}

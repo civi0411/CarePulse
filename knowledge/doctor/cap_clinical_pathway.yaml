@@ -1,0 +1,171 @@
+# PHÁC ĐỒ ĐIỀU TRỊ NỘI TRÚ & LỘ TRÌNH THEO DÕI TỪNG NGÀY (CLINICAL PATHWAY & DAILY CARE PROTOCOL)
+# Áp dụng cho: Viêm phổi mắc phải cộng đồng người lớn (CAP - ICD-10: J18.9) mức độ trung bình (CURB-65 = 1-2)
+# Nguồn dẫn chứng: Quyết định 4815/QĐ-BYT Bộ Y tế Việt Nam & Hướng dẫn IDSA/ATS 2019
+
+pathway_id: "PW-CAP-ADULT-MODERATE"
+title: "Phác đồ Điều trị Viêm phổi Cộng đồng Nội trú & Theo dõi Hàng ngày"
+condition_code: "J18.9"
+curb65_target: [1, 2]
+
+days:
+  - day: 1
+    phase: "Khởi đầu & Cấp tính (Acute Attack Phase)"
+    goals:
+      - "Khởi động kháng sinh đường tĩnh mạch trong 4 giờ đầu từ khi vào viện"
+      - "Kiểm soát sốt, hạ thân nhiệt an toàn, duy trì SpO2 >= 93% (khí trời hoặc oxy gọng kính)"
+      - "Ổn định huyết động, bù đủ thể tích dịch tuần hoàn do mất nước do sốt"
+      - "Duy trì an toàn thuốc chống đông Warfarin trên bệnh nhân Rung nhĩ"
+    monitoring_protocol:
+      vitals_frequency: "Mỗi 4 giờ/lần (Mạch, Huyết áp, Nhịp thở, SpO2, Thân nhiệt)"
+      physical_exam: "Nghe phổi định kỳ (ran nổ, ran ẩm, tiếng cọ màng phổi), kiểm tra co kéo cơ hô hấp phụ"
+      scheduled_labs:
+        - "CBC (Công thức máu tổng quát)"
+        - "CRP định lượng (Mốc nền)"
+        - "eGFR & Điện giải đồ (Đánh giá chức năng thận trước khi chỉnh liều)"
+        - "INR (Đối chiếu nồng độ kháng đông Warfarin ban đầu)"
+        - "X-quang ngực thẳng"
+      red_flags:
+        - "SpO2 tụt < 90% dù thở oxy"
+        - "Nhịp thở nhanh >= 30 lần/phút hoặc thở co kéo"
+        - "Huyết áp tụt < 90/60 mmHg (nguy cơ sốc nhiễm khuẩn)"
+        - "Xuất hiện lú lẫn, tri giác xấu đi"
+    recommended_orders:
+      - drug_name: "Ceftriaxone 2g IV"
+        active_ingredient: "Ceftriaxone natri"
+        dosage: "2g"
+        route: "IV"
+        frequency: "1 lần/ngày (truyền tĩnh mạch chậm 30 phút)"
+        duration: "Ngày 1"
+        reason: "Kháng sinh Cephalosporin thế hệ 3 diệt phế cầu và trực khuẩn Gram âm"
+      - drug_name: "Azithromycin 500mg IV"
+        active_ingredient: "Azithromycin"
+        dosage: "500mg"
+        route: "IV"
+        frequency: "1 lần/ngày (pha 250ml NaCl 0.9% truyền chậm 60 phút)"
+        duration: "Ngày 1"
+        reason: "Kháng sinh Macrolide bao phủ vi khuẩn không điển hình (Mycoplasma, Chlamydia)"
+      - drug_name: "Natri Clorid 0.9% 500ml"
+        active_ingredient: "NaCl 0.9%"
+        dosage: "500ml"
+        route: "IV"
+        frequency: "Truyền tĩnh mạch 40 giọt/phút"
+        duration: "1 chai"
+        reason: "Bù dịch đẳng trương do sốt cao, ăn uống kém"
+      - drug_name: "Warfarin 2mg"
+        active_ingredient: "Warfarin natri"
+        dosage: "2mg"
+        route: "PO"
+        frequency: "1 viên uống 18:00"
+        duration: "Duy trì"
+        reason: "Dự phòng huyết khối thuyên tắc do Rung nhĩ (INR nền 2.45 đạt mục tiêu 2.0-3.0)"
+        is_high_alert: true
+
+  - day: 2
+    phase: "Theo dõi & Tối ưu hóa (Monitoring & Optimization Phase)"
+    goals:
+      - "Đánh giá đáp ứng lâm sàng sớm sau 24-48 giờ điều trị kháng sinh"
+      - "Thân nhiệt có xu hướng giảm, triệu chứng khó thở và ho khạc cải thiện"
+      - "Kiểm soát an toàn tương tác thuốc Warfarin - Azithromycin (nguy cơ tăng INR)"
+    monitoring_protocol:
+      vitals_frequency: "Mỗi 6-8 giờ/lần nếu sinh hiệu ổn định"
+      physical_exam: "Đánh giá mức độ đau tức ngực khi ho, màu sắc và độ đặc của đờm, phát hiện dấu hiệu xuất huyết dưới da/niêm mạc"
+      scheduled_labs:
+        - "Định lượng lại INR sau 48h (bắt buộc kiểm tra tương tác macrolide)"
+        - "Điện giải đồ nếu còn sốt cao hoặc nôn/tiêu chảy"
+      red_flags:
+        - "Sốt cao liên tục >= 39°C không đáp ứng sau 48h kháng sinh (nguy cơ kháng thuốc hoặc biến chứng tràn mủ màng phổi)"
+        - "Chảy máu chân răng, bầm tím dưới da mới xuất hiện (quá liều Warfarin)"
+        - "eGFR suy giảm thêm > 25%"
+    recommended_orders:
+      - drug_name: "Ceftriaxone 2g IV"
+        active_ingredient: "Ceftriaxone natri"
+        dosage: "2g"
+        route: "IV"
+        frequency: "1 lần/ngày (cữ ngày thứ 2)"
+        duration: "Ngày 2"
+        reason: "Duy trì phác đồ kháng sinh IV theo dõi đáp ứng"
+      - drug_name: "Azithromycin 500mg IV"
+        active_ingredient: "Azithromycin"
+        dosage: "500mg"
+        route: "IV"
+        frequency: "1 lần/ngày (cữ ngày thứ 2)"
+        duration: "Ngày 2"
+        reason: "Kháng sinh phối hợp bao phủ mầm bệnh không điển hình"
+      - drug_name: "Warfarin 2mg"
+        active_ingredient: "Warfarin natri"
+        dosage: "2mg"
+        route: "PO"
+        frequency: "1 viên uống 18:00 (đối chiếu INR 48h)"
+        duration: "Duy trì"
+        reason: "Duy trì phòng ngừa đột quỵ rung nhĩ"
+        is_high_alert: true
+
+  - day: 3
+    phase: "Đánh giá Delta Lab & Chuyển đổi Step-Down (Step-down Phase)"
+    goals:
+      - "Đánh giá 4 tiêu chí chuyển đổi kháng sinh từ đường tiêm sang đường uống (IV-to-Oral Switch - GATE_6)"
+      - "Xác nhận Delta Lab: CRP giảm > 50% so với lúc vào viện, WBC về mức bình thường"
+      - "Ngưng dịch truyền tĩnh mạch, chuyển sang dinh dưỡng và uống nước tự nhiên"
+    monitoring_protocol:
+      vitals_frequency: "Mỗi 8-12 giờ/lần"
+      physical_exam: "Đánh giá khả năng dung nạp đường tiêu hóa (ăn cháo, uống nước được không nôn), nghe phổi ran ẩm giảm rõ rệt"
+      scheduled_labs:
+        - "CRP định lượng (Đánh giá Delta Lab đáp ứng điều trị)"
+        - "CBC (Kiểm tra bạch cầu WBC có về mức bình thường < 10 G/L)"
+      red_flags:
+        - "CRP không giảm hoặc tăng cao hơn lúc nhập viện (thất bại điều trị bước đầu)"
+        - "Khó thở hoặc sốt tái phát khi ngưng truyền tĩnh mạch"
+    recommended_orders:
+      - drug_name: "Cefuroxime axetil 500mg"
+        active_ingredient: "Cefuroxime axetil"
+        dosage: "500mg"
+        route: "PO"
+        frequency: "1 viên x 2 lần/ngày (uống sau ăn sáng, tối)"
+        duration: "Ngày 3 - Day 4"
+        reason: "Kháng sinh Cephalosporin uống chuyển tiếp theo tiêu chuẩn Step-Down GATE_6"
+      - drug_name: "Warfarin 2mg"
+        active_ingredient: "Warfarin natri"
+        dosage: "2mg"
+        route: "PO"
+        frequency: "1 viên uống 18:00"
+        duration: "Duy trì"
+        reason: "Duy trì chống đông"
+        is_high_alert: true
+
+  - day: 4
+    phase: "Kế hoạch Xuất viện & Đơn thuốc Ngoại trú (Discharge Phase)"
+    goals:
+      - "Hoàn tất thủ tục xuất viện theo Mẫu số 01/BV-BYT (GATE_5)"
+      - "Bàn giao đơn thuốc ngoại trú hoàn tất liệu trình 7 ngày"
+      - "Kế hoạch tái khám và hướng dẫn người bệnh phát hiện dấu hiệu cảnh báo tại nhà"
+    monitoring_protocol:
+      vitals_frequency: "Đo 1 lần trước khi làm thủ tục xuất viện"
+      physical_exam: "Đánh giá toàn trạng, phổi thông khí tốt, không còn khó thở khi đi lại"
+      scheduled_labs:
+        - "Hẹn làm lại INR tại phòng khám tim mạch sau 7 ngày"
+      red_flags:
+        - "Sốt lại >= 38°C, ho khạc đờm mủ đục hoặc đờm máu"
+        - "Chảy máu chân răng, bầm tím dưới da tự phát"
+    recommended_orders:
+      - drug_name: "Cefuroxime axetil 500mg"
+        active_ingredient: "Cefuroxime axetil"
+        dosage: "500mg"
+        route: "PO"
+        frequency: "1 viên x 2 lần/ngày (uống 4 ngày tiếp theo cho đủ 7 ngày)"
+        duration: "4 ngày"
+        reason: "Kháng sinh uống ngoại trú hoàn tất liệu trình điều trị CAP"
+      - drug_name: "Warfarin 2mg"
+        active_ingredient: "Warfarin natri"
+        dosage: "2mg"
+        route: "PO"
+        frequency: "1 viên uống 18:00 hàng ngày"
+        duration: "Toa 30 ngày"
+        reason: "Chống đông dài hạn phòng ngừa thuyên tắc mạch do Rung nhĩ"
+        is_high_alert: true
+      - drug_name: "Amlodipine 5mg"
+        active_ingredient: "Amlodipine"
+        dosage: "5mg"
+        route: "PO"
+        frequency: "1 viên uống buổi sáng"
+        duration: "Toa 30 ngày"
+        reason: "Duy trì kiểm soát huyết áp"

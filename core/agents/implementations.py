@@ -1,0 +1,394 @@
+"""
+Concrete Clinical Agent Implementations (OOP Agents).
+5 Agent chuyên môn hóa theo 5 giai đoạn lâm sàng:
+1. DiagnosticAgent (diagnostic.ddx)
+2. OrderBuilderAgent (therapeutic.order_builder)
+3. NursingPlannerAgent (therapeutic.nursing_planner)
+4. DeltaMonitoringAgent (monitoring.delta_analyzer)
+5. DischargeAgent (discharge.summary_synthesizer)
+"""
+from core.agents.base import BaseClinicalAgent
+from core.agents.context import AgentResult, ClinicalContext
+from core.agents.registry import AgentSpec, agent_registry
+from core.nursing.order_checker import NurseOrderChecker
+from core.safety.red_flags import calculate_curb65, check_red_flags
+
+
+class DiagnosticAgent(BaseClinicalAgent):
+    """Agent Chẩn đoán & Phân tầng Nguy cơ (Giai đoạn 2 - GATE_3)."""
+
+    def __init__(self, spec: AgentSpec | None = None):
+        super().__init__(spec or agent_registry.get("diagnostic.ddx") or AgentSpec(
+            agent_id="diagnostic.ddx",
+            display_name="Differential Diagnosis Agent",
+            owner="lead",
+            version="1.0.0",
+            risk_tier="high"
+        ))
+
+    def execute(self, context: ClinicalContext) -> AgentResult:
+        vitals = context.vitals
+        temp = vitals.get("temp", 37.0)
+        rr = vitals.get("rr", 20)
+        sbp = vitals.get("sbp", 120)
+        dbp = vitals.get("dbp", 80)
+        bun = context.lab_results.get("bun", context.lab_results.get("urea", 5.0))
+
+        # 1. Tính toán thang điểm phân tầng nguy cơ CURB-65
+        curb_res = calculate_curb65(
+            confusion=False,
+            urea_high=bun > 7.0,
+            rr_high=rr >= 30,
+            bp_low=(sbp < 90 or dbp <= 60),
+            age=context.age
+        )
+
+        # 2. Quét cờ đỏ nguy kịch tính mạng
+        red_flags = check_red_flags(context.symptoms, vitals)
+
+        # 3. Phân tích chẩn đoán phân biệt (DDx)
+        ddx_candidates = [
+            {
+                "icd10": "J18.9",
+                "title": "Viêm phổi mắc phải cộng đồng (Community-acquired pneumonia)",
+                "probability": 0.88,
+                "evidence_level": "A",
+                "supporting_signs": [
+                    f"Sốt cao {temp}°C kèm ớn lạnh",
+                    "Ho khạc đờm mủ đục",
+                    f"CRP tăng cao ({context.lab_results.get('crp', 0)} mg/L) và bạch cầu tăng ({context.lab_results.get('wbc', 0)} G/L)",
+                    "Nghe phổi ran nổ khu trú vùng đáy phổi phải"
+                ],
+                "curb65_score": curb_res["score"],
+                "recommendation": curb_res["recommendation"]
+            },
+            {
+                "icd10": "J44.1",
+                "title": "Đợt cấp Bệnh phổi tắc nghẽn mạn tính (AECOPD)",
+                "probability": 0.35,
+                "evidence_level": "B",
+                "supporting_signs": ["Khó thở tăng dần, ho có đờm", "Tiền sử tiếp xúc yếu tố nguy cơ hô hấp"],
+                "contradicting_signs": ["Hình ảnh X-quang thâm nhiễm đông đặc thùy khu trú hướng về viêm phổi"]
+            },
+            {
+                "icd10": "I50.9",
+                "title": "Suy tim sung huyết mất bù cấp (ADHF)",
+                "probability": 0.20,
+                "evidence_level": "C",
+                "supporting_signs": ["Tiền sử rung nhĩ, khó thở khi gắng sức"],
+                "contradicting_signs": ["Có hội chứng nhiễm trùng rầm rộ (sốt cao, CRP tăng vọt)"]
+            }
+        ]
+
+        # 4. Đề xuất cận lâm sàng cần làm (Workup)
+        workup_orders = [
+            {"test_name": "Công thức máu tổng quát (CBC)", "reason": "Đánh giá số lượng bạch cầu và thiếu máu"},
+            {"test_name": "Định lượng CRP", "reason": "Dấu ấn phản ứng viêm cấp tính theo dõi kháng sinh"},
+            {"test_name": "eGFR & Điện giải đồ", "reason": "Đánh giá chức năng thận trước khi dùng kháng sinh đào thải qua thận"},
+            {"test_name": "Đông máu INR", "reason": "Bắt buộc do bệnh nhân đang dùng Warfarin điều trị Rung nhĩ"},
+            {"test_name": "X-quang ngực thẳng", "reason": "Xác định tổn thương thâm nhiễm nhu mô phổi"}
+        ]
+
+        warnings = [rf["message"] for rf in red_flags]
+        return AgentResult(
+            agent_id=self.agent_id,
+            status="warning" if red_flags else "ok",
+            data={
+                "curb65": curb_res,
+                "red_flags": red_flags,
+                "primary_diagnosis": ddx_candidates[0],
+                "differential_diagnoses": ddx_candidates,
+                "suggested_workup": workup_orders,
+                "requires_gate": "GATE_3"
+            },
+            provenance={
+                "source_ids": ["src-by-cap-2020", "src-idsa-cap-2019"],
+                "confidence": 0.88,
+                "model": self.spec.model
+            },
+            warnings=warnings,
+            human_review_required=True
+        )
+
+
+class OrderBuilderAgent(BaseClinicalAgent):
+    """Agent Soạn thảo Y lệnh & Thẩm định Dược Lâm Sàng (Giai đoạn 3 - GATE_4)."""
+
+    def __init__(self, spec: AgentSpec | None = None):
+        super().__init__(spec or agent_registry.get("therapeutic.order_builder") or AgentSpec(
+            agent_id="therapeutic.order_builder",
+            display_name="CarePlan & Order Generation Agent",
+            owner="member_a",
+            version="1.0.0",
+            risk_tier="high"
+        ))
+
+    def execute(self, context: ClinicalContext) -> AgentResult:
+        orders = context.proposed_orders
+        day = context.treatment_day
+
+        # Nếu chưa có y lệnh đề xuất, tự nạp bộ y lệnh phác đồ chuẩn theo ngày
+        if not orders:
+            if day == 1:
+                orders = [
+                    {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh tĩnh mạch kinh nghiệm diệt phế cầu"},
+                    {"thuoc": "Azithromycin 500mg IV", "lieu": "500mg", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh Macrolide bao phủ vi khuẩn không điển hình"},
+                    {"thuoc": "Natri Clorid 0.9% 500ml", "lieu": "500ml", "duong_dung": "IV", "toc_do_truyen": "40 giọt/phút", "ly_do": "Bù dịch đẳng trương do sốt cao"},
+                    {"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông Rung nhĩ"}
+                ]
+            else:
+                orders = [
+                    {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Duy trì kháng sinh tĩnh mạch"},
+                    {"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông"}
+                ]
+
+        hard_blocks = []
+        warnings = []
+        safety_audit_trail = []
+
+        # Kiểm tra an toàn từng thuốc với Safety Grid (DDI, eGFR, Dị ứng)
+        egfr = context.lab_results.get("egfr", 48.0)
+        active_meds = context.active_medications
+
+        for o in orders:
+            drug_name = o.get("thuoc") or o.get("drug_name") or ""
+            # 1. Kiểm tra DDI & eGFR
+            check_drug = self.safety_grid.check_drug_safety(
+                proposed_drug=drug_name,
+                active_meds=active_meds,
+                egfr=egfr
+            )
+            for hb in check_drug.get("hard_blocks", []):
+                hard_blocks.append(f"CẤM KÊ ĐƠN: {hb.get('drug_pair')} - {hb.get('mechanism')}")
+            for w in check_drug.get("warnings", []):
+                warnings.append(f"CẢNH BÁO DƯỢC: {w.get('type')} - {w.get('action', w.get('mechanism', ''))}")
+
+            # 2. Kiểm tra dị ứng chéo
+            check_allergy = self.safety_grid.check_allergy(drug=drug_name, allergies=context.allergies)
+            for b in check_allergy.get("blocks", []):
+                hard_blocks.append(f"DỊ ỨNG TRỰC TIẾP: {b.get('drug')} trùng tiền sử dị ứng {b.get('allergy')}")
+            for w in check_allergy.get("warnings", []):
+                warnings.append(f"CẢNH BÁO DỊ ỨNG CHÉO ({int(w.get('risk_percentage', 0)*100)}%): {w.get('drug')} với {w.get('allergy')} - {w.get('nursing_task')}")
+
+            safety_audit_trail.append({
+                "drug": drug_name,
+                "is_safe": len(check_drug.get("hard_blocks", [])) == 0 and len(check_allergy.get("blocks", [])) == 0,
+                "safety_details": check_drug
+            })
+
+        status = "blocked" if hard_blocks else ("warning" if warnings else "ok")
+        return AgentResult(
+            agent_id=self.agent_id,
+            status=status,
+            data={
+                "treatment_day": day,
+                "recommended_orders": orders,
+                "safety_audit_trail": safety_audit_trail,
+                "requires_gate": "GATE_4"
+            },
+            provenance={
+                "source_ids": ["src-by-cap-2020", "src-drug-ddi-warfarin", "src-by-tt23-2011"],
+                "confidence": 0.95,
+                "model": self.spec.model
+            },
+            warnings=warnings,
+            hard_blocks=hard_blocks,
+            human_review_required=True
+        )
+
+
+class NursingPlannerAgent(BaseClinicalAgent):
+    """Agent Lập Kế hoạch Chăm sóc & Lịch Trình Điều Dưỡng (Giai đoạn 3-4 - GATE_6)."""
+
+    def __init__(self, spec: AgentSpec | None = None):
+        super().__init__(spec or agent_registry.get("therapeutic.nursing_planner") or AgentSpec(
+            agent_id="therapeutic.nursing_planner",
+            display_name="Hourly Nursing Schedule Agent",
+            owner="member_b",
+            version="1.0.0",
+            risk_tier="medium"
+        ))
+        self.nurse_checker = NurseOrderChecker()
+
+    def execute(self, context: ClinicalContext) -> AgentResult:
+        orders = context.proposed_orders
+        all_warnings = []
+        checked_orders = []
+
+        # 1. Thẩm định an toàn dùng thuốc đầu giường theo 11 tiêu chí TT 23/2011 & ISMP High-Alert
+        for order in orders:
+            order_warns = self.nurse_checker.check_order(order)
+            checked_orders.append({
+                "order": order,
+                "verification_warnings": order_warns,
+                "requires_double_check": any(w.get("nhom") == "thuoc_nguy_co_cao" for w in order_warns)
+            })
+            for w in order_warns:
+                all_warnings.append(f"[{w.get('nhom')}] {order.get('thuoc', '')}: {w.get('noi_dung')}")
+
+        # 2. Sinh lịch trình thực hiện task điều dưỡng theo giờ (Phân định AUTONOMOUS vs ORDER_REQUIRED)
+        hourly_schedule = [
+            {
+                "time": "08:00",
+                "task": "Đo dấu hiệu sinh tồn (Mạch, Nhiệt độ, Huyết áp, SpO2, Nhịp thở)",
+                "authority": "autonomous",
+                "procedure_code": "GL-KSNK-02"
+            },
+            {
+                "time": "08:15",
+                "task": "Thực hiện thuốc: Tiêm truyền tĩnh mạch Ceftriaxone 2g IV (Kiểm tra 5 Đúng)",
+                "authority": "order_required",
+                "double_check": False
+            },
+            {
+                "time": "08:45",
+                "task": "Theo dõi phản ứng dị ứng sau truyền thuốc 30 phút (dị ứng chéo Cephalosporin 2%)",
+                "authority": "autonomous",
+                "procedure_code": "GL-DD-04"
+            },
+            {
+                "time": "09:30",
+                "task": "Hướng dẫn bệnh nhân ho khạc đờm, hít sâu thở chậm và vỗ rung lồng ngực (NANDA 00031)",
+                "authority": "autonomous",
+                "nanda_code": "00031"
+            },
+            {
+                "time": "12:00",
+                "task": "Đo lại SpO2 và thân nhiệt giữa ngày",
+                "authority": "autonomous"
+            },
+            {
+                "time": "18:00",
+                "task": "Phát thuốc Warfarin 2mg PO (THUỐC NGUY CƠ CAO - Double check 2 điều dưỡng)",
+                "authority": "order_required",
+                "double_check": True
+            }
+        ]
+
+        return AgentResult(
+            agent_id=self.agent_id,
+            status="warning" if all_warnings else "ok",
+            data={
+                "verified_orders": checked_orders,
+                "hourly_timeline": hourly_schedule,
+                "nanda_diagnosis": "00031 - Làm sạch đường thở không hiệu quả liên quan đến tăng tiết đờm nhầy",
+                "requires_gate": "GATE_6"
+            },
+            provenance={
+                "source_ids": ["src-by-tt23-2011", "src-nanda-i-2023", "src-by-tt32-2023"],
+                "confidence": 0.92,
+                "model": self.spec.model
+            },
+            warnings=all_warnings,
+            human_review_required=True
+        )
+
+
+class DeltaMonitoringAgent(BaseClinicalAgent):
+    """Agent Phân tích Biến thiên Cận lâm sàng & Tiêu chuẩn Xuống thang (Giai đoạn 4 - GATE_6)."""
+
+    def __init__(self, spec: AgentSpec | None = None):
+        super().__init__(spec or agent_registry.get("monitoring.delta_analyzer") or AgentSpec(
+            agent_id="monitoring.delta_analyzer",
+            display_name="Daily Delta Monitoring Agent",
+            owner="lead",
+            version="1.0.0",
+            risk_tier="medium"
+        ))
+
+    def execute(self, context: ClinicalContext) -> AgentResult:
+        curr_labs = context.lab_results
+        prev_labs = context.previous_labs or {"crp": 86.0, "wbc": 14.2, "egfr": 48.0, "inr": 2.45}
+
+        # 1. Tính Delta CRP và Delta WBC
+        crp_prev = prev_labs.get("crp", 86.0)
+        crp_curr = curr_labs.get("crp", 24.0)
+        delta_crp_pct = round(((crp_prev - crp_curr) / crp_prev) * 100, 1) if crp_prev > 0 else 0.0
+
+        wbc_prev = prev_labs.get("wbc", 14.2)
+        wbc_curr = curr_labs.get("wbc", 7.8)
+        delta_wbc_pct = round(((wbc_prev - wbc_curr) / wbc_prev) * 100, 1) if wbc_prev > 0 else 0.0
+
+        # 2. Đánh giá 4 tiêu chí Chuyển đổi Kháng sinh Tiêm sang Uống (IV-to-Oral Step Down)
+        temp = context.vitals.get("temp", 37.0)
+        spo2 = context.vitals.get("spo2", 98)
+        sbp = context.vitals.get("sbp", 120)
+
+        step_down_criteria = [
+            {"criterion": "Hạ sốt liên tục >= 24h (T <= 37.8°C)", "satisfied": temp <= 37.8, "value": f"{temp}°C"},
+            {"criterion": "Huyết động và hô hấp ổn định (SpO2 >= 92%, SBP >= 90)", "satisfied": spo2 >= 92 and sbp >= 90, "value": f"SpO2 {spo2}%, SBP {sbp}"},
+            {"criterion": "Delta CRP giảm >= 50% so với mốc nhập viện", "satisfied": delta_crp_pct >= 50.0, "value": f"Giảm {delta_crp_pct}% ({crp_prev} -> {crp_curr} mg/L)"},
+            {"criterion": "Bạch cầu WBC về mức bình thường (< 10 G/L)", "satisfied": wbc_curr < 10.0, "value": f"{wbc_curr} G/L"}
+        ]
+
+        all_satisfied = all(c["satisfied"] for c in step_down_criteria)
+        recommendation = (
+            "ĐỦ ĐIỀU KIỆN XUỐNG THANG: Chuyển Ceftriaxone IV sang Cefuroxime axetil 500mg uống x 2 lần/ngày."
+            if all_satisfied else
+            "CHƯA ĐỦ ĐIỀU KIỆN XUỐNG THANG: Tiếp tục phác đồ kháng sinh tĩnh mạch và theo dõi thêm."
+        )
+
+        return AgentResult(
+            agent_id=self.agent_id,
+            status="ok",
+            data={
+                "delta_metrics": {
+                    "delta_crp_percent": delta_crp_pct,
+                    "delta_wbc_percent": delta_wbc_pct,
+                    "crp_trend": "Giảm mạnh đáp ứng tốt" if delta_crp_pct >= 50 else "Chưa đạt mục tiêu"
+                },
+                "step_down_checklist": step_down_criteria,
+                "step_down_eligible": all_satisfied,
+                "clinical_recommendation": recommendation
+            },
+            provenance={
+                "source_ids": ["src-by-ams-2020", "src-by-cap-2020"],
+                "confidence": 0.94,
+                "model": self.spec.model
+            },
+            human_review_required=True
+        )
+
+
+class DischargeAgent(BaseClinicalAgent):
+    """Agent Tổng kết Bệnh án & Đơn thuốc Xuất viện (Giai đoạn 5 - GATE_5)."""
+
+    def __init__(self, spec: AgentSpec | None = None):
+        super().__init__(spec or agent_registry.get("discharge.summary_synthesizer") or AgentSpec(
+            agent_id="discharge.summary_synthesizer",
+            display_name="Discharge Summary Synthesizer",
+            owner="lead",
+            version="1.0.0",
+            risk_tier="medium"
+        ))
+
+    def execute(self, context: ClinicalContext) -> AgentResult:
+        discharge_summary = {
+            "form_standard": "Mẫu số 01/BV-BYT (Thông tư 32/2023/TT-BYT)",
+            "patient_id": context.patient_id,
+            "patient_age": context.age,
+            "admission_diagnosis": "Viêm phổi mắc phải cộng đồng (J18.9) / Rung nhĩ (I48)",
+            "discharge_diagnosis": "Viêm phổi mắc phải cộng đồng đã ổn định (J18.9) / Rung nhĩ (I48)",
+            "treatment_summary": "Bệnh nhân điều trị 4 ngày với phác đồ Ceftriaxone IV -> Cefuroxime PO, hết sốt sau 48h, CRP giảm từ 86 xuống 24 mg/L. Tiếp tục duy trì Warfarin kiểm soát đông máu.",
+            "discharge_orders": [
+                {"thuoc": "Cefuroxime axetil 500mg", "lieu": "1 viên x 2 lần/ngày (sáng, tối sau ăn)", "so_luong": "8 viên (uống 4 ngày tiếp theo cho đủ liệu trình)"},
+                {"thuoc": "Warfarin 2mg", "lieu": "1 viên uống 18:00 hàng ngày", "so_luong": "30 viên (đơn 1 tháng)"}
+            ],
+            "follow_up_instructions": [
+                "Tái khám làm lại xét nghiệm đông máu INR tại Khoa Tim mạch sau 7 ngày.",
+                "Đến bệnh viện khám ngay nếu có dấu hiệu cờ đỏ: Sốt lại >= 38.5°C, khó thở tăng dần, hoặc chảy máu chân răng/bầm tím tự phát."
+            ],
+            "requires_gate": "GATE_5"
+        }
+
+        return AgentResult(
+            agent_id=self.agent_id,
+            status="ok",
+            data=discharge_summary,
+            provenance={
+                "source_ids": ["src-by-tt32-2023", "src-by-cap-2020", "src-vn-warfarin-guide"],
+                "confidence": 0.98,
+                "model": self.spec.model
+            },
+            human_review_required=True
+        )

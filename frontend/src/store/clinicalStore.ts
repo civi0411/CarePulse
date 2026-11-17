@@ -5,17 +5,20 @@ import {
   INITIAL_NURSE_REQUESTS,
   SEED_ENCOUNTERS,
   SEED_PATIENTS,
+  SEED_PROCEDURES,
 } from '../mock/seedData'
 import type {
   ClinicalStageId,
   DiagnosisData,
   DomainEvent,
+  DongPhieuChamSoc,
   Encounter,
   LabOrderItem,
   LabResultItem,
   MedicationOrderItem,
   NurseOrderRequest,
   Patient,
+  ProcedureDoc,
   TriageLevel,
   UserRole,
 } from '../types/clinical'
@@ -28,6 +31,7 @@ interface ClinicalStoreState {
   activeEncounterId: string
   nurseRequests: NurseOrderRequest[]
   domainEvents: DomainEvent[]
+  procedures: ProcedureDoc[]
   degradedMode: boolean
   chatDrawerOpen: boolean
 
@@ -54,6 +58,8 @@ interface ClinicalStoreState {
   approveNurseRequest: (reqId: string, doctorName: string) => void
   rejectNurseRequest: (reqId: string, reason: string, doctorName: string) => void
   recordEmarAdminister: (encId: string, emarId: string, nurseName: string, notes?: string) => void
+  recordEmarDoubleCheck: (encId: string, emarId: string, witnessNurse: string) => void
+  addDongPhieuChamSoc: (encId: string, dong: Omit<DongPhieuChamSoc, 'id'>) => void
   approveIvToOralSwitchGate6: (encId: string, doctorName: string) => void
   signDischargeSummaryGate5: (encId: string, doctorName: string) => void
   advanceStage: (encId: string, nextStage: ClinicalStageId) => void
@@ -75,6 +81,7 @@ export const useClinicalStore = create<ClinicalStoreState>()(
       activeEncounterId: 'ENC-10023187',
       nurseRequests: INITIAL_NURSE_REQUESTS,
       domainEvents: INITIAL_DOMAIN_EVENTS,
+      procedures: SEED_PROCEDURES,
       degradedMode: false,
       chatDrawerOpen: false,
 
@@ -169,6 +176,36 @@ export const useClinicalStore = create<ClinicalStoreState>()(
               recommendation: 'Bác sĩ tiến hành khám lâm sàng và chỉ định cận lâm sàng.',
               updatedAt: timeStr,
               reportedBy: 'ĐD Tiếp nhận',
+            },
+            phieuChamSoc: {
+              ten_phieu: 'PHIẾU CHĂM SÓC',
+              mau_so: 'MS: 09/BV-01',
+              phieu_so: `PCS-${pid}`,
+              dong: [
+                {
+                  id: `pcs-${Date.now()}-1`,
+                  ngay: now.toLocaleDateString('vi-VN'),
+                  gio: now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+                  loai: 'nhan_benh',
+                  theo_doi_dien_bien: [
+                    `- Tiếp nhận người bệnh vào viện vì ${encounterData.reason}.`,
+                    '- NB tỉnh táo, tiếp xúc tốt. Chi ấm, da niêm hồng.',
+                    '- Sinh hiệu ban đầu: Mạch 80 l/p, HA 120/80 mmHg, SpO2 98%, Thân nhiệt 37.0°C.',
+                    '- Chưa ghi nhận tiền sử dị ứng thuốc bất thường.',
+                  ],
+                  thuc_hien_y_lenh_cham_soc: [
+                    '- Hướng dẫn nội quy khoa phòng và bàn giao chuông cấp cứu.',
+                    '- Đặt người bệnh tư thế Fowler thoải mái.',
+                    '- Báo bác sĩ khám lâm sàng.',
+                    '- Chuẩn bị dụng cụ lấy mẫu xét nghiệm theo y lệnh.',
+                  ],
+                  ky_ten: 'ĐD. Lê Thị Hương',
+                  lien_ket: {
+                    chan_doan: ['00000'],
+                    hanh_dong: [],
+                  },
+                },
+              ],
             },
           },
           discharge: {
@@ -442,18 +479,37 @@ export const useClinicalStore = create<ClinicalStoreState>()(
           approvedAt: nowStr,
         }))
 
-        // Auto-generate eMAR records for nurse execution
+        // Auto-generate eMAR records for nurse execution with High-Alert and LASA detection
         const newEmarRecords = updatedMedOrders
           .filter((m) => m.route === 'IV' || m.route === 'PO')
-          .map((m) => ({
-            id: `em-${Date.now()}-${m.id}`,
-            medicationOrderId: m.id,
-            drugName: `${m.drugName} (${m.dosage})`,
-            dose: m.dosage,
-            route: m.route,
-            scheduledTime: '10:00',
-            status: 'scheduled' as const,
-          }))
+          .map((m) => {
+            const drugUpper = `${m.drugName} ${m.activeIngredient}`.toUpperCase()
+            const isHighAlert =
+              drugUpper.includes('WARFARIN') ||
+              drugUpper.includes('INSULIN') ||
+              drugUpper.includes('HEPARIN') ||
+              drugUpper.includes('KALI') ||
+              drugUpper.includes('KCL')
+            const isLasa = drugUpper.includes('CEFTRIAXON') || drugUpper.includes('CEFAZOLIN')
+            return {
+              id: `em-${Date.now()}-${m.id}`,
+              medicationOrderId: m.id,
+              drugName: `${m.drugName} (${m.dosage})`,
+              dose: m.dosage,
+              route: m.route,
+              scheduledTime: '10:00',
+              status: 'scheduled' as const,
+              isHighAlert,
+              highAlertReason: isHighAlert
+                ? 'Thuốc nguy cơ cao (High-Alert / ISMP): Bắt buộc kiểm tra độc lập (Double-Check 2 ĐD) trước khi thực hiện.'
+                : undefined,
+              isLasa,
+              lasaPair: isLasa ? 'Ceftriaxone ↔ Cefazolin' : undefined,
+              safetyWarnings: isLasa
+                ? ['Cảnh báo LASA: Tên đọc/viết tương tự Cefazolin. Kiểm tra kỹ liều và hoạt chất trước khi tiêm.']
+                : [],
+            }
+          })
 
         const updatedEncounter: Encounter = {
           ...enc,
@@ -616,6 +672,80 @@ export const useClinicalStore = create<ClinicalStoreState>()(
           eventType: 'EMAR_ADMINISTERED',
           actor: { id: 'usr-nur', name: nurseName, role: 'NURSE' },
           payload: { emarId, drug: targetEmar?.drugName, time: timeStr },
+        }
+
+        set((state) => ({
+          encounters: { ...state.encounters, [encId]: updatedEncounter },
+          domainEvents: [event, ...state.domainEvents],
+        }))
+      },
+
+      recordEmarDoubleCheck: (encId, emarId, witnessNurse) => {
+        const enc = get().encounters[encId]
+        if (!enc) return
+
+        const updatedEmar = enc.nursingCare.emar.map((em) =>
+          em.id === emarId ? { ...em, witnessBy: witnessNurse } : em
+        )
+
+        const targetEmar = enc.nursingCare.emar.find((e) => e.id === emarId)
+        const updatedEncounter: Encounter = {
+          ...enc,
+          nursingCare: {
+            ...enc.nursingCare,
+            emar: updatedEmar,
+          },
+        }
+
+        const event: DomainEvent = {
+          eventId: `EVT-${Date.now()}`,
+          timestamp: new Date().toLocaleString('vi-VN'),
+          aggregateId: encId,
+          eventType: 'EMAR_DOUBLE_CHECKED',
+          actor: { id: 'usr-nur-witness', name: witnessNurse, role: 'NURSE' },
+          payload: { emarId, drug: targetEmar?.drugName, witnessBy: witnessNurse },
+        }
+
+        set((state) => ({
+          encounters: { ...state.encounters, [encId]: updatedEncounter },
+          domainEvents: [event, ...state.domainEvents],
+        }))
+      },
+
+      addDongPhieuChamSoc: (encId, dong) => {
+        const enc = get().encounters[encId]
+        if (!enc) return
+
+        const newRow: DongPhieuChamSoc = {
+          ...dong,
+          id: `pcs-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        }
+
+        const currentPcs = enc.nursingCare.phieuChamSoc || {
+          ten_phieu: 'PHIẾU CHĂM SÓC',
+          mau_so: 'MS: 09/BV-01',
+          phieu_so: `PCS-${enc.patientId}`,
+          dong: [],
+        }
+
+        const updatedEncounter: Encounter = {
+          ...enc,
+          nursingCare: {
+            ...enc.nursingCare,
+            phieuChamSoc: {
+              ...currentPcs,
+              dong: [...currentPcs.dong, newRow],
+            },
+          },
+        }
+
+        const event: DomainEvent = {
+          eventId: `EVT-${Date.now()}`,
+          timestamp: new Date().toLocaleString('vi-VN'),
+          aggregateId: encId,
+          eventType: 'PHIEU_CHAM_SOC_APPENDED',
+          actor: { id: 'usr-nur', name: dong.ky_ten || 'ĐD. Lê Thị Hương', role: 'NURSE' },
+          payload: { rowId: newRow.id, loai: newRow.loai, gio: newRow.gio },
         }
 
         set((state) => ({

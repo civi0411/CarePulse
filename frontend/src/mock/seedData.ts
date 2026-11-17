@@ -1,4 +1,4 @@
-import type { DomainEvent, Encounter, NurseOrderRequest, Patient } from '../types/clinical'
+import type { DomainEvent, Encounter, NurseOrderRequest, Patient, ProcedureDoc } from '../types/clinical'
 
 export const SEED_PATIENTS: Patient[] = [
   {
@@ -235,9 +235,45 @@ export const SEED_ENCOUNTERS: Record<string, Encounter> = {
         { id: 'ni-4', title: 'Thực hiện y lệnh bù dịch TTM NaCl 0.9% 500ml', type: 'ORDER_REQUIRED', orderRequestId: 'req-1', frequency: 'Theo y lệnh bác sĩ', assignedNurse: 'ĐD. Lê Thị Hương', status: 'pending' },
       ],
       emar: [
-        { id: 'em-1', medicationOrderId: 'mo-1', drugName: 'Ceftriaxone 2g IV', dose: '2g', route: 'IV', scheduledTime: '08:30', status: 'scheduled' },
-        { id: 'em-2', medicationOrderId: 'mo-2', drugName: 'Azithromycin 500mg IV', dose: '500mg', route: 'IV', scheduledTime: '09:00', status: 'scheduled' },
-        { id: 'em-3', medicationOrderId: 'mo-4', drugName: 'Warfarin 2mg PO', dose: '2mg', route: 'PO', scheduledTime: '18:00', status: 'scheduled' },
+        {
+          id: 'em-1',
+          medicationOrderId: 'mo-1',
+          drugName: 'Ceftriaxone 2g IV',
+          dose: '2g',
+          route: 'IV',
+          scheduledTime: '08:30',
+          status: 'scheduled',
+          isLasa: true,
+          lasaPair: 'Cefazolin',
+          safetyWarnings: [
+            'Cảnh báo LASA: Tên đọc/mặt nhìn dễ nhầm lẫn với Cefazolin. Đối chiếu kỹ nhãn lọ thuốc và nồng độ trước khi pha truyền.',
+          ],
+        },
+        {
+          id: 'em-2',
+          medicationOrderId: 'mo-2',
+          drugName: 'Azithromycin 500mg IV',
+          dose: '500mg',
+          route: 'IV',
+          scheduledTime: '09:00',
+          status: 'scheduled',
+        },
+        {
+          id: 'em-3',
+          medicationOrderId: 'mo-4',
+          drugName: 'Warfarin 2mg PO',
+          dose: '2mg',
+          route: 'PO',
+          scheduledTime: '18:00',
+          status: 'scheduled',
+          isHighAlert: true,
+          highAlertReason:
+            'Thuốc chống đông đường uống thuộc danh mục NGUY CƠ CAO (ISMP High-Alert). Bắt buộc 2 Điều dưỡng thực hiện kiểm tra độc lập (Double Check) đối chiếu giá trị INR gần nhất (2.45) trước khi đưa cho người bệnh.',
+          safetyWarnings: [
+            'Bắt buộc ký xác nhận kiểm tra độc lập của 2 Điều dưỡng (Double Check)',
+            'Kiểm tra dấu hiệu chảy máu chân răng, bầm tím dưới da trước khi uống',
+          ],
+        },
       ],
       sbar: {
         situation: 'BN Nguyễn Văn An, 67T, Viêm phổi CAP trung bình ngày 1, rung nhĩ dùng Warfarin.',
@@ -246,6 +282,95 @@ export const SEED_ENCOUNTERS: Record<string, Encounter> = {
         recommendation: 'Đã truyền kháng sinh cữ sáng, đề nghị BS duyệt y lệnh truyền 500ml dịch đẳng trương và theo dõi sát SpO2.',
         updatedAt: '13/11/2026 08:30',
         reportedBy: 'ĐD. Lê Thị Hương',
+      },
+      phieuChamSoc: {
+        ten_phieu: 'PHIẾU CHĂM SÓC',
+        mau_so: 'MS: 09/BV-01',
+        phieu_so: 'PCS-2026-0042',
+        dong: [
+          {
+            id: 'pcs-1',
+            ngay: '13/11/2026',
+            gio: '07:45',
+            loai: 'nhan_benh',
+            theo_doi_dien_bien: [
+              '- Nhận bệnh từ phòng cấp cứu lúc 07h30',
+              '- NB tỉnh, tiếp xúc tốt, chi ấm, mạch rõ, da niêm hồng nhạt, thể trạng trung bình',
+              '- NB sốt cao 38.6°C, ho khạc đờm mủ màu rỉ sắt, khó thở khi gắng sức nhẹ, nghe phổi ran nổ ẩm rải rác 1/3 dưới phổi phải',
+              '- Đau tức nhẹ ngực phải khi ho sâu (V:2/10)',
+              '- NB mệt mỏi, ăn uống kém do sốt, uống nước được',
+              '- Tiểu tự chủ, không buốt rắt, chưa đi tiêu trong ngày',
+              '- Vận động đi lại chậm, nguy cơ ngã trung bình',
+              '- Đường truyền: Kim luồn G22 cẳng tay P ngày 1, chân kim khô, VIP score 0',
+              '- Dị ứng: Tiền sử dị ứng Penicillin (mày đay)',
+            ],
+            thuc_hien_y_lenh_cham_soc: [
+              '- Đã thực hiện đánh giá ban đầu và giáo dục sức khỏe nội quy khoa phòng',
+              '- Đo DHST (M: 102, HA: 125/78, T: 38.6, SpO2: 93%)',
+              '- Cho NB nằm tư thế Fowler, nâng cao đầu giường 30-45 độ giúp giảm khó thở',
+              '- Nghe phổi, theo dõi tần số thở và co kéo cơ hô hấp phụ',
+              '- Hướng dẫn NB kỹ thuật ho khạc sâu và thở chu môi',
+              '- Hướng dẫn các biện pháp dự phòng ngã, cài đặt chuông gọi đầu giường trong tầm tay',
+              '- Đã báo BS Phan Hoàng thăm khám sau đánh giá ban đầu',
+              '- Theo dõi tiếp',
+            ],
+            ky_ten: 'ĐD. Lê Thị Hương',
+            lien_ket: {
+              chan_doan: ['00031', '00007', '00205'],
+              hanh_dong: ['ni-1', 'ni-2', 'ni-3'],
+            },
+          },
+          {
+            id: 'pcs-2',
+            ngay: '13/11/2026',
+            gio: '12:30',
+            loai: 'theo_doi',
+            theo_doi_dien_bien: [
+              '- NB tỉnh, tiếp xúc tốt, còn sốt nhẹ 37.9°C, ho khạc đờm giảm',
+              '- Ăn được 1 chén cháo ấm, không sặc nôn',
+            ],
+            thuc_hien_y_lenh_cham_soc: [
+              '- Thực hiện y lệnh thuốc theo đơn',
+              '- Giữ đầu giường cao 30 phút sau ăn',
+              '- Tiếp tục theo dõi',
+            ],
+            ky_ten: 'ĐD. Lê Thị Hương',
+          },
+          {
+            id: 'pcs-3',
+            ngay: '14/11/2026',
+            gio: '01:00',
+            loai: 'dem',
+            theo_doi_dien_bien: [
+              'NB ngủ yên, thở êm, không đánh thức để thăm hỏi và đo sinh hiệu nhằm tránh làm phiền NB',
+            ],
+            thuc_hien_y_lenh_cham_soc: ['Tiếp tục theo dõi'],
+            ky_ten: 'ĐD. Trần Văn Phúc',
+          },
+          {
+            id: 'pcs-4',
+            ngay: '14/11/2026',
+            gio: '07:00',
+            loai: 'ban_giao_tua',
+            theo_doi_dien_bien: [
+              '- NB tỉnh, tiếp xúc tốt, chi ấm, da niêm hồng',
+              '- Hết sốt (T: 37.0°C), còn khó thở nhẹ khi đi lại, phổi bớt ran nổ',
+              '- Ăn uống khá hơn, tiểu tự chủ, tiêu 1 lần phân vàng sệt',
+              '- Vận động đi lại được có hỗ trợ, nguy cơ ngã trung bình',
+              '- Kim luồn cẳng tay P thông tốt, VIP score 0',
+            ],
+            thuc_hien_y_lenh_cham_soc: [
+              '- Đo DHST',
+              '- Thực hiện y lệnh thuốc cữ sáng',
+              '- Bàn giao tua sau chăm sóc:',
+              '+ Theo dõi sát dấu hiệu xuất huyết dưới da/chảy máu chân răng do đang dùng Warfarin (INR 2.45)',
+              '+ Duy trì dự phòng ngã và phòng ngừa hít sặc',
+              '+ Quản lý kim luồn ngoại vi VIP score',
+              '+ Xét nghiệm chưa có kết quả: không',
+            ],
+            ky_ten: 'ĐD. Lê Thị Hương',
+          },
+        ],
       },
     },
     discharge: {
@@ -343,6 +468,34 @@ export const SEED_ENCOUNTERS: Record<string, Encounter> = {
         updatedAt: '14/11/2026 10:00',
         reportedBy: 'ĐD. Trần Văn Phúc',
       },
+      phieuChamSoc: {
+        ten_phieu: 'PHIẾU CHĂM SÓC',
+        mau_so: 'MS: 09/BV-01',
+        phieu_so: 'PCS-2026-0051',
+        dong: [
+          {
+            id: 'pcs-11',
+            ngay: '14/11/2026',
+            gio: '09:30',
+            loai: 'nhan_benh',
+            theo_doi_dien_bien: [
+              '- Nhận bệnh từ phòng khám lúc 09h15',
+              '- NB tỉnh, tiếp xúc tốt, da niêm hồng, thể trạng trung bình',
+              '- Sốt nhẹ 38.1°C, đau tức âm ỉ vùng hạ vị (V:3/10), tiểu buốt rát nhiều lần',
+              '- Ăn uống bình thường, uống được nhiều nước',
+              '- Không kim luồn, chưa ghi nhận dị ứng',
+            ],
+            thuc_hien_y_lenh_cham_soc: [
+              '- Đo DHST',
+              '- Đã lấy mẫu nước tiểu giữa dòng gửi phòng xét nghiệm',
+              '- Hướng dẫn NB uống nhiều nước (2.0 - 2.5 lít/ngày)',
+              '- Báo BS thăm khám sau đánh giá ban đầu',
+              '- Theo dõi tiếp',
+            ],
+            ky_ten: 'ĐD. Trần Văn Phúc',
+          },
+        ],
+      },
     },
     discharge: {
       status: 'in_treatment',
@@ -415,6 +568,41 @@ export const SEED_ENCOUNTERS: Record<string, Encounter> = {
         recommendation: 'Đã cho thở oxy 2 l/p, đề nghị bác sĩ ra y lệnh khí dung giãn phế quản khẩn cấp.',
         updatedAt: '15/11/2026 14:15',
         reportedBy: 'ĐD. Phạm Thu Hà',
+      },
+      phieuChamSoc: {
+        ten_phieu: 'PHIẾU CHĂM SÓC',
+        mau_so: 'MS: 09/BV-01',
+        phieu_so: 'PCS-2026-0038',
+        dong: [
+          {
+            id: 'pcs-21',
+            ngay: '15/11/2026',
+            gio: '14:00',
+            loai: 'nhan_benh',
+            theo_doi_dien_bien: [
+              '- Nhận bệnh từ phòng khám cấp cứu lúc 13h45',
+              '- NB tỉnh, vã mồ hôi, tím tái nhẹ đầu chi, thể trạng gầy',
+              '- NB khó thở nhiều cả 2 thì, thở co kéo hõm ức và cơ liên sườn, ho khạc đờm đặc đục, nghe phổi nhiều ran rít và ran ngáy 2 phế trường',
+              '- Không đau ngực, mệt mỏi nhiều, không thể nói trọn câu',
+              '- Vận động đi lại kém, phải ngồi cúi người ra trước để thở, nguy cơ ngã cao',
+              '- Đường truyền: Kim luồn G20 mu bàn tay T ngày 1, VIP score 0',
+              '- Dị ứng: Dị ứng Aspirin/NSAIDs (co thắt phế quản)',
+            ],
+            thuc_hien_y_lenh_cham_soc: [
+              '- Đã thực hiện đánh giá ban đầu cấp cứu',
+              '- Khẩn cấp cho thở oxy kính mũi 2 lít/phút, theo dõi SpO2 liên tục (SpO2 đạt 91%)',
+              '- Cho NB ngồi tư thế Fowler cao, hướng dẫn người nhà nâng đỡ',
+              '- Đã chuẩn bị sẵn máy khí dung và buồng đệm',
+              '- Đã báo BS Phan Hoàng khám cấp cứu và ra y lệnh khí dung giãn phế quản',
+              '- Theo dõi sát nhịp thở và tri giác',
+            ],
+            ky_ten: 'ĐD. Phạm Thu Hà',
+            lien_ket: {
+              chan_doan: ['qt01.cd1', 'qt01.cd2'],
+              hanh_dong: ['qt01.cd1.mt1.nh4.hd01', 'qt01.cd2.mt1.nh2.hd02'],
+            },
+          },
+        ],
       },
     },
     discharge: {
@@ -521,6 +709,35 @@ export const SEED_ENCOUNTERS: Record<string, Encounter> = {
         updatedAt: '15/11/2026 19:00',
         reportedBy: 'ĐD. Lê Thị Hương',
       },
+      phieuChamSoc: {
+        ten_phieu: 'PHIẾU CHĂM SÓC',
+        mau_so: 'MS: 09/BV-01',
+        phieu_so: 'PCS-2026-0065',
+        dong: [
+          {
+            id: 'pcs-31',
+            ngay: '15/11/2026',
+            gio: '17:00',
+            loai: 'nhan_benh',
+            theo_doi_dien_bien: [
+              '- Nhận bệnh từ Khoa Cấp cứu lúc 16h45',
+              '- NB tỉnh, tiếp xúc tốt, da niêm xung huyết, chấm xuất huyết cẳng tay 2 bên',
+              '- Sốt cao 38.4°C, đau mỏi cơ khớp toàn thân, đau âm ỉ hạ sườn phải',
+              '- Ăn uống kém, khát nước, uống được Oresol',
+              '- Kim luồn G22 cẳng tay T ngày 1, VIP score 0',
+              '- Chưa ghi nhận dị ứng',
+            ],
+            thuc_hien_y_lenh_cham_soc: [
+              '- Đo DHST',
+              '- Cho uống Paracetamol 500mg hạ sốt (không dùng Aspirin/Ibuprofen)',
+              '- Hướng dẫn uống bù dịch Oresol chia đều trong ngày',
+              '- Dặn dò dấu hiệu cảnh báo sốc (mệt lả, tay chân lạnh, đau bụng nhiều)',
+              '- Theo dõi tiếp',
+            ],
+            ky_ten: 'ĐD. Lê Thị Hương',
+          },
+        ],
+      },
     },
     discharge: {
       status: 'in_treatment',
@@ -591,6 +808,33 @@ export const SEED_ENCOUNTERS: Record<string, Encounter> = {
         updatedAt: '16/11/2026 08:25',
         reportedBy: 'ĐD. Trần Văn Phúc',
       },
+      phieuChamSoc: {
+        ten_phieu: 'PHIẾU CHĂM SÓC',
+        mau_so: 'MS: 09/BV-01',
+        phieu_so: 'PCS-2026-0091',
+        dong: [
+          {
+            id: 'pcs-41',
+            ngay: '16/11/2026',
+            gio: '08:20',
+            loai: 'nhan_benh',
+            theo_doi_dien_bien: [
+              '- Nhận bệnh từ phòng khám lúc 08h00',
+              '- NB tỉnh, mệt mỏi, khát nước nhẹ, véo da mất nhanh',
+              '- Đau quặn bụng quanh rốn (V:4/10), buồn nôn, tiêu chảy phân lỏng 5 lần',
+              '- Không sốt (T: 37.2°C), chưa ghi nhận dị ứng',
+            ],
+            thuc_hien_y_lenh_cham_soc: [
+              '- Đo DHST',
+              '- Cho uống Oresol 500ml từng ngụm nhỏ',
+              '- Theo dõi số lần và tính chất phân đi ngoài',
+              '- Báo BS khám và ra y lệnh bù dịch',
+              '- Theo dõi tiếp',
+            ],
+            ky_ten: 'ĐD. Trần Văn Phúc',
+          },
+        ],
+      },
     },
     discharge: {
       status: 'in_treatment',
@@ -652,4 +896,58 @@ export const INITIAL_DOMAIN_EVENTS: DomainEvent[] = [
     payload: { wbc: 14.8, crp: 118.0, inr: 2.45, pct: 2.15 },
   },
 ]
+
+export const SEED_PROCEDURES: ProcedureDoc[] = [
+  {
+    id: 'proc-1',
+    code: 'GL-KSNK-01',
+    title: 'Quy trình phòng ngừa lây truyền qua đường không khí',
+    category: 'Kiểm soát nhiễm khuẩn',
+    effectiveDate: '01/06/2026',
+    steps: [
+      { order: 1, title: 'Phạm vi áp dụng', content: 'Áp dụng cho người bệnh nghi ngờ hoặc đã xác định mắc bệnh lây truyền qua đường không khí (lao phổi, sởi, thủy đậu, cúm mùa nặng).' },
+      { order: 2, title: 'Buồng bệnh cách ly', content: 'Xếp người bệnh vào buồng áp lực âm hoặc buồng riêng thông khí tốt. Cửa buồng luôn đóng kín. Đặt biển báo cách ly đường không khí tại cửa.' },
+      { order: 3, title: 'Thứ tự mặc phương tiện phòng hộ (PPE)', content: '(1) Vệ sinh tay; (2) Áo choàng; (3) Khẩu trang N95, kiểm tra độ khít; (4) Kính bảo hộ/tấm che mặt; (5) Găng tay.' },
+      { order: 4, title: 'Thứ tự tháo phương tiện phòng hộ (PPE)', content: '(1) Tháo găng tay; (2) Kính bảo hộ; (3) Áo choàng; (4) Vệ sinh tay; (5) Bước ra khỏi buồng đóng cửa; (6) Tháo khẩu trang N95 ngoài buồng; (7) Vệ sinh tay.' },
+      { order: 5, title: 'Vận chuyển người bệnh', content: 'Hạn chế vận chuyển người bệnh ra khỏi buồng. Khi bắt buộc vận chuyển, người bệnh phải đeo khẩu trang y tế và nơi tiếp nhận được báo trước.' },
+    ],
+  },
+  {
+    id: 'proc-2',
+    code: 'GL-KSNK-02',
+    title: 'Vệ sinh tay trong chăm sóc người bệnh',
+    category: 'Kiểm soát nhiễm khuẩn',
+    effectiveDate: '01/03/2026',
+    steps: [
+      { order: 1, title: 'Năm thời điểm vệ sinh tay', content: '(1) Trước khi tiếp xúc người bệnh; (2) Trước khi làm thủ thuật vô khuẩn; (3) Sau khi có nguy cơ phơi nhiễm dịch cơ thể; (4) Sau khi tiếp xúc người bệnh; (5) Sau khi tiếp xúc vật dụng xung quanh người bệnh.' },
+      { order: 2, title: 'Dung dịch chứa cồn hay xà phòng', content: 'Dùng dung dịch cồn sát khuẩn nhanh cho phần lớn tình huống (20-30 giây). Rửa tay bằng xà phòng và nước (40-60 giây) khi tay bẩn nhìn thấy được hoặc sau chăm sóc người bệnh tiêu chảy Clostridioides difficile.' },
+      { order: 3, title: 'Trang sức và móng tay', content: 'Không đeo nhẫn, đồng hồ, vòng tay khi chăm sóc trực tiếp người bệnh. Không để móng tay dài, không dùng móng giả.' },
+    ],
+  },
+  {
+    id: 'proc-3',
+    code: 'GL-KSNK-03',
+    title: 'Phòng ngừa lây truyền qua giọt bắn và tiếp xúc',
+    category: 'Kiểm soát nhiễm khuẩn',
+    effectiveDate: '01/03/2026',
+    steps: [
+      { order: 1, title: 'Phòng ngừa lây qua giọt bắn', content: 'Áp dụng cho người bệnh cúm, ho gà, bạch hầu. Điều dưỡng đeo khẩu trang y tế khi tiếp xúc gần người bệnh dưới 2 mét.' },
+      { order: 2, title: 'Phòng ngừa lây qua tiếp xúc', content: 'Áp dụng cho người bệnh nhiễm vi khuẩn đa kháng (MRSA, CRE). Mang găng tay và mặc áo choàng khi vào buồng bệnh.' },
+      { order: 3, title: 'Dụng cụ dùng riêng', content: 'Dùng riêng ống nghe, máy đo huyết áp, nhiệt kế cho người bệnh cách ly tiếp xúc. Khử khuẩn ngay sau khi sử dụng.' },
+    ],
+  },
+  {
+    id: 'proc-4',
+    code: 'GL-DD-04',
+    title: 'Quản lý kim luồn ngoại vi & Thang điểm viêm tĩnh mạch VIP score',
+    category: 'Thực hành Điều dưỡng',
+    effectiveDate: '15/05/2026',
+    steps: [
+      { order: 1, title: 'Nguyên tắc đặt kim luồn', content: 'Sát khuẩn da rộng bằng cồn Iod hoặc Chlorhexidine trong 30 giây để khô hoàn toàn. Cố định kim bằng băng dán trong suốt vô khuẩn (Tegaderm).' },
+      { order: 2, title: 'Thang điểm VIP (Visual Infusion Phlebitis)', content: '• Điểm 0: Vết tiêm bình thường, không đau, không sưng -> Duy trì theo dõi.\n• Điểm 1: Đau nhẹ hoặc đỏ nhẹ gần vết tiêm -> Có dấu hiệu viêm tĩnh mạch giai đoạn sớm.\n• Điểm 2: Đau + đỏ hoặc sưng -> Rút kim, đổi vị trí đặt khác.\n• Điểm 3: Đau dọc theo đường tĩnh mạch + đỏ + sưng chai cứng -> Viêm tĩnh mạch tiến triển, chườm ấm, báo BS.' },
+      { order: 3, title: 'Thay băng và rút kim', content: 'Thay băng dán khi bị ẩm, bong tróc hoặc dính máu. Kiểm tra chân kim tối thiểu mỗi ca trực (mỗi 8-12 giờ).' },
+    ],
+  },
+]
+
 

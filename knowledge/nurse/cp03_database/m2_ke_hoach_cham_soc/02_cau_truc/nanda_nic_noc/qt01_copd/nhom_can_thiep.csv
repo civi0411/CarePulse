@@ -1,0 +1,40 @@
+﻿id,muc_tieu_id,stt,ten_nhom,chu_thich,trang
+qt01.cd1.mt1.nh1,qt01.cd1.mt1,1,Quản lý đường thở,1,2
+qt01.cd1.mt1.nh2,qt01.cd1.mt1,2,Phối hợp với Khoa Phục hồi chức năng (PHCN) thực hiện vật lý trị liệu (VLTL) hô hấp,4,2
+qt01.cd1.mt1.nh3,qt01.cd1.mt1,3,Hút thông đường thở,5,3
+qt01.cd1.mt1.nh4,qt01.cd1.mt1,4,Can thiệp khi NB được khuyến khích ho,6,4
+qt01.cd2.mt1.nh1,qt01.cd2.mt1,1,Theo dõi hô hấp,7,4
+qt01.cd2.mt1.nh2,qt01.cd2.mt1,2,Hỗ trợ thông khí,10,4
+qt01.cd2.mt1.nh3,qt01.cd2.mt1,3,Quản lý thông khí cơ học: không xâm nhập,11,5
+qt01.cd2.mt1.nh4,qt01.cd2.mt1,4,Quản lý thông khí cơ học: xâm nhập,12,6
+qt01.cd2.mt2.nh1,qt01.cd2.mt2,1,Quản lý năng lượng,13,7
+qt01.cd2.mt2.nh2,qt01.cd2.mt2,2,Giới hạn vận động thể chất,16,7
+qt01.cd2.mt3.nh1,qt01.cd2.mt3,1,Giảm lo âu,17,8
+qt01.cd3.mt1.nh1,qt01.cd3.mt1,1,Hỗ trợ thông khí,10,8
+qt01.cd3.mt1.nh2,qt01.cd3.mt1,2,Liệu pháp oxy,21,9
+qt01.cd3.mt1.nh3,qt01.cd3.mt1,3,Quản lý thông khí cơ học: không xâm nhập,11,9
+qt01.cd3.mt1.nh4,qt01.cd3.mt1,4,Quản lý đường thở,1,11
+qt01.cd3.mt1.nh5,qt01.cd3.mt1,5,Theo dõi hô hấp,7,11
+qt01.cd3.mt1.nh6,qt01.cd3.mt1,6,Theo dõi sinh hiệu,22,11
+qt01.cd4.mt1.nh1,qt01.cd4.mt1,1,Theo dõi hô hấp,7,12
+qt01.cd4.mt1.nh2,qt01.cd4.mt1,2,Hỗ trợ thông khí,10,12
+qt01.cd4.mt1.nh3,qt01.cd4.mt1,3,Liệu pháp oxy,21,13
+qt01.cd4.mt1.nh4,qt01.cd4.mt1,4,Quản lý kiềm - toan: toan hô hấp,24,13
+qt01.cd4.mt1.nh5,qt01.cd4.mt1,5,Quản lý thông khí cơ học: không xâm nhập,11,15
+qt01.cd4.mt1.nh6,qt01.cd4.mt1,6,Quản lý thông khí cơ học: xâm nhập,12,17
+qt01.cd5.mt1.nh1,qt01.cd5.mt1,1,Giảm lo âu,17,18
+qt01.cd5.mt1.nh2,qt01.cd5.mt1,2,Theo dõi hô hấp,7,18
+qt01.cd5.mt1.nh3,qt01.cd5.mt1,3,Cai máy thở,27,18
+qt01.cd5.mt1.nh4,qt01.cd5.mt1,4,Hỗ trợ thông khí,10,19
+qt01.cd6.mt1.nh1,qt01.cd6.mt1,1,Hỗ trợ thông khí,10,20
+qt01.cd6.mt1.nh2,qt01.cd6.mt1,2,Hỗ trợ tự chăm sóc: ăn uống,28,20
+qt01.cd6.mt2.nh1,qt01.cd6.mt2,1,Quản lý dinh dưỡng,29,21
+qt01.cd6.mt2.nh2,qt01.cd6.mt2,2,Theo dõi dinh dưỡng,33,21
+qt01.cd6.mt2.nh3,qt01.cd6.mt2,3,Cho NB ăn uống,34,22
+qt01.cd6.mt2.nh4,qt01.cd6.mt2,4,Nuôi ăn qua ống thông,35,22
+qt01.cd7.mt1.nh1,qt01.cd7.mt1,1,Quản lý năng lượng,13,23
+qt01.cd7.mt1.nh2,qt01.cd7.mt1,2,Giới hạn vận động thể chất,16,24
+qt01.cd7.mt1.nh3,qt01.cd7.mt1,3,Tăng cường tập luyện,36,24
+qt01.cd7.mt1.nh4,qt01.cd7.mt1,4,Tăng cường sự tham gia của NN,37,25
+qt01.cd7.mt2.nh1,qt01.cd7.mt2,1,Hỗ trợ tự chăm sóc,38,25
+qt01.cd8.mt1.nh1,qt01.cd8.mt1,1,Phòng ngừa hít sặc,41,26

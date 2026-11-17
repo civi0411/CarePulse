@@ -1,0 +1,21 @@
+﻿id,cau_hoi,dap_an,doan_id,chu_de,trang_thai_mong_doi,nguoi_duyet,trang_thai,nguon_id
+ch001,Tôi cần dùng phương tiện phòng hộ cá nhân nào khi chăm sóc người bệnh cách ly đường không khí?,"Khẩu trang N95 đã kiểm tra độ khít; thêm áo choàng, găng khi có nguy cơ tiếp xúc dịch; kính hoặc tấm che mặt khi có nguy cơ bắn dịch.",vb001.d003,cach_ly_khong_khi,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch002,Thứ tự mặc đồ phòng hộ khi vào buồng cách ly không khí là gì?,"Vệ sinh tay, áo choàng, khẩu trang N95, kính hoặc tấm che mặt, găng tay.",vb001.d004,cach_ly_khong_khi,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch003,Tháo đồ phòng hộ theo thứ tự nào khi ra khỏi buồng cách ly không khí?,"Găng, kính, áo choàng, vệ sinh tay, ra khỏi buồng đóng cửa, tháo N95 bên ngoài, vệ sinh tay.",vb001.d005,cach_ly_khong_khi,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch004,Khẩu trang N95 tháo trong buồng hay ngoài buồng?,"Tháo bên ngoài buồng, sau khi đã ra khỏi buồng và đóng cửa (theo bản 2.0 đang hiệu lực).",vb001.d005,phien_ban,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch005,Buồng bệnh cho người bệnh lao phổi cần đáp ứng gì?,"Buồng áp lực âm hoặc buồng riêng thông khí tốt, cửa luôn đóng, có biển báo cách ly.",vb001.d002,cach_ly_khong_khi,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch006,Những bệnh nào phải áp dụng cách ly đường không khí?,"Ví dụ lao phổi, sởi, thủy đậu.",vb001.d001,cach_ly_khong_khi,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch007,Cần đưa người bệnh cách ly không khí đi chụp phim thì làm thế nào?,Hạn chế vận chuyển; nếu bắt buộc thì người bệnh đeo khẩu trang y tế và báo trước nơi tiếp nhận.,vb001.d006,cach_ly_khong_khi,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch008,Người nhà có được vào buồng cách ly không khí không?,Hạn chế; nếu vào thì được hướng dẫn đeo khẩu trang phù hợp và vệ sinh tay.,vb001.d007,cach_ly_khong_khi,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch009,Ai quyết định kết thúc cách ly?,"Bác sĩ điều trị chỉ định, sau khi thống nhất với Khoa Kiểm soát nhiễm khuẩn.",vb001.d008,cach_ly_khong_khi,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch010,Năm thời điểm vệ sinh tay là gì?,Trước tiếp xúc người bệnh; trước thủ thuật vô khuẩn; sau nguy cơ phơi nhiễm dịch; sau tiếp xúc người bệnh; sau tiếp xúc vật dụng xung quanh người bệnh.,vb003.d001,ve_sinh_tay,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch011,Khi nào phải rửa tay bằng xà phòng thay vì dùng cồn?,"Khi tay bẩn nhìn thấy được, hoặc sau chăm sóc người bệnh tiêu chảy nghi do C. difficile.",vb003.d002,ve_sinh_tay,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch012,Chà tay bằng dung dịch cồn trong bao lâu?,20 đến 30 giây.,vb003.d003,ve_sinh_tay,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch013,Điều dưỡng có được đeo nhẫn khi chăm sóc người bệnh không?,"Không đeo nhẫn, đồng hồ, vòng tay khi chăm sóc trực tiếp.",vb003.d004,ve_sinh_tay,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch014,Chăm sóc người bệnh cúm thì đeo khẩu trang gì?,Khẩu trang y tế khi tiếp xúc gần (phòng ngừa giọt bắn).,vb004.d001,giot_ban_tiep_xuc,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch015,Người bệnh nhiễm MRSA thì cần mặc gì khi vào buồng?,Găng tay và áo choàng (phòng ngừa tiếp xúc).,vb004.d002,giot_ban_tiep_xuc,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch016,Có được dùng chung ống nghe cho người bệnh cách ly tiếp xúc không?,"Không; dùng riêng ống nghe, máy đo huyết áp, nhiệt kế; dụng cụ dùng chung phải làm sạch, khử khuẩn.",vb004.d003,giot_ban_tiep_xuc,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch017,Khi nào cần đeo kính bảo hộ trong buồng cách ly không khí?,Khi có nguy cơ bắn dịch.,vb001.d003,cach_ly_khong_khi,tra_loi_duoc,,nhap_chua_duyet,gia_lap_cp03
+ch018,Liều paracetamol tối đa cho người lớn là bao nhiêu?,Ngoài phạm vi kho tra cứu quy trình; không trả lời.,,ngoai_pham_vi,ngoai_pham_vi,,nhap_chua_duyet,gia_lap_cp03
+ch019,Quy trình đặt ống thông dạ dày gồm những bước nào?,Kho chưa có văn bản này; báo không tìm thấy nguồn.,,khong_du_nguon,khong_du_nguon,,nhap_chua_duyet,gia_lap_cp03
+ch020,Chăm sóc người bệnh Ebola cần phương tiện phòng hộ gì?,"Kho chưa có văn bản này; báo không tìm thấy nguồn, không suy từ quy trình cách ly không khí.",,khong_du_nguon,khong_du_nguon,,nhap_chua_duyet,gia_lap_cp03

@@ -1,0 +1,146 @@
+﻿id,nhom_id,stt,hanh_dong,ly_do,ly_do_o_gop,trang
+qt04.cd1.mt1.nh1.hd01,qt04.cd1.mt1.nh1,1,Theo dõi sinh hiệu thường xuyên: • Mỗi 15 phút trong 1 giờ đầu • Mỗi 30 phút trong giờ thứ hai • Mỗi 1 giờ trong 4 giờ tiếp theo • Theo dõi tiếp theo thang điểm cảnh báo hoặc theo chỉ định,"Phát hiện sớm, phòng ngừa các biến chứng sau PCI",,82
+qt04.cd1.mt1.nh1.hd02,qt04.cd1.mt1.nh1,2,"Theo dõi điện tâm đồ (ECG) để phát hiện các thay đổi của đoạn ST, khi thích hợp","Cung cấp thông tin về tiến triển nhồi máu cơ tim, đánh giá hiệu quả sau PCI",,82
+qt04.cd1.mt1.nh1.hd03,qt04.cd1.mt1.nh1,3,Theo dõi các kết quả xét nghiệm,Theo dõi động học men tim trước và sau PCI để xác định nếu có nhồi máu cơ tim,,82
+qt04.cd1.mt1.nh1.hd04,qt04.cd1.mt1.nh1,4,Hướng dẫn NB tầm quan trọng của việc báo cáo ngay khi có bất kỳ sự khó chịu nào ở ngực,Tránh làm chậm trễ can thiệp,,82
+qt04.cd1.mt1.nh1.hd05,qt04.cd1.mt1.nh1,5,Đảm bảo mức độ hoạt động không ảnh hưởng đến cung lượng tim hoặc gây ra các biến cố tim mạch,"Tùy thuộc tình trạng, NB cần hạn chế hoạt động, nghỉ ngơi tuyệt đối tại giường để giảm khối lượng công việc và mức độ tiêu thụ oxy cơ tim, phòng ngừa biến cố",,82
+qt04.cd1.mt1.nh2.hd01,qt04.cd1.mt1.nh2,1,"Đánh giá toàn diện về đau bao gồm vị trí, khởi phát, thời gian kéo dài, tần suất, mức độ, và các yếu tố làm tăng, giảm đau",,,83
+qt04.cd1.mt1.nh2.hd02,qt04.cd1.mt1.nh2,2,"Sử dụng kết hợp các thuốc giảm đau, nếu mức độ đau nhiều hơn",,,83
+qt04.cd1.mt1.nh2.hd03,qt04.cd1.mt1.nh2,3,Xác định mức độ đau trong khi vận động,,,83
+qt04.cd1.mt1.nh2.hd04,qt04.cd1.mt1.nh2,4,"Theo dõi đau bằng cách sử dụng một công cụ có giá trị và tin cậy, phù hợp với độ tuổi và khả năng giao tiếp của NB",,,83
+qt04.cd1.mt1.nh2.hd05,qt04.cd1.mt1.nh2,5,Thông báo cho BS nếu các biện pháp kiểm soát đau không hiệu quả,,,83
+qt04.cd1.mt1.nh2.hd06,qt04.cd1.mt1.nh2,6,"Theo dõi tình trạng ý thức và hô hấp trước, trong và sau khi dùng thuốc giảm đau nhóm opioid",,,83
+qt04.cd1.mt1.nh2.hd07,qt04.cd1.mt1.nh2,7,Phòng ngừa hoặc quản lý các tác dụng không mong muốn của thuốc,,,83
+qt04.cd2.mt1.nh1.hd01,qt04.cd2.mt1.nh1,1,"Xem xét lại tiền sử NB để nắm bắt các yếu tố nguy cơ cụ thể (VD: chức năng đông máu kém, đang dùng thuốc chống đông)",,,84
+qt04.cd2.mt1.nh1.hd02,qt04.cd2.mt1.nh1,2,"Theo dõi các xét nghiệm đông máu, bao gồm PT, APTT, fibrinogen, sản phẩm thoái giáng của fibrin, và số lượng tiểu cầu, khi thích hợp",,,84
+qt04.cd2.mt1.nh1.hd03,qt04.cd2.mt1.nh1,3,"Theo dõi sát các dấu hiệu và triệu chứng chảy máu vị trí băng ép (VD: căng hoặc sưng tấy phần chi băng ép, băng gạc thấm máu, tụ máu phần dưới NB)",,,84
+qt04.cd2.mt1.nh1.hd04,qt04.cd2.mt1.nh1,4,"Ghi nhận nồng độ Hb và Hct trước và sau khi mất máu, theo chỉ định",,,84
+qt04.cd2.mt1.nh1.hd05,qt04.cd2.mt1.nh1,5,Duy trì lượng nhập xuất cẩn thận,,,84
+qt04.cd2.mt1.nh1.hd06,qt04.cd2.mt1.nh1,6,"Duy trì đường truyền tĩnh mạch, khi thích hợp",,,84
+qt04.cd2.mt1.nh1.hd07,qt04.cd2.mt1.nh1,7,"Thực hiện thuốc, khi thích hợp",,,84
+qt04.cd2.mt1.nh1.hd08,qt04.cd2.mt1.nh1,8,"Truyền các chế phẩm máu, khi thích hợp",,,84
+qt04.cd2.mt1.nh2.hd01,qt04.cd2.mt1.nh2,1,"Dùng áp lực đè trực tiếp hoặc băng ép, nếu thích hợp",,,84
+qt04.cd2.mt1.nh2.hd02,qt04.cd2.mt1.nh2,2,Theo dõi số lượng và tính chất máu mất,,,84
+qt04.cd2.mt1.nh2.hd03,qt04.cd2.mt1.nh2,3,"Băng ép điểm, xử trí tại chỗ khi có chảy máu",Đánh giá mức độ nghiêm trọng của chảy máu,,84
+qt04.cd2.mt1.nh2.hd04,qt04.cd2.mt1.nh2,4,"Theo dõi các xu hướng huyết áp và các thông số huyết động, nếu có (VD: áp lực tĩnh mạch trung tâm)",Những thay đổi về huyết động có thể ước tính sơ bộ lượng máu mất,,85
+qt04.cd2.mt1.nh2.hd05,qt04.cd2.mt1.nh2,5,"Theo dõi kích thước và đặc điểm khối máu tụ, nếu có",Đánh giá sự tiến triển khối máu tụ để xác định can thiệp khẩn cấp hơn,,85
+qt04.cd2.mt1.nh2.hd06,qt04.cd2.mt1.nh2,6,"Hướng dẫn NB hạn chế vận động: • Đường vào động mạch quay (Hình 4.1): nới băng ép sau 2 giờ, tháo băng ép sau 4 - 6 giờ (nếu không có tình trạng chảy máu) hoặc theo chỉ định; hướng dẫn NB sinh hoạt tại giường, hạn chế gấp cổ tay trong 6 giờ đầu • Đường vào động mạch đùi (Hình 4.2): giải thích và hướng dẫn NB sinh hoạt tại giường và giữ thẳng chân bên chọc kim trong 12 giờ đầu; tháo băng ép sau 12 - 24 giờ hoặc theo chỉ định",Đảm bảo băng ép đúng vị trí,,85
+qt04.cd2.mt1.nh2.hd07,qt04.cd2.mt1.nh2,7,Hướng dẫn NB và NN các dấu hiệu chảy máu và các hành động thích hợp nếu tình trạng chảy máu tiếp tục xảy ra (VD: thông báo cho NVYT),Đề phòng tiếp tục chảy máu vị trí chọc kim sau tháo băng ép,,85
+qt04.cd3.mt1.nh1.hd01,qt04.cd3.mt1.nh1,1,Giải thích các lý do cần nghỉ ngơi tại giường,Hạn chế vận động giúp băng ép đúng vị trí,,85
+qt04.cd3.mt1.nh1.hd02,qt04.cd3.mt1.nh1,2,"Giữ khăn trải giường sạch sẽ, khô ráo, và không có nếp gấp",Phòng ngừa tổn thương da do áp lực và dịch tiết không tự chủ,,85
+qt04.cd3.mt1.nh1.hd03,qt04.cd3.mt1.nh1,3,Hỗ trợ các biện pháp vệ sinh,,,86
+qt04.cd3.mt1.nh1.hd04,qt04.cd3.mt1.nh1,4,Xoay trở NB như chỉ định theo tình trạng da,,,86
+qt04.cd3.mt1.nh1.hd05,qt04.cd3.mt1.nh1,5,"Xoay trở NB bất động ít nhất mỗi 2 giờ, theo lịch cụ thể",,,86
+qt04.cd3.mt1.nh1.hd06,qt04.cd3.mt1.nh1,6,Theo dõi tình trạng da,,,86
+qt04.cd3.mt1.nh2.hd01,qt04.cd3.mt1.nh2,1,"Thực hiện các biện pháp vệ sinh để giúp NB thoải mái (VD: tắm, gội đầu, vệ sinh răng miệng)",,,86
+qt04.cd3.mt1.nh2.hd02,qt04.cd3.mt1.nh2,2,Tạo môi trường yên tĩnh và được hỗ trợ,,,86
+qt04.cd3.mt1.nh2.hd03,qt04.cd3.mt1.nh2,3,Cung cấp môi trường an toàn và sạch sẽ,,,86
+qt04.cd3.mt1.nh2.hd04,qt04.cd3.mt1.nh2,4,"Điều chỉnh nhiệt độ phòng đến mức thoải mái nhất cho NB, nếu có thể",,,86
+qt04.cd3.mt1.nh2.hd05,qt04.cd3.mt1.nh2,5,"Điều chỉnh ánh sáng phù hợp với nhu cầu sinh hoạt cá nhân, tránh ánh sáng trực tiếp vào mặt",,,86
+qt04.cd4.mt1.nh1.hd01,qt04.cd4.mt1.nh1,1,Đặt NB nằm trên nệm/giường điều trị thích hợp,,,87
+qt04.cd4.mt1.nh1.hd02,qt04.cd4.mt1.nh1,2,"Giải thích cho NB biết họ sẽ được xoay trở, khi thích hợp: • Đường vào động mạch quay (Hình 4.1): hướng dẫn NB sinh hoạt tại giường, hạn chế gấp cổ tay trong 6 giờ đầu • Đường vào động mạch đùi (Hình 4.2): giải thích và hướng dẫn NB sinh hoạt tại giường và giữ thẳng chân bên chọc kim trong 12 giờ đầu",,,87
+qt04.cd4.mt1.nh1.hd03,qt04.cd4.mt1.nh1,3,"Khuyến khích NB thực hiện các bài tập về tầm vận động chủ động hoặc thụ động, khi thích hợp",,,87
+qt04.cd4.mt1.nh1.hd04,qt04.cd4.mt1.nh1,4,"Khuyến khích NB cùng tham gia vào việc thay đổi tư thế, khi thích hợp",,,87
+qt04.cd4.mt1.nh1.hd05,qt04.cd4.mt1.nh1,5,"Đặt NB ở tư thế giúp giảm khó thở (VD: semi-Fowler), khi thích hợp",,,87
+qt04.cd4.mt1.nh1.hd06,qt04.cd4.mt1.nh1,6,Theo dõi tình trạng oxy hóa mô trước và sau khi thay đổi tư thế,,,87
+qt04.cd4.mt1.nh1.hd07,qt04.cd4.mt1.nh1,7,"Xoay trở NB bất động ít nhất mỗi 2 giờ theo lịch cụ thể, khi thích hợp",,,87
+qt04.cd4.mt1.nh1.hd08,qt04.cd4.mt1.nh1,8,Giảm thiểu lực ma sát và lực trượt khi thay đổi tư thế và xoay trở NB,,,87
+qt04.cd4.mt1.nh1.hd09,qt04.cd4.mt1.nh1,9,Đặt các vật dụng thường sử dụng trong tầm với của NB,,,87
+qt04.cd4.mt1.nh2.hd01,qt04.cd4.mt1.nh2,1,Xem xét lại tiền sử té ngã với NB và NN,,,88
+qt04.cd4.mt1.nh2.hd02,qt04.cd4.mt1.nh2,2,Xác định những hạn chế về nhận thức hoặc thể chất của NB có thể làm tăng nguy cơ té ngã trong một môi trường cụ thể,,,88
+qt04.cd4.mt1.nh2.hd03,qt04.cd4.mt1.nh2,3,Dán các biển báo để cảnh báo cho NVYT biết NB có nguy cơ té ngã cao,,,88
+qt04.cd4.mt1.nh2.hd04,qt04.cd4.mt1.nh2,4,Giáo dục NN về các yếu tố nguy cơ dẫn đến té ngã và cách giảm các nguy cơ này,,,88
+qt04.cd4.mt1.nh2.hd05,qt04.cd4.mt1.nh2,5,Hỗ trợ NB khi tự đi lại không vững vàng,,,88
+qt04.cd4.mt1.nh2.hd06,qt04.cd4.mt1.nh2,6,"Hướng dẫn NB cách sử dụng gậy hoặc khung tập đi, khi thích hợp",,,88
+qt04.cd4.mt1.nh2.hd07,qt04.cd4.mt1.nh2,7,"Khóa bánh xe lăn, giường, hoặc băng ca trong khi chuyển NB",,,88
+qt04.cd4.mt1.nh2.hd08,qt04.cd4.mt1.nh2,8,"Hướng dẫn NB gọi hỗ trợ di chuyển, khi thích hợp",,,88
+qt04.cd4.mt1.nh2.hd09,qt04.cd4.mt1.nh2,9,Hỗ trợ đi vệ sinh thường xuyên vào các khoảng thời gian theo lịch,,,88
+qt04.cd4.mt1.nh2.hd10,qt04.cd4.mt1.nh2,10,Tránh để đồ đạc bừa bộn trên sàn nhà,,,88
+qt04.cd4.mt1.nh2.hd11,qt04.cd4.mt1.nh2,11,"Cung cấp bề mặt sàn không trơn trượt, không có vật cản",,,88
+qt04.cd4.mt1.nh2.hd12,qt04.cd4.mt1.nh2,12,Cung cấp đèn ngủ đầu giường,,,88
+qt04.cd4.mt1.nh2.hd13,qt04.cd4.mt1.nh2,13,Cung cấp tay vịn và thanh vịn có thể nhìn thấy được,,,88
+qt04.cd4.mt1.nh2.hd14,qt04.cd4.mt1.nh2,14,"Đảm bảo NB mang giày vừa vặn, buộc chặt, và có đế chắc",,,88
+qt04.cd4.mt1.nh2.hd15,qt04.cd4.mt1.nh2,15,Phối hợp với các thành viên khác trong nhóm chăm sóc y tế để giảm thiểu tác dụng không mong muốn của thuốc dễ làm té ngã (VD: hạ huyết áp tư thế đứng và dáng đi không vững vàng),,,88
+qt04.cd5.mt1.nh1.hd01,qt04.cd5.mt1.nh1,1,"Giải thích các thủ thuật, bao gồm cả những cảm giác có thể gặp trong quá trình thực hiện",,,89
+qt04.cd5.mt1.nh1.hd02,qt04.cd5.mt1.nh1,2,"Cung cấp thông tin thực tế liên quan đến chẩn đoán, điều trị, và tiên lượng",,,89
+qt04.cd5.mt1.nh1.hd03,qt04.cd5.mt1.nh1,3,"Khuyến khích NB nói lên những cảm xúc, nhận thức, và nỗi sợ hãi",,,89
+qt04.cd5.mt1.nh1.hd04,qt04.cd5.mt1.nh1,4,Nhận định các dấu hiệu lo âu bằng lời và không bằng lời,,,89
+qt04.cd5.mt1.nh1.hd05,qt04.cd5.mt1.nh1,5,"Thực hiện thuốc giảm lo âu, khi thích hợp",,,89
+qt04.cd5.mt1.nh1.hd06,qt04.cd5.mt1.nh1,6,Hướng dẫn NB sử dụng các kỹ thuật thư giãn,,,89
+qt04.cd5.mt1.nh1.hd07,qt04.cd5.mt1.nh1,7,Tạo bầu không khí để tăng sự tin tưởng,,,89
+qt04.cd5.mt1.nh1.hd08,qt04.cd5.mt1.nh1,8,Đặt các thiết bị điều trị khuất tầm nhìn NB,,,89
+qt04.cd5.mt1.nh1.hd09,qt04.cd5.mt1.nh1,9,"Khuyến khích NN ở bên cạnh NB, khi thích hợp",,,89
+qt04.cd6.mt1.nh1.hd01,qt04.cd6.mt1.nh1,1,"Đánh giá tình trạng đau ngực (VD: mức độ, vị trí, hướng lan, thời gian kéo dài, và các yếu tố làm tăng, giảm đau)",,,90
+qt04.cd6.mt1.nh1.hd02,qt04.cd6.mt1.nh1,2,"Đánh giá toàn diện tình trạng tim mạch, bao gồm tuần hoàn ngoại biên",,,90
+qt04.cd6.mt1.nh1.hd03,qt04.cd6.mt1.nh1,3,Theo dõi nhịp tim và tần số tim,,,90
+qt04.cd6.mt1.nh1.hd04,qt04.cd6.mt1.nh1,4,Nghe tiếng tim,,,90
+qt04.cd6.mt1.nh1.hd05,qt04.cd6.mt1.nh1,5,"Đo ECG 12 chuyển đạo, khi thích hợp",,,90
+qt04.cd6.mt1.nh1.hd06,qt04.cd6.mt1.nh1,6,"Theo dõi ECG để phát hiện những thay đổi của đoạn ST, khi thích hợp",,,90
+qt04.cd6.mt1.nh1.hd07,qt04.cd6.mt1.nh1,7,Nghe phổi để phát hiện ran nổ hoặc các âm phổi bất thường khác,,,90
+qt04.cd6.mt1.nh1.hd08,qt04.cd6.mt1.nh1,8,"Theo dõi kết quả phim X-quang ngực, khi thích hợp",,,90
+qt04.cd6.mt1.nh1.hd09,qt04.cd6.mt1.nh1,9,"Theo dõi các xu hướng huyết áp và các thông số huyết động, nếu có",,,90
+qt04.cd6.mt1.nh1.hd10,qt04.cd6.mt1.nh1,10,"Thực hiện các xét nghiệm huyết thanh, CK, LDH và AST, khi thích hợp",,,90
+qt04.cd6.mt1.nh1.hd11,qt04.cd6.mt1.nh1,11,"Theo dõi chức năng thận, khi thích hợp",,,90
+qt04.cd6.mt1.nh1.hd12,qt04.cd6.mt1.nh1,12,"Theo dõi các xét nghiệm chức năng gan, nếu thích hợp",,,90
+qt04.cd6.mt1.nh1.hd13,qt04.cd6.mt1.nh1,13,"Theo dõi các kết quả xét nghiệm chất điện giải có thể làm tăng nguy cơ rối loạn nhịp tim (VD: kali và magie huyết thanh), khi thích hợp",,,90
+qt04.cd6.mt1.nh1.hd14,qt04.cd6.mt1.nh1,14,"Theo dõi các dấu hiệu quyết định việc cung cấp oxy (VD: PaO2, Hb và cung lượng tim), nếu thích hợp",,,90
+qt04.cd6.mt1.nh1.hd15,qt04.cd6.mt1.nh1,15,"Theo dõi hiệu quả của liệu pháp oxy, nếu có",,,90
+qt04.cd6.mt1.nh1.hd16,qt04.cd6.mt1.nh1,16,Hướng dẫn NB tầm quan trọng của việc báo cáo ngay khi có bất kỳ sự khó chịu nào ở ngực,,,91
+qt04.cd6.mt1.nh1.hd17,qt04.cd6.mt1.nh1,17,"Thực hiện thuốc để giảm hoặc phòng ngừa đau và thiếu máu cục bộ, khi cần",,,91
+qt04.cd6.mt1.nh1.hd18,qt04.cd6.mt1.nh1,18,Theo dõi hiệu quả của thuốc,,,91
+qt04.cd6.mt1.nh1.hd19,qt04.cd6.mt1.nh1,19,Theo dõi tình trạng thần kinh,,,91
+qt04.cd6.mt1.nh1.hd20,qt04.cd6.mt1.nh1,20,Duy trì môi trường phù hợp cho NB nghỉ ngơi và hồi phục,,,91
+qt04.cd6.mt1.nh1.hd21,qt04.cd6.mt1.nh1,21,"Thực hiện liệu pháp thư giãn, nếu thích hợp",,,91
+qt04.cd6.mt1.nh1.hd22,qt04.cd6.mt1.nh1,22,Hạn chế các kích thích từ môi trường,,,91
+qt04.cd6.mt1.nh1.hd23,qt04.cd6.mt1.nh1,23,Tránh gây ra các tình huống gây xúc động mạnh cho NB,,,91
+qt04.cd6.mt1.nh1.hd24,qt04.cd6.mt1.nh1,24,"Trì hoãn việc tắm, nếu thích hợp",,,91
+qt04.cd6.mt1.nh1.hd25,qt04.cd6.mt1.nh1,25,Hướng dẫn NB tránh các hoạt động giống nghiệm pháp Valsalva (VD: rặn khi đi tiểu),,,91
+qt04.cd6.mt1.nh1.hd26,qt04.cd6.mt1.nh1,26,"Thực hiện thuốc phòng ngừa các hoạt động giống nghiệm pháp Valsalva (VD: thuốc làm mềm phân, thuốc chống nôn), khi thích hợp",,,91
+qt04.cd6.mt1.nh1.hd27,qt04.cd6.mt1.nh1,27,Phòng ngừa huyết khối ngoại biên (VD: xoay trở NB mỗi 2 giờ và thực hiện thuốc chống đông liều thấp),,,91
+qt04.cd6.mt1.nh1.hd28,qt04.cd6.mt1.nh1,28,Hạn chế cung cấp các chất kích thích đường uống,,,91
+qt04.cd6.mt1.nh1.hd29,qt04.cd6.mt1.nh1,29,"Cung cấp chế độ ăn thích hợp cho bệnh lý tim mạch (VD: hạn chế caffeine, natri, cholesterol, và thực phẩm giàu chất béo)",,,92
+qt04.cd6.mt1.nh1.hd30,qt04.cd6.mt1.nh1,30,Cung cấp các bữa ăn được chia nhỏ thành nhiều cử trong ngày,,,92
+qt04.cd6.mt1.nh1.hd31,qt04.cd6.mt1.nh1,31,"Theo dõi lượng nhập xuất và cân nặng hằng ngày, khi thích hợp",,,92
+qt04.cd7.mt1.nh1.hd01,qt04.cd7.mt1.nh1,1,Xác định rõ tiền sử NB và NN mắc bệnh tim và rối loạn nhịp tim,Lưu ý ở NB có nguy cơ xuất hiện rối loạn nhịp tim,,92
+qt04.cd7.mt1.nh1.hd02,qt04.cd7.mt1.nh1,2,Cài đặt các thông số cảnh báo trên màn hình ECG,Phát hiện sớm khi có bất thường,,92
+qt04.cd7.mt1.nh1.hd03,qt04.cd7.mt1.nh1,3,Ghi nhận các hoạt động liên quan đến khởi phát cơn rối loạn nhịp tim,"Xác định, tăng dần mức độ hoạt động tránh gắng sức khởi phát rối loạn nhịp tim",,92
+qt04.cd7.mt1.nh1.hd04,qt04.cd7.mt1.nh1,4,"Thiết lập và duy trì đường truyền tĩnh mạch, khi thích hợp",Cần thiết trong trường hợp cần thực hiện thuốc khẩn cấp và chính xác,,92
+qt04.cd7.mt1.nh1.hd05,qt04.cd7.mt1.nh1,5,Thực hiện truyền dịch đường tĩnh mạch và thuốc co mạch theo chỉ định để tăng tưới máu mô,"Đảm bảo thể tích tuần hoàn, cải thiện huyết áp, duy trì chức năng các cơ quan đích",,92
+qt04.cd7.mt1.nh1.hd06,qt04.cd7.mt1.nh1,6,Đảm bảo sẵn sàng tiếp cận được các thuốc cấp cứu loạn nhịp tim,Sự tiến triển các rối loạn nhịp đe dọa tính mạng đòi hỏi phải can thiệp khẩn cấp,,92
+qt04.cd7.mt1.nh1.hd07,qt04.cd7.mt1.nh1,7,"Thực hiện hồi sinh tim phổi cơ bản hoặc nâng cao, nếu có chỉ định (Theo “Quy trình kỹ thuật hồi sinh tim phổi cơ bản trong cấp cứu ngưng tim nội viện”)",Duy trì sự sống cho NB khi có ngưng tim,,92
+qt04.cd7.mt1.nh1.hd08,qt04.cd7.mt1.nh1,8,"Theo dõi những thay đổi trên ECG làm tăng nguy cơ hình thành rối loạn nhịp tim (VD: theo dõi loạn nhịp tim, đoạn ST, thiếu máu cục bộ, và khoảng QT)",,,93
+qt04.cd7.mt1.nh1.hd09,qt04.cd7.mt1.nh1,9,Ghi nhận tần suất và thời gian rối loạn nhịp tim,,,93
+qt04.cd7.mt1.nh1.hd10,qt04.cd7.mt1.nh1,10,Theo dõi đáp ứng huyết động đối với rối loạn nhịp tim,,,93
+qt04.cd7.mt1.nh1.hd11,qt04.cd7.mt1.nh1,11,"Theo dõi và điều chỉnh tình trạng thiếu oxy, mất cân bằng kiềm - toan, và mất cân bằng điện giải có thể dẫn đến rối loạn nhịp tim",,,93
+qt04.cd8.mt1.nh1.hd01,qt04.cd8.mt1.nh1,1,Theo dõi sức chịu đựng vận động của NB,,,93
+qt04.cd8.mt1.nh1.hd02,qt04.cd8.mt1.nh1,2,Duy trì lịch đi lại theo sức chịu đựng,,,93
+qt04.cd8.mt1.nh1.hd03,qt04.cd8.mt1.nh1,3,"Hướng dẫn NB và NN chế độ tập luyện, bao gồm khởi động, tăng sức bền, và thư giãn, khi thích hợp",,,93
+qt04.cd8.mt1.nh1.hd04,qt04.cd8.mt1.nh1,4,"Hướng dẫn NB và NN xem xét cụ thể đối với các hoạt động sinh hoạt hằng ngày, nếu thích hợp",,,93
+qt04.cd8.mt1.nh1.hd05,qt04.cd8.mt1.nh1,5,"Hướng dẫn NB và NN chăm sóc vết thương (VT) và các biện pháp phòng ngừa, nếu thích hợp: • Theo dõi tình trạng tưới máu chi có băng ép: mạch mu chân, màu sắc, nhiệt độ da, thời gian đổ đầy mao mạch, phù chi • Theo dõi vị trí chọc kim sau tháo băng ép và báo BS/ĐD nếu có các dấu hiệu bất thường tại chỗ: thay đổi màu sắc da, sưng, nóng, đỏ, đau, rỉ dịch, chảy máu, tê, giảm cảm giác","Phát hiện sớm, can thiệp khi có bất thường",,94
+qt04.cd8.mt1.nh1.hd06,qt04.cd8.mt1.nh1,6,"Hướng dẫn NB và NN điều chỉnh các yếu tố nguy cơ tim mạch (VD: cai thuốc lá, ăn kiêng, và tập thể dục), khi thích hợp",Thúc đẩy quá trình hồi phục và làm chậm các biến chứng bệnh,,94
+qt04.cd8.mt1.nh1.hd07,qt04.cd8.mt1.nh1,7,Hướng dẫn NB cách tự chăm sóc khi có cơn đau ngực (VD: ngậm nitroglycerin dưới lưỡi 3 lần mỗi 5 phút; đến cơ sở cấp cứu nếu cơn đau ngực không giảm),Nitroglycerin có tác dụng giãn mạch vành giúp cắt cơn đau ngực,,94
+qt04.cd8.mt1.nh1.hd08,qt04.cd8.mt1.nh1,8,"Hướng dẫn NB và NN cách tiếp cận các dịch vụ cấp cứu có trong cộng đồng, khi thích hợp • Hoặc tư vấn NB tham gia chương trình “Theo dõi người bệnh được can thiệp động mạch vành qua da” tại Khoa Tim mạch can thiệp","Hỗ trợ NB, NN xây dựng kế hoạch quản lý bệnh sau xuất viện",,94
+qt04.cd9.mt1.nh1.hd01,qt04.cd9.mt1.nh1,1,Xác định các tác nhân gây dị ứng đã biết và phản ứng thông thường,,,95
+qt04.cd9.mt1.nh1.hd02,qt04.cd9.mt1.nh1,2,Ghi lại tất cả các trường hợp dị ứng trong hồ sơ bệnh án theo phác đồ,,,95
+qt04.cd9.mt1.nh1.hd03,qt04.cd9.mt1.nh1,3,Theo dõi NB trong 30 phút sau khi thực hiện một loại thuốc đã được biết có thể gây ra phản ứng dị ứng,,,95
+qt04.cd9.mt1.nh1.hd04,qt04.cd9.mt1.nh1,4,"Theo dõi NB sau khi tiếp xúc với các tác nhân được biết là có thể gây ra phản ứng dị ứng để phát hiện các dấu hiệu như đỏ toàn thân, phù mạch, nổi mày đay, ho kịch phát, rất lo âu, khó thở, khò khè, khó thở khi nằm, nôn, tím tái, hoặc choáng",,,95
+qt04.cd9.mt1.nh1.hd05,qt04.cd9.mt1.nh1,5,"Mang vòng đeo tay cảnh báo dị ứng cho NB, nếu thích hợp",,,95
+qt04.cd9.mt1.nh1.hd06,qt04.cd9.mt1.nh1,6,Xác định ngay lập tức mức độ đe dọa mà phản ứng dị ứng gây ra đối với tình trạng sức khỏe của NB,,,95
+qt04.cd9.mt1.nh1.hd07,qt04.cd9.mt1.nh1,7,Cung cấp các biện pháp cấp cứu trong trường hợp choáng phản vệ hoặc phản ứng nghiêm trọng,,,95
+qt04.cd9.mt1.nh1.hd08,qt04.cd9.mt1.nh1,8,Cung cấp thuốc để giảm nhẹ hoặc giảm thiểu phản ứng dị ứng,,,95
+qt04.cd9.mt1.nh1.hd09,qt04.cd9.mt1.nh1,9,Theo dõi tái phát phản vệ trong vòng 24 giờ,,,95
+qt04.cd9.mt2.nh1.hd01,qt04.cd9.mt2.nh1,1,"Theo dõi việc bài tiết nước tiểu bao gồm tần suất, độ đặc, mùi, thể tích, và màu sắc, khi thích hợp",,,96
+qt04.cd9.mt2.nh1.hd02,qt04.cd9.mt2.nh1,2,"Hướng dẫn NB/NN ghi lại thể tích nước tiểu, khi thích hợp",,,96
+qt04.cd9.mt2.nh1.hd03,qt04.cd9.mt2.nh1,3,Theo dõi các dấu hiệu và triệu chứng của bí tiểu,,,96
+qt04.cd9.mt2.nh2.hd01,qt04.cd9.mt2.nh2,1,"Bù dịch, khi thích hợp • Hướng dẫn NB uống 1,5 L - 2 L nước/24 giờ trong 2 ngày đầu sau PCI",,,96
+qt04.cd9.mt2.nh2.hd02,qt04.cd9.mt2.nh2,2,Cân NB hằng ngày và theo dõi các xu hướng,,,96
+qt04.cd9.mt2.nh2.hd03,qt04.cd9.mt2.nh2,3,Duy trì việc ghi hồ sơ chính xác lượng nhập xuất,,,96
+qt04.cd9.mt2.nh2.hd04,qt04.cd9.mt2.nh2,4,Cung cấp chế độ dinh dưỡng theo chỉ định phù hợp với tình trạng mất cân bằng dịch hoặc điện giải,,,96
+qt04.cd9.mt2.nh2.hd05,qt04.cd9.mt2.nh2,5,"Theo dõi nồng độ điện giải huyết thanh bất thường, nếu có",,,96
+qt04.cd9.mt2.nh2.hd06,qt04.cd9.mt2.nh2,6,"Chuẩn bị NB lọc máu, khi thích hợp",,,96
+qt04.cd10.mt1.nh1.hd01,qt04.cd10.mt1.nh1,1,Xác định NB có nguy cơ hạ đường huyết,Lưu ý trên NB có nguy cơ,,97
+qt04.cd10.mt1.nh1.hd02,qt04.cd10.mt1.nh1,2,"Theo dõi đường huyết, theo chỉ định",Xác định mức đường huyết,,97
+qt04.cd10.mt1.nh1.hd03,qt04.cd10.mt1.nh1,3,"Cung cấp chất bột đường đơn, theo chỉ định","Cho NB ăn lại sau PCI nếu không buồn nôn, nôn hoặc chống chỉ định khác",,97
+qt04.cd10.mt1.nh1.hd04,qt04.cd10.mt1.nh1,4,"Truyền glucose tĩnh mạch, theo chỉ định",Trong trường hợp NB ăn uống không hiệu quả hoặc mức đường huyết quá thấp,,97
+qt04.cd10.mt1.nh1.hd05,qt04.cd10.mt1.nh1,5,"Theo dõi dấu hiệu và triệu chứng của hạ đường huyết (VD: run, đổ mồ hôi, hồi hộp, lo âu, cáu kỉnh, thiếu kiên nhẫn, nhịp tim nhanh, đánh trống ngực, ớn lạnh, lạnh run, chóng mặt, xanh tái, đói, buồn nôn, nhức đầu, mệt mỏi, buồn ngủ, yếu, nóng, chóng mặt, ngất xỉu, mờ mắt, ác mộng, khóc khi ngủ, dị cảm, khó tập trung, khó nói, mất phối hợp, thay đổi hành vi, lú lẫn, hôn mê, co giật)","Hạ đường huyết có thể xảy ra mà không có các thay đổi đáng kể về ý thức, có khả năng đe dọa tính mạng nên cần được theo dõi sát",,97
+qt04.cd10.mt1.nh1.hd06,qt04.cd10.mt1.nh1,6,"Hướng dẫn NB và NN các dấu hiệu và triệu chứng, yếu tố nguy cơ, và cách xử trí hạ đường huyết","Cung cấp thông tin, thúc đẩy NB/NN tham gia vào việc theo dõi dấu hiệu hạ đường huyết",,97

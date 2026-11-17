@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chunk.schema.json",
+  "title": "Chunk dùng chung cho cả 3 module (1 dòng JSONL = 1 chunk)",
+  "description": "Khuôn duy nhất cho mọi file trong <module>/03_embedding/chunks_*.jsonl. Vector KHÔNG lưu trong file này: lưu ở kho vector, khoá bằng id + text_hash.",
+  "type": "object",
+  "required": ["id", "module", "loai", "text", "nguon", "trang_thai", "text_hash"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "description": "Id ổn định của bản ghi ở tầng 02_cau_truc mà chunk này sinh ra từ đó (m1: id đoạn văn bản; m2: id nhóm can thiệp; m3: id tiêu chí)"},
+    "module": {"enum": ["m1", "m2", "m3"]},
+    "loai": {"type": "string", "description": "m1: doan_van_ban | m2: nhom_can_thiep (bảng cấu trúc QT), can_thiep_nic, muc_luc_nic (sổ tay), khoi_ocr (OCR nháp) | m3: tieu_chi, thuoc_nguy_co_cao"},
+    "text": {"type": "string", "minLength": 1, "description": "Văn bản đem đi embedding, đã ghép đủ ngữ cảnh để đọc độc lập"},
+    "nguon": {
+      "type": "object",
+      "description": "Đủ để trích dẫn cho người dùng",
+      "required": ["tai_lieu"],
+      "properties": {
+        "tai_lieu": {"type": "string", "description": "Mã tài liệu: m1 dùng van_ban.id; m2 dùng id trong database/_chung/nguon_tai_lieu.csv (sach_nanda_nic_noc, sotay_nic_t1, sotay_nic_t2)"},
+        "ma_van_ban": {"type": "string"},
+        "phien_ban": {"type": "string"},
+        "muc": {"type": "string"},
+        "trang": {"type": ["string", "integer"]},
+        "quy_trinh": {"type": "string"}
+      }
+    },
+    "meta": {"type": "object", "description": "Trường lọc riêng của module (ví dụ m2: chan_doan_id, ma_nanda, muc_tieu_id, ma_nic)"},
+    "trang_thai": {
+      "enum": ["nhap_ocr_chua_kiem", "da_cau_truc_chua_duyet_chuyen_mon", "da_duyet"],
+      "description": "Chỉ chunk 'da_duyet' mới được dùng khi thử với người dùng thật. Hai trạng thái còn lại chỉ dùng để phát triển."
+    },
+    "text_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 của text (UTF-8). Hash đổi thì phải embedding lại."}
+  }
+}

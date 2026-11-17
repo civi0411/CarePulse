@@ -5,6 +5,7 @@ import {
   TrendingDown,
 } from 'lucide-react'
 import { useState } from 'react'
+import { clinicalApi } from '../../api/client'
 import { SignGateDialog } from '../../components/clinical/SignGateDialog'
 import { useClinicalStore } from '../../store/clinicalStore'
 import type { Encounter, Patient } from '../../types/clinical'
@@ -19,21 +20,59 @@ export function DischargeStep({
   const { approveIvToOralSwitchGate6, signDischargeSummaryGate5 } = useClinicalStore()
   const [gate6Open, setGate6Open] = useState(false)
   const [gate5Open, setGate5Open] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const { ivToOralSwitch, summaryForm01 } = encounter.discharge
   const isGate6Signed = !!ivToOralSwitch.approvedBy
   const isGate5Signed = !!summaryForm01.signedDoctor
 
-  const handleSignGate6 = (doctorName: string) => {
-    approveIvToOralSwitchGate6(encounter.id, doctorName)
+  const handleSignGate6 = async (doctorName: string) => {
+    try {
+      await clinicalApi.approveGate(
+        'GATE_6',
+        {
+          actor_role: 'attending_physician',
+          actor_id: doctorName,
+          payload: { encounter_id: encounter.id, delta_crp: '-78.8%' },
+        },
+        encounter.id
+      )
+      approveIvToOralSwitchGate6(encounter.id, doctorName)
+      setErrorMessage(null)
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err)
+      setErrorMessage(`Lỗi phê duyệt GATE_6: ${msg}`)
+    }
   }
 
-  const handleSignGate5 = (doctorName: string) => {
-    signDischargeSummaryGate5(encounter.id, doctorName)
+  const handleSignGate5 = async (doctorName: string) => {
+    try {
+      await clinicalApi.approveGate(
+        'GATE_5',
+        {
+          actor_role: 'attending_physician',
+          actor_id: doctorName,
+          payload: { encounter_id: encounter.id, discharge_status: 'hoan_tat' },
+        },
+        encounter.id
+      )
+      signDischargeSummaryGate5(encounter.id, doctorName)
+      setErrorMessage(null)
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err)
+      setErrorMessage(`Lỗi phê duyệt GATE_5: ${msg}`)
+    }
   }
 
   return (
     <div className="space-y-6">
+      {/* Error Banner */}
+      {errorMessage && (
+        <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-[13px] text-red-700 font-medium">
+          {errorMessage}
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div>

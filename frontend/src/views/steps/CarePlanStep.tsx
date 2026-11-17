@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
+  Bot,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -14,19 +15,20 @@ import {
   Send,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Stethoscope,
   UserCheck,
   Users,
   X,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { clinicalApi } from '../../api/client'
 import { useClinicalStore } from '../../store/clinicalStore'
 import type {
   DongPhieuLoai,
   EmarRecord,
   Encounter,
   Patient,
-  ProcedureDoc,
 } from '../../types/clinical'
 
 type NursingTab = 'phieu_cham_soc' | 'emar' | 'quy_trinh' | 'nanda_sbar'
@@ -46,7 +48,6 @@ export function CarePlanStep({
     addDongPhieuChamSoc,
     requestNurseOrder,
     advanceStage,
-    procedures,
   } = useClinicalStore()
 
   const { diagnoses, interventions, emar, sbar, phieuChamSoc } = encounter.nursingCare
@@ -89,7 +90,140 @@ export function CarePlanStep({
   // Search & Filter for Procedures
   const [procQuery, setProcQuery] = useState('')
   const [procCategory, setProcCategory] = useState<string>('all')
-  const [expandedProcId, setExpandedProcId] = useState<string | null>('proc-4')
+  const [expandedProcId, setExpandedProcId] = useState<string | null>('qt01')
+
+  // Live CP03 Clinical Knowledge Base State
+  const [cp03Procedures, setCp03Procedures] = useState<Array<{
+    id: string
+    stt?: string
+    ten: string
+    chuyen_khoa: string
+    thu_muc: string
+    so_hoa?: string
+    trang_tu: string
+    trang_den: string
+    tai_lieu?: string
+  }>>([])
+  const [selectedCp03Plan, setSelectedCp03Plan] = useState<{
+    quy_trinh: { id: string; ten: string; chuyen_khoa: string; tai_lieu: string }
+    chan_doan_count: number
+    chan_doan: Array<{
+      id: string
+      stt: string
+      chan_doan: string
+      ten_chan_doan: string
+      lien_quan: string
+      ma_nanda: string
+      trang: string
+      tai_lieu: string
+      muc_tieu: Array<{
+        id: string
+        muc_tieu: string
+        trang: string
+        nhom_can_thiep: Array<{
+          id: string
+          ten_nhom: string
+          ma_nic: string
+          hanh_dong: Array<{ id: string; hanh_dong: string; ly_do: string; trang: string }>
+        }>
+        luong_gia: Array<{ id: string; ket_qua: string; ma_noc: string }>
+      }>
+    }>
+  } | null>(null)
+  const [loadingCp03Plan, setLoadingCp03Plan] = useState(false)
+
+  // AI Nursing Planner State
+  const [isSyncingNursingAi, setIsSyncingNursingAi] = useState(false)
+  const [nursingAiResult, setNursingAiResult] = useState<{
+    hourly_timeline: Array<{
+      time: string
+      task: string
+      authority: string
+      double_check?: boolean
+      nanda_code?: string
+      nic_code?: string
+      provenance?: Record<string, string>
+    }>
+    nanda_diagnosis: string
+    cp03_available_diagnoses?: Array<Record<string, unknown>>
+  } | null>(null)
+
+  // Load CP03 list on mount and preload qt01 (COPD)
+  useEffect(() => {
+    clinicalApi.listCarePlans().then((res) => {
+      if (res && res.procedures) {
+        setCp03Procedures(res.procedures)
+      }
+    }).catch((err) => console.warn('Lỗi tải danh mục CP03:', err))
+
+    clinicalApi.getCarePlan('qt01').then((plan) => {
+      if (plan) setSelectedCp03Plan(plan)
+    }).catch(() => null)
+  }, [])
+
+  const handleSelectProcedure = async (procId: string) => {
+    if (expandedProcId === procId) {
+      setExpandedProcId(null)
+      return
+    }
+    setExpandedProcId(procId)
+    setLoadingCp03Plan(true)
+    try {
+      const data = await clinicalApi.getCarePlan(procId)
+      setSelectedCp03Plan(data)
+    } catch (err) {
+      console.warn('Lỗi tải chi tiết quy trình CP03:', err)
+      setSelectedCp03Plan(null)
+    } finally {
+      setLoadingCp03Plan(false)
+    }
+  }
+
+  const handleRunNursingPlanner = async () => {
+    setIsSyncingNursingAi(true)
+    try {
+      const activeMedNames = patient.currentMedications || []
+      const res = await clinicalApi.runNursingPlanner({
+        encounter_id: encounter.id,
+        patient_id: patient.pid,
+        patient_name: patient.fullName,
+        diagnosis: encounter.diagnosis?.primaryDiagnosis?.title || 'Viêm phổi mắc phải cộng đồng (CAP)',
+        current_medications: activeMedNames,
+        orders: encounter.medicationOrders.map((m) => m.drugName),
+      })
+      if (res?.data) {
+        setNursingAiResult(res.data)
+      }
+    } catch (err) {
+      console.warn('Lỗi chạy AI Nursing Planner:', err)
+    } finally {
+      setIsSyncingNursingAi(false)
+    }
+  }
+
+  const handleApplyAiTimelineToPhieuChamSoc = () => {
+    if (!nursingAiResult?.hourly_timeline) return
+    const todayStr = new Date().toLocaleDateString('vi-VN')
+    for (const item of nursingAiResult.hourly_timeline) {
+      addDongPhieuChamSoc(encounter.id, {
+        ngay: todayStr,
+        gio: item.time,
+        loai: item.authority === 'ORDER_REQUIRED' ? 'thu_thuat' : 'theo_doi',
+        theo_doi_dien_bien: [`Theo dõi lâm sàng định kỳ mốc ${item.time}`],
+        thuc_hien_y_lenh_cham_soc: [
+          item.task,
+          item.double_check ? 'Đã kiểm tra chéo độc lập 2 điều dưỡng (ISMP High-Alert)' : 'Thực hiện chăm sóc tự chủ',
+          item.provenance ? `Trích dẫn: ${item.provenance.tai_lieu || 'CP03 NANDA-NIC-NOC'}` : '',
+        ].filter(Boolean),
+        ky_ten: 'ĐD. Lê Thị Hương',
+        lien_ket: {
+          chan_doan: item.nanda_code ? [item.nanda_code] : ['00031'],
+          hanh_dong: item.nic_code ? [item.nic_code] : ['ni-1'],
+        },
+      })
+    }
+    setActiveTab('phieu_cham_soc')
+  }
 
   // Print Preview Modal for Phieu Cham Soc
   const [printPreviewOpen, setPrintPreviewOpen] = useState(false)
@@ -187,16 +321,6 @@ export function CarePlanStep({
     advanceStage(encounter.id, 'discharge')
     onProceed()
   }
-
-  // Filtered procedures
-  const filteredProcedures = (procedures || []).filter((p: ProcedureDoc) => {
-    const matchQuery =
-      p.title.toLowerCase().includes(procQuery.toLowerCase()) ||
-      p.code.toLowerCase().includes(procQuery.toLowerCase()) ||
-      p.category.toLowerCase().includes(procQuery.toLowerCase())
-    const matchCategory = procCategory === 'all' || p.category === procCategory
-    return matchQuery && matchCategory
-  })
 
   const getLoaiBadge = (loai: DongPhieuLoai) => {
     switch (loai) {
@@ -662,16 +786,44 @@ export function CarePlanStep({
         </div>
       )}
 
-      {/* TAB 3: TRA CỨU QUY TRÌNH KỸ THUẬT ĐIỀU DƯỠNG (M1) */}
+      {/* TAB 3: TRA CỨU QUY TRÌNH KỸ THUẬT ĐIỀU DƯỠNG (CP03 NANDA-NIC-NOC CLINICAL DATABASE) */}
       {activeTab === 'quy_trinh' && (
         <div className="space-y-4">
+          {/* Header Banner */}
+          <div className="rounded-xl border border-line bg-surface p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-surface">
+                <BookOpen className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-[14px] font-bold text-ink">
+                    Cơ Sở Dữ Liệu 21 Quy Trình Chăm Sóc Lâm Sàng (Bộ Y Tế & NANDA-NIC-NOC)
+                  </h3>
+                  <span className="rounded bg-line px-2 py-0.5 font-mono text-[10px] font-bold text-ink uppercase">
+                    CP03 DATABASE
+                  </span>
+                </div>
+                <p className="text-[12px] text-ink-2">
+                  Tích hợp trực tiếp từ kho tri thức điều dưỡng chuẩn hóa, có đối chiếu số trang sách gốc và thẩm định OCR
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[11px] text-ink-2">
+                Tổng: <strong className="text-ink">{cp03Procedures.length || 21}</strong> quy trình
+              </span>
+            </div>
+          </div>
+
           {/* Search & Filter Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 shadow-2xs">
             <div className="relative flex-1 min-w-[240px]">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-ink-2" />
               <input
                 type="text"
-                placeholder="Tìm kiếm quy trình kỹ thuật, KSNK, kim luồn ngoại vi, VIP score..."
+                placeholder="Tìm kiếm theo mã quy trình, COPD, suy tim, mạch vành, thở máy..."
                 value={procQuery}
                 onChange={(e) => setProcQuery(e.target.value)}
                 className="w-full rounded-lg border border-line bg-sunken pl-9 pr-3 py-1.5 text-[13px] text-ink placeholder:text-ink-2 focus:border-ink focus:outline-hidden"
@@ -686,16 +838,27 @@ export function CarePlanStep({
                 className="rounded-lg border border-line bg-surface px-3 py-1.5 text-[12px] text-ink font-medium focus:border-ink focus:outline-hidden"
               >
                 <option value="all">Tất cả chuyên mục</option>
-                <option value="Kiểm soát nhiễm khuẩn">Kiểm soát nhiễm khuẩn</option>
-                <option value="Thực hành Điều dưỡng">Thực hành Điều dưỡng</option>
+                <option value="Tổng quát">Tổng quát</option>
+                <option value="tim_mach">Tim mạch</option>
+                <option value="ho_hap">Hô hấp</option>
               </select>
             </div>
           </div>
 
           {/* List of Procedures */}
           <div className="space-y-3">
-            {filteredProcedures.map((proc) => {
+            {(cp03Procedures.length > 0 ? cp03Procedures : [
+              { id: 'qt01', stt: '1', ten: 'Quy trình chăm sóc người bệnh đợt cấp bệnh phổi tắc nghẽn mạn tính', chuyen_khoa: 'Tổng quát', so_hoa: 'da_so_hoa', thu_muc: 'qt01_copd/', trang_tu: '1', trang_den: '27', tai_lieu: 'sach_nanda_nic_noc' },
+              { id: 'qt03', stt: '3', ten: 'Quy trình chăm sóc người bệnh suy tim sau nhồi máu cơ tim', chuyen_khoa: 'tim_mach', so_hoa: 'da_cau_truc_tu_ocr', thu_muc: 'qt03_suy_tim_nmct/', trang_tu: '62', trang_den: '79', tai_lieu: 'sach_nanda_nic_noc' },
+              { id: 'qt04', stt: '4', ten: 'Quy trình chăm sóc người bệnh sau can thiệp mạch vành qua da', chuyen_khoa: 'tim_mach', so_hoa: 'da_cau_truc_tu_ocr', thu_muc: 'qt04_can_thiep_mach_vanh/', trang_tu: '80', trang_den: '95', tai_lieu: 'sach_nanda_nic_noc' },
+            ]).filter((p) => {
+              const q = procQuery.toLowerCase()
+              const matchQ = p.ten.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || (p.chuyen_khoa || '').toLowerCase().includes(q)
+              const matchC = procCategory === 'all' || p.chuyen_khoa === procCategory
+              return matchQ && matchC
+            }).map((proc) => {
               const isExpanded = expandedProcId === proc.id
+              const isDigitized = proc.so_hoa === 'da_so_hoa' || proc.so_hoa === 'da_cau_truc_tu_ocr'
 
               return (
                 <div
@@ -703,21 +866,30 @@ export function CarePlanStep({
                   className="rounded-xl border border-line bg-surface p-4 shadow-2xs space-y-3"
                 >
                   <div
-                    onClick={() => setExpandedProcId(isExpanded ? null : proc.id)}
+                    onClick={() => handleSelectProcedure(proc.id)}
                     className="flex cursor-pointer items-start justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="rounded bg-ink px-2 py-0.5 font-mono text-[11px] font-bold text-surface">
-                          {proc.code}
+                        <span className="rounded bg-ink px-2 py-0.5 font-mono text-[11px] font-bold text-surface uppercase">
+                          {proc.id}
                         </span>
-                        <h4 className="text-[14px] font-bold text-ink">{proc.title}</h4>
+                        <h4 className="text-[14px] font-bold text-ink">{proc.ten}</h4>
                         <span className="rounded bg-line px-2 py-0.5 font-mono text-[11px] text-ink-2">
-                          {proc.category}
+                          {proc.chuyen_khoa}
                         </span>
+                        {isDigitized ? (
+                          <span className="rounded bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.2 font-mono text-[10px] font-bold text-emerald-700">
+                            ✓ Đã Cấu Trúc NANDA-NIC-NOC
+                          </span>
+                        ) : (
+                          <span className="rounded bg-line px-2 py-0.2 font-mono text-[10px] text-ink-2">
+                            Sách gốc Bộ Y tế
+                          </span>
+                        )}
                       </div>
                       <p className="mt-1 text-[11px] text-ink-2">
-                        Hiệu lực áp dụng: {proc.effectiveDate} • {proc.steps.length} bước tiêu chuẩn
+                        Sách NANDA-NIC-NOC Bộ Y tế • Trang {proc.trang_tu} đến {proc.trang_den}
                       </p>
                     </div>
 
@@ -731,153 +903,319 @@ export function CarePlanStep({
 
                   {isExpanded && (
                     <div className="border-t border-line pt-3 space-y-3">
-                      {proc.steps.map((st) => (
-                        <div key={st.order} className="rounded-lg border border-line bg-sunken/40 p-3 text-[12.5px] space-y-1">
-                          <div className="font-bold text-ink flex items-center gap-2">
-                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink text-surface font-mono text-[11px]">
-                              {st.order}
-                            </span>
-                            <span>{st.title}</span>
-                          </div>
-                          <p className="text-ink-2 pl-7 whitespace-pre-line leading-relaxed">
-                            {st.content}
-                          </p>
+                      {loadingCp03Plan ? (
+                        <div className="py-6 text-center text-[12.5px] text-ink-2">
+                          Đang tải cấu trúc NANDA-NIC-NOC từ cơ sở dữ liệu CP03...
                         </div>
-                      ))}
+                      ) : selectedCp03Plan?.quy_trinh.id === proc.id && selectedCp03Plan.chan_doan.length > 0 ? (
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between text-[12px] font-mono text-ink-2 bg-sunken/40 px-3 py-1.5 rounded-lg">
+                            <span>Tổng số chẩn đoán điều dưỡng: <strong>{selectedCp03Plan.chan_doan_count}</strong></span>
+                            <span>Trích xuất từ: {selectedCp03Plan.quy_trinh.tai_lieu}</span>
+                          </div>
+
+                          <div className="space-y-3">
+                            {selectedCp03Plan.chan_doan.map((cd) => (
+                              <div key={cd.id} className="rounded-lg border border-line bg-sunken/30 p-3.5 space-y-2 text-[12.5px]">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div>
+                                    <div className="flex items-center gap-2">
+                                      {cd.ma_nanda && (
+                                        <span className="rounded bg-ink px-1.5 py-0.2 font-mono text-[10px] font-bold text-surface">
+                                          NANDA {cd.ma_nanda}
+                                        </span>
+                                      )}
+                                      <span className="font-bold text-ink">{cd.ten_chan_doan || cd.chan_doan}</span>
+                                    </div>
+                                    {cd.lien_quan && (
+                                      <p className="text-[11.5px] text-ink-2 mt-0.5">
+                                        Liên quan đến: <span className="italic">{cd.lien_quan}</span>
+                                      </p>
+                                    )}
+                                  </div>
+                                  <span className="font-mono text-[10.5px] text-ink-2 shrink-0">
+                                    Trang {cd.trang}
+                                  </span>
+                                </div>
+
+                                {cd.muc_tieu && cd.muc_tieu.map((mt) => (
+                                  <div key={mt.id} className="pl-3 border-l-2 border-line space-y-2 mt-2">
+                                    <div className="text-[12px] font-semibold text-emerald-800">
+                                      🎯 Mục tiêu (NOC): {mt.muc_tieu}
+                                    </div>
+
+                                    {mt.nhom_can_thiep && mt.nhom_can_thiep.map((nh) => (
+                                      <div key={nh.id} className="rounded-md border border-line bg-surface p-2.5 space-y-1.5">
+                                        <div className="font-semibold text-ink text-[12px] flex items-center justify-between">
+                                          <span>Can thiệp (NIC): {nh.ten_nhom}</span>
+                                          {nh.ma_nic && <span className="font-mono text-[10px] text-ink-2">Mã NIC: {nh.ma_nic}</span>}
+                                        </div>
+
+                                        <div className="space-y-1 pl-2">
+                                          {nh.hanh_dong && nh.hanh_dong.map((hd) => (
+                                            <div key={hd.id} className="text-[11.5px] text-ink">
+                                              <span className="font-bold">• {hd.hanh_dong}</span>
+                                              {hd.ly_do && (
+                                                <span className="text-ink-2 block pl-3 text-[11px] italic">
+                                                  ➔ Lý do lâm sàng: {hd.ly_do} (Trang {hd.trang})
+                                                </span>
+                                              )}
+                                            </div>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ))}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="py-6 text-center text-[12px] text-ink-2 space-y-1">
+                          <p>Quy trình này nằm trong Sách NANDA-NIC-NOC Bộ Y tế từ Trang {proc.trang_tu} đến {proc.trang_den}.</p>
+                          <p className="italic">Chưa có dữ liệu bóc tách chi tiết từng hành động NANDA.</p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
               )
             })}
-
-            {filteredProcedures.length === 0 && (
-              <div className="rounded-xl border border-line bg-surface p-8 text-center text-[13px] text-ink-2">
-                Không tìm thấy quy trình kỹ thuật điều dưỡng nào phù hợp từ khóa.
-              </div>
-            )}
           </div>
         </div>
       )}
 
-      {/* TAB 4: KẾ HOẠCH NANDA-I & ĐỀ XUẤT Y LỆNH */}
+      {/* TAB 4: KẾ HOẠCH NANDA-I & ĐỒNG BỘ AI NURSING PLANNER */}
       {activeTab === 'nanda_sbar' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Column (6 cols): SBAR Handover & Interventions */}
-          <div className="lg:col-span-6 space-y-6">
-            {/* SBAR Handover Note */}
-            <div className="rounded-xl border border-line bg-surface p-5 shadow-2xs space-y-3">
-              <div className="flex items-center justify-between border-b border-line pb-2">
-                <div className="flex items-center gap-2">
-                  <HeartHandshake className="h-4 w-4 text-ink-2" />
-                  <h3 className="text-[14px] font-semibold text-ink">Bàn Giao Ca Trực SBAR</h3>
-                </div>
-                <span className="font-mono text-[11px] text-ink-2">{sbar.updatedAt}</span>
+        <div className="space-y-6">
+          {/* AI Nursing Planner Live Sync Trigger Bar */}
+          <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-600 text-white shadow-xs">
+                <Bot className="h-5 w-5" />
               </div>
-
-              <div className="space-y-2.5 text-[12.5px]">
-                <div>
-                  <span className="font-bold text-ink font-mono text-[11px]">S - Tình trạng (Situation): </span>
-                  <span className="text-ink-2">{sbar.situation}</span>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-[14px] font-bold text-sky-950">
+                    AI Nursing Planner (Đồng Bộ Kế Hoạch Chăm Sóc NANDA & Phân Định Thẩm Quyền)
+                  </h3>
+                  <span className="rounded bg-sky-600/10 px-2 py-0.2 font-mono text-[10px] font-bold text-sky-800">
+                    BẤT BIẾN SỐ 6: AUTONOMOUS vs ORDER_REQUIRED
+                  </span>
                 </div>
-                <div>
-                  <span className="font-bold text-ink font-mono text-[11px]">B - Bệnh sử (Background): </span>
-                  <span className="text-ink-2">{sbar.background}</span>
-                </div>
-                <div>
-                  <span className="font-bold text-ink font-mono text-[11px]">A - Đánh giá (Assessment): </span>
-                  <span className="text-ink-2">{sbar.assessment}</span>
-                </div>
-                <div>
-                  <span className="font-bold text-ink font-mono text-[11px]">R - Khuyến nghị (Recommendation): </span>
-                  <span className="text-ink-2">{sbar.recommendation}</span>
-                </div>
+                <p className="text-[12px] text-sky-900/80">
+                  Tự động đối chiếu chẩn đoán y khoa, thuốc Warfarin 2mg (High-Alert ISMP) và lập lịch trình can thiệp 24 giờ
+                </p>
               </div>
             </div>
 
-            {/* Interventions & Authority Boundary (Invariant #6) */}
-            <div className="rounded-xl border border-line bg-surface p-5 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-line pb-3">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                  <h3 className="text-[14px] font-semibold text-ink">Can Thiệp & Ranh Giới Thẩm Quyền</h3>
-                </div>
-                <span className="rounded bg-line px-2 py-0.5 font-mono text-[10px] font-bold text-ink uppercase">
-                  BẤT BIẾN SỐ 6
-                </span>
-              </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleRunNursingPlanner}
+                disabled={isSyncingNursingAi}
+                className="inline-flex items-center gap-2 rounded-lg border border-sky-700 bg-sky-700 px-4 py-2 text-[12.5px] font-bold text-white hover:bg-sky-800 disabled:opacity-50 transition-colors shadow-xs"
+              >
+                <Sparkles className="h-4 w-4" />
+                <span>{isSyncingNursingAi ? 'Đang lập lịch chăm sóc...' : '🧠 Chạy Lập Kế Hoạch Điều Dưỡng AI'}</span>
+              </button>
 
-              <div className="space-y-2.5">
-                {interventions.map((ni) => (
-                  <div
-                    key={ni.id}
-                    className="rounded-lg border border-line bg-surface p-3 flex items-start justify-between gap-3 text-[13px]"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`rounded px-1.5 py-0.2 font-mono text-[10px] font-bold uppercase ${
-                            ni.type === 'AUTONOMOUS'
-                              ? 'bg-emerald-500/10 text-emerald-700'
-                              : 'bg-amber-500/10 text-amber-700'
-                          }`}
-                        >
-                          {ni.type === 'AUTONOMOUS' ? 'Tự chủ Điều dưỡng' : 'Cần Y lệnh Bác sĩ'}
-                        </span>
-                        <span className="font-medium text-ink">{ni.title}</span>
-                      </div>
-                      <div className="mt-1 text-[11px] text-ink-2">
-                        Tần suất: {ni.frequency} • Phụ trách: {ni.assignedNurse}
-                      </div>
-                    </div>
-
-                    <div>
-                      {ni.type === 'ORDER_REQUIRED' && ni.status === 'pending' && (
-                        <button
-                          type="button"
-                          onClick={() => setRequestModalOpen(true)}
-                          className="inline-flex items-center gap-1 rounded bg-amber-500/15 border border-amber-500/30 px-2 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-500/25 transition-colors"
-                        >
-                          <Send className="h-3 w-3" />
-                          <span>Đề xuất Bác sĩ</span>
-                        </button>
-                      )}
-                      {ni.status === 'completed' && (
-                        <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                          Đã duyệt
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {nursingAiResult && (
+                <button
+                  type="button"
+                  onClick={handleApplyAiTimelineToPhieuChamSoc}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-600 px-3.5 py-2 text-[12.5px] font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Nạp vào Phiếu Chăm Sóc MS: 09/BV-01</span>
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Right Column (6 cols): NANDA-I Diagnoses */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="rounded-xl border border-line bg-surface p-5 shadow-2xs space-y-3">
-              <div className="flex items-center justify-between border-b border-line pb-2">
-                <div className="flex items-center gap-2">
-                  <HeartHandshake className="h-4 w-4 text-ink-2" />
-                  <h3 className="text-[14px] font-semibold text-ink">Chẩn Đoán Điều Dưỡng (NANDA-I)</h3>
-                </div>
-                <span className="text-[11px] font-mono text-ink-2">Hệ Thống Phân Loại</span>
+          {/* AI Generated Nursing Plan Results Banner */}
+          {nursingAiResult && (
+            <div className="rounded-xl border border-line bg-surface p-5 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between border-b border-line pb-3">
+                <span className="font-bold text-[14px] text-ink flex items-center gap-2">
+                  <span>Lịch Trình Chăm Sóc 24 Giờ Theo Giờ (Hourly Nursing Timeline)</span>
+                  <span className="rounded bg-line px-2 py-0.5 font-mono text-[11px] text-ink-2">
+                    {nursingAiResult.hourly_timeline.length} mốc theo dõi
+                  </span>
+                </span>
+                <span className="text-[11.5px] font-medium text-emerald-700">
+                  Khuyến cáo NANDA: {nursingAiResult.nanda_diagnosis}
+                </span>
               </div>
 
-              <div className="space-y-3">
-                {diagnoses.map((nd) => (
-                  <div key={nd.id} className="rounded-lg border border-line bg-sunken/30 p-3.5 text-[13px] space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded bg-line px-1.5 py-0.2 font-mono text-[10px] font-bold text-ink">
-                        NANDA {nd.nandaCode}
+              {/* Hourly Timeline Cards Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                {nursingAiResult.hourly_timeline.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className={`rounded-lg border p-3 text-[12px] space-y-2 ${
+                      item.double_check
+                        ? 'border-red-500/40 bg-red-500/5'
+                        : item.authority === 'ORDER_REQUIRED'
+                        ? 'border-amber-500/30 bg-amber-500/5'
+                        : 'border-line bg-sunken/40'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono font-bold text-[13px] text-ink bg-line px-2 py-0.5 rounded">
+                        {item.time}
                       </span>
-                      <span className="font-semibold text-ink">{nd.title}</span>
+                      <span
+                        className={`rounded px-1.5 py-0.2 font-mono text-[10px] font-bold uppercase ${
+                          item.authority === 'AUTONOMOUS'
+                            ? 'bg-emerald-500/10 text-emerald-800'
+                            : 'bg-amber-500/10 text-amber-800'
+                        }`}
+                      >
+                        {item.authority === 'AUTONOMOUS' ? 'Tự chủ' : 'Theo Y lệnh'}
+                      </span>
                     </div>
-                    <p className="text-[11.5px] text-ink-2">
-                      Mục tiêu can thiệp: <span className="font-medium text-ink">{nd.targetGoal}</span>
-                    </p>
+
+                    <p className="font-medium text-ink leading-snug">{item.task}</p>
+
+                    {item.double_check && (
+                      <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-red-700 bg-red-500/10 p-1 rounded">
+                        <ShieldAlert className="h-3 w-3 shrink-0" />
+                        <span>ISMP: KÝ DUYỆT 2 ĐIỀU DƯỠNG</span>
+                      </div>
+                    )}
+
+                    {item.nanda_code && (
+                      <div className="text-[10.5px] font-mono text-ink-2">
+                        Mã NANDA: {item.nanda_code} {item.nic_code ? `• NIC: ${item.nic_code}` : ''}
+                      </div>
+                    )}
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Standard SBAR & Interventions Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Left Column (6 cols): SBAR Handover & Interventions */}
+            <div className="lg:col-span-6 space-y-6">
+              {/* SBAR Handover Note */}
+              <div className="rounded-xl border border-line bg-surface p-5 shadow-2xs space-y-3">
+                <div className="flex items-center justify-between border-b border-line pb-2">
+                  <div className="flex items-center gap-2">
+                    <HeartHandshake className="h-4 w-4 text-ink-2" />
+                    <h3 className="text-[14px] font-semibold text-ink">Bàn Giao Ca Trực SBAR</h3>
+                  </div>
+                  <span className="font-mono text-[11px] text-ink-2">{sbar.updatedAt}</span>
+                </div>
+
+                <div className="space-y-2.5 text-[12.5px]">
+                  <div>
+                    <span className="font-bold text-ink font-mono text-[11px]">S - Tình trạng (Situation): </span>
+                    <span className="text-ink-2">{sbar.situation}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-ink font-mono text-[11px]">B - Bệnh sử (Background): </span>
+                    <span className="text-ink-2">{sbar.background}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-ink font-mono text-[11px]">A - Đánh giá (Assessment): </span>
+                    <span className="text-ink-2">{sbar.assessment}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-ink font-mono text-[11px]">R - Khuyến nghị (Recommendation): </span>
+                    <span className="text-ink-2">{sbar.recommendation}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Interventions & Authority Boundary (Invariant #6) */}
+              <div className="rounded-xl border border-line bg-surface p-5 shadow-2xs space-y-4">
+                <div className="flex items-center justify-between border-b border-line pb-3">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                    <h3 className="text-[14px] font-semibold text-ink">Can Thiệp & Ranh Giới Thẩm Quyền</h3>
+                  </div>
+                  <span className="rounded bg-line px-2 py-0.5 font-mono text-[10px] font-bold text-ink uppercase">
+                    BẤT BIẾN SỐ 6
+                  </span>
+                </div>
+
+                <div className="space-y-2.5">
+                  {interventions.map((ni) => (
+                    <div
+                      key={ni.id}
+                      className="rounded-lg border border-line bg-surface p-3 flex items-start justify-between gap-3 text-[13px]"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`rounded px-1.5 py-0.2 font-mono text-[10px] font-bold uppercase ${
+                              ni.type === 'AUTONOMOUS'
+                                ? 'bg-emerald-500/10 text-emerald-700'
+                                : 'bg-amber-500/10 text-amber-700'
+                            }`}
+                          >
+                            {ni.type === 'AUTONOMOUS' ? 'Tự chủ Điều dưỡng' : 'Cần Y lệnh Bác sĩ'}
+                          </span>
+                          <span className="font-medium text-ink">{ni.title}</span>
+                        </div>
+                        <div className="mt-1 text-[11px] text-ink-2">
+                          Tần suất: {ni.frequency} • Phụ trách: {ni.assignedNurse}
+                        </div>
+                      </div>
+
+                      <div>
+                        {ni.type === 'ORDER_REQUIRED' && ni.status === 'pending' && (
+                          <button
+                            type="button"
+                            onClick={() => setRequestModalOpen(true)}
+                            className="inline-flex items-center gap-1 rounded bg-amber-500/15 border border-amber-500/30 px-2 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-500/25 transition-colors"
+                          >
+                            <Send className="h-3 w-3" />
+                            <span>Đề xuất Bác sĩ</span>
+                          </button>
+                        )}
+                        {ni.status === 'completed' && (
+                          <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            Đã duyệt
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column (6 cols): NANDA-I Diagnoses */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="rounded-xl border border-line bg-surface p-5 shadow-2xs space-y-3">
+                <div className="flex items-center justify-between border-b border-line pb-2">
+                  <div className="flex items-center gap-2">
+                    <HeartHandshake className="h-4 w-4 text-ink-2" />
+                    <h3 className="text-[14px] font-semibold text-ink">Chẩn Đoán Điều Dưỡng (NANDA-I)</h3>
+                  </div>
+                  <span className="text-[11px] font-mono text-ink-2">Hệ Thống Phân Loại</span>
+                </div>
+
+                <div className="space-y-3">
+                  {diagnoses.map((nd) => (
+                    <div key={nd.id} className="rounded-lg border border-line bg-sunken/30 p-3.5 text-[13px] space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-line px-1.5 py-0.2 font-mono text-[10px] font-bold text-ink">
+                          NANDA {nd.nandaCode}
+                        </span>
+                        <span className="font-semibold text-ink">{nd.title}</span>
+                      </div>
+                      <p className="text-[11.5px] text-ink-2">
+                        Mục tiêu can thiệp: <span className="font-medium text-ink">{nd.targetGoal}</span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

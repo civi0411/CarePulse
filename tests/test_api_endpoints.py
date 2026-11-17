@@ -68,3 +68,60 @@ def test_events_query_api():
     assert response.status_code == 200
     assert "total" in response.json()
     assert "events" in response.json()
+
+def test_care_plans_list_api():
+    response = client.get("/api/v1/care-plans")
+    assert response.status_code == 200
+    data = response.json()
+    assert "procedures" in data
+    assert len(data["procedures"]) == 21
+
+def test_care_plan_detail_api():
+    response = client.get("/api/v1/care-plans/qt01")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["chan_doan_count"] == 8
+    assert "quy_trinh" in data
+    assert len(data["chan_doan"]) == 8
+
+def test_care_plan_search_api():
+    response = client.get("/api/v1/care-plans/search?q=phù phổi cấp&limit=3")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] > 0
+    assert len(data["chunks"]) <= 3
+
+def test_api_safety_shield_endpoints():
+    # 1. Test Levofloxacin + Warfarin (Critical DDI + Renal warning)
+    res1 = client.post("/api/v1/safety/check", json={
+        "proposed_drug": "Levofloxacin",
+        "active_meds": ["Warfarin 2mg"],
+        "egfr": 48.0,
+        "allergies": []
+    })
+    assert res1.status_code == 200
+    d1 = res1.json()
+    assert d1["is_safe_to_prescribe"] is False
+    assert len(d1["drug_safety"]["hard_blocks"]) > 0
+
+    # 2. Test Ceftriaxone + Warfarin (Safe drug + Cross allergy warning)
+    res2 = client.post("/api/v1/safety/check", json={
+        "proposed_drug": "Ceftriaxone",
+        "active_meds": ["Warfarin 2mg"],
+        "allergies": ["Penicillin"]
+    })
+    assert res2.status_code == 200
+    d2 = res2.json()
+    assert d2["is_safe_to_prescribe"] is True
+    assert len(d2["allergy_safety"]["warnings"]) > 0
+
+    # 3. Test Amoxicillin + Penicillin allergy (Direct Block)
+    res3 = client.post("/api/v1/safety/check", json={
+        "proposed_drug": "Amoxicillin",
+        "active_meds": [],
+        "allergies": ["Penicillin"]
+    })
+    assert res3.status_code == 200
+    d3 = res3.json()
+    assert d3["is_safe_to_prescribe"] is False
+    assert len(d3["allergy_safety"]["blocks"]) > 0

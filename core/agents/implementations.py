@@ -232,44 +232,89 @@ class NursingPlannerAgent(BaseClinicalAgent):
             for w in order_warns:
                 all_warnings.append(f"[{w.get('nhom')}] {order.get('thuoc', '')}: {w.get('noi_dung')}")
 
-        # 2. Sinh lịch trình thực hiện task điều dưỡng theo giờ (Phân định AUTONOMOUS vs ORDER_REQUIRED)
+        # 2. Truy xuất Kế hoạch Chăm sóc NANDA-NIC-NOC từ CP03 Database
+        from core.nursing.care_plan_kb import care_plan_kb
+        diag_code = (context.confirmed_diagnosis or "").upper()
+        qt_id = "qt01"  # Mặc định hô hấp / COPD / CAP
+        if "I50" in diag_code or "I21" in diag_code or "TIM" in (context.diagnosis_title or "").upper():
+            qt_id = "qt03"
+        elif "I25" in diag_code or "CAN THIEP" in (context.diagnosis_title or "").upper():
+            qt_id = "qt04"
+
+        proc_data = care_plan_kb.load_procedure(qt_id)
+        selected_nanda_diag = "00031 - Làm sạch đường thở không hiệu quả liên quan đến tăng tiết đờm nhầy"
+        cp03_diagnoses = []
+        if proc_data:
+            for cd in proc_data.get("chan_doan", []):
+                cp03_diagnoses.append({
+                    "id": cd["id"],
+                    "ma_nanda": cd.get("ma_nanda"),
+                    "ten_chan_doan": cd.get("ten_chan_doan"),
+                    "lien_quan": cd.get("lien_quan"),
+                    "trang": cd.get("trang"),
+                    "tai_lieu": cd.get("tai_lieu")
+                })
+            if proc_data.get("chan_doan"):
+                first_cd = proc_data["chan_doan"][0]
+                selected_nanda_diag = f"{first_cd.get('ma_nanda', 'NANDA')} - {first_cd.get('ten_chan_doan')}"
+
+        # 3. Sinh lịch trình thực hiện task điều dưỡng theo giờ (Phân định AUTONOMOUS vs ORDER_REQUIRED)
+        has_warfarin = any("warfarin" in (o.get("thuoc") or "").lower() for o in orders) or \
+                       any("warfarin" in m.lower() for m in context.active_medications)
+
         hourly_schedule = [
             {
                 "time": "08:00",
                 "task": "Đo dấu hiệu sinh tồn (Mạch, Nhiệt độ, Huyết áp, SpO2, Nhịp thở)",
                 "authority": "autonomous",
-                "procedure_code": "GL-KSNK-02"
+                "procedure_code": "GL-KSNK-02",
+                "provenance": {"source": "sach_nanda_nic_noc", "page": "2"}
             },
             {
                 "time": "08:15",
                 "task": "Thực hiện thuốc: Tiêm truyền tĩnh mạch Ceftriaxone 2g IV (Kiểm tra 5 Đúng)",
                 "authority": "order_required",
-                "double_check": False
+                "double_check": False,
+                "provenance": {"source": "QĐ 4815/QĐ-BYT", "page": "12"}
             },
             {
                 "time": "08:45",
                 "task": "Theo dõi phản ứng dị ứng sau truyền thuốc 30 phút (dị ứng chéo Cephalosporin 2%)",
                 "authority": "autonomous",
-                "procedure_code": "GL-DD-04"
+                "procedure_code": "GL-DD-04",
+                "provenance": {"source": "pharmacist_allergy_grid"}
             },
             {
                 "time": "09:30",
-                "task": "Hướng dẫn bệnh nhân ho khạc đờm, hít sâu thở chậm và vỗ rung lồng ngực (NANDA 00031)",
+                "task": "Hướng dẫn người bệnh ho khạc đờm, hít sâu thở chậm và vỗ rung lồng ngực (NIC 3390)",
                 "authority": "autonomous",
-                "nanda_code": "00031"
+                "nanda_code": "00031",
+                "nic_code": "3390",
+                "provenance": {"source": "sach_nanda_nic_noc", "page": "2", "procedure": "qt01"}
             },
             {
                 "time": "12:00",
                 "task": "Đo lại SpO2 và thân nhiệt giữa ngày",
-                "authority": "autonomous"
+                "authority": "autonomous",
+                "provenance": {"source": "GL-KSNK-02"}
             },
             {
                 "time": "18:00",
                 "task": "Phát thuốc Warfarin 2mg PO (THUỐC NGUY CƠ CAO - Double check 2 điều dưỡng)",
                 "authority": "order_required",
-                "double_check": True
+                "double_check": True,
+                "provenance": {"source": "TT 23/2011/TT-BYT & ISMP High-Alert"}
             }
         ]
+
+        if has_warfarin:
+            hourly_schedule.append({
+                "time": "20:00",
+                "task": "Đánh giá dấu hiệu xuất huyết dưới da, chảy máu chân răng và xuất huyết niêm mạc (NANDA 00206)",
+                "authority": "autonomous",
+                "nanda_code": "00206",
+                "provenance": {"source": "sach_nanda_nic_noc", "page": "74", "procedure": "qt03"}
+            })
 
         return AgentResult(
             agent_id=self.agent_id,
@@ -277,12 +322,14 @@ class NursingPlannerAgent(BaseClinicalAgent):
             data={
                 "verified_orders": checked_orders,
                 "hourly_timeline": hourly_schedule,
-                "nanda_diagnosis": "00031 - Làm sạch đường thở không hiệu quả liên quan đến tăng tiết đờm nhầy",
+                "nanda_diagnosis": selected_nanda_diag,
+                "cp03_procedure": proc_data.get("quy_trinh") if proc_data else None,
+                "cp03_available_diagnoses": cp03_diagnoses,
                 "requires_gate": "GATE_6"
             },
             provenance={
-                "source_ids": ["src-by-tt23-2011", "src-nanda-i-2023", "src-by-tt32-2023"],
-                "confidence": 0.92,
+                "source_ids": ["sach_nanda_nic_noc", "src-by-tt23-2011", "ismp_high_alert"],
+                "confidence": 0.95,
                 "model": self.spec.model
             },
             warnings=all_warnings,

@@ -178,8 +178,15 @@ export const clinicalApi = {
     return apiFetch<Record<string, unknown>>(endpoint)
   },
 
-  approveGate: async (gateId: string, req: { actor_role: string; actor_id: string; payload?: Record<string, unknown>; override_reason?: string }) => {
-    return apiFetch<{ status: string; gate: Record<string, unknown> }>(`/gates/${gateId}/approve`, {
+  approveGate: async (
+    gateId: string,
+    req: { actor_role: string; actor_id: string; payload?: Record<string, unknown>; override_reason?: string },
+    encounterId?: string
+  ) => {
+    const endpoint = encounterId
+      ? `/encounters/${encounterId}/gates/${gateId}/approve`
+      : `/gates/${gateId}/approve`
+    return apiFetch<{ status: string; gate: Record<string, unknown> }>(endpoint, {
       method: 'POST',
       body: JSON.stringify(req),
     })
@@ -189,6 +196,62 @@ export const clinicalApi = {
   getEvents: async (aggregateId?: string) => {
     const query = aggregateId ? `?aggregate_id=${aggregateId}` : ''
     return apiFetch<{ total: number; events: Array<Record<string, unknown>> }>(`/events${query}`)
+  },
+
+  // 6. Truy xuất Kế hoạch Chăm sóc NANDA-NIC-NOC (CP03 Clinical Database)
+  listCarePlans: async () => {
+    return apiFetch<{ procedures: Array<{ id: string; ten: string; chuyen_khoa: string; thu_muc: string; trang_tu: string; trang_den: string }> }>('/care-plans')
+  },
+
+  getCarePlan: async (qtId: string) => {
+    return apiFetch<{
+      quy_trinh: { id: string; ten: string; chuyen_khoa: string; tai_lieu: string }
+      chan_doan_count: number
+      chan_doan: Array<{
+        id: string
+        stt: string
+        chan_doan: string
+        ten_chan_doan: string
+        lien_quan: string
+        ma_nanda: string
+        trang: string
+        tai_lieu: string
+        muc_tieu: Array<{
+          id: string
+          muc_tieu: string
+          trang: string
+          nhom_can_thiep: Array<{
+            id: string
+            ten_nhom: string
+            ma_nic: string
+            hanh_dong: Array<{ id: string; hanh_dong: string; ly_do: string; trang: string }>
+          }>
+          luong_gia: Array<{ id: string; ket_qua: string; ma_noc: string }>
+        }>
+      }>
+    }>(`/care-plans/${qtId}`)
+  },
+
+  searchCarePlans: async (q: string, limit: number = 5) => {
+    return apiFetch<{ query: string; total: number; chunks: Array<{ id: string; text: string; nguon: { tai_lieu: string; trang: string; quy_trinh: string } }> }>(`/care-plans/search?q=${encodeURIComponent(q)}&limit=${limit}`)
+  },
+
+  runNursingPlanner: async (contextPayload: Record<string, unknown>) => {
+    return apiFetch<{
+      agent_id: string
+      status: string
+      data: {
+        verified_orders: Array<Record<string, unknown>>
+        hourly_timeline: Array<{ time: string; task: string; authority: string; double_check?: boolean; nanda_code?: string; nic_code?: string; provenance?: Record<string, string> }>
+        nanda_diagnosis: string
+        cp03_available_diagnoses?: Array<Record<string, unknown>>
+      }
+      provenance: { source_ids: string[]; confidence: number }
+      warnings: string[]
+    }>('/agents/therapeutic.nursing_planner/run', {
+      method: 'POST',
+      body: JSON.stringify(contextPayload),
+    })
   },
 
   // Health check

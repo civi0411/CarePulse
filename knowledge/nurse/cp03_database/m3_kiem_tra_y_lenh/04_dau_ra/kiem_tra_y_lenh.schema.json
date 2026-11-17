@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kiem_tra_y_lenh.schema.json",
+  "title": "Module 3 · Đầu vào (y lệnh) và đầu ra (danh sách cảnh báo cần xác minh)",
+  "description": "Module chỉ ĐỐI CHIẾU y lệnh với tiêu chí trong 02_cau_truc/. Không sinh, không sửa, không gợi ý tên thuốc hay liều. Không có trường định danh người bệnh.",
+  "type": "object",
+  "required": ["y_lenh", "ket_qua"],
+  "additionalProperties": false,
+  "properties": {
+    "y_lenh": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["stt", "thuoc"],
+        "additionalProperties": false,
+        "properties": {
+          "stt": {"type": "integer", "minimum": 1},
+          "thuoc": {"type": "string", "description": "Tên thuốc hoặc hoạt chất như ghi trên y lệnh"},
+          "ham_luong": {"type": ["string", "null"]},
+          "lieu": {"type": ["string", "null"]},
+          "don_vi": {"type": ["string", "null"]},
+          "duong_dung": {"type": ["string", "null"]},
+          "tan_suat": {"type": ["string", "null"]},
+          "thoi_diem": {"type": ["string", "null"]},
+          "toc_do_truyen": {"type": ["string", "null"]},
+          "dung_moi_pha": {"type": ["string", "null"]},
+          "ghi_chu": {"type": ["string", "null"]},
+          "nguon_nhap": {"enum": ["nhap_tay", "anh"], "description": "anh: đọc từ ảnh y lệnh GIẢ LẬP; mọi trường đọc từ ảnh phải được điều dưỡng xác nhận lại"}
+        }
+      }
+    },
+    "ket_qua": {
+      "type": "object",
+      "required": ["canh_bao", "tom_tat"],
+      "additionalProperties": false,
+      "properties": {
+        "canh_bao": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["y_lenh_stt", "tieu_chi_id", "muc_do", "noi_dung", "nguon"],
+            "additionalProperties": false,
+            "properties": {
+              "y_lenh_stt": {"type": "integer"},
+              "tieu_chi_id": {"type": "string", "pattern": "^tc\\d{3}$", "description": "Id trong 02_cau_truc/tieu_chi.csv"},
+              "nhom": {"enum": ["du_truong", "thuoc_nguy_co_cao", "thuoc_de_nham", "nam_dung", "khac"]},
+              "muc_do": {"enum": ["can_xac_minh", "canh_bao_cao"]},
+              "truong_lien_quan": {"type": "array", "items": {"type": "string"}},
+              "noi_dung": {"type": "string", "description": "Lấy từ tieu_chi.noi_dung_canh_bao; mô hình ngôn ngữ chỉ được diễn đạt lại"},
+              "nguon": {
+                "type": "object",
+                "required": ["van_ban", "muc"],
+                "properties": {"van_ban": {"type": "string"}, "muc": {"type": "string"}}
+              }
+            }
+          }
+        },
+        "tom_tat": {
+          "type": "object",
+          "required": ["so_y_lenh", "so_canh_bao"],
+          "properties": {
+            "so_y_lenh": {"type": "integer"},
+            "so_canh_bao": {"type": "integer"},
+            "ghi_chu": {"type": "string", "description": "Luôn kèm: 'Không có cảnh báo không có nghĩa là y lệnh đúng; chỉ là chưa phát hiện trong phạm vi tiêu chí đã có.'"}
+          }
+        }
+      }
+    }
+  }
+}

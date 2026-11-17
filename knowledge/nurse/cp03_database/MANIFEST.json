@@ -1,0 +1,358 @@
+{
+ "nguon": "giaiphap_vinmec/database (GitHub awnpvng/CP03)",
+ "commit_nguon": "awnpvng/CP03@1aefeaf",
+ "ngay_dong_bo": "2026-11-17",
+ "so_file": 70,
+ "files": [
+  {
+   "path": "_chung/chunk.schema.json",
+   "bytes": 2287,
+   "sha256": "e881749658e5b5d294e1e9978bf015c735d711f60c7146b66d5915c0c8914691"
+  },
+  {
+   "path": "_chung/danh_muc_du_lieu.csv",
+   "bytes": 10154,
+   "sha256": "e5773371ea0dca3e68bb57ef413e51c98fc025a01af6b8cfc34420beb6a374f0"
+  },
+  {
+   "path": "_chung/nguon_tai_lieu.csv",
+   "bytes": 5477,
+   "sha256": "ee7ecc384b18190c8ee2e7c7d33bd2925b01f469f8603656dbc9f9e2aafc893d"
+  },
+  {
+   "path": "agent.md",
+   "bytes": 3379,
+   "sha256": "242fe7c167f85214ebed0fe7580b0efd8de05ad6cfcb41d3657495a1f1488866"
+  },
+  {
+   "path": "m1_tra_cuu_quy_trinh/02_cau_truc/doan.csv",
+   "bytes": 4750,
+   "sha256": "16adf6ac75105b578e38473b90ea652dfaaa23b2fc19a2f672d3473291bd900c"
+  },
+  {
+   "path": "m1_tra_cuu_quy_trinh/02_cau_truc/van_ban.csv",
+   "bytes": 1513,
+   "sha256": "27764a52966fdcf28b4565fae9bf3412ad33cdbb8efc58e3bbd4a79d8f7d9877"
+  },
+  {
+   "path": "m1_tra_cuu_quy_trinh/03_embedding/chunks_m1.jsonl",
+   "bytes": 10369,
+   "sha256": "b5083733eb57fb22adf311c1364978837a38fcbf3331803d34775b72db18285f"
+  },
+  {
+   "path": "m1_tra_cuu_quy_trinh/04_dau_ra/tra_loi.schema.json",
+   "bytes": 2099,
+   "sha256": "e95c4b1a01abd48e5886902f270fdd8d799bb06ad941d6a60caa396e46f3b80d"
+  },
+  {
+   "path": "m1_tra_cuu_quy_trinh/05_ca_kiem_thu/cau_hoi_chuan.csv",
+   "bytes": 4936,
+   "sha256": "dd76c082ced289614c78db132a525421f37f4f12485d76ac4473237610353860"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/audit_after.json",
+   "bytes": 877,
+   "sha256": "67af3ba16f8cb5579d645498657f44f06effcb6e8636ce36f900f6e1f51b47da"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/blocks.clean.jsonl",
+   "bytes": 3426081,
+   "sha256": "2a1e5450b145358c90bff5924e7e0b768f6f9d7a5d97d700b389f67acddfe8e0"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/changes.jsonl",
+   "bytes": 4316,
+   "sha256": "1a10d11905cd9df8b240743b18f309a2cbafe6705a7e93d4627da3b182064a4f"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/embedding_candidates.DRAFT.jsonl",
+   "bytes": 1214976,
+   "sha256": "c07b4b6a5802e7f5d82cf8f3c7996a65c1ee0f0c5336a943262f6900073be9f7"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/json_parts/clean-NANDA_NIC_NOC_001-050.json",
+   "bytes": 920026,
+   "sha256": "8d5a3b1cd9e94a4c6193f58728c729c41077e21a94759912f910b0e79d102d85"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/json_parts/clean-NANDA_NIC_NOC_051-100.json",
+   "bytes": 873886,
+   "sha256": "91d468c7e65dc213692bdcaaa2cd2eace8edecce3ce03e55dccbf356ffcafd97"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/json_parts/clean-NANDA_NIC_NOC_101-150.json",
+   "bytes": 850609,
+   "sha256": "bb8929a1996515ddb54f78ffc8ddeea1bea14f8dc9b18384027fabae3d57fd60"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/json_parts/clean-NANDA_NIC_NOC_151-200.json",
+   "bytes": 1004755,
+   "sha256": "b39289553d62a8b56b723c2a102241e8f20df6c7a048288a88ab14f60ab1c6a6"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/json_parts/clean-NANDA_NIC_NOC_201-250.json",
+   "bytes": 986328,
+   "sha256": "5f74485f7926c4d4c21ee50ac03aab005091686e724a81eeef512ff470c63a74"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/json_parts/clean-NANDA_NIC_NOC_251-300.json",
+   "bytes": 891349,
+   "sha256": "014b977b3ef08fe537355fb1819f0ccac00f7151da33c03655e68f799e0b8ea6"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/json_parts/clean-NANDA_NIC_NOC_301-350.json",
+   "bytes": 813259,
+   "sha256": "be57672791bf9297bd051122801e233f32f50043d37c933f401d0600a88a027a"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/json_parts/clean-NANDA_NIC_NOC_351-373.json",
+   "bytes": 303899,
+   "sha256": "1b63d065cd3fe56742063e42ae5602102868599f241d7c91dcde4ffed7a48334"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/pages.clean.jsonl",
+   "bytes": 5343801,
+   "sha256": "5520014f88529420d7f21fe9a10031a5082090553182a58b7086e4d76ce6b7fa"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/quarantine.jsonl",
+   "bytes": 758103,
+   "sha256": "8f2dcf88199dd26aeca3b2fcd7fcfebf89b776e4d26064aad2e0dab4612a13b3"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/README.md",
+   "bytes": 1684,
+   "sha256": "1c9156f63e45712ce67afc121b5c902d70c99b4a25cbaa531d546265a79c6ddc"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/review_clean.html",
+   "bytes": 1016646,
+   "sha256": "22fd2b067c708f57b1bd83aed8d869f089c98149340d08a3297942676dca20d1"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/01_nguon/nanda_nic_noc_ocr_v2/table_rows.review.jsonl",
+   "bytes": 1169454,
+   "sha256": "b48cd5266f01ea1f7c4b1438ef188baa198b007e45d9f1e2099e3976f1af52fe"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/muc_luc.csv",
+   "bytes": 2862,
+   "sha256": "30091ca3ce5bffde2b2b4efae09816520d4dba6aa91364d3f7fe008f39c51129"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt01_copd/chan_doan.csv",
+   "bytes": 1977,
+   "sha256": "c5a180e26ce0886c76b3049cdd6a02e472afb3a02e817e7ed7e15d175081b307"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt01_copd/chu_thich.csv",
+   "bytes": 3026,
+   "sha256": "04552ec38c9be5d41f46be59f847f2c4f173a8404c5778aca2076bcfd988efec"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt01_copd/hanh_dong.csv",
+   "bytes": 59006,
+   "sha256": "7ff443346fac6dc18a56050cf7c1f17573ff8efa9e7af41d221ec35259446527"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt01_copd/luong_gia.csv",
+   "bytes": 4114,
+   "sha256": "e49b08c6dbcc99f3c9ab6ce66dfde80643b99282a0da0337276c3934abdbc9ef"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt01_copd/muc_tieu.csv",
+   "bytes": 4613,
+   "sha256": "eef0a646562e3ab97d4833514d3b6e9877964dbb5582d42582aed4717062f695"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt01_copd/nhom_can_thiep.csv",
+   "bytes": 2756,
+   "sha256": "c593a6ad41e5e07697b5bf8693280c5a53509c0cc2311024499528322e15e246"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt01_copd/noi_dung.md",
+   "bytes": 4168,
+   "sha256": "9dc1a2ecfc117779cf41d1b391f72a860f4e30a91df0a991b3960f1ddc5abc46"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt03_suy_tim_nmct/chan_doan.csv",
+   "bytes": 2809,
+   "sha256": "7128380c7328d53205e6ffc6d815a770bea47dc95d44ee7f80c61d5cbbe1afd5"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt03_suy_tim_nmct/chu_thich.csv",
+   "bytes": 2250,
+   "sha256": "6c87c09f882cd2bb5f0baf0bd7af7cbaa94a7bd26877d45d069a0b0fa20f2b7b"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt03_suy_tim_nmct/doi_chieu.csv",
+   "bytes": 5699,
+   "sha256": "f4d2d30a6103880456bc465d6efe8cbbd491d57f7c427f12b814f1c86177ef6d"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt03_suy_tim_nmct/hanh_dong.csv",
+   "bytes": 26722,
+   "sha256": "a39dc05918c80cf4d9b654d09677492355e4584fdfb88ef70946d962ef5d4be7"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt03_suy_tim_nmct/luong_gia.csv",
+   "bytes": 4118,
+   "sha256": "fab41c872dd94eb63ec264b3b6be4ebd8d70141e4ed1bf3567f391e230979b68"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt03_suy_tim_nmct/muc_tieu.csv",
+   "bytes": 5080,
+   "sha256": "2ae06114b52cd8e8f62c12c2bcc3ac030db843d69783e3f7868808c3955d8c1d"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt03_suy_tim_nmct/nhom_can_thiep.csv",
+   "bytes": 10200,
+   "sha256": "9187a38532af16b6017f88e66902272db58218063bd9f58dc1cd8417497406c3"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt03_suy_tim_nmct/noi_dung.md",
+   "bytes": 4157,
+   "sha256": "1f75e95252361b3869ae315529c5d8fb23d8fd27a81060b0c0712f3716b4a494"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt04_can_thiep_mach_vanh/chan_doan.csv",
+   "bytes": 2677,
+   "sha256": "d8818ee0dc436417f863cbc97674cbea5f829a51bf4a8877881cc81fd6af41bb"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt04_can_thiep_mach_vanh/chu_thich.csv",
+   "bytes": 2426,
+   "sha256": "76b1b9f2d14ad9ceab3e5a134aa2aceb44a6b273c635c4523f7a632b45185104"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt04_can_thiep_mach_vanh/doi_chieu.csv",
+   "bytes": 5429,
+   "sha256": "979a5ba2d0415dda88abe992d62dff2501d0507355b9fb2c5bafaca80a607d94"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt04_can_thiep_mach_vanh/hanh_dong.csv",
+   "bytes": 24599,
+   "sha256": "8de7f26c63020f5c23ac7d48961840f04152757c27dda125769ebf85afc64d56"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt04_can_thiep_mach_vanh/luong_gia.csv",
+   "bytes": 3478,
+   "sha256": "2cf3804ab5d00204b46cfaac2286604106d6425513daca6a55c708d1c09612cd"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt04_can_thiep_mach_vanh/muc_tieu.csv",
+   "bytes": 4666,
+   "sha256": "4085fbb3955e50788040d917970bdee58354950b631d9bf29d78cfd07c820120"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt04_can_thiep_mach_vanh/nhom_can_thiep.csv",
+   "bytes": 7495,
+   "sha256": "57bb52834c364d46b91573421cbe0c7a755efc7cfd016458d43aa40ca95161b2"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/qt04_can_thiep_mach_vanh/noi_dung.md",
+   "bytes": 3600,
+   "sha256": "64e28d05838088ce75f66bf0afdd15b31baf54c373d31f5d0f42cf897642813d"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/README.md",
+   "bytes": 7487,
+   "sha256": "d365f404e9c5186c1fa22e541b3e787ea5e5b46fc22aed9a228f7231a4c3d954"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/sotay_nic/can_thiep.csv",
+   "bytes": 686,
+   "sha256": "6221daf34dd9b564d3c2ae626848b61ecf231c4c62e4161334fc21cb90fca615"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/sotay_nic/hanh_dong.csv",
+   "bytes": 5778,
+   "sha256": "5bb5d1154632d6d60dd9f98bd5bfc43f826340bd4f34bf8e25ed4ba30e0e16c7"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/02_cau_truc/sotay_nic/muc_luc.csv",
+   "bytes": 92400,
+   "sha256": "11da3403658406dcc08777cabd654e67b5010468807210f381c7c0d0781a8636"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/03_embedding/chunks_ocr_nhap.jsonl",
+   "bytes": 1041486,
+   "sha256": "5439b6fcde31b25be4790ed17b17c550fe859b5a9eaf31e462a9266cef6e3a1a"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/03_embedding/chunks_qt01.jsonl",
+   "bytes": 86409,
+   "sha256": "2c3c8ecb3f13c918c2ab6b2e0e1216862f014c87799eedeae3090dcfaddd60c9"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/03_embedding/chunks_qt03.jsonl",
+   "bytes": 48209,
+   "sha256": "3b9a3ec1f3ceac8f6c792170b8e0ef0342ce11149a7e3569a423b0aef7b81e82"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/03_embedding/chunks_qt04.jsonl",
+   "bytes": 40608,
+   "sha256": "b92c608309afdd993b6cafdee92385403da967d360f80987eb0c6ca55e7dcdc7"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/03_embedding/chunks_sotay_nic.jsonl",
+   "bytes": 364005,
+   "sha256": "35896b1407c850fe32fa2d4a65881641a3013c2df1e8d977e6ec5d6107f94a1a"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/04_dau_ra/phieu_cham_soc/mau_phieu_cham_soc_gia.json",
+   "bytes": 6748,
+   "sha256": "b4744b65d660d9ad10b9b92ba9920f8a3c302f46efe36c03d4aad13ab2ff75e2"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/04_dau_ra/phieu_cham_soc/mau_phieu_cham_soc_gia.md",
+   "bytes": 5437,
+   "sha256": "319015e4ecfb66101c3aca15a43b316a2180cc6a63fe18db68d759c93671a87d"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/04_dau_ra/phieu_cham_soc/phieu_cham_soc.schema.json",
+   "bytes": 3055,
+   "sha256": "cd5f087d4e47215b4552405d404c1e1ba53ffed013368c8f1f5ea752df8ff9c5"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/04_dau_ra/phieu_cham_soc/README.md",
+   "bytes": 8684,
+   "sha256": "d401a27b4127d8c42010d44d7ae2fc54c3f3e0ce1e80db90a2422037151079f4"
+  },
+  {
+   "path": "m2_ke_hoach_cham_soc/05_ca_kiem_thu/README.md",
+   "bytes": 132,
+   "sha256": "20f84c753815dfa8e3f12619d06de732fa850a0c2696441bd20b79d3c6354295"
+  },
+  {
+   "path": "m3_kiem_tra_y_lenh/02_cau_truc/thuoc_de_nham.csv",
+   "bytes": 1352,
+   "sha256": "97e8672d212e3293aafeea645c95d97ee2946878809a1b0fd8d0d5d185e502c3"
+  },
+  {
+   "path": "m3_kiem_tra_y_lenh/02_cau_truc/thuoc_nguy_co_cao.csv",
+   "bytes": 3046,
+   "sha256": "3fb0e326f3bd3d4820818d18e3fcd8950884384297c8a55068f9dc6bb4c0af23"
+  },
+  {
+   "path": "m3_kiem_tra_y_lenh/02_cau_truc/tieu_chi.csv",
+   "bytes": 4216,
+   "sha256": "43f2c46b8ca73e09564b7e4ed81dfc643d51181979e082f7efca1a99aa099968"
+  },
+  {
+   "path": "m3_kiem_tra_y_lenh/04_dau_ra/kiem_tra_y_lenh.schema.json",
+   "bytes": 3304,
+   "sha256": "a6e7d8eeacebf0ab0191df0753f0ba65af3f3da6334c066ddf3dd97c7b751d9a"
+  },
+  {
+   "path": "m3_kiem_tra_y_lenh/05_ca_kiem_thu/y_lenh_gia.jsonl",
+   "bytes": 9840,
+   "sha256": "16b50c6dd26e43d1d150eddeb4c089950eb3ac26cab0ab3801329f4e5154b115"
+  },
+  {
+   "path": "README.md",
+   "bytes": 14548,
+   "sha256": "a7fcf8ea3b94822ac8b21c601a30a07760225c51b2898b8907e47cd91f12438f"
+  }
+ ]
+}

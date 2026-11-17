@@ -1,0 +1,43 @@
+﻿quy_trinh,so,he_phan_loai,ma,ten_en,trang,ghi_chu,tai_lieu
+qt01,1,NIC,3140,Airway management,27,,sach_nanda_nic_noc
+qt01,2,NOC,0410,Respiratory status: Airway patency,27,,sach_nanda_nic_noc
+qt01,3,NOC,0403,Respiratory status: Ventilation,27,,sach_nanda_nic_noc
+qt01,4,NIC,3230,Chest physiotherapy,27,,sach_nanda_nic_noc
+qt01,5,NIC,3160,Airway suctioning,27,,sach_nanda_nic_noc
+qt01,6,NIC,3250,Cough enhancement,27,,sach_nanda_nic_noc
+qt01,7,NIC,3350,Respiratory monitoring,27,,sach_nanda_nic_noc
+qt01,8,NOC,0415,Respiratory status,27,,sach_nanda_nic_noc
+qt01,9,NOC,0802,Vital signs,27,,sach_nanda_nic_noc
+qt01,10,NIC,3390,Ventilation assistance,27,,sach_nanda_nic_noc
+qt01,11,NIC,3302,Mechanical ventilation management: Noninvasive,27,,sach_nanda_nic_noc
+qt01,12,NIC,3300,Mechanical ventilation management: Invasive,27,,sach_nanda_nic_noc
+qt01,13,NIC,0180,Energy management,27,,sach_nanda_nic_noc
+qt01,14,NOC,0005,Activity tolerance,27,,sach_nanda_nic_noc
+qt01,15,NOC,0002,Enery conservation,27,Sách in 'Enery' (lỗi chính tả của 'Energy'); giữ nguyên văn,sach_nanda_nic_noc
+qt01,16,NIC,6580,Physical restraint,27,,sach_nanda_nic_noc
+qt01,17,NIC,5820,Anxiety reduction,27,,sach_nanda_nic_noc
+qt01,18,NOC,1402,Anxiety self-control,27,,sach_nanda_nic_noc
+qt01,19,NOC,1221,Anxiety level,27,[MÂU THUẪN NGUỒN] Trang 27 in 1221; trang xiv (Hình E) của cùng sách ghi NOC 1211 'Mức độ lo âu'. Chờ người dùng/chuyên môn xác nhận,sach_nanda_nic_noc
+qt01,20,NOC,0402,Respiratory status: Gas exchange,27,,sach_nanda_nic_noc
+qt01,21,NIC,3320,Oxygen therapy,27,,sach_nanda_nic_noc
+qt01,22,NIC,6680,Vital sign monitoring,27,,sach_nanda_nic_noc
+qt01,23,NOC,0604,Acute respiratory acidosis severity,27,,sach_nanda_nic_noc
+qt01,24,NIC,1913,Acid-base management: Respiratory acidosis,27,,sach_nanda_nic_noc
+qt01,25,NOC,0412,Mechanical ventilation weaning response: Adult,27,,sach_nanda_nic_noc
+qt01,26,NOC,0003,Rest,27,,sach_nanda_nic_noc
+qt01,27,NIC,3310,Mechanical ventilatory weaning,27,,sach_nanda_nic_noc
+qt01,28,NIC,1803,Self-care assistance: Feeding,27,,sach_nanda_nic_noc
+qt01,29,NIC,1100,Nutrition management,27,,sach_nanda_nic_noc
+qt01,30,NOC,1008,Nutritional status: Food & fluid intake,27,,sach_nanda_nic_noc
+qt01,31,NOC,1004,Nutritional status,27,,sach_nanda_nic_noc
+qt01,32,NOC,1006,Weight: Body mass,27,,sach_nanda_nic_noc
+qt01,33,NIC,1160,Nutritional monitoring,27,,sach_nanda_nic_noc
+qt01,34,NIC,1050,Feeding,27,,sach_nanda_nic_noc
+qt01,35,NIC,1056,Enteral tube feeding,27,,sach_nanda_nic_noc
+qt01,36,NIC,0200,Exercise promotion,27,,sach_nanda_nic_noc
+qt01,37,NIC,7110,Family involvement promotion,27,,sach_nanda_nic_noc
+qt01,38,NIC,1800,Self-care assistance,27,,sach_nanda_nic_noc
+qt01,39,NOC,0305,Self-care: Hygiene,27,,sach_nanda_nic_noc
+qt01,40,NOC,3006,Client satisfaction: Physical care,27,,sach_nanda_nic_noc
+qt01,41,NIC,3200,Aspiration precautions,27,,sach_nanda_nic_noc
+qt01,42,NOC,1935,Risk control: Aspiration,27,,sach_nanda_nic_noc

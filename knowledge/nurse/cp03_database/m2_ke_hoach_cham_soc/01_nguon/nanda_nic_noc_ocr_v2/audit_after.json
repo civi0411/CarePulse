@@ -1,0 +1,24 @@
+{
+  "pages_preserved": 373,
+  "page_coverage_percent": 100.0,
+  "chapters_detected": 21,
+  "retained_blocks": 1253,
+  "quarantined_blocks": 742,
+  "draft_candidates": 1007,
+  "table_rows": 980,
+  "counts": {
+    "visual_blocks_quarantined": 17,
+    "blocks_with_footnote_markers_preserved": 889,
+    "running_headers_excluded": 351,
+    "tables_retained": 354,
+    "page_numbers_moved_to_metadata": 372,
+    "misclassified_header_blocks_preserved": 34,
+    "blank_page_false_text_quarantined": 2,
+    "continuation_tables_held_for_review": 224,
+    "continuation_reference_links": 221,
+    "table_header_blocks_corrected": 30
+  },
+  "ocr_character_accuracy_percent": null,
+  "semantic_cleanliness_percent": null,
+  "note": "100% page coverage is NOT 100% OCR accuracy. Continuation flags are heuristics. No inferred medical values have been filled in."
+}

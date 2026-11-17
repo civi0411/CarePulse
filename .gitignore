@@ -1,6 +1,8 @@
 # Phụ thuộc và bản build
 node_modules/
 dist/
+.vite/
+frontend/.vite/
 __pycache__/
 *.pyc
 .venv/

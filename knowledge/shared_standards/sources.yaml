@@ -1,0 +1,21 @@
+# Danh mục nguồn tri thức. MỌI mã nguồn xuất hiện trong đầu ra của AI phải có ở đây.
+# access:
+#   open           : được nạp vào kho tri thức
+#   licensed       : chỉ nạp khi có xác nhận bản quyền bằng văn bản
+#   reference-only : chỉ trỏ tới trang gốc cho người tra, KHÔNG nạp nội dung
+# Thêm/sửa file này: báo cả nhóm (dùng chung). Tóm tắt do nhóm tự viết, không chép nguyên văn.
+sources:
+  - {id: S-IDSA,      kind: guideline,        short: "IDSA/ATS 2019",        access: open,           note: "Hướng dẫn viêm phổi cộng đồng ở người lớn"}
+  - {id: S-BHYT,      kind: insurance,        short: "Thông tư BHYT",        access: open,           note: "Chưa chốt văn bản cụ thể"}
+  - {id: S-HB1,       kind: handbook,         short: "Sổ tay can thiệp 1",   access: licensed,       note: "Cần có file"}
+  - {id: S-HB2,       kind: handbook,         short: "Sổ tay can thiệp 2",   access: licensed,       note: "Cần có file"}
+  - {id: S-NANDA,     kind: nursing-taxonomy, short: "NANDA-I",              access: licensed,       note: "Kiểm tra bản quyền"}
+  - {id: S-NIC,       kind: nursing-taxonomy, short: "NIC",                  access: licensed,       note: "Kiểm tra bản quyền"}
+  - {id: S-NOC,       kind: nursing-taxonomy, short: "NOC",                  access: licensed,       note: "Kiểm tra bản quyền"}
+  - {id: S-UTD-CAP,   kind: guideline,        short: "UpToDate - CAP",       access: reference-only, note: "Dược sĩ tra bằng tài khoản riêng; chưa xác nhận quyền nạp"}
+  - {id: S-UTD-INT,   kind: drug-data,        short: "UpToDate - tương tác", access: reference-only, note: "Như trên"}
+  - {id: S-EVIQ,      kind: guideline,        short: "eviQ",                 access: reference-only, note: "Chủ yếu hóa trị ung thư; ít dùng cho ca Nội tổng hợp"}
+  - {id: S-OH-DRUG,   kind: drug-data,        short: "OH - thuốc",           access: reference-only, note: "Hệ thống bệnh viện chưa được động vào; thay bằng tờ hướng dẫn sử dụng thuốc, Dược thư Quốc gia"}
+  - {id: S-OH-LAB,    kind: record,           short: "OH - xét nghiệm",      access: reference-only, note: "Thay bằng phiếu xét nghiệm bác sĩ tải lên"}
+  - {id: S-OH-ALLERGY, kind: record,          short: "OH - tiền sử",         access: reference-only, note: "Thay bằng hồ sơ bác sĩ tải lên"}
+  - {id: S-OH-VISIT,  kind: record,           short: "Hồ sơ visit trước",    access: reference-only, note: "Thay bằng tài liệu bác sĩ tải lên"}

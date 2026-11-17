@@ -12,12 +12,18 @@ import networkx as nx
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("ClinicalKnowledgeGraph")
 
+def _find_path(base: Path, primary: str, fallback: str) -> Path:
+    p = base / primary
+    if p.exists():
+        return p
+    return base / fallback
+
 def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiGraph:
     base = Path(knowledge_base_path)
     G = nx.MultiDiGraph()
 
     # 1. Edge: INTERACTS_WITH (Drug -> Drug)
-    ddi_path = base / "root2/medication_safety_rules/drug_interactions.yaml"
+    ddi_path = _find_path(base, "pharmacist/drug_interactions.yaml", "root2/medication_safety_rules/drug_interactions.yaml")
     if ddi_path.exists():
         with open(ddi_path, "r", encoding="utf-8") as f:
             ddi_data = yaml.safe_load(f)
@@ -37,7 +43,7 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
         logger.info(f"Loaded DDI rules from {ddi_path}")
 
     # 2. Edge: DOSE_ADJUSTED_FOR (Drug -> OrganFunction / LabTest)
-    renal_path = base / "root2/medication_safety_rules/renal_adjustments.yaml"
+    renal_path = _find_path(base, "pharmacist/renal_adjustments.yaml", "root2/medication_safety_rules/renal_adjustments.yaml")
     if renal_path.exists():
         with open(renal_path, "r", encoding="utf-8") as f:
             renal_data = yaml.safe_load(f)
@@ -57,7 +63,7 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
         logger.info(f"Loaded Renal adjustments from {renal_path}")
 
     # 3. Edge: BELONGS_TO & CROSS_REACTS_WITH (Drug -> DrugClass, DrugClass -> DrugClass)
-    allergy_path = base / "root2/medication_safety_rules/allergy_taxonomy.yaml"
+    allergy_path = _find_path(base, "pharmacist/allergy_taxonomy.yaml", "root2/medication_safety_rules/allergy_taxonomy.yaml")
     if allergy_path.exists():
         with open(allergy_path, "r", encoding="utf-8") as f:
             allergy_data = yaml.safe_load(f)
@@ -85,7 +91,7 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
         logger.info(f"Loaded Drug class & Allergy cross-reactivity from {allergy_path}")
 
     # 4. Edge: TRIGGERS & SCHEDULES (Condition -> NursingProtocol -> HourlyTask)
-    nursing_path = base / "root2/nursing_intervention_library/nanda_nic_edges.json"
+    nursing_path = _find_path(base, "nurse/protocols/nanda_nic_edges.json", "root2/nursing_intervention_library/nanda_nic_edges.json")
     if nursing_path.exists():
         with open(nursing_path, "r", encoding="utf-8") as f:
             nursing_data = json.load(f)

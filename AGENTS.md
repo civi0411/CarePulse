@@ -30,7 +30,7 @@
 |---|---|---|
 | **Sửa `core/contracts.py` sau Day 2** | Gây lệch chuẩn dữ liệu và schema giữa 3 bên | **Human Only** |
 | **Tự sinh mã LOINC / ICD-10 / SNOMED / ATC mới** | Tránh hallucination mã danh mục y tế | **Chỉ dùng từ `knowledge/shared_standards/`** |
-| **Sửa đổi tài liệu lâm sàng trong `knowledge/root1` & `root2`** | Tri thức y khoa phải do chuyên gia y tế thẩm định | **Human Curate Only** |
+| **Sửa đổi tài liệu lâm sàng trong `knowledge/` (`doctor/`, `pharmacist/`, `nurse/`)** | Tri thức y khoa phải do chuyên gia y tế thẩm định | **Human Curate Only** |
 | **Bỏ qua hàm `require_approval()` tại các Human Gates** | Vi phạm an toàn bệnh viện | **Không ai được phép** |
 | **Gửi PHI/PII lên LLM API bên ngoài** | Vi phạm Luật Khám chữa bệnh & HIPAA | **Không ai được phép** |
 | **Ghi đè `SafetyResult.status == "blocked"`** | Chặn tương tác thuốc chết người | **Không ai được phép** |

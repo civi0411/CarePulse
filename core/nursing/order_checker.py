@@ -8,7 +8,14 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-KNOWLEDGE_ROOT = Path(__file__).resolve().parents[2] / "knowledge" / "nursing" / "m3_order_verification"
+_base_k = Path(__file__).resolve().parents[2] / "knowledge"
+_primary_k = _base_k / "pharmacist"
+_fallback_k = _base_k / "nurse" / "order_verification"
+_legacy_k = _base_k / "nursing" / "m3_order_verification"
+
+KNOWLEDGE_ROOT = _primary_k if (_primary_k / "thuoc_nguy_co_cao.csv").exists() else (
+    _fallback_k if (_fallback_k / "thuoc_nguy_co_cao.csv").exists() else _legacy_k
+)
 
 
 def _read_csv(p: Path) -> List[Dict[str, str]]:

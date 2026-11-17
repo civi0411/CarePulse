@@ -259,5 +259,94 @@ export const clinicalApi = {
     const res = await fetch('/health')
     return res.json()
   },
+
+  // 7. Knowledge Graph Service Endpoints
+  getKgStats: async () => {
+    return apiFetch<KgStatsResult>('/kg/stats')
+  },
+
+  getKgSubgraph: async (focus?: string, depth: number = 1, maxNodes: number = 40) => {
+    const params = new URLSearchParams()
+    if (focus) params.append('focus', focus)
+    params.append('depth', depth.toString())
+    params.append('max_nodes', maxNodes.toString())
+    return apiFetch<KgSubgraphResult>(`/kg/subgraph?${params.toString()}`)
+  },
+
+  searchKgNodes: async (q: string = '', nodeType?: string, limit: number = 20) => {
+    const params = new URLSearchParams()
+    if (q) params.append('q', q)
+    if (nodeType) params.append('node_type', nodeType)
+    params.append('limit', limit.toString())
+    return apiFetch<{ query: string; nodes: KgNode[] }>(`/kg/nodes?${params.toString()}`)
+  },
+
+  getKgNodeDetail: async (nodeId: string) => {
+    return apiFetch<{
+      id: string
+      label: string
+      node_type: string
+      type_label_vi?: string
+      color: string
+      attributes: Record<string, unknown>
+      outgoing_edges: Array<{ target: string; target_type: string; target_label: string; relation: string; relation_vi?: string; attributes: Record<string, unknown> }>
+      incoming_edges: Array<{ source: string; source_type: string; source_label: string; relation: string; relation_vi?: string; attributes: Record<string, unknown> }>
+    }>(`/kg/nodes/${encodeURIComponent(nodeId)}`)
+  },
+
+  getPatientKgSubgraph: async (params: {
+    symptoms?: string[]
+    condition_icd?: string
+    active_meds?: string[]
+    proposed_drug?: string
+  }) => {
+    return apiFetch<KgSubgraphResult>('/kg/patient-subgraph', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    })
+  },
 }
+
+export interface KgNode {
+  id: string
+  label: string
+  full_label?: string
+  node_type: string
+  type_label_vi?: string
+  color: string
+  size?: number
+  is_focus?: boolean
+  attributes?: Record<string, unknown>
+}
+
+export interface KgEdge {
+  id: string
+  source: string
+  target: string
+  relation: string
+  relation_vi?: string
+  color: string
+  width?: number
+  dashed?: boolean
+  attributes?: Record<string, unknown>
+}
+
+export interface KgSubgraphResult {
+  focus_node?: string
+  condition?: string
+  total_nodes: number
+  total_edges: number
+  nodes: KgNode[]
+  edges: KgEdge[]
+}
+
+export interface KgStatsResult {
+  total_nodes: number
+  total_edges: number
+  node_types: Record<string, number>
+  edge_relations: Record<string, number>
+  node_type_config: Record<string, { color: string; size: number; label_vi: string }>
+  edge_relation_config: Record<string, { color: string; label_vi: string }>
+}
+
 

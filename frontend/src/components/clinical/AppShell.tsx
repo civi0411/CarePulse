@@ -11,11 +11,13 @@ import {
   ShieldCheck,
   Stethoscope,
   UserCheck,
+  Network,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useClinicalStore } from '../../store/clinicalStore'
 import { ContextualChatDrawer } from './ContextualChatDrawer'
+import { KnowledgeGraphModal } from './KnowledgeGraphModal'
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
@@ -37,6 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const [searchQuery, setSearchQuery] = useState('')
   const [searchFocused, setSearchFocused] = useState(false)
+  const [kgModalOpen, setKgModalOpen] = useState(false)
 
   const activePatient = patients[activePatientId] || Object.values(patients)[0]
   const activeEncounter = encounters[activeEncounterId] || Object.values(encounters)[0]
@@ -176,6 +179,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
           </button>
 
+          {/* Knowledge Graph Explorer Button */}
+          <button
+            type="button"
+            onClick={() => setKgModalOpen(true)}
+            className="flex items-center gap-1.5 rounded-md border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/50 px-2.5 py-1 text-[12px] font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition-colors shadow-2xs"
+            title="Khám phá Clinical Knowledge Graph (479 Nodes, 508 Cạnh)"
+          >
+            <Network className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <span className="hidden lg:inline">Knowledge Graph</span>
+            <span className="rounded-full bg-indigo-200 dark:bg-indigo-800 px-1.5 py-0.2 text-[9px] font-mono">479</span>
+          </button>
+
           {/* AI Contextual Chat Drawer Button */}
           <button
             type="button"
@@ -281,6 +296,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClose={() => setChatDrawerOpen(false)}
         />
       )}
+
+      {/* Interactive Clinical Knowledge Graph Modal */}
+      <KnowledgeGraphModal
+        isOpen={kgModalOpen}
+        onClose={() => setKgModalOpen(false)}
+        patient={activePatient}
+        encounter={activeEncounter}
+      />
     </div>
   )
 }

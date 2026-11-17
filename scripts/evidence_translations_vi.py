@@ -243,3 +243,4 @@ EVIDENCE_TRANSLATIONS_VI = {
     "E_226": ("Cơ địa dị ứng (Atopy)", "Người bệnh có cơ địa dễ bị dị ứng hơn người bình thường (dễ nổi mề đay, ngứa mũi dị ứng...) không?"),
     "E_227": ("Tình trạng suy giảm miễn dịch", "Người bệnh có đang bị suy giảm miễn dịch (do bệnh lý hoặc dùng thuốc ức chế miễn dịch) không?")
 }
+

@@ -255,3 +255,49 @@ def get_care_plan(qt_id: str):
     if not plan:
         raise HTTPException(status_code=404, detail=f"Quy trình {qt_id} không tồn tại hoặc chưa số hóa.")
     return plan
+
+# ==========================================
+# 6. KNOWLEDGE GRAPH EXPLORER & QUERY ENDPOINTS
+# ==========================================
+
+from core.kg.service import kg_service
+
+@app.get("/api/v1/kg/stats")
+def get_kg_stats():
+    """Lấy thống kê tổng quan toàn bộ Clinical Knowledge Graph."""
+    return kg_service.get_stats()
+
+@app.get("/api/v1/kg/nodes")
+def search_kg_nodes(q: str = "", node_type: str | None = None, limit: int = 20):
+    """Tìm kiếm và tra cứu node trong Knowledge Graph."""
+    return {"query": q, "nodes": kg_service.search_nodes(query=q, node_type=node_type, limit=limit)}
+
+@app.get("/api/v1/kg/nodes/{node_id}")
+def get_kg_node_detail(node_id: str):
+    """Xem chi tiết thuộc tính và các kết nối lân cận của một node."""
+    detail = kg_service.get_node_details(node_id)
+    if not detail:
+        raise HTTPException(status_code=404, detail=f"Node {node_id} không tồn tại trong Knowledge Graph.")
+    return detail
+
+@app.get("/api/v1/kg/subgraph")
+def get_kg_subgraph(focus: str | None = None, depth: int = 1, max_nodes: int = 40):
+    """Trích xuất đồ thị con phục vụ trực quan hóa (Visualization)."""
+    return kg_service.get_subgraph(focus_node=focus, depth=depth, max_nodes=max_nodes)
+
+class PatientSubgraphRequest(BaseModel):
+    symptoms: list[str] = []
+    condition_icd: str | None = "J18.9"
+    active_meds: list[str] = []
+    proposed_drug: str | None = None
+
+@app.post("/api/v1/kg/patient-subgraph")
+def get_patient_kg_subgraph(req: PatientSubgraphRequest):
+    """Trích xuất đồ thị tri thức cá thể hóa theo ca bệnh của bệnh nhân."""
+    return kg_service.get_patient_clinical_subgraph(
+        symptoms=req.symptoms,
+        condition_icd=req.condition_icd,
+        active_meds=req.active_meds,
+        proposed_drug=req.proposed_drug
+    )
+

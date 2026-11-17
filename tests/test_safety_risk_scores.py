@@ -137,3 +137,4 @@ def test_panic_lab_values_detection():
     assert "POTASSIUM_PANIC" in codes
     assert "INR_BLEEDING_PANIC" in codes
     assert "THROMBOCYTOPENIA_PANIC" in codes
+

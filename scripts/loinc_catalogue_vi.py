@@ -301,3 +301,4 @@ CORE_CLINICAL_PANELS = {
         "clinical_rationale": "Tiêu chuẩn vàng bắt buộc để xác nhận tổn thương đông đặc thùy phổi trong viêm phổi mắc phải cộng đồng"
     }
 }
+

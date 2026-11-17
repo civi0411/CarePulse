@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock,
   FileSignature,
+  Network,
   Pill,
   Plus,
   ShieldAlert,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { clinicalApi, type SafetyCheckResult } from '../../api/client'
+import { KnowledgeGraphModal } from '../../components/clinical/KnowledgeGraphModal'
 import { SafetyAlertBanner } from '../../components/clinical/SafetyAlertBanner'
 import { SignGateDialog } from '../../components/clinical/SignGateDialog'
 import { SEED_DAILY_CARE_PATHWAYS } from '../../mock/seedData'
@@ -51,6 +53,7 @@ export function OrdersStep({
   } = useClinicalStore()
 
   const [signModalOpen, setSignModalOpen] = useState(false)
+  const [kgModalOpen, setKgModalOpen] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successBanner, setSuccessBanner] = useState<string | null>(null)
 
@@ -481,9 +484,20 @@ export function OrdersStep({
               BẤT BIẾN SỐ 1: SAFETY GRID LÀ TỐI THƯỢNG
             </span>
           </div>
-          <span className="text-[11px] font-mono text-ink-2">
-            Kiểm tra DDI động, eGFR thận ({48} ml/phút), tiền sử dị ứng Penicillin
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setKgModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-surface px-2.5 py-1 text-[11.5px] font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors shadow-2xs"
+              title="Khám phá Đồ thị Tương tác Dược & An toàn (Knowledge Graph)"
+            >
+              <Network className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <span>Xem Đồ thị Dược KG</span>
+            </button>
+            <span className="text-[11px] font-mono text-ink-2">
+              Kiểm tra DDI động, eGFR thận ({48} ml/phút), tiền sử dị ứng Penicillin
+            </span>
+          </div>
         </div>
 
         {/* Quick presets */}
@@ -865,6 +879,15 @@ export function OrdersStep({
         ]}
         onClose={() => setSignModalOpen(false)}
         onSign={handleSignConfirm}
+      />
+
+      {/* Clinical Knowledge Graph Modal for DDI & Pharmacology */}
+      <KnowledgeGraphModal
+        isOpen={kgModalOpen}
+        onClose={() => setKgModalOpen(false)}
+        patient={patient}
+        encounter={encounter}
+        initialFocusNode={customIngredient.toLowerCase() || 'warfarin'}
       />
     </div>
   )

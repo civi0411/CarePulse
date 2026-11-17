@@ -7,10 +7,12 @@ import {
   FileCheck2,
   FileSignature,
   HelpCircle,
+  Network,
   Sparkles,
 } from 'lucide-react'
 import { useContext, useState } from 'react'
 import { clinicalApi, type DiagnosticAgentResult } from '../../api/client'
+import { KnowledgeGraphModal } from '../../components/clinical/KnowledgeGraphModal'
 import { SignGateDialog } from '../../components/clinical/SignGateDialog'
 import { SourceContext } from '../../components/SourceContext'
 import { useClinicalStore } from '../../store/clinicalStore'
@@ -28,6 +30,7 @@ export function DiagnosisStep({
   const { openSource } = useContext(SourceContext)
   const { approveDiagnosisGate3, advanceStage } = useClinicalStore()
   const [signModalOpen, setSignModalOpen] = useState(false)
+  const [kgModalOpen, setKgModalOpen] = useState(false)
 
   // AI Diagnostic Agent State
   const [aiResult, setAiResult] = useState<DiagnosticAgentResult | null>(null)
@@ -179,15 +182,27 @@ export function DiagnosisStep({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleRunAiDiagnosis}
-          disabled={isAiRunning}
-          className="inline-flex items-center gap-2 rounded-lg border border-violet-700 bg-violet-700 px-4 py-2 text-[12.5px] font-bold text-white hover:bg-violet-800 disabled:opacity-50 transition-colors shadow-xs"
-        >
-          <Bot className="h-4 w-4" />
-          <span>{isAiRunning ? 'Đang suy luận Knowledge Graph...' : '🧠 Chạy Phân tầng Chẩn đoán AI'}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setKgModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-surface px-3 py-2 text-[12.5px] font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors shadow-2xs"
+            title="Trực quan hóa Đồ thị Tri thức Chẩn đoán & DDx"
+          >
+            <Network className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <span>Trực quan hóa KG</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRunAiDiagnosis}
+            disabled={isAiRunning}
+            className="inline-flex items-center gap-2 rounded-lg border border-violet-700 bg-violet-700 px-4 py-2 text-[12.5px] font-bold text-white hover:bg-violet-800 disabled:opacity-50 transition-colors shadow-xs"
+          >
+            <Bot className="h-4 w-4" />
+            <span>{isAiRunning ? 'Đang suy luận Knowledge Graph...' : '🧠 Chạy Phân tầng Chẩn đoán AI'}</span>
+          </button>
+        </div>
       </div>
 
       {/* AI Inference Results Banner (if available) */}
@@ -498,6 +513,15 @@ export function DiagnosisStep({
         ]}
         onClose={() => setSignModalOpen(false)}
         onSign={handleSignConfirm}
+      />
+
+      {/* Clinical Knowledge Graph Modal */}
+      <KnowledgeGraphModal
+        isOpen={kgModalOpen}
+        onClose={() => setKgModalOpen(false)}
+        patient={patient}
+        encounter={encounter}
+        initialFocusNode={encounter.diagnosis.primaryDiagnosis?.icd10 || 'J18.9'}
       />
     </div>
   )

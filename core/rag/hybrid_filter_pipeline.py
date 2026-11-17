@@ -17,6 +17,7 @@ import networkx as nx
 
 from core.safety.deterministic_grid import DeterministicSafetyGrid
 from core.safety.red_flags import calculate_curb65, check_red_flags
+from core.rag.clinical_nlp import clinical_nlp_extractor, ClinicalNLPResult
 
 logger = logging.getLogger("HybridRAGFilterPipeline")
 
@@ -73,20 +74,34 @@ class HybridRAGFilterPipeline:
         }
 
     # =========================================================================
-    # F1: Hierarchical Evidence Normalizer
+    # F1: Hierarchical Evidence Normalizer & Clinical NLP Extractor
     # =========================================================================
     def apply_f1_evidence_normalizer(self, raw_symptoms: List[str]) -> List[str]:
-        """Chuẩn hóa danh sách triệu chứng, gom nhóm qualifier và loại bỏ default âm tính."""
+        """Chuẩn hóa danh sách triệu chứng qua Clinical NLP: nhận diện phủ định, bóc tách thực thể và gom qualifier."""
         normalized = []
+        negated_set = set()
+
         for s in raw_symptoms:
             s_clean = s.strip()
             # Bỏ qua các giá trị mặc định NA
             if "_@_V_11" in s_clean or "_@_V_10" in s_clean:
                 continue
-            base_s = s_clean.split("_@_")[0]
-            if base_s not in normalized:
-                normalized.append(base_s)
-        return normalized
+
+            # Nếu chuỗi chứa khoảng trắng hoặc dấu câu (văn bản tự do của bác sĩ) -> chạy Clinical NLP Extractor
+            if " " in s_clean or "," in s_clean or ";" in s_clean:
+                nlp_res: ClinicalNLPResult = clinical_nlp_extractor.extract(s_clean)
+                for neg_code in nlp_res.negated_symptoms:
+                    negated_set.add(neg_code)
+                for pos_code in nlp_res.positive_symptoms:
+                    if pos_code not in normalized and pos_code not in negated_set:
+                        normalized.append(pos_code)
+            else:
+                base_s = s_clean.split("_@_")[0]
+                if base_s not in normalized and base_s not in negated_set:
+                    normalized.append(base_s)
+
+        # Đảm bảo không có triệu chứng phủ định lọt vào danh sách
+        return [item for item in normalized if item not in negated_set]
 
     # =========================================================================
     # F2: Demographic Scope & Coverage Tier Gate
@@ -306,3 +321,4 @@ class HybridRAGFilterPipeline:
         candidate_result["requires_gate"] = "GATE_3"
         candidate_result["human_approval_mandatory"] = True
         return candidate_result
+

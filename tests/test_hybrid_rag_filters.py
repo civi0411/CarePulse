@@ -162,3 +162,48 @@ def test_f7_output_guard_enforces_gate_and_allowlist(pipeline):
     }
     with pytest.raises(ValueError, match="Bất biến vi phạm"):
         pipeline.apply_f7_output_guard(hallucinated_result, allowed_diagnoses=["J18.9", "J44.1"])
+
+# =========================================================================
+# TEST CLINICAL NLP: FREE-TEXT EXTRACTION & MEDICAL NEGEX
+# =========================================================================
+def test_clinical_nlp_extracts_positive_and_negated_symptoms():
+    """NLP: Bóc tách chính xác triệu chứng dương tính và triệu chứng phủ định (NegEx)."""
+    from core.rag.clinical_nlp import clinical_nlp_extractor
+    text = "Bệnh nhân nam 72 tuổi vào viện vì sốt cao rét run 3 ngày nay, ho khạc đờm mủ đục, nhưng không đau ngực và chưa từng khó thở."
+    res = clinical_nlp_extractor.extract(text)
+
+    # Triệu chứng dương tính: Sốt (E_91) và Ho khạc đờm mủ (E_77)
+    assert "E_91" in res.positive_symptoms
+    assert "E_77" in res.positive_symptoms
+
+    # Triệu chứng phủ định: Đau ngực (E_53) và Khó thở (E_66)
+    assert "E_53" in res.negated_symptoms
+    assert "E_66" in res.negated_symptoms
+
+    # Tuyệt đối không để triệu chứng phủ định lọt vào danh sách dương tính
+    assert "E_53" not in res.positive_symptoms
+    assert "E_66" not in res.positive_symptoms
+
+def test_clinical_nlp_antecedents_and_qualifiers():
+    """NLP: Bóc tách chính xác tiền sử bệnh nền và triệu chứng tim mạch đặc thù."""
+    from core.rag.clinical_nlp import clinical_nlp_extractor
+    text = "Khó thở khi nằm đầu bằng kèm phù 2 chi dưới, tiền sử tăng huyết áp và hút thuốc lá nhiều năm."
+    res = clinical_nlp_extractor.extract(text)
+
+    assert "E_118" in res.positive_symptoms  # Khó thở khi nằm
+    assert "E_151" in res.positive_symptoms  # Phù 2 chi dưới
+    assert "E_95" in res.positive_antecedents # Tiền sử tăng huyết áp
+    assert "E_204" in res.positive_antecedents # Tiền sử hút thuốc lá
+
+def test_f1_pipeline_seamlessly_processes_free_text_clinical_note(pipeline):
+    """F1: Pipeline F1 tự động kích hoạt Clinical NLP khi nhận văn bản ghi chú tự do của bác sĩ."""
+    free_text_input = [
+        "Sốt cao 38.5 độ C kèm ho khạc đờm rỉ sắt 3 ngày nay, nhưng không đau tức ngực"
+    ]
+    norm_symptoms = pipeline.apply_f1_evidence_normalizer(free_text_input)
+
+    assert "E_91" in norm_symptoms  # Sốt
+    assert "E_77" in norm_symptoms  # Ho khạc đờm
+    assert "E_53" not in norm_symptoms # Đau tức ngực bị phủ định -> phải bị loại
+
+

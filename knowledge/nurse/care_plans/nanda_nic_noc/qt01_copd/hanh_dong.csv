@@ -1,0 +1,277 @@
+﻿id,nhom_id,stt,hanh_dong,ly_do,ly_do_o_gop,trang
+qt01.cd1.mt1.nh1.hd01,qt01.cd1.mt1.nh1,1,Đặt NB ở tư thế tối đa hóa khả năng thông khí,Đảm bảo thông thoáng đường thở,,2
+qt01.cd1.mt1.nh1.hd02,qt01.cd1.mt1.nh1,2,"Nghe phổi, ghi nhận các vùng giảm hoặc mất thông khí và các âm phổi bất thường","Đánh giá tình trạng ứ đọng đàm, lưu thông khí",,2
+qt01.cd1.mt1.nh1.hd03,qt01.cd1.mt1.nh1,3,Loại bỏ chất tiết bằng cách khuyến khích ho hoặc hút đàm,Loại bỏ chất tiết cản trở trao đổi khí,,2
+qt01.cd1.mt1.nh1.hd04,qt01.cd1.mt1.nh1,4,"Khuyến khích hít sâu thở chậm, xoay trở, và ho","Tăng thông khí, tăng áp lực tống xuất đàm",,2
+qt01.cd1.mt1.nh1.hd05,qt01.cd1.mt1.nh1,5,"Thực hiện thuốc giãn phế quản, khi thích hợp","Giãn các cơ trơn, và giảm co thắt đường thở",,2
+qt01.cd1.mt1.nh1.hd06,qt01.cd1.mt1.nh1,6,"Theo dõi tình trạng hô hấp, và oxy hóa mô, khi thích hợp",Đánh giá hiệu quả sau can thiệp,,2
+qt01.cd1.mt1.nh2.hd01,qt01.cd1.mt1.nh2,1,"Đặt các thiết bị cần thiết gần NB (VD: hệ thống hút đàm, lọ chứa đàm, và khăn giấy)",Kịp thời hỗ trợ VLTL khi NB có đàm nhiều,,2
+qt01.cd1.mt1.nh2.hd02,qt01.cd1.mt1.nh2,2,"Theo dõi tình trạng hô hấp và tim mạch (VD: tần số, nhịp, âm thở và biên độ thở)",Phát hiện các bất thường nếu NB có gắng sức,,2
+qt01.cd1.mt1.nh2.hd03,qt01.cd1.mt1.nh2,3,Theo dõi số lượng và tính chất chất tiết,Theo dõi tính chất đàm của NB,,2
+qt01.cd1.mt1.nh2.hd04,qt01.cd1.mt1.nh2,4,Khuyến khích NB ho trong và sau khi thực hiện VLTL cho NB,Giúp tống xuất đàm hiệu quả,,2
+qt01.cd1.mt1.nh2.hd05,qt01.cd1.mt1.nh2,5,"Theo dõi khả năng đáp ứng của NB trong và sau khi tập VLTL (VD: SpO2, sinh hiệu, và mức độ thoải mái)",Đánh giá sức chịu đựng của cơ thể đối với từng bài tập,,2
+qt01.cd1.mt1.nh3.hd01,qt01.cd1.mt1.nh3,1,Xác định nhu cầu hút chất tiết qua miệng và/hoặc khí quản (KQ),Chuẩn bị dụng cụ phù hợp,,3
+qt01.cd1.mt1.nh3.hd02,qt01.cd1.mt1.nh3,2,"Đặt airway mũi để tạo điều kiện thuận lợi cho việc hút dịch ở KQ qua đường mũi, khi thích hợp",Dễ dàng đưa ống hút vào đường thở,,3
+qt01.cd1.mt1.nh3.hd03,qt01.cd1.mt1.nh3,3,Hướng dẫn NB hít sâu thở chậm trong khi đưa ống hút vào KQ qua đường mũi,"Giúp NB giảm kích thích, hợp tác hút đàm",,3
+qt01.cd1.mt1.nh3.hd04,qt01.cd1.mt1.nh3,4,Sử dụng lực hút thấp nhất của hệ thống âm tường đủ để hút chất tiết (VD: 80 - 120 mmHg đối với người lớn),"Áp lực hút phù hợp tính chất chất tiết, tránh tổn thương niêm mạc đường thở",,3
+qt01.cd1.mt1.nh3.hd05,qt01.cd1.mt1.nh3,5,"Hướng dẫn NB hít thở sâu nhiều lần trước khi hút dịch ở KQ qua đường mũi và bổ sung oxy, khi thích hợp",Tăng lượng oxy dự trữ an toàn trong quá trình hút,,3
+qt01.cd1.mt1.nh3.hd06,qt01.cd1.mt1.nh3,6,"Theo dõi tình trạng oxy của NB (mức SaO2, SvO2) ngay trước, trong, và sau khi hút",Phát hiện tình trạng thiếu oxy,,3
+qt01.cd1.mt1.nh3.hd07,qt01.cd1.mt1.nh3,7,Hút hầu họng sau khi hút chất tiết KQ,"Đúng nguyên tắc hút thông đường hô hấp trên, loại bỏ chất tiết hầu họng",,3
+qt01.cd1.mt1.nh3.hd08,qt01.cd1.mt1.nh3,8,"Ngừng hút KQ và bổ sung oxy nếu NB xuất hiện nhịp chậm, tăng ngoại tâm thu thất, và/hoặc giảm SpO2",Ngừng hành động gây kích thích và cung cấp đủ oxy,,3
+qt01.cd1.mt1.nh3.hd09,qt01.cd1.mt1.nh3,9,Thay đổi kỹ thuật hút dựa trên đáp ứng lâm sàng của NB,"Điều chỉnh kỹ thuật hút phù hợp tình trạng NB (mệt, khó thở, kích thích, đàm loãng, đặc, sâu, v.v...)",,3
+qt01.cd1.mt1.nh3.hd10,qt01.cd1.mt1.nh3,10,"Theo dõi và ghi nhận màu sắc, số lượng, và độ đặc của chất tiết",Đánh giá tình trạng chất tiết để có biện pháp can thiệp phù hợp,,3
+qt01.cd1.mt1.nh4.hd01,qt01.cd1.mt1.nh4,1,"Hướng dẫn NB ngồi hơi cúi đầu, vai thả lỏng, và gấp gối",Không làm cho NB mệt và khó thở khi ho,,4
+qt01.cd1.mt1.nh4.hd02,qt01.cd1.mt1.nh4,2,"Hướng dẫn NB hít sâu vài lần, thở ra từ từ, và ho vào cuối thì thở ra","Tăng áp lực lồng ngực, ép nhu mô phổi, đẩy mạnh khí ra ngoài đồng thời tống xuất đàm",,4
+qt01.cd1.mt1.nh4.hd03,qt01.cd1.mt1.nh4,3,Khuyến khích NB hít thở sâu nhiều lần,"Tăng áp lực lồng ngực, ép nhu mô phổi, đẩy mạnh khí ra ngoài đồng thời tống xuất đàm",co,4
+qt01.cd2.mt1.nh1.hd01,qt01.cd2.mt1.nh1,1,"Nghe phổi, ghi nhận các vùng giảm hoặc mất thông khí và các âm phổi bất thường",Đánh giá tình trạng thông khí ở phổi,,4
+qt01.cd2.mt1.nh1.hd02,qt01.cd2.mt1.nh1,2,"Ghi nhận chuyển động của lồng ngực, quan sát sự cân xứng, sử dụng các cơ hô hấp phụ và sự co rút cơ thượng đòn, và cơ liên sườn","Phát hiện biểu hiện khó thở, kiểu thở không hiệu quả",,4
+qt01.cd2.mt1.nh1.hd03,qt01.cd2.mt1.nh1,3,"Theo dõi các kiểu thở bất thường (VD: thở chậm, thở nhanh, tăng thông khí, kiểu thở Kussmaul, kiểu thở Cheyne-Stokes, kiểu thở Biot, ngưng thở, kiểu thở không ổn định)","Phát hiện biểu hiện khó thở, kiểu thở không hiệu quả",co,4
+qt01.cd2.mt1.nh1.hd04,qt01.cd2.mt1.nh1,4,"Theo dõi tần số, nhịp, biên độ, và mức độ thở gắng sức","Phát hiện biểu hiện khó thở, kiểu thở không hiệu quả",co,4
+qt01.cd2.mt1.nh1.hd05,qt01.cd2.mt1.nh1,5,"Theo dõi tình trạng bồn chồn, lo âu, và hụt hơi gia tăng","Phát hiện biểu hiện khó thở, kiểu thở không hiệu quả",co,4
+qt01.cd2.mt1.nh2.hd01,qt01.cd2.mt1.nh2,1,Duy trì đường thở thông thoáng,Giúp thông thoáng đường thở,,4
+qt01.cd2.mt1.nh2.hd02,qt01.cd2.mt1.nh2,2,Đặt NB ở tư thế để giảm thiểu mức độ thở gắng sức (VD: nâng cao đầu giường và cung cấp loại bàn bắc ngang qua giường để NB tựa lên),Giúp thông khí tối ưu,,4
+qt01.cd2.mt1.nh2.hd03,qt01.cd2.mt1.nh2,3,"Khuyến khích hít sâu thở chậm, xoay trở, và ho","Tăng thông khí, tăng áp lực tống xuất đàm",,4
+qt01.cd2.mt1.nh2.hd04,qt01.cd2.mt1.nh2,4,"Hướng dẫn NB kỹ thuật thở mím môi, khi thích hợp",Kiểu thở trao đổi khí hiệu quả,,4
+qt01.cd2.mt1.nh2.hd05,qt01.cd2.mt1.nh2,5,Theo dõi tình trạng hô hấp và oxy hóa mô,Đánh giá hiệu quả sau can thiệp,,5
+qt01.cd2.mt1.nh3.hd01,qt01.cd2.mt1.nh3,1,Đặt NB ở tư thế semi-Fowler,Tối đa hóa khả năng thông khí,,5
+qt01.cd2.mt1.nh3.hd02,qt01.cd2.mt1.nh3,2,Theo dõi tình trạng giảm thể tích khí thở ra và tăng áp lực thở vào,"Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",,5
+qt01.cd2.mt1.nh3.hd03,qt01.cd2.mt1.nh3,3,"Theo dõi các triệu chứng cho thấy sự tăng công thở (VD: tăng tần số tim hoặc tần số thở, tăng huyết áp, vã mồ hôi, thay đổi tình trạng tinh thần)","Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",co,5
+qt01.cd2.mt1.nh3.hd04,qt01.cd2.mt1.nh3,4,Theo dõi sự đồng bộ của NB và máy thở và âm thở của NB,"Trong trường hợp NB thở không đồng bộ với máy thở, phối hợp với BS điều chỉnh cài đặt máy thở phù hợp với NB",,5
+qt01.cd2.mt1.nh3.hd05,qt01.cd2.mt1.nh3,5,Theo dõi NB liên tục trong giờ đầu tiên sau khi sử dụng để đánh giá khả năng dung nạp,Đánh giá đáp ứng của NB đối với máy thở,,5
+qt01.cd2.mt1.nh3.hd06,qt01.cd2.mt1.nh3,6,Đảm bảo các báo động máy thở luôn ở chế độ hoạt động,"Phát hiện sớm báo động máy thở, dấu hiệu bất thường của NB để xử trí kịp thời",,5
+qt01.cd2.mt1.nh3.hd07,qt01.cd2.mt1.nh3,7,Theo dõi hiệu quả của thông khí cơ học đối với tình trạng sinh lý và tâm lý của NB,Đánh giá hiệu quả cải thiện sau thông khí cơ học,,5
+qt01.cd2.mt1.nh3.hd08,qt01.cd2.mt1.nh3,8,"Theo dõi và ghi hồ sơ số lượng, màu sắc, và độ đặc của chất tiết đường hô hấp",Đánh giá tình trạng ứ đọng chất tiết và phát hiện sớm tình trạng nhiễm khuẩn,,5
+qt01.cd2.mt1.nh3.hd09,qt01.cd2.mt1.nh3,9,"Luôn đảm bảo thiết bị cấp cứu cạnh giường bệnh (VD: bóng bóp bằng tay có kết nối oxy, mặt nạ, dụng cụ/hệ thống hút) kể cả việc chuẩn bị cho sự cố mất điện",Đảm bảo cấp cứu kịp thời cho NB khi tình trạng bệnh thay đổi/trở nặng,,5
+qt01.cd2.mt1.nh4.hd01,qt01.cd2.mt1.nh4,1,"Theo dõi các tình trạng cho thấy cần hỗ trợ thông khí (VD: đợt cấp COPD, hen, phù phổi cấp không do tim và do tim, suy hô hấp cấp do viêm phổi cộng đồng, hội chứng giảm thông khí do béo phì, ngưng thở khi ngủ do tắc nghẽn)",Phát hiện và phối hợp với BS xử trí kịp thời tình trạng suy hô hấp,,6
+qt01.cd2.mt1.nh4.hd02,qt01.cd2.mt1.nh4,2,Theo dõi tình trạng giảm thể tích khí thở ra và tăng áp lực thở vào,"Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",,6
+qt01.cd2.mt1.nh4.hd03,qt01.cd2.mt1.nh4,3,"Theo dõi các triệu chứng cho thấy sự tăng công thở (VD: tăng tần số tim hoặc tần số thở, tăng huyết áp, vã mồ hôi, thay đổi tình trạng tinh thần)","Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",co,6
+qt01.cd2.mt1.nh4.hd04,qt01.cd2.mt1.nh4,4,"Theo dõi các chỉ số áp lực máy thở, sự đồng bộ của NB/máy thở, và âm thở của NB",Phối hợp với BS điều chỉnh cài đặt máy thở phù hợp với NB,,6
+qt01.cd2.mt1.nh4.hd05,qt01.cd2.mt1.nh4,5,Đảm bảo các báo động máy thở luôn ở chế độ hoạt động,Phát hiện và xử trí kịp thời các thay đổi nguy hiểm trên NB,,6
+qt01.cd2.mt1.nh4.hd06,qt01.cd2.mt1.nh4,6,"Thường xuyên theo dõi các cài đặt máy thở, bao gồm nhiệt độ và độ ẩm khí thở vào","Đảm bảo máy thở hoạt động đúng thông số, khí được làm ấm, ẩm",,6
+qt01.cd2.mt1.nh4.hd07,qt01.cd2.mt1.nh4,7,"Chăm sóc để giảm tình trạng suy yếu của NB (VD: tư thế, làm sạch đường khí - phế quản, liệu pháp giãn phế quản, an thần và/hoặc giảm đau, kiểm tra thiết bị thường xuyên)","Hỗ trợ thông khí hiệu quả, trao đổi khí được tối ưu",,6
+qt01.cd2.mt1.nh4.hd08,qt01.cd2.mt1.nh4,8,"Sử dụng các thuốc giãn cơ, thuốc an thần, và thuốc giảm đau gây nghiện, khi thích hợp",Đảm bảo thông khí hiệu quả tránh tình trạng chống máy,,6
+qt01.cd2.mt1.nh4.hd09,qt01.cd2.mt1.nh4,9,Theo dõi hiệu quả của thông khí cơ học đối với tình trạng sinh lý và tâm lý của NB,Đánh giá hiệu quả cải thiện sau thông khí cơ học,,6
+qt01.cd2.mt1.nh4.hd10,qt01.cd2.mt1.nh4,10,Kiểm tra các kết nối máy thở thường xuyên,Đảm bảo máy thở hoạt động hiệu quả,,6
+qt01.cd2.mt2.nh1.hd01,qt01.cd2.mt2.nh1,1,"Theo dõi đáp ứng oxy của NB (VD: tần số mạch, nhịp tim, tần số thở) đối với các hoạt động tự chăm sóc hoặc các chăm sóc ĐD","Theo dõi, phát hiện kịp thời tình trạng thiếu oxy do tăng gắng sức",,7
+qt01.cd2.mt2.nh1.hd02,qt01.cd2.mt2.nh1,2,"Khuyến khích hoạt động thể chất (VD: đi lại, thực hiện các hoạt động sinh hoạt hằng ngày) phù hợp với nguồn năng lượng của NB",Phòng ngừa hoạt động gắng sức gây khó thở,,7
+qt01.cd2.mt2.nh1.hd03,qt01.cd2.mt2.nh1,3,"Hỗ trợ các hoạt động thể chất thường xuyên (VD: đi lại, di chuyển, xoay trở, và chăm sóc cá nhân), khi cần",Giúp NB giảm hoạt động gắng sức gây khó thở,,7
+qt01.cd2.mt2.nh1.hd04,qt01.cd2.mt2.nh1,4,Hướng dẫn NB và NN các kỹ thuật tự chăm sóc sẽ giảm thiểu tiêu thụ oxy (VD: kỹ thuật tự theo dõi và điều chỉnh nhịp độ để thực hiện các hoạt động sinh hoạt hằng ngày),NB tự thực hiện và theo dõi các hoạt động trong khả năng bản thân,,7
+qt01.cd2.mt2.nh2.hd01,qt01.cd2.mt2.nh2,1,Thông báo cho NN về những nguy cơ và lợi ích của việc hạn chế và giảm bớt hạn chế vận động,NB và NN hiểu và hợp tác thực hiện,,7
+qt01.cd2.mt2.nh2.hd02,qt01.cd2.mt2.nh2,2,"Hướng dẫn vận động và tập thể dục, tùy theo mức độ tự kiểm soát, tình trạng, và khả năng của NB",Giúp duy trì vận động trong khả năng của NB,,7
+qt01.cd2.mt2.nh2.hd03,qt01.cd2.mt2.nh2,3,Cung cấp phương tiện gọi hỗ trợ cho NB bị phụ thuộc (VD: chuông hoặc đèn báo động) khi người chăm sóc không có mặt,Đảm bảo NB được hỗ trợ kịp thời,,7
+qt01.cd2.mt2.nh2.hd04,qt01.cd2.mt2.nh2,4,"Hỗ trợ các nhu cầu liên quan đến dinh dưỡng, bài tiết, cung cấp nước, và vệ sinh cá nhân",Đáp ứng nhu cầu cơ bản của NB,,7
+qt01.cd2.mt2.nh2.hd05,qt01.cd2.mt2.nh2,5,Đánh giá thường xuyên nhu cầu của NB để tiếp tục can thiệp hạn chế,Đáp ứng nhu cầu cơ bản của NB,co,7
+qt01.cd2.mt2.nh2.hd06,qt01.cd2.mt2.nh2,6,Hỗ trợ thay đổi định kỳ tư thế NB,Hỗ trợ NB để không quá gắng sức gây khó thở,,7
+qt01.cd2.mt2.nh2.hd07,qt01.cd2.mt2.nh2,7,"Cho NB tham gia vào các hoạt động cải thiện sức mạnh, khả năng phối hợp, khả năng phán đoán, và định hướng","Tăng sức bền cơ thể, tầm vận động trong khả năng NB",,8
+qt01.cd2.mt3.nh1.hd01,qt01.cd2.mt3.nh1,1,Tiếp cận một cách bình tĩnh để trấn an NB,"Tạo niềm tin, sự an tâm khi NB được chăm sóc",,8
+qt01.cd2.mt3.nh1.hd02,qt01.cd2.mt3.nh1,2,"Giải thích các thủ thuật, bao gồm cả những cảm giác có thể gặp trong quá trình thực hiện",Giúp NB hiểu và hợp tác thực hiện,,8
+qt01.cd2.mt3.nh1.hd03,qt01.cd2.mt3.nh1,3,"Cung cấp thông tin thực tế liên quan đến chẩn đoán, điều trị, và tiên lượng","Hiểu tình trạng bệnh, tuân thủ điều trị",,8
+qt01.cd2.mt3.nh1.hd04,qt01.cd2.mt3.nh1,4,"Khuyến khích NN ở bên cạnh NB, khi thích hợp",Tạo cảm giác gần gũi thân thuộc,,8
+qt01.cd2.mt3.nh1.hd05,qt01.cd2.mt3.nh1,5,Giúp NB xác định các tình huống gây lo âu,Tránh tình huống làm tăng lo âu,,8
+qt01.cd2.mt3.nh1.hd06,qt01.cd2.mt3.nh1,6,"Thực hiện thuốc giảm lo âu, khi thích hợp",Giảm lo âu,,8
+qt01.cd3.mt1.nh1.hd01,qt01.cd3.mt1.nh1,1,Duy trì đường thở thông thoáng,Thúc đẩy việc tự thở một cách tối ưu để tối đa hóa lượng O2 và CO2 trao đổi qua phổi,,8
+qt01.cd3.mt1.nh1.hd02,qt01.cd3.mt1.nh1,2,Đặt NB ở tư thế giúp giảm khó thở,Tư thế giúp thông khí tối ưu,,8
+qt01.cd3.mt1.nh1.hd03,qt01.cd3.mt1.nh1,3,Đặt NB ở tư thế để giảm thiểu mức độ thở gắng sức (VD: nâng cao đầu giường và cung cấp loại bàn bắc ngang qua giường để NB tựa lên),Tư thế giúp thông khí tối ưu,co,8
+qt01.cd3.mt1.nh1.hd04,qt01.cd3.mt1.nh1,4,"Đặt NB ở tư thế nhằm tạo điều kiện thuận lợi cho thông khí/tưới máu tương hợp, khi thích hợp",Tư thế giúp thông khí tối ưu,co,8
+qt01.cd3.mt1.nh1.hd05,qt01.cd3.mt1.nh1,5,"Nghe phổi, ghi nhận các vùng giảm hoặc mất thông khí và các âm phổi bất thường",Phát hiện sớm các vùng phổi bệnh lý,,8
+qt01.cd3.mt1.nh1.hd06,qt01.cd3.mt1.nh1,6,Theo dõi tình trạng yếu cơ hô hấp,"Theo dõi, phát hiện kịp thời tình trạng khó thở, thiếu oxy",,8
+qt01.cd3.mt1.nh1.hd07,qt01.cd3.mt1.nh1,7,Theo dõi tình trạng hô hấp và oxy hóa máu mô,"Theo dõi, phát hiện kịp thời tình trạng khó thở, thiếu oxy",co,8
+qt01.cd3.mt1.nh1.hd08,qt01.cd3.mt1.nh1,8,Thực hiện thuốc (VD: thuốc giãn phế quản) để giúp thông thoáng đường thở và trao đổi khí,Giãn các cơ trơn và giảm co thắt đường thở,,8
+qt01.cd3.mt1.nh1.hd09,qt01.cd3.mt1.nh1,9,"Hỗ trợ NB thay đổi tư thế thường xuyên, khi thích hợp",Hạn chế tình trạng tắc nghẽn đường thở do ứ đọng đàm,,9
+qt01.cd3.mt1.nh2.hd01,qt01.cd3.mt1.nh2,1,Duy trì đường thở thông thoáng,"Đảm bảo đường thở thông thoáng, duy trì trao đổi khí hiệu quả",,9
+qt01.cd3.mt1.nh2.hd02,qt01.cd3.mt1.nh2,2,"Gắn dây oxy và cho NB thở oxy qua hệ thống làm ẩm, làm ấm",Làm ẩm đường thở,,9
+qt01.cd3.mt1.nh2.hd03,qt01.cd3.mt1.nh2,3,Bổ sung oxy theo chỉ định,"Đảm bảo cung cấp đủ oxy, duy trì trao đổi khí hiệu quả",,9
+qt01.cd3.mt1.nh2.hd04,qt01.cd3.mt1.nh2,4,Theo dõi lưu lượng lít oxy,"Đảm bảo cung cấp đủ oxy, duy trì trao đổi khí hiệu quả",co,9
+qt01.cd3.mt1.nh2.hd05,qt01.cd3.mt1.nh2,5,Theo dõi các dấu hiệu của giảm thông khí do thiếu oxy,Đánh giá hiệu quả sau can thiệp thở oxy,,9
+qt01.cd3.mt1.nh2.hd06,qt01.cd3.mt1.nh2,6,"Theo dõi hiệu quả của liệu pháp oxy (VD: SpO2, khí máu động mạch [KMĐM]), khi thích hợp",Đánh giá hiệu quả sau can thiệp thở oxy,co,9
+qt01.cd3.mt1.nh3.hd01,qt01.cd3.mt1.nh3,1,Đặt NB ở tư thế semi-Fowler,Tư thế tối đa hóa khả năng thông khí,,9
+qt01.cd3.mt1.nh3.hd02,qt01.cd3.mt1.nh3,2,"Sử dụng thiết bị không xâm lấn, đảm bảo vừa vặn và tránh rò rỉ lượng khí lớn (đặc biệt chú ý những NB có râu quai nón hoặc không còn răng)","Đảm bảo mặt nạ kín, tránh rò rỉ khí",,9
+qt01.cd3.mt1.nh3.hd03,qt01.cd3.mt1.nh3,3,Theo dõi tình trạng giảm thể tích khí ra và tăng áp lực thở vào,"Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",,9
+qt01.cd3.mt1.nh3.hd04,qt01.cd3.mt1.nh3,4,"Theo dõi các triệu chứng cho thấy sự tăng công thở (VD: tăng tần số tim hoặc tần số thở, tăng huyết áp, vã mồ hôi, thay đổi tình trạng tinh thần)","Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",co,9
+qt01.cd3.mt1.nh3.hd05,qt01.cd3.mt1.nh3,5,Theo dõi hiệu quả của thông khí cơ học đối với tình trạng sinh lý và tâm lý của NB,"Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",co,9
+qt01.cd3.mt1.nh3.hd06,qt01.cd3.mt1.nh3,6,Theo dõi sự đồng bộ của NB và máy thở và âm thở của NB,"Trong trường hợp NB thở không đồng bộ với máy thở, phối hợp với BS điều chỉnh cài đặt máy thở phù hợp với NB",,10
+qt01.cd3.mt1.nh3.hd07,qt01.cd3.mt1.nh3,7,Đảm bảo các báo động máy thở luôn ở chế độ hoạt động,"Phát hiện sớm báo động máy thở, dấu hiệu bất thường của NB để xử trí kịp thời",,10
+qt01.cd3.mt1.nh3.hd08,qt01.cd3.mt1.nh3,8,Theo dõi NB liên tục trong giờ đầu tiên sau khi sử dụng để đánh giá khả năng dung nạp,Đánh giá đáp ứng của NB với dung nạp máy thở,,10
+qt01.cd3.mt1.nh3.hd09,qt01.cd3.mt1.nh3,9,"Thường xuyên theo dõi các cài đặt máy thở, bao gồm nhiệt độ và độ ẩm khí thở vào","Đảm bảo máy thở hoạt động hiệu quả, đúng thông số",,10
+qt01.cd3.mt1.nh3.hd10,qt01.cd3.mt1.nh3,10,Kiểm tra các kết nối máy thở thường xuyên,"Đảm bảo máy thở hoạt động hiệu quả, đúng thông số",co,10
+qt01.cd3.mt1.nh3.hd11,qt01.cd3.mt1.nh3,11,"Bảo vệ da mặt khỏi bị tổn thương do áp lực, khi cần","Phòng ngừa tổn thương da do áp lực (VD: đệm silicon mũi, chêm lót gạc, v.v...)",,10
+qt01.cd3.mt1.nh3.hd12,qt01.cd3.mt1.nh3,12,"Theo dõi các ảnh hưởng không mong muốn (VD: kích ứng mắt, tổn thương da, đường thở tắc nghẽn do mặt nạ không kín với hàm, khó thở, lo âu, chứng sợ không gian hẹp do úp mặt nạ lên mặt, trướng hơi dạ dày)",Phát hiện và xử trí kịp thời khi có ảnh hưởng không mong muốn và tổn thương niêm mạc do đường thở nhân tạo,,10
+qt01.cd3.mt1.nh3.hd13,qt01.cd3.mt1.nh3,13,"Theo dõi tổn thương niêm mạc miệng, mũi, KQ, hoặc thanh quản",Phát hiện và xử trí kịp thời khi có ảnh hưởng không mong muốn và tổn thương niêm mạc do đường thở nhân tạo,co,10
+qt01.cd3.mt1.nh3.hd14,qt01.cd3.mt1.nh3,14,"Theo dõi và ghi hồ sơ số lượng, màu sắc, và độ đặc của chất tiết đường hô hấp",Đánh giá tình trạng ứ đọng chất tiết và phát hiện sớm nhiễm khuẩn,,10
+qt01.cd3.mt1.nh3.hd15,qt01.cd3.mt1.nh3,15,Tăng cường nhập đủ dịch và dinh dưỡng,Đảm bảo cân bằng dịch và dinh dưỡng,,10
+qt01.cd3.mt1.nh3.hd16,qt01.cd3.mt1.nh3,16,"Luôn đảm bảo thiết bị cấp cứu cạnh giường bệnh (VD: bóng bóp bằng tay có kết nối oxy, mặt nạ, dụng cụ/hệ thống hút) kể cả việc chuẩn bị cho sự cố mất điện",Đảm bảo cấp cứu kịp thời cho NB khi tình trạng bệnh thay đổi/trở nặng,,10
+qt01.cd3.mt1.nh4.hd01,qt01.cd3.mt1.nh4,1,Đặt NB ở tư thế tối đa hóa khả năng thông khí,Đảm bảo thông thoáng đường thở,,11
+qt01.cd3.mt1.nh4.hd02,qt01.cd3.mt1.nh4,2,"Nghe phổi, ghi nhận các vùng giảm hoặc mất thông khí và các âm phổi bất thường","Đánh giá tình trạng ứ đọng đàm, lưu thông khí",,11
+qt01.cd3.mt1.nh4.hd03,qt01.cd3.mt1.nh4,3,Loại bỏ chất tiết bằng cách khuyến khích ho hoặc hút đàm,Loại bỏ chất tiết cản trở trao đổi khí,,11
+qt01.cd3.mt1.nh4.hd04,qt01.cd3.mt1.nh4,4,"Khuyến khích hít sâu thở chậm, xoay trở, và ho",Tăng thông khí,,11
+qt01.cd3.mt1.nh4.hd05,qt01.cd3.mt1.nh4,5,"Thực hiện thuốc giãn phế quản, khi thích hợp",Giãn các cơ trơn và giảm co thắt đường thở,,11
+qt01.cd3.mt1.nh4.hd06,qt01.cd3.mt1.nh4,6,"Theo dõi tình trạng hô hấp và oxy hóa mô, khi thích hợp",Theo dõi và phát hiện tình trạng thiếu oxy,,11
+qt01.cd3.mt1.nh5.hd01,qt01.cd3.mt1.nh5,1,"Theo dõi tần số, nhịp, biên độ, và mức độ thở gắng sức","Phát hiện sớm tình trạng khó thở, các kiểu thở bất thường",,11
+qt01.cd3.mt1.nh5.hd02,qt01.cd3.mt1.nh5,2,"Theo dõi các kiểu thở bất thường (VD: thở chậm, thở nhanh, tăng thông khí, kiểu thở Kussmaul, kiểu thở Cheyne-Stokes, kiểu thở Biot, ngưng thở, kiểu thở không ổn định)","Phát hiện sớm tình trạng khó thở, các kiểu thở bất thường",co,11
+qt01.cd3.mt1.nh5.hd03,qt01.cd3.mt1.nh5,3,"Theo dõi tình trạng yếu cơ hoành, biểu hiện bởi lồng ngực chuyển động nghịch thường","Phát hiện sớm tình trạng khó thở, các kiểu thở bất thường",co,11
+qt01.cd3.mt1.nh5.hd04,qt01.cd3.mt1.nh5,4,Ghi nhận các thay đổi của các giá trị KMĐM,Nhận diện các dấu hiệu giảm oxy máu,,11
+qt01.cd3.mt1.nh5.hd05,qt01.cd3.mt1.nh5,5,"Theo dõi các chỉ số của máy thở, ghi nhận sự gia tăng áp lực thở vào và giảm thể tích khí lưu thông, khi thích hợp",Theo dõi đáp ứng của NB với máy thở,,11
+qt01.cd3.mt1.nh6.hd01,qt01.cd3.mt1.nh6,1,"Theo dõi huyết áp, mạch, nhiệt độ, và tình trạng hô hấp, khi thích hợp",Phát hiện sớm các bất thường trên NB,,11
+qt01.cd3.mt1.nh6.hd02,qt01.cd3.mt1.nh6,2,Theo dõi tần số và nhịp thở (VD: biên độ và sự đồng bộ),Phát hiện sớm các bất thường trên NB,co,11
+qt01.cd3.mt1.nh6.hd03,qt01.cd3.mt1.nh6,3,Theo dõi SpO2,Phát hiện sớm các bất thường trên NB,co,11
+qt01.cd4.mt1.nh1.hd01,qt01.cd4.mt1.nh1,1,"Theo dõi tần số, nhịp, biên độ, và mức độ thở gắng sức",Theo dõi và đánh giá chính xác tình trạng NB để can thiệp kịp thời,,12
+qt01.cd4.mt1.nh1.hd02,qt01.cd4.mt1.nh1,2,"Theo dõi tình trạng bồn chồn, lo âu, và hụt hơi gia tăng",Theo dõi và đánh giá chính xác tình trạng NB để can thiệp kịp thời,co,12
+qt01.cd4.mt1.nh1.hd03,qt01.cd4.mt1.nh1,3,"Nghe phổi, ghi nhận các vùng giảm hoặc mất thông khí và các âm phổi bất thường","Đánh giá tình trạng ứ đọng đàm, các vùng phổi bệnh lý",,12
+qt01.cd4.mt1.nh1.hd04,qt01.cd4.mt1.nh1,4,Theo dõi khả năng ho hiệu quả của NB,Đánh giá khả năng tống xuất đàm,,12
+qt01.cd4.mt1.nh1.hd05,qt01.cd4.mt1.nh1,5,Xác định nhu cầu hút đàm bằng cách nghe ran nổ và ran phế quản trên các đường thở chính,Loại bỏ chất tiết cản trở trao đổi khí,,12
+qt01.cd4.mt1.nh1.hd06,qt01.cd4.mt1.nh1,6,Theo dõi chất tiết đường hô hấp,"Đánh giá tình trạng, tính chất chất tiết để đưa ra biện pháp can thiệp kịp thời",,12
+qt01.cd4.mt1.nh1.hd07,qt01.cd4.mt1.nh1,7,Theo dõi tình trạng khó thở và các sự kiện giúp cải thiện và làm nặng hơn,Đánh giá hiệu quả cải thiện trao đổi khí sau can thiệp,,12
+qt01.cd4.mt1.nh2.hd01,qt01.cd4.mt1.nh2,1,Duy trì đường thở thông thoáng,"Đảm bảo thông thoáng đường thở, duy trì trao đổi khí hiệu quả",,12
+qt01.cd4.mt1.nh2.hd02,qt01.cd4.mt1.nh2,2,Đặt NB ở tư thế giúp giảm khó thở,Tư thế tối ưu hóa khả năng thông khí,,12
+qt01.cd4.mt1.nh2.hd03,qt01.cd4.mt1.nh2,3,Đặt NB ở tư thế để giảm thiểu mức độ thở gắng sức (VD: nâng cao đầu giường và cung cấp loại bàn bắc ngang qua giường để NB tựa lên),Tư thế tối ưu hóa khả năng thông khí,co,12
+qt01.cd4.mt1.nh2.hd04,qt01.cd4.mt1.nh2,4,Theo dõi tình trạng yếu cơ hô hấp,Theo dõi và phát hiện dấu hiệu suy hô hấp,,13
+qt01.cd4.mt1.nh2.hd05,qt01.cd4.mt1.nh2,5,Theo dõi tình trạng hô hấp và oxy hóa mô,Theo dõi và phát hiện dấu hiệu suy hô hấp,co,13
+qt01.cd4.mt1.nh2.hd06,qt01.cd4.mt1.nh2,6,"Khuyến khích hít sâu thở chậm, xoay trở, và ho",Tăng khả năng trao đổi khí tối ưu,,13
+qt01.cd4.mt1.nh2.hd07,qt01.cd4.mt1.nh2,7,Thực hiện thuốc (VD: thuốc giãn phế quản và thuốc hít) để giúp thông thoáng đường thở và trao đổi khí,"Giãn các cơ trơn và giảm tắc nghẽn, giảm co thắt đường thở",,13
+qt01.cd4.mt1.nh3.hd01,qt01.cd4.mt1.nh3,1,Duy trì đường thở thông thoáng,"Đảm bảo đường thở thông thoáng, duy trì trao đổi khí hiệu quả",,13
+qt01.cd4.mt1.nh3.hd02,qt01.cd4.mt1.nh3,2,"Gắn dây oxy và cho NB thở oxy qua hệ thống làm ẩm, làm ấm",Làm ẩm đường thở,,13
+qt01.cd4.mt1.nh3.hd03,qt01.cd4.mt1.nh3,3,Bổ sung oxy theo chỉ định,Đảm bảo cung cấp đủ oxy duy trì trao đổi khí hiệu quả,,13
+qt01.cd4.mt1.nh3.hd04,qt01.cd4.mt1.nh3,4,Theo dõi lưu lượng lít oxy,Đảm bảo cung cấp đủ oxy duy trì trao đổi khí hiệu quả,co,13
+qt01.cd4.mt1.nh3.hd05,qt01.cd4.mt1.nh3,5,Theo dõi các dấu hiệu của giảm thông khí do thiếu oxy,Đánh giá hiệu quả sau can thiệp thở oxy,,13
+qt01.cd4.mt1.nh3.hd06,qt01.cd4.mt1.nh3,6,"Theo dõi hiệu quả của liệu pháp oxy (VD: SpO2, KMĐM), khi thích hợp",Đánh giá hiệu quả sau can thiệp thở oxy,co,13
+qt01.cd4.mt1.nh4.hd01,qt01.cd4.mt1.nh4,1,"Duy trì làm sạch đường thở (VD: hút đàm, đặt hoặc duy trì đường thở nhân tạo, VLTL hô hấp, và tập ho - hít thở sâu), khi thích hợp","Đảm bảo đường thở thông thoáng, tạo điều kiện trao đổi khí hiệu quả",,13
+qt01.cd4.mt1.nh4.hd02,qt01.cd4.mt1.nh4,2,Theo dõi kiểu hô hấp,Theo dõi và phát hiện kịp thời dấu hiệu nhiễm toan hô hấp,,13
+qt01.cd4.mt1.nh4.hd03,qt01.cd4.mt1.nh4,3,"Lấy mẫu xét nghiệm theo chỉ định để phân tích cân bằng kiềm - toan (VD: KMĐM, nước tiểu, huyết thanh), khi thích hợp",Theo dõi và phát hiện kịp thời dấu hiệu nhiễm toan hô hấp,co,13
+qt01.cd4.mt1.nh4.hd04,qt01.cd4.mt1.nh4,4,"Theo dõi các nguyên nhân có thể gây tăng CO2 và toan hô hấp (VD: tắc nghẽn đường thở, giảm thông khí, ức chế thần kinh trung ương, bệnh thần kinh, bệnh phổi mạn tính, bệnh cơ xương, chấn thương ngực, tràn khí màng phổi, nhiễm khuẩn hô hấp, hội chứng nguy ngập hô hấp cấp [Acute Respiratory Distress Syndrome, ARDS], suy tim, ngộ độc opioid cấp tính, sử dụng thuốc ức chế hô hấp, hội chứng giảm thông khí do béo phì)",Theo dõi và phát hiện kịp thời dấu hiệu nhiễm toan hô hấp,co,14
+qt01.cd4.mt1.nh4.hd05,qt01.cd4.mt1.nh4,5,"Theo dõi các dấu hiệu và triệu chứng tăng CO2 và toan hô hấp (VD: run tay khi dang rộng cánh tay, lú lẫn, buồn ngủ tiến triển đến hôn mê, đau đầu, chậm đáp ứng bằng lời, buồn nôn, nôn, nhịp tim nhanh, tay chân đổ mồ hôi ấm, pH máu < 7,35, PaCO2 máu > 45 mmHg, kèm theo hạ clo máu, và có thể kiềm dư quá mức)",Theo dõi và phát hiện kịp thời dấu hiệu nhiễm toan hô hấp,co,14
+qt01.cd4.mt1.nh4.hd06,qt01.cd4.mt1.nh4,6,"Theo dõi các triệu chứng của suy hô hấp (VD: PaO2 thấp, PaCO2 tăng, yếu cơ hô hấp)",Theo dõi và phát hiện kịp thời dấu hiệu nhiễm toan hô hấp,co,14
+qt01.cd4.mt1.nh4.hd07,qt01.cd4.mt1.nh4,7,"Theo dõi công thở (VD: tần số thở, tần số tim, sử dụng cơ hô hấp phụ, vã mồ hôi)",Theo dõi và phát hiện kịp thời dấu hiệu nhiễm toan hô hấp,co,14
+qt01.cd4.mt1.nh4.hd08,qt01.cd4.mt1.nh4,8,"Theo dõi KMĐM để phát hiện pH máu giảm, khi thích hợp",Theo dõi và phát hiện kịp thời dấu hiệu nhiễm toan hô hấp,co,14
+qt01.cd4.mt1.nh4.hd09,qt01.cd4.mt1.nh4,9,"Theo dõi các dấu hiệu nhiễm toan hô hấp mạn (VD: lồng ngực hình thùng, ngón tay dùi trống, thở mím môi, và sử dụng các cơ hô hấp phụ), khi thích hợp",Nhận định tình trạng nhiễm toan hô hấp mạn tính để đưa ra biện pháp can thiệp thích hợp,,14
+qt01.cd4.mt1.nh4.hd10,qt01.cd4.mt1.nh4,10,"Theo dõi các yếu tố quyết định việc cung cấp oxy đến mô (VD: PaO2, SaO2, nồng độ Hb, cung lượng tim) để xác định có đủ oxy trong máu động mạch",Đảm bảo cung cấp đủ oxy cho quá trình trao đổi khí,,15
+qt01.cd4.mt1.nh4.hd11,qt01.cd4.mt1.nh4,11,Cung cấp oxy lưu lượng thấp và theo dõi tình trạng hôn mê do ứ CO2 ở NB tăng CO2 mạn (VD: COPD),"Đảm bảo cung cấp oxy duy trì SpO2 88% - 92%, phát hiện kịp thời tình trạng tăng CO2 máu",,15
+qt01.cd4.mt1.nh4.hd12,qt01.cd4.mt1.nh4,12,"Hỗ trợ thông khí cơ học, khi cần","Hỗ trợ thông khí, giúp tăng thải khí CO2, giảm công hô hấp",,15
+qt01.cd4.mt1.nh4.hd13,qt01.cd4.mt1.nh4,13,"Khuyến khích nghỉ ngơi đầy đủ, khi thích hợp","Phục hồi thể lực, tránh hoạt động gắng sức gây khó thở",,15
+qt01.cd4.mt1.nh5.hd01,qt01.cd4.mt1.nh5,1,Đặt NB ở tư thế semi-Fowler,Giúp tối đa hóa khả năng thông khí,,15
+qt01.cd4.mt1.nh5.hd02,qt01.cd4.mt1.nh5,2,"Sử dụng thiết bị không xâm lấn, đảm bảo vừa vặn và tránh rò rỉ lượng khí lớn (đặc biệt chú ý những NB có râu quai nón hoặc không còn răng)","Đảm bảo mặt nạ kín, tránh rò rỉ khí",,15
+qt01.cd4.mt1.nh5.hd03,qt01.cd4.mt1.nh5,3,Theo dõi tình trạng giảm thể tích khí thở ra và tăng áp lực thở vào,"Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",,15
+qt01.cd4.mt1.nh5.hd04,qt01.cd4.mt1.nh5,4,"Theo dõi các triệu chứng cho thấy sự tăng công thở (VD: tăng tần số tim hoặc tần số thở, tăng huyết áp, vã mồ hôi, thay đổi tình trạng tinh thần)","Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",co,15
+qt01.cd4.mt1.nh5.hd05,qt01.cd4.mt1.nh5,5,Theo dõi hiệu quả của thông khí cơ học đối với tình trạng sinh lý và tâm lý của NB,"Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",co,15
+qt01.cd4.mt1.nh5.hd06,qt01.cd4.mt1.nh5,6,Theo dõi sự đồng bộ của NB và máy thở và âm thở của NB,"Trong trường hợp NB thở không đồng bộ với máy thở, phối hợp với BS điều chỉnh cài đặt máy thở phù hợp với NB",,15
+qt01.cd4.mt1.nh5.hd07,qt01.cd4.mt1.nh5,7,Theo dõi NB liên tục trong giờ đầu tiên sau khi sử dụng để đánh giá khả năng dung nạp,Đánh giá đáp ứng của NB với dung nạp máy thở,,16
+qt01.cd4.mt1.nh5.hd08,qt01.cd4.mt1.nh5,8,Đảm bảo các báo động máy thở luôn ở chế độ hoạt động,"Phát hiện sớm báo động máy thở, dấu hiệu bất thường của NB để xử trí kịp thời",,16
+qt01.cd4.mt1.nh5.hd09,qt01.cd4.mt1.nh5,9,"Thường xuyên theo dõi các cài đặt máy thở, bao gồm nhiệt độ và độ ẩm khí thở vào","Đảm bảo máy thở hoạt động hiệu quả, đúng thông số",,16
+qt01.cd4.mt1.nh5.hd10,qt01.cd4.mt1.nh5,10,Kiểm tra các kết nối máy thở thường xuyên,"Đảm bảo máy thở hoạt động hiệu quả, đúng thông số",co,16
+qt01.cd4.mt1.nh5.hd11,qt01.cd4.mt1.nh5,11,"Bảo vệ da mặt khỏi bị tổn thương do áp lực, khi cần","Phòng ngừa tổn thương da do áp lực (VD: đệm silicon mũi, chêm lót gạc, v.v.)",,16
+qt01.cd4.mt1.nh5.hd12,qt01.cd4.mt1.nh5,12,"Theo dõi các ảnh hưởng không mong muốn (VD: kích ứng mắt, tổn thương da, đường thở tắc nghẽn do mặt nạ không kín với hàm, khó thở, lo âu, chứng sợ không gian hẹp do úp mặt nạ lên mặt, trướng hơi dạ dày)",Phát hiện và xử trí kịp thời khi có ảnh hưởng không mong muốn và tổn thương niêm mạc do đường thở nhân tạo,,16
+qt01.cd4.mt1.nh5.hd13,qt01.cd4.mt1.nh5,13,"Theo dõi tổn thương niêm mạc miệng, mũi, KQ, hoặc thanh quản",Phát hiện và xử trí kịp thời khi có ảnh hưởng không mong muốn và tổn thương niêm mạc do đường thở nhân tạo,co,16
+qt01.cd4.mt1.nh5.hd14,qt01.cd4.mt1.nh5,14,"Theo dõi và ghi hồ sơ số lượng, màu sắc, và độ đặc của chất tiết đường hô hấp",Đánh giá tình trạng ứ đọng chất tiết và phát hiện sớm nhiễm khuẩn,,16
+qt01.cd4.mt1.nh5.hd15,qt01.cd4.mt1.nh5,15,Tăng cường nhập đủ dịch và dinh dưỡng,Đảm bảo cân bằng dịch và dinh dưỡng,,16
+qt01.cd4.mt1.nh5.hd16,qt01.cd4.mt1.nh5,16,"Luôn đảm bảo thiết bị cấp cứu cạnh giường bệnh (VD: bóng bóp bằng tay có kết nối oxy, mặt nạ, dụng cụ/hệ thống hút) kể cả việc chuẩn bị cho sự cố mất điện",Đảm bảo cấp cứu kịp thời cho NB khi tình trạng bệnh thay đổi/trở nặng,,16
+qt01.cd4.mt1.nh6.hd01,qt01.cd4.mt1.nh6,1,"Đặt NB ở tư thế nhằm tạo điều kiện thuận lợi cho thông khí/tưới máu tương hợp, khi thích hợp",Tư thế thông khí tối ưu,,17
+qt01.cd4.mt1.nh6.hd02,qt01.cd4.mt1.nh6,2,Theo dõi tình trạng giảm thể tích khí thở ra và tăng áp lực thở vào,"Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",,17
+qt01.cd4.mt1.nh6.hd03,qt01.cd4.mt1.nh6,3,"Theo dõi các triệu chứng cho thấy sự tăng công thở (VD: tăng tần số tim hoặc tần số thở, tăng huyết áp, vã mồ hôi, thay đổi tình trạng tinh thần)","Phát hiện kịp thời tình trạng thông khí kém hiệu quả, phối hợp với BS để xử trí kịp thời",co,17
+qt01.cd4.mt1.nh6.hd04,qt01.cd4.mt1.nh6,4,"Theo dõi các hoạt động làm tăng tiêu thụ oxy (VD: sốt, lạnh run, co giật, đau, hoặc chăm sóc ĐD cơ bản) có thể làm ảnh hưởng đến cài đặt máy thở và giảm SpO2",Phát hiện kịp thời dấu hiệu thiếu oxy trên NB,,17
+qt01.cd4.mt1.nh6.hd05,qt01.cd4.mt1.nh6,5,"Thường xuyên theo dõi các cài đặt máy thở, bao gồm nhiệt độ và độ ẩm khí thở vào",Đảm bảo máy thở hoạt động đúng thông số,,17
+qt01.cd4.mt1.nh6.hd06,qt01.cd4.mt1.nh6,6,Kiểm tra các kết nối máy thở thường xuyên,Đảm bảo máy thở hoạt động đúng thông số,co,17
+qt01.cd4.mt1.nh6.hd07,qt01.cd4.mt1.nh6,7,Đảm bảo các báo động máy thở luôn ở chế độ hoạt động,Phát hiện và xử trí kịp thời các thay đổi nguy hiểm trên NB,,17
+qt01.cd4.mt1.nh6.hd08,qt01.cd4.mt1.nh6,8,Theo dõi hiệu quả của thông khí cơ học đối với tình trạng sinh lý và tâm lý của NB,Đánh giá hiệu quả sau can thiệp thông khí cơ học,,17
+qt01.cd5.mt1.nh1.hd01,qt01.cd5.mt1.nh1,1,"Giải thích quá trình cai máy thở cho NB, bao gồm cả những cảm giác có thể trải qua trong quá trình cai máy thở","NB hiểu, có kiến thức về tình trạng bệnh và quá trình cai máy thở, giúp tăng khả năng hợp tác",,18
+qt01.cd5.mt1.nh1.hd02,qt01.cd5.mt1.nh1,2,"Cung cấp thông tin thực tế liên quan đến chẩn đoán, điều trị, và tiên lượng",Đảm bảo NB không lo âu ảnh hưởng đến việc tập thở,,18
+qt01.cd5.mt1.nh1.hd03,qt01.cd5.mt1.nh1,3,Cung cấp các vật dụng đem lại cảm giác an toàn cho NB,Đảm bảo NB không lo âu ảnh hưởng đến việc tập thở,co,18
+qt01.cd5.mt1.nh1.hd04,qt01.cd5.mt1.nh1,4,Hướng dẫn NB sử dụng các biện pháp thư giãn,Đảm bảo NB không lo âu ảnh hưởng đến việc tập thở,co,18
+qt01.cd5.mt1.nh1.hd05,qt01.cd5.mt1.nh1,5,Nhận định các dấu hiệu lo âu bằng lời và không bằng lời,Đảm bảo NB không lo âu ảnh hưởng đến việc tập thở,co,18
+qt01.cd5.mt1.nh2.hd01,qt01.cd5.mt1.nh2,1,"Theo dõi tần số, nhịp, biên độ, và mức độ thở gắng sức",Phát hiện sớm các dấu hiệu đáp ứng không tốt với cai máy thở,,18
+qt01.cd5.mt1.nh2.hd02,qt01.cd5.mt1.nh2,2,"Theo dõi các chỉ số của máy thở, ghi nhận sự gia tăng áp lực thở vào và giảm thể tích khí lưu thông, khi thích hợp",Phát hiện sớm các dấu hiệu đáp ứng không tốt với cai máy thở,co,18
+qt01.cd5.mt1.nh2.hd03,qt01.cd5.mt1.nh2,3,Ghi nhận các thay đổi của các giá trị KMĐM,Phát hiện sớm các dấu hiệu đáp ứng không tốt với cai máy thở,co,18
+qt01.cd5.mt1.nh3.hd01,qt01.cd5.mt1.nh3,1,"Xác định sự sẵn sàng của NB cho việc cai máy thở (huyết động ổn định, tình trạng cần thở máy được giải quyết, tình trạng hiện tại để tối ưu cai máy thở)",Đảm bảo sự hợp tác của NB trong quá trình cai máy thở,,18
+qt01.cd5.mt1.nh3.hd02,qt01.cd5.mt1.nh3,2,Theo dõi để đảm bảo không có nhiễm khuẩn nghiêm trọng nào trước khi cai máy thở,Đảm bảo quá trình cai máy thở được tối ưu,,18
+qt01.cd5.mt1.nh3.hd03,qt01.cd5.mt1.nh3,3,Theo dõi tình trạng cân bằng dịch và điện giải tối ưu,Đảm bảo NB không bị khô đàm,,18
+qt01.cd5.mt1.nh3.hd04,qt01.cd5.mt1.nh3,4,Phối hợp với chuyên khoa Dinh dưỡng để tối ưu hóa tình trạng dinh dưỡng,Đảm bảo NB đủ năng lượng,,18
+qt01.cd5.mt1.nh3.hd05,qt01.cd5.mt1.nh3,5,Đặt NB ở tư thế có thể sử dụng tối đa cơ hô hấp và tối ưu hoạt động của cơ hoành,Hạn chế tối đa sự cản trở hô hấp,,19
+qt01.cd5.mt1.nh3.hd06,qt01.cd5.mt1.nh3,6,"Hút đàm, khi cần",Giúp đường thở thông thoáng,,19
+qt01.cd5.mt1.nh3.hd07,qt01.cd5.mt1.nh3,7,Bắt đầu thử nghiệm cai máy thở (thông khí hỗ trợ một phần trong 30 - 120 phút),Giúp NB làm quen với quá trình cai máy thở,,19
+qt01.cd5.mt1.nh3.hd08,qt01.cd5.mt1.nh3,8,Cần xen kẽ các khoảng thời gian nghỉ ngơi đầy đủ trong giai đoạn cai máy thở,Đảm bảo có thời gian để NB phục hồi sức khỏe,,19
+qt01.cd5.mt1.nh3.hd09,qt01.cd5.mt1.nh3,9,Tránh trì hoãn việc cho NB thở máy trở lại ngay khi có yếu cơ hô hấp,Hạn chế để NB gắng sức,,19
+qt01.cd5.mt1.nh3.hd10,qt01.cd5.mt1.nh3,10,Sử dụng tốt nhất năng lượng của NB bằng cách bắt đầu cai máy thở ngay sau khi NB được nghỉ ngơi đầy đủ,Gia tăng sự sẵn sàng của NB,,19
+qt01.cd5.mt1.nh3.hd11,qt01.cd5.mt1.nh3,11,"Theo dõi các dấu hiệu của yếu cơ hô hấp (VD: tăng PaCO2; thở nhanh, nông; di chuyển ngực bụng nghịch thường), giảm oxy máu, và giảm oxy mô trong quá trình cai máy thở",Phát hiện sớm các dấu hiệu cai máy thở không hiệu quả để xử lý kịp thời,,19
+qt01.cd5.mt1.nh3.hd12,qt01.cd5.mt1.nh3,12,Thực hiện thuốc giúp làm thông thoáng đường thở và trao đổi khí theo chỉ định,Giúp thông thoáng đường thở,,19
+qt01.cd5.mt1.nh3.hd13,qt01.cd5.mt1.nh3,13,Ở bên cạnh và hỗ trợ NB trong quá trình bắt đầu cai máy thở,"Giúp NB an tâm, hợp tác cai máy thở hiệu quả",,19
+qt01.cd5.mt1.nh3.hd14,qt01.cd5.mt1.nh3,14,Cung cấp cho NB sự động viên tích cực và thường xuyên ghi nhận sự tiến bộ,"Giúp NB an tâm, hợp tác cai máy thở hiệu quả",co,19
+qt01.cd5.mt1.nh4.hd01,qt01.cd5.mt1.nh4,1,Duy trì đường thở thông thoáng,Giúp thông thoáng đường thở,,19
+qt01.cd5.mt1.nh4.hd02,qt01.cd5.mt1.nh4,2,Đặt NB ở tư thế để giảm thiểu mức độ thở gắng sức (VD: nâng cao đầu giường và cung cấp loại bàn bắc ngang qua giường để NB tựa lên),Tư thế giúp thông khí tối ưu,,20
+qt01.cd5.mt1.nh4.hd03,qt01.cd5.mt1.nh4,3,"Khuyến khích hít sâu thở chậm, xoay trở, và ho",Giúp trao đổi khí tối ưu,,20
+qt01.cd5.mt1.nh4.hd04,qt01.cd5.mt1.nh4,4,"Hướng dẫn NB kỹ thuật thở mím môi, khi thích hợp","Giúp NB tập thở đúng, trao đổi khí tối ưu",,20
+qt01.cd5.mt1.nh4.hd05,qt01.cd5.mt1.nh4,5,Theo dõi tình trạng hô hấp và oxy hóa mô,Đánh giá tình trạng hô hấp,,20
+qt01.cd6.mt1.nh1.hd01,qt01.cd6.mt1.nh1,1,Duy trì đường thở thông thoáng,Giúp thông thoáng đường thở,,20
+qt01.cd6.mt1.nh1.hd02,qt01.cd6.mt1.nh1,2,Đặt NB ở tư thế để giảm thiểu mức độ thở gắng sức (VD: nâng đầu giường cao và cung cấp loại bàn bắc ngang qua giường để NB tựa lên),Tư thế giúp thông thoáng đường thở,,20
+qt01.cd6.mt1.nh1.hd03,qt01.cd6.mt1.nh1,3,Theo dõi tình trạng hô hấp và oxy hóa mô,Theo dõi và phát hiện kịp thời tình trạng thiếu oxy,,20
+qt01.cd6.mt1.nh1.hd04,qt01.cd6.mt1.nh1,4,"Hướng dẫn NB kỹ thuật thở mím môi, khi thích hợp","Giúp NB tập thở đúng, trao đổi khí tối ưu",,20
+qt01.cd6.mt1.nh2.hd01,qt01.cd6.mt1.nh2,1,Theo dõi khả năng nuốt của NB,Xác định khả năng nuốt để tư vấn lựa chọn chế độ ăn phù hợp,,20
+qt01.cd6.mt1.nh2.hd02,qt01.cd6.mt1.nh2,2,Xác định chế độ ăn uống theo chỉ định,Cung cấp đúng chế độ ăn theo bệnh lý,,20
+qt01.cd6.mt1.nh2.hd03,qt01.cd6.mt1.nh2,3,Đảm bảo NB ở tư thế thích hợp để nhai và nuốt dễ dàng,Hạn chế để NB quá gắng sức gây khó thở,,20
+qt01.cd6.mt1.nh2.hd04,qt01.cd6.mt1.nh2,4,Vệ sinh răng miệng trước bữa ăn,"Tăng vị giác, kích thích sự thèm ăn",,20
+qt01.cd6.mt2.nh1.hd01,qt01.cd6.mt2.nh1,1,Xác định tình trạng dinh dưỡng và khả năng đáp ứng các nhu cầu dinh dưỡng của NB,Chọn lựa biện pháp can thiệp phù hợp,,21
+qt01.cd6.mt2.nh1.hd02,qt01.cd6.mt2.nh1,2,Xác định sở thích ăn uống của NB,Cung cấp thực phẩm phù hợp,,21
+qt01.cd6.mt2.nh1.hd03,qt01.cd6.mt2.nh1,3,"Cung cấp môi trường tối ưu cho việc ăn uống (VD: sạch sẽ, thông thoáng, thoải mái, và không có mùi)",Tạo cảm giác thoải mái khi ăn,,21
+qt01.cd6.mt2.nh1.hd04,qt01.cd6.mt2.nh1,4,Thực hiện hoặc hỗ trợ NB chăm sóc răng miệng trước khi ăn,"Tăng vị giác, kích thích sự thèm ăn",,21
+qt01.cd6.mt2.nh1.hd05,qt01.cd6.mt2.nh1,5,"Đảm bảo NB sử dụng răng giả vừa vặn, nếu thích hợp","Tăng hoạt động nhai, nghiền thức ăn",,21
+qt01.cd6.mt2.nh1.hd06,qt01.cd6.mt2.nh1,6,"Hỗ trợ NB mở bao bì, cắt nhỏ thức ăn, và hỗ trợ ăn uống, nếu cần",Giúp NB không gắng sức thêm,,21
+qt01.cd6.mt2.nh1.hd07,qt01.cd6.mt2.nh1,7,"Hướng dẫn NB điều chỉnh chế độ ăn uống cần thiết (VD: nhịn ăn uống, dịch trong suốt, dịch hoàn toàn, thức ăn mềm, hoặc chế độ ăn uống có thể dung nạp) khi cần","Hướng dẫn chế độ ăn phù hợp tình trạng dinh dưỡng, bệnh lý",,21
+qt01.cd6.mt2.nh1.hd08,qt01.cd6.mt2.nh1,8,Theo dõi lượng đồ ăn và thức uống của NB,Đánh giá tình trạng dinh dưỡng NB,,21
+qt01.cd6.mt2.nh2.hd01,qt01.cd6.mt2.nh2,1,Cân NB,Phát hiện sớm tình trạng thay đổi cân nặng,,21
+qt01.cd6.mt2.nh2.hd02,qt01.cd6.mt2.nh2,2,Xác định những thay đổi gần đây về cân nặng,Phát hiện sớm tình trạng thay đổi cân nặng,co,21
+qt01.cd6.mt2.nh2.hd03,qt01.cd6.mt2.nh2,3,Theo dõi buồn nôn và nôn,Đưa ra biện pháp can thiệp phù hợp,,21
+qt01.cd6.mt2.nh2.hd04,qt01.cd6.mt2.nh2,4,Theo dõi lượng đồ ăn và thức uống của NB,Nhận biết sớm các dấu hiệu của thiếu hụt dinh dưỡng,,21
+qt01.cd6.mt2.nh2.hd05,qt01.cd6.mt2.nh2,5,"Thực hiện xét nghiệm theo chỉ định và theo dõi các kết quả (VD: cholesterol, albumin huyết thanh, transferrin, prealbumin)",Nhận biết sớm các dấu hiệu của thiếu hụt dinh dưỡng,co,21
+qt01.cd6.mt2.nh2.hd06,qt01.cd6.mt2.nh2,6,"Xác định những bất thường trên da (VD: bầm tím nhiều, vết thương khó lành, và chảy máu)",Nhận biết sớm các dấu hiệu của thiếu hụt dinh dưỡng,co,22
+qt01.cd6.mt2.nh2.hd07,qt01.cd6.mt2.nh2,7,"Xác định những bất thường ở móng tay (VD: hình thìa, nứt, tách, gãy, giòn, và có gờ)",Nhận biết sớm các dấu hiệu của thiếu hụt dinh dưỡng,co,22
+qt01.cd6.mt2.nh3.hd01,qt01.cd6.mt2.nh3,1,Xác định chế độ ăn uống theo chỉ định,Cung cấp chế độ ăn phù hợp bệnh lý,,22
+qt01.cd6.mt2.nh3.hd02,qt01.cd6.mt2.nh3,2,"Xác định phản xạ nuốt, nếu cần",Đề xuất lựa chọn chế độ ăn phù hợp hơn,,22
+qt01.cd6.mt2.nh3.hd03,qt01.cd6.mt2.nh3,3,Vệ sinh răng miệng trước bữa ăn,"Tăng vị giác, kích thích sự thèm ăn",,22
+qt01.cd6.mt2.nh3.hd04,qt01.cd6.mt2.nh3,4,Tránh đưa nước hoặc thức uống vào miệng khi NB vẫn đang nhai,Phòng ngừa ho sặc,,22
+qt01.cd6.mt2.nh3.hd05,qt01.cd6.mt2.nh3,5,Tránh làm NB mất tập trung khi nuốt,Phòng ngừa ho sặc,co,22
+qt01.cd6.mt2.nh3.hd06,qt01.cd6.mt2.nh3,6,Cho NB ăn chậm/không vội vàng,Phù hợp với tình trạng gắng sức,,22
+qt01.cd6.mt2.nh3.hd07,qt01.cd6.mt2.nh3,7,Luôn chú ý đến NB trong khi cho ăn,"Theo dõi NB trong bữa ăn, hỗ trợ khi cần",,22
+qt01.cd6.mt2.nh3.hd08,qt01.cd6.mt2.nh3,8,Hoãn cho ăn nếu NB mệt,Giúp NB nghỉ ngơi,,22
+qt01.cd6.mt2.nh3.hd09,qt01.cd6.mt2.nh3,9,"Ghi lại lượng thức ăn, khi thích hợp",Theo dõi liên tục tình trạng dinh dưỡng,,22
+qt01.cd6.mt2.nh3.hd10,qt01.cd6.mt2.nh3,10,Khuyến khích NN cho NB ăn,"Tạo cảm giác gần gũi, thân quen",,22
+qt01.cd6.mt2.nh4.hd01,qt01.cd6.mt2.nh4,1,Giải thích việc nuôi ăn qua ống thông cho NB,NB hiểu và hợp tác thực hiện,,22
+qt01.cd6.mt2.nh4.hd02,qt01.cd6.mt2.nh4,2,Cố định ống thông dạ dày bằng băng keo,"Đảm bảo ống đúng vị trí, phòng ngừa tụt ống",,22
+qt01.cd6.mt2.nh4.hd03,qt01.cd6.mt2.nh4,3,Theo dõi tình trạng dịch và điện giải,Phát hiện và xử trí khi có nguy cơ mất cân bằng dịch và điện giải,,22
+qt01.cd6.mt2.nh4.hd04,qt01.cd6.mt2.nh4,4,Tham khảo ý kiến của các thành viên khác trong nhóm chăm sóc y tế về việc lựa chọn loại và tốc độ nuôi ăn qua ống thông,Cung cấp chế độ dinh dưỡng phù hợp tình trạng NB,,23
+qt01.cd6.mt2.nh4.hd05,qt01.cd6.mt2.nh4,5,Nâng cao đầu giường từ 30 - 45 độ trong khi cho ăn,Phòng ngừa trào ngược thức ăn gây hít sặc,,23
+qt01.cd6.mt2.nh4.hd06,qt01.cd6.mt2.nh4,6,Duy trì đầu giường cao sau khi cho ăn khoảng 30 - 60 phút,Phòng ngừa trào ngược thức ăn gây hít sặc,co,23
+qt01.cd6.mt2.nh4.hd07,qt01.cd6.mt2.nh4,7,"Theo dõi cảm giác đầy bụng, buồn nôn, và nôn",Theo dõi tình trạng tiêu hóa thức ăn,,23
+qt01.cd6.mt2.nh4.hd08,qt01.cd6.mt2.nh4,8,Kiểm tra tốc độ nhỏ giọt hoặc tốc độ bơm mỗi giờ,"Đảm bảo tốc độ ăn chậm, hỗ trợ tiêu hóa thức ăn",,23
+qt01.cd6.mt2.nh4.hd09,qt01.cd6.mt2.nh4,9,Cho ăn qua ống chậm và/hoặc giảm tốc độ để kiểm soát tiêu chảy,"Đảm bảo tốc độ ăn chậm, hỗ trợ tiêu hóa thức ăn",co,23
+qt01.cd6.mt2.nh4.hd10,qt01.cd6.mt2.nh4,10,Kiểm tra lượng tồn lưu trước mỗi lần cho ăn ngắt quãng,Đánh giá tình trạng tiêu hóa thức ăn,,23
+qt01.cd7.mt1.nh1.hd01,qt01.cd7.mt1.nh1,1,"Theo dõi đáp ứng oxy của NB (VD: tần số mạch, nhịp tim, tần số thở) đối với các hoạt động tự chăm sóc hoặc các chăm sóc ĐD",Theo dõi và phát hiện kịp thời tình trạng thiếu oxy,,23
+qt01.cd7.mt1.nh1.hd02,qt01.cd7.mt1.nh1,2,"Khuyến khích hoạt động thể chất (VD: đi lại, thực hiện các hoạt động sinh hoạt hằng ngày) phù hợp với nguồn năng lượng của NB",Phòng ngừa hoạt động gắng sức gây khó thở,,23
+qt01.cd7.mt1.nh1.hd03,qt01.cd7.mt1.nh1,3,"Hỗ trợ các hoạt động thể chất thường xuyên (VD: đi lại, di chuyển, xoay trở, và chăm sóc cá nhân), khi cần",Giúp NB giảm hoạt động gắng sức gây khó thở,,23
+qt01.cd7.mt1.nh1.hd04,qt01.cd7.mt1.nh1,4,Hướng dẫn NB và NN các kỹ thuật tự chăm sóc sẽ giảm thiểu tiêu thụ oxy (VD: kỹ thuật tự theo dõi và điều chỉnh nhịp độ để thực hiện các hoạt động sinh hoạt hằng ngày),NB tự thực hiện và theo dõi các hoạt động trong khả năng bản thân,,23
+qt01.cd7.mt1.nh2.hd01,qt01.cd7.mt1.nh2,1,Thông báo cho NN về những nguy cơ và lợi ích của việc hạn chế và giảm bớt hạn chế vận động,NB và NN hiểu và hợp tác điều trị,,24
+qt01.cd7.mt1.nh2.hd02,qt01.cd7.mt1.nh2,2,Cung cấp phương tiện gọi hỗ trợ cho NB bị phụ thuộc (VD: chuông hoặc đèn báo động) khi người chăm sóc không có mặt,Đảm bảo NB được hỗ trợ kịp thời,,24
+qt01.cd7.mt1.nh2.hd03,qt01.cd7.mt1.nh2,3,"Hỗ trợ nhu cầu liên quan đến dinh dưỡng, bài tiết, cung cấp nước, và vệ sinh cá nhân",Đáp ứng nhu cầu cơ bản của NB,,24
+qt01.cd7.mt1.nh2.hd04,qt01.cd7.mt1.nh2,4,Đánh giá thường xuyên nhu cầu của NB để tiếp tục can thiệp hạn chế,Đáp ứng nhu cầu cơ bản của NB,co,24
+qt01.cd7.mt1.nh2.hd05,qt01.cd7.mt1.nh2,5,"Hướng dẫn vận động và tập thể dục, tùy theo mức độ tự kiểm soát, tình trạng, và khả năng của NB",Giúp duy trì vận động trong khả năng của NB,,24
+qt01.cd7.mt1.nh2.hd06,qt01.cd7.mt1.nh2,6,"Cho NB tham gia vào các hoạt động cải thiện sức mạnh, khả năng phối hợp, khả năng phán đoán, và định hướng","Tăng sức bền cơ thể, tầm vận động trong khả năng NB",,24
+qt01.cd7.mt1.nh3.hd01,qt01.cd7.mt1.nh3,1,Phối hợp với Khoa PHCN hướng dẫn NB các bài tập phù hợp với tình trạng sức khỏe,Hỗ trợ NB thực hiện các bài tập phù hợp,,24
+qt01.cd7.mt1.nh3.hd02,qt01.cd7.mt1.nh3,2,Đưa NN/người chăm sóc vào việc lập kế hoạch và duy trì chương trình luyện tập,Duy trì tập luyện nhằm cải thiện sức bền cơ thể,,24
+qt01.cd7.mt1.nh3.hd03,qt01.cd7.mt1.nh3,3,"Hướng dẫn NB/NN tần suất, thời gian, và cường độ của chương trình tập luyện",NB/NN chủ động hơn trong quá trình tham gia tập,,24
+qt01.cd7.mt1.nh3.hd04,qt01.cd7.mt1.nh3,4,Theo dõi đáp ứng của NB với các bài tập,Đánh giá đáp ứng của NB với bài tập,,24
+qt01.cd7.mt1.nh4.hd01,qt01.cd7.mt1.nh4,1,Xác định khả năng của NN trong việc tham gia chăm sóc NB,Tạo cơ hội cho NN thực hành chăm sóc dưới sự hướng dẫn của nhân viên y tế,,25
+qt01.cd7.mt1.nh4.hd02,qt01.cd7.mt1.nh4,2,Khuyến khích sự chăm sóc của NN trong thời gian NB nằm viện,Tạo cơ hội cho NN thực hành chăm sóc dưới sự hướng dẫn của nhân viên y tế,co,25
+qt01.cd7.mt1.nh4.hd03,qt01.cd7.mt1.nh4,3,Xác định với NN về những khó khăn mà NB phải đối mặt,Giúp NN hiểu và hỗ trợ NB khi khó khăn,,25
+qt01.cd7.mt2.nh1.hd01,qt01.cd7.mt2.nh1,1,Xem xét văn hóa của NB để thúc đẩy các hoạt động tự chăm sóc,"Xác định nhu cầu chăm sóc phù hợp văn hóa, độ tuổi của NB",,25
+qt01.cd7.mt2.nh1.hd02,qt01.cd7.mt2.nh1,2,Xem xét độ tuổi của NB để thúc đẩy các hoạt động tự chăm sóc,"Xác định nhu cầu chăm sóc phù hợp văn hóa, độ tuổi của NB",co,25
+qt01.cd7.mt2.nh1.hd03,qt01.cd7.mt2.nh1,3,Theo dõi khả năng tự chăm sóc độc lập của NB,Đánh giá khả năng tự chăm sóc của NB để đưa ra biện pháp hỗ trợ kịp thời,,25
+qt01.cd7.mt2.nh1.hd04,qt01.cd7.mt2.nh1,4,"Theo dõi nhu cầu của NB về các thiết bị hỗ trợ cho vệ sinh cá nhân, mặc quần áo, chải chuốt, đi vệ sinh, và ăn uống",Hạn chế để NB tự thực hiện hoạt động dẫn đến gắng sức,,25
+qt01.cd7.mt2.nh1.hd05,qt01.cd7.mt2.nh1,5,Cung cấp hỗ trợ cho đến khi NB hoàn toàn có thể tự chăm sóc,Hạn chế để NB tự thực hiện hoạt động dẫn đến gắng sức,co,25
+qt01.cd7.mt2.nh1.hd06,qt01.cd7.mt2.nh1,6,Hỗ trợ NB chấp nhận các nhu cầu phụ thuộc,Giúp NB hợp tác thực hiện,,25
+qt01.cd7.mt2.nh1.hd07,qt01.cd7.mt2.nh1,7,Khuyến khích NB thực hiện các hoạt động sinh hoạt hằng ngày bình thường theo khả năng của bản thân,"Giúp NB duy trì vận động, sức bền cơ thể, tinh thần thoải mái không cảm thấy phụ thuộc",,25
+qt01.cd8.mt1.nh1.hd01,qt01.cd8.mt1.nh1,1,"Theo dõi mức độ ý thức, phản xạ ho, phản xạ hầu họng, và khả năng nuốt","Đánh giá khả năng nuốt nhằm đưa ra biện pháp theo dõi, can thiệp kịp thời",,26
+qt01.cd8.mt1.nh1.hd02,qt01.cd8.mt1.nh1,2,Nâng cao đầu giường từ 30 độ (nuôi ăn qua ống thông) đến 90 độ hoặc cao nhất có thể,Tư thế an toàn khi ăn,,26
+qt01.cd8.mt1.nh1.hd03,qt01.cd8.mt1.nh1,3,Giữ đầu giường cao từ 30 - 45 phút sau khi cho ăn,Phòng ngừa trào ngược dạ dày thực quản gây hít sặc,,26
+qt01.cd8.mt1.nh1.hd04,qt01.cd8.mt1.nh1,4,Giữ hệ thống hút luôn sẵn sàng,Đảm bảo phương tiện hút luôn sẵn sàng khi có nôn,,26
+qt01.cd8.mt1.nh1.hd05,qt01.cd8.mt1.nh1,5,Kiểm tra vị trí ống thông dạ dày hoặc mở dạ dày ra da trước khi cho ăn,Đảm bảo ống thông đúng vị trí,,26
+qt01.cd8.mt1.nh1.hd06,qt01.cd8.mt1.nh1,6,Kiểm tra dịch dạ dày tồn lưu trước khi cho ăn,Theo dõi khả năng hoạt động của dạ dày,,26
+qt01.cd8.mt1.nh1.hd07,qt01.cd8.mt1.nh1,7,Tránh sử dụng các chất lỏng hoặc chất làm đặc,Chất lỏng dễ gây hít vào đường hô hấp,,26
+qt01.cd8.mt1.nh1.hd08,qt01.cd8.mt1.nh1,8,Cắt nhỏ thức ăn,"Hạn chế hoạt động cơ nhai, nuốt khó dẫn đến gắng sức",,26
+qt01.cd8.mt1.nh1.hd09,qt01.cd8.mt1.nh1,9,Bẻ hoặc nghiền nhỏ thuốc viên trước khi thực hiện thuốc cho NB,"Hạn chế hoạt động cơ nhai, nuốt khó dẫn đến gắng sức",co,26
+qt01.cd8.mt1.nh1.hd10,qt01.cd8.mt1.nh1,10,Chăm sóc răng miệng,"Kích thích khẩu vị, tâm lý thoải mái sẵn sàng khi ăn, phòng ngừa buồn nôn, nôn",,26

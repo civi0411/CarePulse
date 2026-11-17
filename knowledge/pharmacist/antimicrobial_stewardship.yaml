@@ -1,0 +1,48 @@
+# QUY CHUẨN QUẢN LÝ SỬ DỤNG KHÁNG SINH TRONG BỆNH VIỆN (ANTIMICROBIAL STEWARDSHIP - AMS)
+# Nguồn dẫn chứng: Quyết định 5631/QĐ-BYT ngày 31/12/2020 của Bộ Y tế Việt Nam
+
+stewardship_rules:
+  # 1. Danh mục Kháng sinh Cần Ưu tiên Quản lý (Kháng sinh Hạn chế - Cần Hội chẩn Dược lâm sàng)
+  restricted_antibiotics:
+    - class: "Carbapenems"
+      drugs: ["Meropenem", "Imipenem/Cilastatin", "Doripenem"]
+      policy: "Bắt buộc có phiếu yêu cầu hội chẩn Dược lâm sàng trước khi sử dụng hoặc duyệt trong vòng 24h"
+      indications: ["Nhiễm khuẩn nặng đe dọa tính mạng", "Nhiễm vi khuẩn Gram âm sinh ESBL", "Thất bại với phác đồ kinh nghiệm bậc thấp"]
+
+    - class: "Glycopeptides & Lipopeptides"
+      drugs: ["Vancomycin", "Teicoplanin", "Daptomycin"]
+      policy: "Bắt buộc định lượng nồng độ đáy Vancomycin (Trough Level) sau liều thứ 4 để phòng ngừa độc tính trên thận"
+      target_trough_mg_L: "15 - 20 mg/L trong nhiễm khuẩn nặng (viêm phổi MRSA)"
+
+    - class: "Polymyxins"
+      drugs: ["Colistin (Polymyxin E)", "Polymyxin B"]
+      policy: "Kháng sinh dự trữ cuối cùng cho vi khuẩn đa kháng (CRE, CRAB, CRPA). Chỉ định bắt buộc qua Trưởng khoa Vi sinh và Dược lâm sàng."
+
+  # 2. Quy trình Xuống thang Kháng sinh (De-escalation Protocol)
+  de_escalation:
+    timing: "48 - 72 giờ sau khi bắt đầu điều trị kinh nghiệm"
+    triggers:
+      - "Có kết quả vi sinh và kháng sinh đồ từ mẫu đờm/máu"
+      - "Người bệnh cải thiện triệu chứng lâm sàng (hạ sốt, giảm khó thở, bớt đờm mủ)"
+      - "Delta CRP giảm >= 50% hoặc Procalcitonin giảm >= 80%"
+    action: "Thu hẹp phổ kháng sinh từ phổ rộng sang phổ hẹp nhạy cảm để hạn chế áp lực chọn lọc vi khuẩn đề kháng"
+
+  # 3. Tiêu chuẩn Chuyển đổi Kháng sinh Đường tiêm sang Đường uống (IV-to-Oral Switch - GATE_6)
+  iv_to_oral_switch_checklist:
+    criteria:
+      - id: "crit-1"
+        name: "Hạ sốt liên tục >= 24 giờ"
+        threshold: "Nhiệt độ <= 37.8°C không cần dùng thuốc hạ sốt"
+      - id: "crit-2"
+        name: "Huyết động và hô hấp ổn định"
+        threshold: "Mạch < 100 l/p, Thở <= 24 l/p, HA tâm thu >= 90 mmHg, SpO2 >= 92%"
+      - id: "crit-3"
+        name: "Dung nạp tốt đường uống"
+        threshold: "Không nôn, không tiêu chảy nặng, không có tắc ruột, ăn uống được"
+      - id: "crit-4"
+        name: "Đáp ứng viêm thuyên giảm"
+        threshold: "WBC < 12 G/L và CRP giảm > 50% so với mốc nhập viện"
+    recommendations:
+      ceftriaxone_iv: "Chuyển sang Cefuroxime axetil 500mg uống x 2 lần/ngày"
+      ampicillin_sulbactam_iv: "Chuyển sang Amoxicillin/Clavulanate 1000mg uống x 2 lần/ngày"
+      levofloxacin_iv: "Chuyển sang Levofloxacin 500mg hoặc 750mg viên uống (sinh khả dụng đường uống đạt 99%)"

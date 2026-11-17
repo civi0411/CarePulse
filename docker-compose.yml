@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+  # HL7 FHIR R4 Official Server
+  fhir:
+    image: hapiproject/hapi:v7.0.0
+    container_name: carepulse_fhir
+    ports:
+      - "8080:8080"
+    environment:
+      - hapi.fhir.fhir_version=R4
+      - hapi.fhir.allow_multiple_delete=true
+      - hapi.fhir.tester_globals.server_address=http://localhost:8080/fhir
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/fhir/metadata || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    restart: unless-stopped
+
+  # Event Store (Postgres - Immutable Event Sourcing)
+  postgres:
+    image: postgres:16-alpine
+    container_name: carepulse_postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=carepulse_events
+      - POSTGRES_USER=carepulse_admin
+      - POSTGRES_PASSWORD=carepulse_secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carepulse_admin -d carepulse_events"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Event Bus (Redis Streams - Realtime CQRS & SSE)
+  redis:
+    image: redis:7-alpine
+    container_name: carepulse_redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # Backend Core (FastAPI + LangGraph + Hybrid GraphRAG)
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: carepulse_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - FHIR_SERVER_URL=http://fhir:8080/fhir
+      - DATABASE_URL=postgresql://carepulse_admin:carepulse_secret@postgres:5432/carepulse_events
+      - REDIS_URL=redis://redis:6379/0
+      - KNOWLEDGE_BASE_PATH=/app/knowledge
+      - ENVIRONMENT=development
+    volumes:
+      - .:/app
+    depends_on:
+      fhir:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Multi-Surface Frontend (React 19 + Vite + TailwindCSS)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/frontend.Dockerfile
+    container_name: carepulse_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_FHIR_URL=http://localhost:8080/fhir
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

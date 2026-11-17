@@ -1,0 +1,64 @@
+version: "2.0.0"
+description: "CarePulse Role-Based Clinical Domain Knowledge Registry"
+last_updated: "2026-11-17"
+
+# PHÂN TẦNG TRI THỨC LÂM SÀNG THEO CHUYÊN MÔN BỆNH VIỆN:
+# Thay thế hoàn toàn cách đặt tên cũ (root1 / root2) bằng 4 miền lâm sàng chuẩn hóa:
+# 1. shared_standards : Danh mục chuẩn hóa dùng chung (LOINC, ICD-10, Nguồn tài liệu sources.yaml)
+# 2. doctor           : Tri thức chẩn đoán & theo dõi cận lâm sàng của Bác sĩ (IDSA/ATS, BYT, Condition-Lab)
+# 3. pharmacist       : Lưới an toàn Dược lâm sàng Deterministic (DDI, eGFR, Dị ứng chéo, High-Alert, LASA, TT 23/2011)
+# 4. nurse            : Tri thức Thực hành & Chăm sóc Bệnh phòng của Điều dưỡng (MS: 09/BV-01, Quy trình KSNK/VIP, NANDA-NIC-NOC)
+
+domains:
+  shared_standards:
+    name: "Shared Clinical Standards & Vocabularies"
+    path: "knowledge/shared_standards"
+    scope: "LOINC reference ranges, ICD-10 catalogues, FHIR R4 mappings, Evidence sources"
+    files:
+      - sources.yaml
+      - lab_reference_ranges.yaml
+
+  doctor:
+    name: "Physician Diagnostic & Workup Knowledge"
+    path: "knowledge/doctor"
+    scope: "Diagnostic guidelines (CAP, Sepsis), Condition-to-Lab monitoring edges, Differential diagnosis rules"
+    files:
+      - condition_lab_edges.yaml
+
+  pharmacist:
+    name: "Clinical Pharmacist Medication Safety Grid"
+    path: "knowledge/pharmacist"
+    scope: "Drug-Drug Interactions (DDI), Renal adjustments (eGFR), Allergy cross-reactivity, ISMP High-Alert, LASA pairs, Circular 23/2011/TT-BYT order verification criteria"
+    files:
+      - drug_interactions.yaml
+      - renal_adjustments.yaml
+      - allergy_taxonomy.yaml
+      - thuoc_nguy_co_cao.csv
+      - thuoc_de_nham.csv
+      - tieu_chi.csv
+
+  nurse:
+    name: "Nursing Bedside Care & Protocol Knowledge"
+    path: "knowledge/nurse"
+    scope: "Form MS: 09/BV-01 care sheet schema & templates, Clinical procedures (IPC, VIP score), NANDA-I/NIC/NOC ontology, SBAR handover"
+    subdirectories:
+      - procedures/
+      - care_plans/
+      - protocols/
+      - order_verification/
+
+# BẢO TỒN TƯƠNG THÍCH NGƯỢC (LEGACY ROOTS MAPPING)
+roots:
+  root1:
+    alias_of: "knowledge/doctor"
+    note: "Legacy mapping: Diagnostic Knowledge Base"
+  root2:
+    alias_of: "knowledge/pharmacist and knowledge/nurse"
+    note: "Legacy mapping: Therapeutic Knowledge Base"
+
+standards:
+  fhir_version: "R4"
+  loinc_version: "2.74-subset30"
+  icd10_version: "2019-VN"
+  moh_form: "MS: 09/BV-01 (Circular 07/2011/TT-BYT & Circular 32/2023/TT-BYT)"
+  pharmacopoeia: "Dược thư Quốc gia Việt Nam & ISMP 2024"

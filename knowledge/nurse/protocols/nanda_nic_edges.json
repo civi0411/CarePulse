@@ -1,0 +1,88 @@
+{
+  "mappings": [
+    {
+      "icd10": "J18.9",
+      "nanda_code": "00030",
+      "diagnosis_label": "Thanh thải đường thở không hiệu quả liên quan đến ứ đọng dịch tiết phế quản",
+      "nic_tasks": [
+        {
+          "task_id": "TASK_SPO2_MONITOR",
+          "action_description": "Đo SpO2, nhịp thở và quan sát kiểu thở, co kéo cơ hô hấp phụ",
+          "default_hour": 8,
+          "interval_hours": 4,
+          "authority": "autonomous",
+          "checklist_type": "vital_signs"
+        },
+        {
+          "task_id": "TASK_CHEST_PHYSIO",
+          "action_description": "Hướng dẫn người bệnh ho sâu có kiểm soát, thở chu môi và vỗ rung lồng ngực tư thế",
+          "default_hour": 9,
+          "interval_hours": 8,
+          "authority": "autonomous",
+          "checklist_type": "procedure"
+        },
+        {
+          "task_id": "TASK_FOWLER_POSITION",
+          "action_description": "Đặt người bệnh nằm tư thế Fowler đầu cao 30-45 độ giúp giãn nở cơ hoành tối đa",
+          "default_hour": 8,
+          "interval_hours": 8,
+          "authority": "autonomous",
+          "checklist_type": "positioning"
+        }
+      ]
+    },
+    {
+      "icd10": "J18.9",
+      "nanda_code": "00007",
+      "diagnosis_label": "Tăng thân nhiệt liên quan đến phản ứng viêm và nhiễm trùng hô hấp",
+      "nic_tasks": [
+        {
+          "task_id": "TASK_TEMP_MONITOR",
+          "action_description": "Đo thân nhiệt mỗi 4 giờ; lau mát hạ sốt bằng nước ấm và cho uống nhiều nước khi sốt >= 38.5°C",
+          "default_hour": 10,
+          "interval_hours": 4,
+          "authority": "autonomous",
+          "checklist_type": "vital_signs"
+        }
+      ]
+    },
+    {
+      "icd10": "I48",
+      "nanda_code": "00205",
+      "diagnosis_label": "Nguy cơ xuất huyết liên quan đến điều trị thuốc kháng đông kháng Vitamin K (Warfarin)",
+      "nic_tasks": [
+        {
+          "task_id": "TASK_BLEEDING_MONITOR",
+          "action_description": "Quan sát dấu hiệu chảy máu niêm mạc, chảy máu chân răng, bầm tím dưới da tự phát, nước tiểu đỏ",
+          "default_hour": 8,
+          "interval_hours": 8,
+          "authority": "autonomous",
+          "checklist_type": "assessment"
+        },
+        {
+          "task_id": "TASK_DOUBLE_CHECK_WARFARIN",
+          "action_description": "Thực hiện kiểm tra độc lập (Double Check 2 Điều dưỡng) đối chiếu INR trước khi cấp phát Warfarin",
+          "default_hour": 18,
+          "interval_hours": 24,
+          "authority": "autonomous",
+          "checklist_type": "medication_safety"
+        }
+      ]
+    },
+    {
+      "icd10": "J44.1",
+      "nanda_code": "00032",
+      "diagnosis_label": "Kiểu thở không hiệu quả liên quan đến co thắt phế quản và mệt mỏi cơ hô hấp",
+      "nic_tasks": [
+        {
+          "task_id": "TASK_INHALER_ASSIST",
+          "action_description": "Hỗ trợ và kiểm tra kỹ thuật xịt/hít thuốc giãn phế quản (MDI kèm buồng đệm Spacer hoặc khí dung)",
+          "default_hour": 8,
+          "interval_hours": 6,
+          "authority": "autonomous",
+          "checklist_type": "medication"
+        }
+      ]
+    }
+  ]
+}

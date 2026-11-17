@@ -1,0 +1,2 @@
+# CarePulse Core Package
+

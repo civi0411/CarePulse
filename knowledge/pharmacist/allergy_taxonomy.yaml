@@ -1,30 +1,110 @@
+# PHẢ HỆ DỊ ỨNG THUỐC VÀ MA TRẬN DỊ ỨNG CHÉO (ALLERGY TAXONOMY & CROSS-REACTIVITY)
+# Graph Edges: (Drug) ──BELONGS_TO──► (DrugClass) & (DrugClass) ──CROSS_REACTS_WITH──► (DrugClass)
+# Tầng an toàn Deterministic - Chống dị ứng chéo và sốc phản vệ
+
 classes:
-  - drug: "ceftriaxone"
-    drug_class: "cephalosporin"
-    relation: "BELONGS_TO"
-
-  - drug: "levofloxacin"
-    drug_class: "fluoroquinolone"
-    relation: "BELONGS_TO"
-
+  # Nhóm Penicillin
   - drug: "amoxicillin"
     drug_class: "penicillin"
     relation: "BELONGS_TO"
+  - drug: "ampicillin"
+    drug_class: "penicillin"
+    relation: "BELONGS_TO"
+  - drug: "penicillin"
+    drug_class: "penicillin"
+    relation: "BELONGS_TO"
+
+  # Nhóm Cephalosporin
+  - drug: "ceftriaxone"
+    drug_class: "cephalosporin"
+    relation: "BELONGS_TO"
+  - drug: "cefazolin"
+    drug_class: "cephalosporin"
+    relation: "BELONGS_TO"
+  - drug: "cefuroxime"
+    drug_class: "cephalosporin"
+    relation: "BELONGS_TO"
+  - drug: "cefotaxime"
+    drug_class: "cephalosporin"
+    relation: "BELONGS_TO"
+
+  # Nhóm Carbapenem
+  - drug: "meropenem"
+    drug_class: "carbapenem"
+    relation: "BELONGS_TO"
+  - drug: "imipenem"
+    drug_class: "carbapenem"
+    relation: "BELONGS_TO"
+
+  # Nhóm Fluoroquinolone
+  - drug: "levofloxacin"
+    drug_class: "fluoroquinolone"
+    relation: "BELONGS_TO"
+  - drug: "ciprofloxacin"
+    drug_class: "fluoroquinolone"
+    relation: "BELONGS_TO"
+  - drug: "moxifloxacin"
+    drug_class: "fluoroquinolone"
+    relation: "BELONGS_TO"
+
+  # Nhóm Macrolide
+  - drug: "azithromycin"
+    drug_class: "macrolide"
+    relation: "BELONGS_TO"
+  - drug: "clarithromycin"
+    drug_class: "macrolide"
+    relation: "BELONGS_TO"
+  - drug: "erythromycin"
+    drug_class: "macrolide"
+    relation: "BELONGS_TO"
 
 cross_reactions:
-  - source_class: "penicillin"
-    target_class: "cephalosporin"
-    relation: "CROSS_REACTS_WITH"
-    risk_percentage: 0.02
-    severity: "WARNING"
-    clinical_note: "Nguy cơ dị ứng chéo giữa Penicillin (Type IV) và Cephalosporin thế hệ 3 là ~2%."
-    advice: "Cho phép dùng Ceftriaxone nhưng tự động thêm task điều dưỡng giám sát 30 phút đầu sau truyền."
-
+  # 1. Trùng nhóm (Cùng DrugClass -> Dị ứng trực tiếp 100% -> HARD BLOCK)
   - source_class: "penicillin"
     target_class: "penicillin"
     relation: "CROSS_REACTS_WITH"
     risk_percentage: 1.00
     severity: "CRITICAL"
-    clinical_note: "Trùng nhóm kháng sinh."
+    clinical_note: "Trùng nhóm kháng sinh Penicillin."
+    advice: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI. Nguy cơ sốc phản vệ đe dọa tính mạng."
+
+  - source_class: "cephalosporin"
+    target_class: "cephalosporin"
+    relation: "CROSS_REACTS_WITH"
+    risk_percentage: 1.00
+    severity: "CRITICAL"
+    clinical_note: "Trùng nhóm kháng sinh Cephalosporin."
     advice: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI."
 
+  - source_class: "macrolide"
+    target_class: "macrolide"
+    relation: "CROSS_REACTS_WITH"
+    risk_percentage: 1.00
+    severity: "CRITICAL"
+    clinical_note: "Trùng nhóm kháng sinh Macrolide."
+    advice: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI."
+
+  - source_class: "fluoroquinolone"
+    target_class: "fluoroquinolone"
+    relation: "CROSS_REACTS_WITH"
+    risk_percentage: 1.00
+    severity: "CRITICAL"
+    clinical_note: "Trùng nhóm Fluoroquinolone."
+    advice: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI."
+
+  # 2. Dị ứng chéo qua cấu trúc vòng Beta-lactam tương tự
+  - source_class: "penicillin"
+    target_class: "cephalosporin"
+    relation: "CROSS_REACTS_WITH"
+    risk_percentage: 0.02
+    severity: "WARNING"
+    clinical_note: "Nguy cơ dị ứng chéo giữa Penicillin (Type IV) và Cephalosporin thế hệ 3 (Ceftriaxone) chỉ khoảng 1 - 2% do chuỗi nhánh R1 khác biệt."
+    advice: "Cho phép dùng Ceftriaxone nhưng tự động thêm task điều dưỡng giám sát 30 phút đầu sau truyền."
+
+  - source_class: "penicillin"
+    target_class: "carbapenem"
+    relation: "CROSS_REACTS_WITH"
+    risk_percentage: 0.01
+    severity: "WARNING"
+    clinical_note: "Nguy cơ dị ứng chéo giữa Penicillin và Carbapenem (Meropenem) rất thấp (< 1%)."
+    advice: "Thận trọng khi sử dụng; theo dõi phản ứng quá mẫn trong lần dùng đầu tiên."

@@ -1,12 +1,28 @@
+# BẢNG QUY TẮC HIỆU CHỈNH LIỀU THUỐC THEO CHỨC NĂNG THẬN (RENAL DOSE ADJUSTMENTS)
+# Graph Edge: (Drug) ──DOSE_ADJUSTED_FOR──► (OrganFunction/eGFR)
+# Nguồn: Dược thư Quốc gia Việt Nam, Hướng dẫn KDIGO 2024 & The Sanford Guide to Antimicrobial Therapy
+
 adjustments:
+  # 1. Kháng sinh nhóm Fluoroquinolone
   - drug: "levofloxacin"
     metric: "egfr"
     relation: "DOSE_ADJUSTED_FOR"
     threshold: 50.0
     unit: "mL/min/1.73m2"
     action: "Giảm 50% liều duy trì"
-    new_dose: "500mg ban đầu, sau đó 250mg mỗi 24 giờ"
+    new_dose: "500mg ban đầu, sau đó 250mg mỗi 24 giờ (hoặc 750mg mỗi 48 giờ)"
+    clinical_note: "Đào thải 80% qua thận dưới dạng không đổi. Tích lũy gây kéo dài khoảng QT và độc tính thần kinh."
 
+  - drug: "ciprofloxacin"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 50.0
+    unit: "mL/min/1.73m2"
+    action: "Giảm liều theo mức lọc cầu thận"
+    new_dose: "eGFR 30-50: 250-500mg mỗi 12h; eGFR < 30: 250-500mg mỗi 24h"
+    clinical_note: "Chỉnh liều để tránh nguy cơ co giật và độc tính trên sụn khớp."
+
+  # 2. Kháng sinh nhóm Cephalosporin
   - drug: "ceftriaxone"
     metric: "egfr"
     relation: "DOSE_ADJUSTED_FOR"
@@ -14,7 +30,38 @@ adjustments:
     unit: "mL/min/1.73m2"
     action: "Không cần chỉnh liều ở suy thận nhẹ/vừa (đào thải kép qua mật và thận)"
     new_dose: "1g - 2g mỗi 24 giờ"
+    clinical_note: "Chỉ giảm liều tối đa 2g/ngày khi người bệnh vừa suy thận nặng (eGFR < 10) vừa suy gan phối hợp."
 
+  - drug: "cefuroxime"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 30.0
+    unit: "mL/min/1.73m2"
+    action: "Kéo dài khoảng cách liều"
+    new_dose: "eGFR 10-20: 750mg mỗi 12h; eGFR < 10: 750mg mỗi 24h"
+    clinical_note: "Đào thải chủ yếu qua lọc cầu thận và bài tiết ở ống thận."
+
+  # 3. Thuốc Chống đông đường tiêm (LMWH)
+  - drug: "enoxaparin"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 30.0
+    unit: "mL/min/1.73m2"
+    action: "Giảm liều điều trị và liều dự phòng"
+    new_dose: "eGFR < 30: Liều điều trị giảm xuống 1 mg/kg x 1 lần/ngày (thay vì 1 mg/kg mỗi 12h); liều dự phòng 20 mg/ngày"
+    clinical_note: "Heparin trọng lượng phân tử thấp tích lũy mạnh ở suy thận nặng, làm tăng vọt nguy cơ xuất huyết gây tử vong."
+
+  # 4. Thuốc Hạ đường huyết đường uống
+  - drug: "metformin"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 45.0
+    unit: "mL/min/1.73m2"
+    action: "Giới hạn liều hoặc chống chỉ định"
+    new_dose: "eGFR 30-44: Liều tối đa 1000mg/ngày; eGFR < 30: CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI"
+    clinical_note: "Tích lũy gây toan acid lactic đe dọa tử vong."
+
+  # 5. Thuốc Giảm đau - Hạ sốt
   - drug: "paracetamol"
     metric: "egfr"
     relation: "DOSE_ADJUSTED_FOR"
@@ -22,4 +69,4 @@ adjustments:
     unit: "mL/min/1.73m2"
     action: "Kéo dài khoảng cách giữa các lần dùng"
     new_dose: "500mg mỗi 6-8 giờ (thay vì mỗi 4-6 giờ)"
-
+    clinical_note: "Thận trọng khi dùng liều cao kéo dài ở người suy thận mạn."

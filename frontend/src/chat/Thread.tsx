@@ -4,7 +4,8 @@ import { createContext, useContext, useState } from 'react'
 import { Duck, GiantCross, Pulse, Sparkle } from '../components/Decor'
 import { Button } from '../components/ui/button'
 import { AnswerView } from './AnswerView'
-import { EXAMPLES, PRIMARY } from './examples'
+import type { Role } from '../lib/roles'
+import { SafetyCheck } from './SafetyCheck'
 import type { DrawerTarget } from './SourceDrawer'
 import type { BotMsg, Step } from './useNurseRuntime'
 
@@ -88,13 +89,13 @@ function AssistantMessage({ m }: { m: BotMsg }) {
 }
 
 // Lần đầu: màn chào "Ca trực ban ngày" + 3 chương module. "Hỏi mới" về sau: một dòng + chip, không chiếm màn hình.
-function Empty({ full }: { full: boolean }) {
+function Empty({ full, role }: { full: boolean; role: Role }) {
   const { ask } = useContext(ChatCtx)
   if (!full) {
     return (
       <div className="mx-auto w-full max-w-[860px] px-4 pt-6">
-        <p className="mb-2 font-semibold">Chị cần hỗ trợ gì tiếp?</p>
-        <div className="chips">{PRIMARY.map((c) => <button key={c.n} type="button" className="chip" data-mod={c.n} onClick={() => ask(c.example)}>0{c.n} · {c.title}</button>)}</div>
+        <p className="mb-2 font-semibold">Gợi ý câu hỏi</p>
+        <div className="chips">{role.examples.map((c, i) => <button key={i} type="button" className="chip" data-mod={c.n} onClick={() => ask(c.example)}>{c.title}</button>)}</div>
       </div>
     )
   }
@@ -109,17 +110,17 @@ function Empty({ full }: { full: boolean }) {
         </div>
         <div className="hero-copy">
           <p className="eyebrow"><span className="live" />Ca trực · tra cứu tại điểm chăm sóc</p>
-          <h1>Chào chị,<br />hôm nay cần <mark>tra gì</mark>?</h1>
+          <h1>Chào {role.short},<br /><mark>{role.hello}</mark></h1>
           <p className="lede">Mọi câu trả lời đều lấy từ tài liệu đã nạp, có mã, phiên bản, mục và trang. Không có căn cứ thì tôi nói thẳng là không có.</p>
         </div>
       </div>
       <div className="chapters">
-        {EXAMPLES.map((c) => (
-          <button key={c.n} type="button" className="chapter" data-mod={c.n} onClick={() => ask(c.example)}>
-            <span className="ch-n" aria-hidden>0{c.n}</span>
+        {role.examples.map((c, i) => (
+          <button key={i} type="button" className="chapter" data-mod={c.n} onClick={() => ask(c.example)}>
+            <span className="ch-n" aria-hidden>0{i + 1}</span>
             <span className="ch-t">{c.title}</span>
             <span className="ch-d">{c.desc}</span>
-            <span className="ch-go">{c.go} <span aria-hidden>→</span></span>
+            <span className="ch-go">Thử ví dụ <span aria-hidden>→</span></span>
           </button>
         ))}
       </div>
@@ -127,14 +128,14 @@ function Empty({ full }: { full: boolean }) {
   )
 }
 
-function Composer() {
+function Composer({ placeholder }: { placeholder: string }) {
   return (
     <ComposerPrimitive.Root className="flex items-end gap-2 rounded-[20px] border-[1.5px] border-line-2 bg-card p-2 pl-4 shadow-[var(--shadow-2)] transition-colors focus-within:border-sky">
       <ComposerPrimitive.Input
         rows={1} maxLength={4000} autoComplete="off" spellCheck={false} aria-label="Tin nhắn" submitOnEnter
         // Chỉ tự focus trên màn rộng: điện thoại sẽ bật bàn phím và cuộn mất màn chào
         autoFocus={window.matchMedia('(min-width: 640px)').matches}
-        placeholder="Hỏi quy trình, hoặc mô tả tình trạng người bệnh (không ghi tên, mã)…"
+        placeholder={placeholder}
         // 16px: iOS không tự phóng to khi chạm vào ô nhập
         className="max-h-40 min-h-10 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted/80"
       />
@@ -152,12 +153,13 @@ function Composer() {
   )
 }
 
-export function Thread({ firstRun, empty }: { firstRun: boolean; empty: boolean }) {
+export function Thread({ firstRun, empty, role }: { firstRun: boolean; empty: boolean; role: Role }) {
   return (
     <ThreadPrimitive.Root className="flex min-h-0 flex-1 flex-col">
       {/* Không tự cuộn xuống đáy khi mới mở: màn chào trên điện thoại cao hơn màn hình, phải thấy phần đầu trước */}
       <ThreadPrimitive.Viewport autoScroll={!empty} scrollToBottomOnInitialize={false} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-        <ThreadPrimitive.Empty><Empty full={firstRun} /></ThreadPrimitive.Empty>
+        {role.tools.safety && <SafetyCheck />}
+        <ThreadPrimitive.Empty><Empty full={firstRun && !role.tools.safety} role={role} /></ThreadPrimitive.Empty>
         <div className="mx-auto w-full max-w-[820px] px-4 pt-4 pb-2">
           <ThreadPrimitive.Messages>
             {({ message }) => {
@@ -179,7 +181,7 @@ export function Thread({ firstRun, empty }: { firstRun: boolean; empty: boolean 
                   className="absolute -top-12 left-1/2 -translate-x-1/2 rounded-full bg-card disabled:invisible"><ArrowDown /></Button>
               </ThreadPrimitive.ScrollToBottom>
             )}
-            <Composer />
+            <Composer placeholder={role.placeholder} />
             <p className="mt-1.5 flex items-center justify-center gap-1.5 text-center text-[12px] text-muted">
               <ShieldCheck className="size-3.5 shrink-0 text-mint" aria-hidden />Không nhập họ tên, mã người bệnh, SĐT: hệ thống tự ẩn hai lớp. Công cụ hỗ trợ, không thay thế y lệnh.
             </p>

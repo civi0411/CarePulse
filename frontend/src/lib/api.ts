@@ -78,3 +78,24 @@ export const api = {
   feedback: (messageId: string, rating: 'up' | 'down', reason?: FeedbackReason) =>
     call('/feedback', { method: 'POST', body: JSON.stringify({ messageId, rating, reason }) }),
 }
+
+// Soát an toàn thuốc bằng luật cố định (PRD F5) — backend/app/presentation/main.py POST /api/v1/safety/check.
+// Không dùng mô hình ngôn ngữ để quyết định; bác sĩ quyết định cuối.
+export type SafetyIssue = {
+  type: string; severity?: string; drug_pair?: string[]; mechanism?: string; management?: string
+  metric?: string; current_value?: number; threshold?: number; action?: string; recommended_dose?: string
+  allergy?: string; message?: string; nursing_task?: string
+}
+export type SafetyResult = {
+  drug_safety: { hard_blocks: SafetyIssue[]; warnings: SafetyIssue[]; safe: boolean }
+  allergy_safety: { blocks: SafetyIssue[]; warnings: SafetyIssue[]; safe: boolean }
+  is_safe_to_prescribe: boolean
+}
+export async function checkSafety(body: { proposed_drug: string; active_meds: string[]; egfr: number | null; allergies: string[] }) {
+  const base = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')
+  const res = await fetch(`${base}/api/v1/safety/check`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit',
+  })
+  if (!res.ok) throw new ApiError(res.status, 'Không soát được, kiểm tra lại dữ liệu nhập')
+  return res.json() as Promise<SafetyResult>
+}

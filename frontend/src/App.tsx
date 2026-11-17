@@ -1,7 +1,9 @@
 import { AssistantRuntimeProvider } from '@assistant-ui/react'
-import { Moon, SquarePen, Sun, WifiOff } from 'lucide-react'
+import { FlaskConical, Moon, SquarePen, Sun, WifiOff } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { RolePick, ScopePick, Stepper } from './chat/Flow'
 import { ChatCtx, Thread } from './chat/Thread'
+import { roleOf, type RoleKey, type Scope } from './lib/roles'
 import { SourceDrawer, type DrawerTarget } from './chat/SourceDrawer'
 import { useNurseRuntime } from './chat/useNurseRuntime'
 import { Duck } from './components/Decor'
@@ -69,6 +71,12 @@ export function App() {
   const [drawer, setDrawer] = useState<DrawerTarget>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [firstRun, setFirstRun] = useState(true)
+  // Vai và phạm vi chỉ giữ trong bộ nhớ: tải lại trang thì chọn lại (không lưu gì xuống trình duyệt)
+  const [role, setRole] = useState<RoleKey | null>(null)
+  const [scope, setScope] = useState<Scope | null>(null)
+  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const pickRole = (r: RoleKey) => { if (r !== role) { reset(); setFirstRun(true) } setRole(r); setStep(scope ? 3 : 2) }
+  const pickScope = (s: Scope) => { setScope(s); setStep(3) }
 
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t) }, [toast])
   const closeDrawer = useCallback(() => setDrawer(null), [])
@@ -84,7 +92,7 @@ export function App() {
               <span className="brand-mark"><Duck size={26} /></span>
               <div className="min-w-0 leading-tight">
                 <div className="font-display text-[17px] font-bold tracking-tight">Care<span className="text-mint">Pulse</span></div>
-                <div className="truncate text-[12px] text-muted">Trợ lý điều dưỡng · v1</div>
+                <div className="truncate text-[12px] text-muted">Trợ lý y lệnh và kế hoạch điều dưỡng · v1</div>
               </div>
             </div>
             <SourcesMenu sources={health.sources} offline={health.offline} />
@@ -92,13 +100,22 @@ export function App() {
             <Button variant="outline" size="sm" aria-label="Hỏi mới" onClick={newChat}><SquarePen /><span className="hidden sm:inline">Hỏi mới</span></Button>
           </header>
 
+          <div className="flex items-center justify-center gap-1.5 bg-warn-soft px-4 py-1 text-[12.5px] font-medium text-warn">
+            <FlaskConical className="size-3.5 shrink-0" aria-hidden />Dữ liệu minh họa<span className="hidden sm:inline"> · chưa duyệt, không dùng cho người bệnh thật</span>
+          </div>
+          <Stepper role={role} scope={scope} onStep={setStep} />
+
           {health.offline && (
             <div role="status" className="flex items-center gap-2 bg-danger-soft px-4 py-1.5 text-[13px] font-medium text-danger">
               <WifiOff className="size-4 shrink-0" />Mất kết nối tới trợ lý. Câu hỏi mới chưa gửi được; tạm tra cứu theo tài liệu giấy và hỏi trực tiếp bác sĩ.
             </div>
           )}
 
-          <main className="flex min-h-0 flex-1 flex-col"><Thread firstRun={firstRun} empty={empty} /></main>
+          <main className="flex min-h-0 flex-1 flex-col">
+            {step === 1 || !role ? <div className="min-h-0 flex-1 overflow-y-auto"><RolePick value={role} onPick={pickRole} /></div>
+              : step === 2 || !scope ? <div className="min-h-0 flex-1 overflow-y-auto"><ScopePick value={scope} onPick={pickScope} /></div>
+              : <Thread firstRun={firstRun} empty={empty} role={roleOf(role)} />}
+          </main>
         </div>
         <SourceDrawer target={drawer} onClose={closeDrawer} />
         {toast && <div role="status" className="fixed bottom-24 left-1/2 z-50 max-w-[calc(100%-32px)] -translate-x-1/2 rounded-xl bg-ink px-4 py-2.5 text-[14px] text-bg">{toast}</div>}

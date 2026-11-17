@@ -42,4 +42,6 @@ def test_boundary_guard_shell_rules():
     assert run("boundary_guard.py", bash("psql -c 'DELETE FROM domain_events'")) == 2
     assert run("boundary_guard.py", bash("git commit --no-verify -m x")) == 2
     assert run("boundary_guard.py", bash("cat knowledge/doctor/x.yaml")) == 0
+    assert run("boundary_guard.py", bash("python s.py --check knowledge/nurse 2>&1 | tail; ls knowledge/nurse 2>/dev/null")) == 0
+    assert run("boundary_guard.py", bash("echo x > knowledge/nurse/a.md")) == 2
     assert run("boundary_guard.py", bash("uv run pytest -q")) == 0

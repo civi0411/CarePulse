@@ -19,7 +19,9 @@ PROTECTED = re.compile(
 PROTECTED_SHELL = re.compile(
     r"(core[\\/]contracts\.py|knowledge[\\/](doctor|pharmacist|nurse|shared_standards))"
 )
-SHELL_WRITE = re.compile(r"(\brm\b|\bmv\b|\bdel\b|Remove-Item|Move-Item|Set-Content|Out-File|\bsed\s+-i|>\s*\S|\btee\b|git\s+(rm|mv|checkout\s+--|restore))",
+# Ghi ra file bằng ">"/">>" — trừ chuyển hướng luồng (2>&1) và bỏ log (>/dev/null, >$null, >nul)
+SHELL_WRITE = re.compile(r"(\brm\b|\bmv\b|\bdel\b|Remove-Item|Move-Item|Set-Content|Out-File|\bsed\s+-i|\btee\b|git\s+(rm|mv|checkout\s+--|restore)"
+                         r"|(?<![\d&>])>{1,2}(?!\s*(&|/dev/null|\$null|nul\b))\s*\S)",
                          re.IGNORECASE)
 EVENT_MUTATION = re.compile(r"\b(UPDATE|DELETE\s+FROM|TRUNCATE)\b[^;]*\b(domain_events?|event_store|events|audit_log)\b", re.IGNORECASE)
 NO_VERIFY = re.compile(r"git\b[^\n]*\s--no-verify\b")

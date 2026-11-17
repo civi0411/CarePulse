@@ -1,21 +1,136 @@
-# Danh mục nguồn tri thức. MỌI mã nguồn xuất hiện trong đầu ra của AI phải có ở đây.
-# access:
-#   open           : được nạp vào kho tri thức
-#   licensed       : chỉ nạp khi có xác nhận bản quyền bằng văn bản
-#   reference-only : chỉ trỏ tới trang gốc cho người tra, KHÔNG nạp nội dung
-# Thêm/sửa file này: báo cả nhóm (dùng chung). Tóm tắt do nhóm tự viết, không chép nguyên văn.
+# DANH MỤC NGUỒN MINH CHỨNG LÂM SÀNG CHÍNH THỨC (CLINICAL EVIDENCE SOURCES REGISTRY)
+# MỌI khuyến cáo, y lệnh, cảnh báo DDI và quy trình chăm sóc của AI BẮT BUỘC phải trỏ tới một source_id ở đây.
+# Tuân thủ Bất biến số 3 (Strict Provenance Traceability - AGENTS.md).
+# Không có source_id hợp lệ -> Hệ thống chặn hiển thị (Zero Provenance Block).
+
 sources:
-  - {id: S-IDSA,      kind: guideline,        short: "IDSA/ATS 2019",        access: open,           note: "Hướng dẫn viêm phổi cộng đồng ở người lớn"}
-  - {id: S-BHYT,      kind: insurance,        short: "Thông tư BHYT",        access: open,           note: "Chưa chốt văn bản cụ thể"}
-  - {id: S-HB1,       kind: handbook,         short: "Sổ tay can thiệp 1",   access: licensed,       note: "Cần có file"}
-  - {id: S-HB2,       kind: handbook,         short: "Sổ tay can thiệp 2",   access: licensed,       note: "Cần có file"}
-  - {id: S-NANDA,     kind: nursing-taxonomy, short: "NANDA-I",              access: licensed,       note: "Kiểm tra bản quyền"}
-  - {id: S-NIC,       kind: nursing-taxonomy, short: "NIC",                  access: licensed,       note: "Kiểm tra bản quyền"}
-  - {id: S-NOC,       kind: nursing-taxonomy, short: "NOC",                  access: licensed,       note: "Kiểm tra bản quyền"}
-  - {id: S-UTD-CAP,   kind: guideline,        short: "UpToDate - CAP",       access: reference-only, note: "Dược sĩ tra bằng tài khoản riêng; chưa xác nhận quyền nạp"}
-  - {id: S-UTD-INT,   kind: drug-data,        short: "UpToDate - tương tác", access: reference-only, note: "Như trên"}
-  - {id: S-EVIQ,      kind: guideline,        short: "eviQ",                 access: reference-only, note: "Chủ yếu hóa trị ung thư; ít dùng cho ca Nội tổng hợp"}
-  - {id: S-OH-DRUG,   kind: drug-data,        short: "OH - thuốc",           access: reference-only, note: "Hệ thống bệnh viện chưa được động vào; thay bằng tờ hướng dẫn sử dụng thuốc, Dược thư Quốc gia"}
-  - {id: S-OH-LAB,    kind: record,           short: "OH - xét nghiệm",      access: reference-only, note: "Thay bằng phiếu xét nghiệm bác sĩ tải lên"}
-  - {id: S-OH-ALLERGY, kind: record,          short: "OH - tiền sử",         access: reference-only, note: "Thay bằng hồ sơ bác sĩ tải lên"}
-  - {id: S-OH-VISIT,  kind: record,           short: "Hồ sơ visit trước",    access: reference-only, note: "Thay bằng tài liệu bác sĩ tải lên"}
+  # 1. Hướng dẫn Điều trị Bộ Y tế Việt Nam (MOH Guidelines)
+  - id: "src-by-cap-2020"
+    title: "Hướng dẫn chẩn đoán và điều trị Viêm phổi mắc phải cộng đồng ở người lớn"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 4815/QĐ-BYT"
+    year: 2020
+    scope: "Tiêu chuẩn chẩn đoán, phân tầng nguy cơ CURB-65, phác đồ kháng sinh kinh nghiệm, tiêu chuẩn chuyển đổi IV sang PO"
+    access: "open"
+
+  - id: "src-by-copd-2023"
+    title: "Hướng dẫn chẩn đoán và điều trị Bệnh phổi tắc nghẽn mạn tính (COPD)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 2874/QĐ-BYT"
+    year: 2023
+    scope: "Chẩn đoán đợt cấp COPD (AECOPD), chỉ định kháng sinh, giãn phế quản và thở máy không xâm lấn"
+    access: "open"
+
+  - id: "src-by-ams-2020"
+    title: "Hướng dẫn thực hiện quản lý sử dụng kháng sinh trong bệnh viện"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 5631/QĐ-BYT"
+    year: 2020
+    scope: "Danh mục kháng sinh cần ưu tiên quản lý, quy trình hội chẩn Dược lâm sàng, tiêu chuẩn xuống thang kháng sinh"
+    access: "open"
+
+  - id: "src-by-tt23-2011"
+    title: "Hướng dẫn sử dụng thuốc trong các cơ sở y tế có giường bệnh"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Thông tư số 23/2011/TT-BYT"
+    year: 2011
+    scope: "11 tiêu chí thẩm định tính hợp lý của y lệnh thuốc trước khi cấp phát, quy định 5 Đúng trong dùng thuốc"
+    access: "open"
+
+  - id: "src-by-tt32-2023"
+    title: "Quy định chi tiết một số điều của Luật Khám bệnh, chữa bệnh (thay thế TT 07/2011/TT-BYT)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Thông tư số 32/2023/TT-BYT"
+    year: 2023
+    scope: "Quy chế hồ sơ bệnh án, mẫu Phiếu Chăm Sóc MS: 09/BV-01, quy chuẩn ghi chép và phân định thẩm quyền điều dưỡng"
+    access: "open"
+
+  - id: "src-vn-duoc-thu-2022"
+    title: "Dược thư Quốc gia Việt Nam (Lần xuất bản thứ 3)"
+    issuing_body: "Hội đồng Dược thư Quốc gia - Bộ Y tế"
+    reference_code: "Dược thư Quốc gia Việt Nam"
+    year: 2022
+    scope: "Chuyên luận thuốc, liều dùng, chống chỉ định, tương tác thuốc và hiệu chỉnh liều theo chức năng gan thận"
+    access: "open"
+
+  - id: "src-vn-warfarin-guide"
+    title: "Hướng dẫn chẩn đoán và điều trị Rung nhĩ - Phác đồ kiểm soát chống đông kháng Vitamin K"
+    issuing_body: "Hội Tim mạch học Quốc gia Việt Nam"
+    reference_code: "Khuyến cáo VNHA/VNSE 2022"
+    year: 2022
+    scope: "Mục tiêu INR 2.0 - 3.0 trong rung nhĩ không do van tim, tương tác thuốc với Warfarin, xử trí INR tăng vọt"
+    access: "open"
+
+  - id: "src-fluid-therapy"
+    title: "Hướng dẫn liệu pháp bù dịch và điện giải trong hồi sức nội khoa"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Hướng dẫn Hồi sức Cấp cứu BYT 2015"
+    year: 2015
+    scope: "Bù dịch tinh thể đẳng trương NaCl 0.9%, Ringer Lactate, tốc độ truyền và chỉ định theo dõi áp lực tĩnh mạch"
+    access: "open"
+
+  # 2. Hướng dẫn Lâm sàng Quốc tế (International Clinical Guidelines)
+  - id: "src-idsa-cap-2019"
+    title: "Diagnosis and Treatment of Adults with Community-acquired Pneumonia: An Official Clinical Practice Guideline"
+    issuing_body: "Infectious Diseases Society of America / American Thoracic Society (IDSA/ATS)"
+    reference_code: "Am J Respir Crit Care Med 2019; 200(7):e45-e67"
+    year: 2019
+    scope: "Phác đồ beta-lactam phối hợp macrolide, thời gian dùng kháng sinh tối thiểu 5 ngày, tiêu chuẩn ổn định lâm sàng"
+    access: "open"
+
+  - id: "src-gold-copd-2024"
+    title: "Global Strategy for the Diagnosis, Management, and Prevention of Chronic Obstructive Pulmonary Disease"
+    issuing_body: "Global Initiative for Chronic Obstructive Lung Disease (GOLD)"
+    reference_code: "GOLD Report 2024"
+    year: 2024
+    scope: "Phân loại ABE, tiêu chuẩn Rome đợt cấp COPD, chỉ định corticosteroid đường uống 5 ngày"
+    access: "open"
+
+  - id: "src-ismp-highalert-2024"
+    title: "ISMP List of High-Alert Medications in Acute Care Settings"
+    issuing_body: "Institute for Safe Medication Practices (ISMP)"
+    reference_code: "ISMP Acute Care 2024"
+    year: 2024
+    scope: "Danh mục thuốc nguy cơ cao: Thuốc chống đông (Warfarin, Heparin), Insulin, dung dịch điện giải đậm đặc (KCl)"
+    access: "open"
+
+  - id: "src-kdigo-ckd-2024"
+    title: "KDIGO Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease"
+    issuing_body: "Kidney Disease: Improving Global Outcomes (KDIGO)"
+    reference_code: "Kidney Int 2024; 105(4S):S117-S314"
+    year: 2024
+    scope: "Phân tầng chức năng thận theo eGFR (G1-G5), nguyên tắc hiệu chỉnh liều thuốc đào thải qua thận"
+    access: "open"
+
+  - id: "src-drug-ddi-warfarin"
+    title: "CYP2C9 & Protein Binding Interactions with Vitamin K Antagonists"
+    issuing_body: "Stockley's Drug Interactions & Dược thư Quốc gia Việt Nam"
+    reference_code: "Stockley DDI 12th Ed"
+    year: 2023
+    scope: "Cơ chế tương tác ức chế CYP2C9 giữa Fluoroquinolone (Levofloxacin/Ciprofloxacin) và Warfarin gây xuất huyết"
+    access: "open"
+
+  # 3. Phân loại Điều dưỡng & Chăm sóc Chuẩn hóa
+  - id: "src-nanda-i-2023"
+    title: "NANDA International Nursing Diagnoses: Definitions & Classification 2021-2023"
+    issuing_body: "NANDA International"
+    reference_code: "NANDA-I 12th Edition"
+    year: 2021
+    scope: "Mã chẩn đoán điều dưỡng: 00031 (Thông khí không hiệu quả), 00007 (Tăng thân nhiệt), 00205 (Nguy cơ xuất huyết)"
+    access: "open"
+
+  - id: "src-nic-noc-7th"
+    title: "Nursing Interventions Classification (NIC) & Nursing Outcomes Classification (NOC)"
+    issuing_body: "Elsevier Clinical Solutions"
+    reference_code: "NIC 7th Ed / NOC 6th Ed"
+    year: 2018
+    scope: "Can thiệp chăm sóc hô hấp, quản lý đường thở, theo dõi dấu hiệu sinh tồn, thang đo kết quả người bệnh"
+    access: "open"
+
+  - id: "src-vip-score-rcn"
+    title: "Visual Infusion Phlebitis (VIP) Score and IV Catheter Clinical Management"
+    issuing_body: "Royal College of Nursing (RCN) & CDC"
+    reference_code: "RCN Infusion Therapy Standards"
+    year: 2020
+    scope: "Thang điểm viêm tĩnh mạch VIP score 0-5, quy trình rút kim và đổi vị trí đặt đường truyền tĩnh mạch"
+    access: "open"

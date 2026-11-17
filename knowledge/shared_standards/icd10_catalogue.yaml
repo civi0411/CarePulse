@@ -1,0 +1,57 @@
+# DANH MỤC MÃ BỆNH ICD-10 CHUẨN HÓA BỆNH VIỆN (STANDARDIZED ICD-10 CATALOGUE)
+# Tuân thủ Bảng mã danh mục dùng chung Bộ Y tế Việt Nam (ICD-10-VN)
+# Agent Boundary: AI tuyệt đối không tự sinh mã ICD-10 mới, chỉ dùng từ danh mục này.
+
+categories:
+  - category: "Bệnh lý Hô hấp (Respiratory Diseases)"
+    codes:
+      - icd10: "J18.9"
+        title: "Viêm phổi mắc phải cộng đồng không đặc hiệu (Pneumonia, unspecified)"
+        curb65_applicable: true
+        standard_stay_days: 5
+        recommended_antibiotics: ["Ceftriaxone", "Azithromycin", "Levofloxacin (nếu không DDI)", "Amoxicillin/Clavulanate"]
+      - icd10: "J44.1"
+        title: "Bệnh phổi tắc nghẽn mạn tính có đợt cấp (COPD with acute exacerbation)"
+        curb65_applicable: false
+        standard_stay_days: 5
+        recommended_inhalers: ["Salbutamol/Ipratropium", "Budesonide"]
+      - icd10: "J20.9"
+        title: "Viêm phế quản cấp không đặc hiệu (Acute bronchitis, unspecified)"
+        curb65_applicable: false
+        standard_stay_days: 3
+      - icd10: "J90"
+        title: "Tràn dịch màng phổi không phân loại nơi khác (Pleural effusion, not elsewhere classified)"
+        curb65_applicable: false
+        standard_stay_days: 7
+
+  - category: "Bệnh lý Tim mạch & Huyết khối (Cardiovascular & Thromboembolic)"
+    codes:
+      - icd10: "I48"
+        title: "Rung nhĩ và cuồng nhĩ (Atrial fibrillation and flutter)"
+        requires_anticoagulation: true
+        target_inr_range: "2.0 - 3.0"
+        high_alert_medications: ["Warfarin", "Heparin", "Enoxaparin", "Dabigatran", "Rivaroxaban"]
+      - icd10: "I10"
+        title: "Tăng huyết áp vô căn (nguyên phát) (Essential (primary) hypertension)"
+        requires_anticoagulation: false
+      - icd10: "I50.9"
+        title: "Suy tim không đặc hiệu (Heart failure, unspecified)"
+        requires_fluid_restriction: true
+        fluid_limit_ml_day: 1500
+
+  - category: "Bệnh lý Nội tiết & Thận (Endocrine & Renal Diseases)"
+    codes:
+      - icd10: "E11.9"
+        title: "Đái tháo đường type 2 không có biến chứng (Type 2 diabetes mellitus without complications)"
+        requires_glucose_monitoring: true
+      - icd10: "N18.3"
+        title: "Bệnh thận mạn giai đoạn 3 (Chronic kidney disease, stage 3)"
+        egfr_range: "30 - 59 mL/min/1.73m2"
+        requires_renal_dose_adjustment: true
+
+  - category: "Nhiễm khuẩn huyết & Toàn thân (Sepsis & Systemic Infection)"
+    codes:
+      - icd10: "A41.9"
+        title: "Nhiễm khuẩn huyết không đặc hiệu (Sepsis, unspecified organism)"
+        requires_icu_consult: true
+        hourly_bundle: "1-hour sepsis bundle (Lactate, Cấy máu, Kháng sinh phổ rộng, Bù dịch 30ml/kg)"

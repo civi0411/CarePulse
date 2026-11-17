@@ -1,19 +1,46 @@
+# BẢNG THAM CHIẾU XÉT NGHIỆM CHUẨN HÓA THEO MÃ LOINC (LAB REFERENCE RANGES)
+# Phục vụ hệ thống đối soát ngưỡng cảnh báo sớm và phân loại cờ báo động LIS
+
 ranges:
+  # 1. Các Dấu ấn Viêm & Nhiễm trùng (Inflammatory & Infection Biomarkers)
   - loinc: "1988-5"
     display: "C-reactive protein (CRP)"
     unit: "mg/L"
     normal_min: 0.0
     normal_max: 5.0
+    warning_high: 20.0
     critical_high: 100.0
+    clinical_interpretation: "Định lượng phản ứng viêm cấp tính. Delta CRP giảm > 50% sau 48-72h là tiêu chí vàng đáp ứng kháng sinh."
+
+  - loinc: "33959-8"
+    display: "Procalcitonin (PCT)"
+    unit: "ng/mL"
+    normal_min: 0.0
+    normal_max: 0.05
+    bacterial_cutoff: 0.25
+    severe_sepsis_cutoff: 2.0
+    critical_high: 10.0
+    clinical_interpretation: "Dấu ấn đặc hiệu phân biệt nhiễm khuẩn vi khuẩn với virus; hướng dẫn dừng hoặc xuống thang kháng sinh."
 
   - loinc: "6690-2"
-    display: "Leukocytes [#/volume] in Blood (WBC)"
+    display: "Leukocytes in Blood (WBC - Bạch cầu)"
     unit: "10^9/L"
     normal_min: 4.0
     normal_max: 10.0
+    warning_high: 12.0
     critical_high: 25.0
     critical_low: 2.0
+    clinical_interpretation: "Bạch cầu tăng biểu hiện nhiễm trùng cấp; bạch cầu tụt < 4.0 trong nhiễm khuẩn nặng là dấu hiệu tiên lượng xấu."
 
+  - loinc: "770-8"
+    display: "Neutrophils/100 leukocytes in Blood (Bạch cầu đa nhân trung tính %)"
+    unit: "%"
+    normal_min: 45.0
+    normal_max: 75.0
+    critical_high: 90.0
+    clinical_interpretation: "Tỷ lệ Neutrophil > 75% biểu hiện chuyển trái (Left shift) trong nhiễm khuẩn cấp tính."
+
+  # 2. Chức năng Thận & Lọc cầu thận (Renal Function)
   - loinc: "33914-3"
     display: "Glomerular filtration rate/1.73 sq M (eGFR)"
     unit: "mL/min/1.73m2"
@@ -22,11 +49,90 @@ ranges:
     stage3a_cutoff: 60.0
     stage3b_cutoff: 45.0
     stage4_cutoff: 30.0
+    critical_low: 15.0
+    clinical_interpretation: "Chỉ số lọc cầu thận bắt buộc để hiệu chỉnh liều thuốc đào thải qua thận (Levofloxacin, Cefuroxime, Enoxaparin)."
 
+  - loinc: "2160-0"
+    display: "Creatinine in Serum"
+    unit: "umol/L"
+    normal_min: 62.0
+    normal_max: 115.0
+    critical_high: 350.0
+    clinical_interpretation: "Chỉ số đánh giá tổn thương thận cấp (AKI) theo tiêu chuẩn KDIGO khi tăng > 26.5 umol/L trong 48h."
+
+  - loinc: "3094-0"
+    display: "Urea Nitrogen in Blood (BUN)"
+    unit: "mmol/L"
+    normal_min: 2.5
+    normal_max: 7.5
+    curb65_cutoff: 7.0
+    critical_high: 20.0
+    clinical_interpretation: "Urea > 7 mmol/L đóng góp 1 điểm trong thang điểm đánh giá mức độ nặng viêm phổi CURB-65."
+
+  # 3. Đông máu & Chống đông (Coagulation & Anticoagulation)
   - loinc: "6301-6"
-    display: "INR in Blood"
+    display: "INR in Blood (International Normalized Ratio)"
     unit: "ratio"
+    normal_min: 0.8
+    normal_max: 1.2
     target_warfarin_min: 2.0
     target_warfarin_max: 3.0
+    warning_high: 3.5
     critical_high: 4.5
+    clinical_interpretation: "Mục tiêu chống đông Warfarin trong rung nhĩ là 2.0 - 3.0. Nếu INR >= 4.5 phải tạm dừng Warfarin và xem xét Vitamin K1."
 
+  - loinc: "777-3"
+    display: "Platelets in Blood (Tiểu cầu)"
+    unit: "10^9/L"
+    normal_min: 150.0
+    normal_max: 450.0
+    warning_low: 100.0
+    critical_low: 50.0
+    clinical_interpretation: "Tiểu cầu < 50 x 10^9/L chống chỉ định thuốc kháng đông và thuốc kháng kết tập tiểu cầu."
+
+  # 4. Điện giải đồ (Electrolytes)
+  - loinc: "2823-3"
+    display: "Potassium (K+) in Serum"
+    unit: "mmol/L"
+    normal_min: 3.5
+    normal_max: 5.0
+    critical_low: 2.8
+    critical_high: 6.0
+    clinical_interpretation: "Kali máu > 6.0 mmol/L nguy cơ loạn nhịp thất chết người; cấm tiêm tĩnh mạch trực tiếp dung dịch KCl đậm đặc."
+
+  - loinc: "2951-2"
+    display: "Sodium (Na+) in Serum"
+    unit: "mmol/L"
+    normal_min: 135.0
+    normal_max: 145.0
+    critical_low: 120.0
+    critical_high: 160.0
+    clinical_interpretation: "Hạ natri máu nặng < 120 mmol/L nguy cơ phù não, co giật; cần bù natri ưu trương có kiểm soát."
+
+  # 5. Khí máu Động mạch (Arterial Blood Gas - ABG)
+  - loinc: "2744-1"
+    display: "pH of Arterial Blood"
+    unit: "pH"
+    normal_min: 7.35
+    normal_max: 7.45
+    critical_low: 7.20
+    critical_high: 7.60
+    clinical_interpretation: "pH < 7.35 biểu hiện toan máu hô hấp hoặc chuyển hóa; toan hô hấp nặng trong đợt cấp COPD có chỉ định thở NIV."
+
+  - loinc: "2703-7"
+    display: "Oxygen Partial Pressure (PaO2)"
+    unit: "mmHg"
+    normal_min: 80.0
+    normal_max: 100.0
+    hypoxemia_cutoff: 60.0
+    critical_low: 50.0
+    clinical_interpretation: "PaO2 < 60 mmHg là tiêu chuẩn xác định suy hô hấp cấp Type 1 (giảm oxy máu)."
+
+  - loinc: "2019-8"
+    display: "Carbon Dioxide Partial Pressure (PaCO2)"
+    unit: "mmHg"
+    normal_min: 35.0
+    normal_max: 45.0
+    hypercapnia_cutoff: 50.0
+    critical_high: 65.0
+    clinical_interpretation: "PaCO2 > 50 mmHg kèm pH < 7.35 là tiêu chuẩn xác định suy hô hấp cấp Type 2 (tăng CO2) cần can thiệp thông khí hỗ trợ."

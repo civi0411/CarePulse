@@ -1,0 +1,302 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-11-18T22:50:00+07:00",
+  "description": "Bộ dữ liệu ca bệnh lâm sàng chuẩn hóa cho CarePulse (Inpatient & Longitudinal Outpatient Tracking).",
+  "patients": [
+    {
+      "patient_id": "P-VN-0042",
+      "national_id_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_name": "Nguyễn Văn An",
+      "dob_year": 1959,
+      "gender": "male",
+      "blood_type": "O+",
+      "chronic_conditions": [
+        {"icd10": "I48", "title": "Rung nhĩ và cuồng nhĩ"},
+        {"icd10": "I10", "title": "Tăng huyết áp vô căn"}
+      ],
+      "known_allergies": ["Penicillin"],
+      "home_medications": ["Warfarin 2mg", "Amlodipine 5mg"],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0042-01",
+          "ward_case_id": "ca-01",
+          "encounter_type": "inpatient",
+          "admitted_at": "2026-11-18T07:40:00+07:00",
+          "discharged_at": null,
+          "department": "Khoa Nội tổng hợp",
+          "room": "P.312",
+          "bed": "G.05",
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Sốt 3 ngày, ho khạc đờm vàng đục, khó thở khi gắng sức",
+          "history": "Rung nhĩ đang dùng warfarin, tăng huyết áp. Lần đầu nằm viện vì viêm phổi.",
+          "symptoms": ["Sốt cao", "Ho đờm", "Khó thở khi gắng sức"],
+          "confused": false,
+          "vitals": {
+            "temp": 38.8,
+            "hr": 102,
+            "sbp": 118,
+            "dbp": 72,
+            "rr": 26,
+            "spo2": 93
+          },
+          "labs": {
+            "1988-5": {"name": "CRP", "value": 86.0, "unit": "mg/L", "flag": "critical"},
+            "6690-2": {"name": "WBC", "value": 14.2, "unit": "G/L", "flag": "high"},
+            "33914-3": {"name": "eGFR", "value": 48.0, "unit": "mL/min/1.73m2", "flag": "low"},
+            "3094-0": {"name": "BUN", "value": 7.8, "unit": "mmol/L", "flag": "high"},
+            "6301-6": {"name": "INR", "value": 2.45, "unit": "ratio", "flag": "normal"},
+            "777-3": {"name": "Platelets", "value": 210.0, "unit": "G/L", "flag": "normal"}
+          },
+          "lab_results_flat": {
+            "crp": 86.0,
+            "wbc": 14.2,
+            "egfr": 48.0,
+            "bun": 7.8,
+            "inr": 2.45,
+            "platelets": 210.0
+          },
+          "diagnoses": [
+            {
+              "icd10": "J18.9",
+              "title": "Viêm phổi mắc phải cộng đồng",
+              "is_primary": true,
+              "probability": 0.88,
+              "source_id": "src-by-cap-2020"
+            },
+            {
+              "icd10": "I48",
+              "title": "Rung nhĩ",
+              "is_primary": false,
+              "probability": 0.99,
+              "source_id": "src-vn-cardio-2022"
+            },
+            {
+              "icd10": "I10",
+              "title": "Tăng huyết áp",
+              "is_primary": false,
+              "probability": 0.99,
+              "source_id": "src-vn-cardio-2022"
+            }
+          ],
+          "orders": [
+            {
+              "id": "ord-0042-01",
+              "item_name": "Ceftriaxone",
+              "order_type": "medication",
+              "dose": "2g",
+              "route": "IV",
+              "frequency": "Mỗi 24 giờ",
+              "instructions": "Tiêm tĩnh mạch chậm trong 30 phút",
+              "prescribed_by": "BS. Nguyễn Văn A",
+              "is_verified": true
+            },
+            {
+              "id": "ord-0042-02",
+              "item_name": "Clarithromycin",
+              "order_type": "medication",
+              "dose": "500mg",
+              "route": "IV",
+              "frequency": "Mỗi 12 giờ",
+              "instructions": "Truyền tĩnh mạch trong 60 phút",
+              "prescribed_by": "BS. Nguyễn Văn A",
+              "is_verified": true
+            }
+          ],
+          "nursing_assessment": {
+            "braden_score": 17,
+            "morse_score": 35,
+            "notes": "Ho khạc đờm nhiều, khó thở nhẹ khi đổi tư thế, người nhà lo lắng."
+          }
+        },
+        {
+          "encounter_id": "enc-V2611-0042-02",
+          "ward_case_id": null,
+          "encounter_type": "outpatient",
+          "admitted_at": "2026-11-25T08:30:00+07:00",
+          "discharged_at": "2026-11-25T10:00:00+07:00",
+          "department": "Phòng khám Ngoại trú Nội hô hấp",
+          "room": "PK.102",
+          "bed": null,
+          "treatment_day": 7,
+          "stage": "discharge",
+          "chief_complaint": "Tái khám sau xuất viện điều trị viêm phổi, kiểm tra chức năng thận và INR",
+          "history": "Đã hoàn thành đợt kháng sinh uống Cefuroxime sau xuất viện. Hết sốt, hết khó thở.",
+          "symptoms": ["Không còn sốt", "Hết ho đờm"],
+          "confused": false,
+          "vitals": {
+            "temp": 36.6,
+            "hr": 76,
+            "sbp": 122,
+            "dbp": 78,
+            "rr": 18,
+            "spo2": 98
+          },
+          "labs": {
+            "1988-5": {"name": "CRP", "value": 8.5, "unit": "mg/L", "flag": "normal"},
+            "6690-2": {"name": "WBC", "value": 6.8, "unit": "G/L", "flag": "normal"},
+            "33914-3": {"name": "eGFR", "value": 55.0, "unit": "mL/min/1.73m2", "flag": "normal"},
+            "6301-6": {"name": "INR", "value": 2.2, "unit": "ratio", "flag": "normal"}
+          },
+          "lab_results_flat": {
+            "crp": 8.5,
+            "wbc": 6.8,
+            "egfr": 55.0,
+            "inr": 2.2
+          },
+          "diagnoses": [
+            {
+              "icd10": "J18.9",
+              "title": "Viêm phổi mắc phải cộng đồng đã khỏi",
+              "is_primary": true,
+              "probability": 0.99,
+              "source_id": "src-by-cap-2020"
+            }
+          ],
+          "orders": [],
+          "nursing_assessment": {
+            "braden_score": 23,
+            "morse_score": 10,
+            "notes": "Bệnh nhân tỉnh táo, ăn ngủ tốt, tuân thủ dùng thuốc chống đông."
+          }
+        }
+      ]
+    },
+    {
+      "patient_id": "P-VN-0088",
+      "national_id_hash": "fb4c8996fb92427ae41e4649b934ca495991b7852b855e3b0c44298fc1c149af",
+      "full_name": "Trần Thị Mai",
+      "dob_year": 1968,
+      "gender": "female",
+      "blood_type": "A+",
+      "chronic_conditions": [
+        {"icd10": "E11", "title": "Đái tháo đường type 2"}
+      ],
+      "known_allergies": [],
+      "home_medications": ["Metformin 500mg uống 2 lần/ngày"],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0088-01",
+          "ward_case_id": "ca-02",
+          "encounter_type": "inpatient",
+          "admitted_at": "2026-11-16T10:15:00+07:00",
+          "discharged_at": null,
+          "department": "Khoa Nội tổng hợp",
+          "room": "P.314",
+          "bed": "G.02",
+          "treatment_day": 3,
+          "stage": "treatment",
+          "chief_complaint": "Viêm phổi cộng đồng ngày điều trị thứ 3, hết sốt 30 giờ, ăn uống được",
+          "history": "Đái tháo đường type 2 đang dùng metformin.",
+          "symptoms": ["Hết sốt", "Giảm ho"],
+          "confused": false,
+          "vitals": {
+            "temp": 37.2,
+            "hr": 84,
+            "sbp": 124,
+            "dbp": 78,
+            "rr": 18,
+            "spo2": 96
+          },
+          "labs": {
+            "1988-5": {"name": "CRP", "value": 31.0, "unit": "mg/L", "flag": "high"},
+            "6690-2": {"name": "WBC", "value": 8.1, "unit": "G/L", "flag": "normal"},
+            "33914-3": {"name": "eGFR", "value": 72.0, "unit": "mL/min/1.73m2", "flag": "normal"},
+            "3094-0": {"name": "BUN", "value": 5.1, "unit": "mmol/L", "flag": "normal"}
+          },
+          "lab_results_flat": {
+            "crp": 31.0,
+            "wbc": 8.1,
+            "egfr": 72.0,
+            "bun": 5.1
+          },
+          "previous_labs": {
+            "crp": 92.0,
+            "wbc": 15.6
+          },
+          "diagnoses": [
+            {
+              "icd10": "J18.9",
+              "title": "Viêm phổi mắc phải cộng đồng",
+              "is_primary": true,
+              "probability": 0.95,
+              "source_id": "src-by-cap-2020"
+            }
+          ],
+          "orders": [],
+          "nursing_assessment": {
+            "braden_score": 20,
+            "morse_score": 25,
+            "notes": "Bệnh nhân tự ngồi dậy ăn uống tốt, ho ít đờm."
+          }
+        }
+      ]
+    },
+    {
+      "patient_id": "P-VN-0105",
+      "national_id_hash": "9afbf4c8996fb92427ae41e4649b934ca495991b7852b855e3b0c44298fc1c14",
+      "full_name": "Lê Hoàng Nam",
+      "dob_year": 1954,
+      "gender": "male",
+      "blood_type": "B+",
+      "chronic_conditions": [
+        {"icd10": "J44.1", "title": "Bệnh phổi tắc nghẽn mạn tính (COPD)"}
+      ],
+      "known_allergies": [],
+      "home_medications": ["Theophylline 100mg", "Salbutamol xịt"],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0105-01",
+          "ward_case_id": "ca-03",
+          "encounter_type": "inpatient",
+          "admitted_at": "2026-11-18T05:20:00+07:00",
+          "discharged_at": null,
+          "department": "Khoa Nội hô hấp",
+          "room": "P.316",
+          "bed": "G.07",
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Khó thở tăng, ho khạc đờm đục 2 ngày trên nền COPD",
+          "history": "COPD 8 năm, đang dùng theophylline và salbutamol xịt.",
+          "symptoms": ["Khó thở", "Ho đờm đục", "Co kéo cơ hô hấp"],
+          "confused": false,
+          "vitals": {
+            "temp": 37.9,
+            "hr": 108,
+            "sbp": 136,
+            "dbp": 82,
+            "rr": 28,
+            "spo2": 88
+          },
+          "labs": {
+            "1988-5": {"name": "CRP", "value": 42.0, "unit": "mg/L", "flag": "high"},
+            "6690-2": {"name": "WBC", "value": 12.6, "unit": "G/L", "flag": "high"},
+            "33914-3": {"name": "eGFR", "value": 38.0, "unit": "mL/min/1.73m2", "flag": "low"},
+            "3094-0": {"name": "BUN", "value": 8.4, "unit": "mmol/L", "flag": "high"}
+          },
+          "lab_results_flat": {
+            "crp": 42.0,
+            "wbc": 12.6,
+            "egfr": 38.0,
+            "bun": 8.4
+          },
+          "diagnoses": [
+            {
+              "icd10": "J44.1",
+              "title": "Đợt cấp bệnh phổi tắc nghẽn mạn tính",
+              "is_primary": true,
+              "probability": 0.92,
+              "source_id": "src-by-copd-2020"
+            }
+          ],
+          "orders": [],
+          "nursing_assessment": {
+            "braden_score": 15,
+            "morse_score": 50,
+            "notes": "Thở co kéo cơ hô hấp phụ, cần hỗ trợ oxy kính 3L/phút."
+          }
+        }
+      ]
+    }
+  ]
+}

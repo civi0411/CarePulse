@@ -5,7 +5,7 @@
 ![HL7 FHIR R4](https://img.shields.io/badge/Interoperability-HL7%20FHIR%20R4-blue?style=for-the-badge&logo=healthicons)
 ![Knowledge Graph](https://img.shields.io/badge/Clinical%20Graph-469%20Nodes%20%7C%20502%20Edges-darkgreen?style=for-the-badge)
 ![Safety Grid](https://img.shields.io/badge/Deterministic%20Safety-100%25%20Code%20Pure-red?style=for-the-badge)
-![Test Suite](https://img.shields.io/badge/Tests-120%2F120%20Passing-brightgreen?style=for-the-badge)
+![Test Suite](https://img.shields.io/badge/Tests-143%20Passing-brightgreen?style=for-the-badge)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI%20%2B%20Python%203.13-009688?style=for-the-badge&logo=fastapi)
 ![React](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Tailwind%204-61DAFB?style=for-the-badge&logo=react)
 ![License](https://img.shields.io/badge/License-Apache%202.0-yellow?style=for-the-badge)
@@ -117,10 +117,10 @@ CarePulse/
 │       └── api_v1/routers/                # 9 REST Routers độc lập theo từng Bounded Context
 │
 ├── frontend/                              # GIAO DIỆN NGƯỜI DÙNG (React 19 + TypeScript + Vite)
-│   └── src/workstations/                  # 3 Trạm làm việc: DoctorWorkstation, PharmacistConsole, NurseStation
+│   └── src/                               # Giao diện Hợp nhất: chat/, ward/, components/
 │
 ├── knowledge/                             # KHO TRI THỨC Y KHOA CHUẨN HÓA (Đọc bất biến)
-└── tests/                                 # 7 BỘ KIỂM THỬ TỰ ĐỘNG CHUYÊN BIỆT (120 Tests Passed 100%)
+└── tests/                                 # 7 BỘ KIỂM THỬ TỰ ĐỘNG CHUYÊN BIỆT (143 Tests Passed)
 ```
 
 ---
@@ -187,7 +187,7 @@ Truy cập tài liệu Swagger API tại: **`http://localhost:8000/docs`**
 ### 6.3. Test
 
 ```bash
-# Chạy toàn bộ 120 tests
+# Chạy toàn bộ 144 tests (143 passed, 1 skipped)
 make test
 # hoặc
 uv run pytest -v

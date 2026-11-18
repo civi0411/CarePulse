@@ -155,8 +155,8 @@ def test_clinical_domains_pillars_exist():
 
 
 def test_core_strictly_four_pillars():
-    """Kiểm tra core/ chỉ chứa đúng 4 trụ cột Clean Architecture: domain, agents, clinical_domains, infrastructure (kèm modules tương thích ward/nurse_assistant)."""
-    allowed_dirs = {"domain", "agents", "clinical_domains", "infrastructure", "ward", "nurse_assistant", "__pycache__"}
+    """Kiểm tra core/ chỉ chứa đúng 4 trụ cột Clean Architecture: domain, agents, clinical_domains, infrastructure (kèm ward module)."""
+    allowed_dirs = {"domain", "agents", "clinical_domains", "infrastructure", "ward", "__pycache__"}
     allowed_files = {"contracts.py", "__init__.py"}
 
     actual_dirs = {p.name for p in CORE_DIR.iterdir() if p.is_dir()}

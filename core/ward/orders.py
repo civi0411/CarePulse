@@ -12,6 +12,8 @@ Quy tắc (PRD CP04 mục 5, đã chốt):
 """
 from datetime import UTC, datetime
 
+from core.clinical_domains.doctor.scoring import calculate_curb65
+
 from . import knowledge as kb
 from .safety import check_line, mentions
 
@@ -37,18 +39,36 @@ def now() -> str:
 
 # ---------------------------------------------------------------- đánh giá đầu vào
 def curb65(case: dict) -> dict:
-    """CURB-65 lúc vào viện (dùng số liệu nhập viện nếu có, không tính lại theo ngày điều trị)."""
+    """CURB-65 lúc vào viện (tính toán chuẩn hóa qua core/clinical_domains/doctor/scoring.py)."""
     adm = case.get("admission") or {}
     v, labs = adm.get("vitals") or case["vitals"], adm.get("labs") or case["labs"]
+    c_hit = bool(case.get("confused"))
+    u_hit = (labs.get(LOINC_UREA) or 0) > 7
+    r_hit = (v.get("rr") or 0) >= 30
+    b_hit = (v.get("sbp") or 999) < 90 or (v.get("dbp") or 999) <= 60
+    age_hit = case["age"] >= 65
+
+    scoring_res = calculate_curb65(
+        confusion=c_hit,
+        urea_high=u_hit,
+        rr_high=r_hit,
+        bp_low=b_hit,
+        age=case["age"]
+    )
     items = [
-        ("C", "Lú lẫn", bool(case.get("confused"))),
-        ("U", "Urê máu > 7 mmol/L", (labs.get(LOINC_UREA) or 0) > 7),
-        ("R", "Nhịp thở ≥ 30 lần/phút", (v.get("rr") or 0) >= 30),
-        ("B", "HA tâm thu < 90 hoặc tâm trương ≤ 60 mmHg", (v.get("sbp") or 999) < 90 or (v.get("dbp") or 999) <= 60),
-        ("65", "Tuổi ≥ 65", case["age"] >= 65),
+        ("C", "Lú lẫn", c_hit),
+        ("U", "Urê máu > 7 mmol/L", u_hit),
+        ("R", "Nhịp thở ≥ 30 lần/phút", r_hit),
+        ("B", "HA tâm thu < 90 hoặc tâm trương ≤ 60 mmHg", b_hit),
+        ("65", "Tuổi ≥ 65", age_hit),
     ]
-    return {"score": sum(hit for *_, hit in items), "items": [{"code": c, "label": lbl, "hit": hit} for c, lbl, hit in items],
-            "sources": ["src-by-cap-2020", "src-idsa-cap-2019"]}
+    return {
+        "score": scoring_res["score"],
+        "items": [{"code": c, "label": lbl, "hit": hit} for c, lbl, hit in items],
+        "recommendation": scoring_res.get("recommendation"),
+        "severity": scoring_res.get("severity"),
+        "sources": ["src-by-cap-2020", "src-idsa-cap-2019"]
+    }
 
 
 def step_down(case: dict) -> dict:

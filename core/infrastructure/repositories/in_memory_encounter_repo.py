@@ -52,6 +52,30 @@ class InMemoryEncounterRepository(EncounterRepository):
                 treatment_day=1,
                 stage="diagnosis"
             ),
+            # Ca 1b: Tái khám ngoại trú ngày 7 (Longitudinal Outpatient Tracking cho ca V2611-0042)
+            Encounter(
+                encounter_id="enc-V2611-0042-02",
+                patient_id="V2611-0042",
+                patient_name="Nguyễn Văn An",
+                age=67,
+                gender="male",
+                chief_complaint="Tái khám sau xuất viện điều trị viêm phổi, kiểm tra chức năng thận và INR",
+                symptoms=["Không còn sốt", "Hết ho đờm"],
+                vitals=VitalSigns(temp=36.6, hr=76, sbp=122, dbp=78, rr=18, spo2=98).to_dict(),
+                active_medications=["Warfarin 2mg"],
+                allergies=["Penicillin"],
+                lab_results={"crp": 8.5, "wbc": 6.8, "egfr": 55.0, "inr": 2.2},
+                previous_labs={"crp": 86.0, "wbc": 14.2, "egfr": 48.0},
+                primary_diagnosis=ClinicalDiagnosis(
+                    icd10="J18.9",
+                    title="Viêm phổi mắc phải cộng đồng đã khỏi",
+                    is_primary=True,
+                    probability=0.99,
+                    source_id="src-by-cap-2020"
+                ),
+                treatment_day=7,
+                stage="discharge"
+            ),
             # Ca 2: Đợt cấp COPD (J44.1)
             Encounter(
                 encounter_id="enc-V2611-0088-01",
@@ -153,6 +177,13 @@ class InMemoryEncounterRepository(EncounterRepository):
     def get_by_id(self, encounter_id: str) -> Optional[Encounter]:
         enc = self._storage.get(encounter_id)
         return copy.deepcopy(enc) if enc else None
+
+    def get_by_patient_id(self, patient_id: str) -> List[Encounter]:
+        return [
+            copy.deepcopy(e)
+            for e in self._storage.values()
+            if e.patient_id == patient_id
+        ]
 
     def save(self, encounter: Encounter) -> None:
         self._storage[encounter.encounter_id] = copy.deepcopy(encounter)

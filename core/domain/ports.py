@@ -25,6 +25,11 @@ class EncounterRepository(ABC):
         pass
 
     @abstractmethod
+    def get_by_patient_id(self, patient_id: str) -> List[Encounter]:
+        """Truy xuất toàn bộ các đợt khám/điều trị của một người bệnh theo mã patient_id (theo dõi dọc/longitudinal tracking)."""
+        pass
+
+    @abstractmethod
     def save(self, encounter: Encounter) -> None:
         """Lưu hoặc cập nhật hồ sơ đợt khám."""
         pass

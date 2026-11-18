@@ -9,10 +9,24 @@ router = APIRouter(prefix="/api/v1/encounters", tags=["encounters"])
 
 
 @router.get("")
-def list_encounters(limit: int = 50):
-    """Liệt kê danh sách các đợt khám/điều trị (hỗ trợ mô phỏng EMR cho pitching)."""
-    encs = encounter_repository.list_encounters(limit=limit)
+def list_encounters(limit: int = 50, patient_id: str | None = None):
+    """Liệt kê danh sách các đợt khám/điều trị (hỗ trợ mô phỏng EMR cho pitching và lọc theo bệnh nhân)."""
+    if patient_id:
+        encs = encounter_repository.get_by_patient_id(patient_id)
+    else:
+        encs = encounter_repository.list_encounters(limit=limit)
     return {
+        "total": len(encs),
+        "encounters": [e.model_dump() for e in encs]
+    }
+
+
+@router.get("/patient/{patient_id}")
+def get_patient_encounters(patient_id: str):
+    """Truy xuất toàn bộ lịch sử các đợt khám của bệnh nhân (Longitudinal Tracking)."""
+    encs = encounter_repository.get_by_patient_id(patient_id)
+    return {
+        "patient_id": patient_id,
         "total": len(encs),
         "encounters": [e.model_dump() for e in encs]
     }

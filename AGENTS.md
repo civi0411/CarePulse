@@ -37,10 +37,10 @@ Hệ thống được tổ chức mạch lạc theo 4 phân vùng chính, tuân 
 
 ```mermaid
 flowchart TD
-    subgraph UI ["Giao diện Người dùng (frontend/src/workstations/)"]
-        W1["DoctorWorkstation"]
-        W2["PharmacistConsole"]
-        W3["NurseStation"]
+    subgraph UI ["Giao diện Người dùng (frontend/src/)"]
+        W1["Unified Chatbox (chat/)"]
+        W2["Ward Context Drawer (ward/)"]
+        W3["Role Switcher (Doctor / Pharmacist / Nurse)"]
     end
 
     subgraph API ["Tầng Trình diễn (backend/app/presentation/)"]
@@ -132,11 +132,11 @@ flowchart TD
   - `pharmacist_router.py`: Router chuyên biệt cho dược lâm sàng.
 
 ### 2.3. Tầng Giao diện Người dùng (`frontend/`)
-- Xây dựng trên React 19, TypeScript và Tailwind CSS.
-- Tổ chức thành 3 trạm làm việc (Workstations) riêng biệt:
-  - `DoctorWorkstation`: Khám ban đầu, chẩn đoán phân biệt, duyệt chẩn đoán (`GATE_3`), kê đơn và duyệt đơn thuốc (`GATE_4`), duyệt xuất viện (`GATE_5`).
-  - `PharmacistConsole`: Bàn làm việc thẩm định tương tác DDI, cảnh báo eGFR, kiểm tra BHYT và ký đồng thuận duyệt y lệnh (`GATE_4`).
-  - `NurseStation`: Lịch trình dùng thuốc 24h, kiểm tra 5 Đúng trước khi tiêm truyền, theo dõi sinh hiệu và kế hoạch chăm sóc.
+- Xây dựng trên React 19, TypeScript, Tailwind CSS và Assistant-UI.
+- Giao diện Hợp nhất Đa vai trò (Unified Clinical Co-Pilot Interface):
+  - `chat/`: Chatbox trung tâm với khả năng chuyển đổi vai trò (Bác sĩ, Dược sĩ, Điều dưỡng), tích hợp streaming và kiểm tra an toàn Zero-PHI phía máy khách.
+  - `ward/`: Ngăn kéo hồ sơ bệnh phòng (Ward Drawer) hiển thị ca lâm sàng đính kèm, diễn tiến 5 giai đoạn, các thẻ y lệnh nháp, lịch trình tiêm truyền và hộp thoại ký số Human Gates (`GATE_3`, `GATE_4`, `GATE_6`, `GATE_5`).
+  - `components/` & `features/`: Các thành phần trực quan hóa đồ thị Knowledge Graph, thẻ chỉ số sinh hiệu và theo dõi biến thiên cận lâm sàng.
 
 ### 2.4. Phân tầng Dữ liệu & Tri thức (`knowledge/`)
 Hệ thống phân tách triệt để 3 vùng dữ liệu để tránh lẫn lộn:
@@ -211,7 +211,7 @@ Khi được giao nhiệm vụ bổ sung hoặc nâng cấp một tính năng, b
 | **Mở rộng theo dõi biến thiên $\Delta\text{Lab}$ hoặc xuất viện** | `core/agents/clinical/delta_monitoring.py`, `discharge.py` | `DeltaMonitoringAgent`, `DischargeAgent` |
 | **Tối ưu Knowledge Graph hoặc chuẩn hóa dược** | `core/infrastructure/kg/` | `KnowledgeGraphService`, `DrugNormalizer` |
 | **Thêm hoặc sửa REST API endpoint** | `backend/app/presentation/api_v1/routers/` | Các FastAPI APIRouter |
-| **Điều chỉnh giao diện người dùng** | `frontend/src/workstations/` | React Components, Assistant-UI |
+| **Điều chỉnh giao diện người dùng** | `frontend/src/` | React 19 Components (`chat/`, `ward/`, `components/`) |
 | **Cập nhật dữ liệu danh mục chuẩn** | `knowledge/shared_standards/` | LOINC, ICD-10, Evidence Bridge |
 
 ---
@@ -221,7 +221,7 @@ Khi được giao nhiệm vụ bổ sung hoặc nâng cấp một tính năng, b
 Trước khi hoàn tất bất kỳ thay đổi nào, hãy thực hiện quy trình kiểm tra 3 bước tinh gọn:
 
 ```bash
-# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (120 tests + 9 kiến trúc hợp đồng AST)
+# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (143 passed, 1 skipped + 9 kiến trúc hợp đồng AST)
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 uv run pytest -q
 

@@ -34,8 +34,10 @@ app.add_middleware(
 )
 
 from backend.app.presentation.nurse_api import router as nurse_router  # noqa: E402
+from backend.app.presentation.api_v1.chat_api import router as unified_chat_router  # noqa: E402
 
 app.include_router(nurse_router)
+app.include_router(unified_chat_router)
 
 # Trợ lý dược sĩ: chatbox soát y lệnh có nguồn (core/pharmacist). Thư viện nặng nạp muộn; thiếu thì trả "degraded".
 app.include_router(pharmacist_chat_router, prefix="/api/v1/pharmacist")

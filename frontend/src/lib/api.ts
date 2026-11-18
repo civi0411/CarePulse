@@ -1,0 +1,101 @@
+// Client cho backend (backend/app/presentation/nurse_api.py). Nhận luồng sự kiện AG-UI qua SSE.
+// Không lưu câu hỏi, câu trả lời hay kế hoạch xuống trình duyệt (localStorage/sessionStorage): đóng tab là mất.
+const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1/nurse'
+
+export type Citation = {
+  n: number; chunkId: string; sourceId: string; docCode: string; docTitle: string
+  version: string; effectiveFrom: string; section: string; page: number
+}
+export type Noc = { code: string; name: string; default_target: number; default_timeframe: string }
+export type Nic = { code: string; name: string; activities: string[] }
+export type Diagnosis = {
+  id: string; code: string; name: string; nameEn: string; relatedTo: string; process: string; processTitle: string
+  page: number; priority: number; approval: string; evidence?: string; noc: Noc[]; nic: Nic[]
+}
+export type SourceStatus = { key: string; label: string; usedBy: string; linked: boolean; detail: string }
+
+type Base = { messageId: string; module: number | null; moduleName: string | null }
+export type Answer = Base & (
+  | { kind: 'lookup'; found: true; mode: 'extractive'; groups: { cite: number; points: string[] }[]; citations: Citation[]; followUps: string[] }
+  | { kind: 'lookup'; found: false; documentCount: number }
+  | { kind: 'care_plan'; facts: { label: string; risk: boolean }[]; diagnoses: Diagnosis[]; related: string[] }
+  | { kind: 'not_linked'; source: SourceStatus & { fallback: string } }
+  | { kind: 'intro' }
+  | { kind: 'out_of_scope' }
+)
+export type AgEvent = { type: string; [k: string]: unknown }
+
+export type DocDetail = {
+  code: string; title: string; version: string; effectiveFrom: string; owner: string; approval: string
+  sections: { chunkId: string; sourceId: string; heading: string; page: number; text: string }[]
+}
+
+export type FeedbackReason = 'wrong_source' | 'missing' | 'outdated' | 'wrong_content' | 'unclear'
+export const FEEDBACK_REASONS: { code: FeedbackReason; label: string }[] = [
+  { code: 'wrong_source', label: 'Sai nguồn' }, { code: 'missing', label: 'Thiếu ý' }, { code: 'outdated', label: 'Tài liệu cũ' },
+  { code: 'wrong_content', label: 'Nội dung sai' }, { code: 'unclear', label: 'Khó hiểu' },
+]
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message) }
+}
+
+async function call(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers)
+  if (init.body) headers.set('Content-Type', 'application/json')
+  const res = await fetch(`${BASE}${path}`, { ...init, headers, cache: 'no-store', credentials: 'omit' })
+  if (!res.ok) {
+    const detail = await res.json().then((j) => (typeof j.detail === 'string' ? j.detail : 'Yêu cầu không hợp lệ')).catch(() => res.statusText)
+    throw new ApiError(res.status, detail)
+  }
+  return res
+}
+const getJSON = async <T,>(path: string) => (await call(path)).json() as Promise<T>
+
+export async function streamChat(message: string, threadId: string | null, onEvent: (e: AgEvent) => void, signal?: AbortSignal) {
+  const res = await call('/chat', { method: 'POST', body: JSON.stringify({ message, threadId }), signal })
+  if (!res.body) throw new ApiError(500, 'Không nhận được luồng trả lời')
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buf = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buf += value
+    let i: number
+    while ((i = buf.indexOf('\n\n')) >= 0) {
+      const frame = buf.slice(0, i)
+      buf = buf.slice(i + 2)
+      const data = frame.split('\n').filter((l) => l.startsWith('data: ')).map((l) => l.slice(6)).join('\n')
+      if (data) onEvent(JSON.parse(data) as AgEvent)
+    }
+  }
+}
+
+export const api = {
+  status: () => getJSON<{ sources: SourceStatus[] }>('/status'),
+  document: (code: string) => getJSON<DocDetail>(`/documents/${encodeURIComponent(code)}`),
+  library: () => getJSON<Diagnosis[]>('/library'),
+  feedback: (messageId: string, rating: 'up' | 'down', reason?: FeedbackReason) =>
+    call('/feedback', { method: 'POST', body: JSON.stringify({ messageId, rating, reason }) }),
+}
+
+// Soát an toàn thuốc bằng luật cố định (PRD F5) — backend/app/presentation/main.py POST /api/v1/safety/check.
+// Không dùng mô hình ngôn ngữ để quyết định; bác sĩ quyết định cuối.
+export type SafetyIssue = {
+  type: string; severity?: string; drug_pair?: string[]; mechanism?: string; management?: string
+  metric?: string; current_value?: number; threshold?: number; action?: string; recommended_dose?: string
+  allergy?: string; message?: string; nursing_task?: string
+}
+export type SafetyResult = {
+  drug_safety: { hard_blocks: SafetyIssue[]; warnings: SafetyIssue[]; safe: boolean }
+  allergy_safety: { blocks: SafetyIssue[]; warnings: SafetyIssue[]; safe: boolean }
+  is_safe_to_prescribe: boolean
+}
+export async function checkSafety(body: { proposed_drug: string; active_meds: string[]; egfr: number | null; allergies: string[] }) {
+  const base = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')
+  const res = await fetch(`${base}/api/v1/safety/check`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit',
+  })
+  if (!res.ok) throw new ApiError(res.status, 'Không soát được, kiểm tra lại dữ liệu nhập')
+  return res.json() as Promise<SafetyResult>
+}

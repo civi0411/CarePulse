@@ -163,3 +163,4 @@ class InMemoryEncounterRepository(EncounterRepository):
 
 # Singleton instance dùng chung
 encounter_repository: EncounterRepository = InMemoryEncounterRepository()
+

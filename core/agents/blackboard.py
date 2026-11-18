@@ -95,3 +95,4 @@ class EncounterBlackboard(BaseModel):
     def get_result(self, agent_id: str) -> Optional[AgentResult]:
         """Đọc kết quả của Agent đã chạy trước đó."""
         return self.agent_results.get(agent_id)
+

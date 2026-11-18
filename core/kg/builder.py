@@ -276,3 +276,4 @@ def validate_knowledge_graph(G: nx.MultiDiGraph) -> bool:
         assert "node_type" in d, f"Node {n} missing node_type"
 
     return True
+

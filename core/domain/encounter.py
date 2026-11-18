@@ -73,3 +73,4 @@ class Encounter(BaseModel):
     stage: str = "intake"
     treatment_day: int = 1
     metadata: Dict[str, Any] = Field(default_factory=dict)
+

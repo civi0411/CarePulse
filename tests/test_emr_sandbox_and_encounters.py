@@ -44,3 +44,4 @@ def test_api_get_encounter_detail():
     # Trường hợp không tìm thấy
     res_404 = client.get("/api/v1/encounters/enc-non-existent")
     assert res_404.status_code == 404
+

@@ -53,3 +53,4 @@ def test_backward_compatibility_nurse_endpoint():
     response = client.post("/api/v1/nurse/chat", json={"message": "Quy trình vệ sinh tay"})
     assert response.status_code == 200
     assert "text/event-stream" in response.headers.get("content-type", "")
+

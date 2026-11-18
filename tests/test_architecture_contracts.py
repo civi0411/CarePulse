@@ -1,0 +1,97 @@
+"""
+Automated Architecture Integrity & Clean Code Contract Tests.
+Sử dụng phân tích AST (Abstract Syntax Tree) để kiểm tra tự động các bất biến kiến trúc:
+1. One-Way Dependency: `core/` KHÔNG BAO GIỜ import từ `backend/app/presentation/` hoặc `scripts/`.
+2. OOP Agent Contract: Tất cả các lớp có đuôi `*Agent` bắt buộc kế thừa từ `ClinicalAgent` hoặc `BaseClinicalAgent`.
+3. Append-Only Event Store: Tuyệt đối không chứa câu lệnh SQL `UPDATE` hoặc `DELETE` tác động lên bảng sự kiện.
+"""
+import ast
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CORE_DIR = ROOT / "core"
+
+
+def _get_python_files(directory: Path):
+    return [
+        p for p in directory.rglob("*.py")
+        if not any(part in (".venv", "node_modules", "__pycache__", ".git") for part in p.parts)
+    ]
+
+
+def test_core_does_not_import_presentation_or_scripts():
+    """Kiểm tra tầng Core không bị đảo ngược phụ thuộc (Layering Inversion)."""
+    violations = []
+    forbidden_prefixes = ("backend.app.presentation", "scripts")
+
+    for py_file in _get_python_files(CORE_DIR):
+        try:
+            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        except Exception:
+            continue
+
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if any(alias.name.startswith(p) for p in forbidden_prefixes):
+                        violations.append(f"{py_file.relative_to(ROOT)}:{node.lineno} -> import {alias.name}")
+            elif isinstance(node, ast.ImportFrom):
+                if node.module and any(node.module.startswith(p) for p in forbidden_prefixes):
+                    violations.append(f"{py_file.relative_to(ROOT)}:{node.lineno} -> from {node.module} import ...")
+
+    assert not violations, f"Phát hiện đảo ngược phụ thuộc bị cấm trong core/:\n" + "\n".join(violations)
+
+
+def test_agent_classes_inherit_from_clinical_agent():
+    """Kiểm tra tất cả Agent nghiệp vụ đều kế thừa từ ClinicalAgent hoặc BaseClinicalAgent."""
+    from core.agents.base import BaseClinicalAgent, ClinicalAgent
+    from core.agents.implementations import (
+        DeltaMonitoringAgent,
+        DiagnosticAgent,
+        DischargeAgent,
+        NursingPlannerAgent,
+        OrderBuilderAgent,
+    )
+    from core.agents.wrappers import NurseAssistantAgent, PharmacistConsultantAgent
+
+    agents = [
+        DiagnosticAgent,
+        OrderBuilderAgent,
+        NursingPlannerAgent,
+        DeltaMonitoringAgent,
+        DischargeAgent,
+        NurseAssistantAgent,
+        PharmacistConsultantAgent,
+    ]
+
+    for agent_cls in agents:
+        assert issubclass(agent_cls, (ClinicalAgent, BaseClinicalAgent)), (
+            f"Lớp {agent_cls.__name__} không kế thừa từ ClinicalAgent hoặc BaseClinicalAgent!"
+        )
+
+
+def test_no_sql_mutations_on_event_store():
+    """Kiểm tra Bất biến số 5: Không có câu lệnh SQL UPDATE hoặc DELETE trên Event Store."""
+    mutation_pattern = re.compile(
+        r"\b(UPDATE|DELETE\s+FROM|TRUNCATE)\b[^;]*\b(domain_events?|event_store|events|audit_log)\b",
+        re.IGNORECASE
+    )
+    violations = []
+
+    for py_file in _get_python_files(ROOT):
+        # Bỏ qua chính file test kiểm tra bảo mật harness
+        if "test_harness.py" in py_file.name or "test_architecture_contracts.py" in py_file.name:
+            continue
+        try:
+            content = py_file.read_text(encoding="utf-8")
+        except Exception:
+            continue
+
+        if mutation_pattern.search(content):
+            violations.append(str(py_file.relative_to(ROOT)))
+
+    assert not violations, (
+        f"Phát hiện câu lệnh sửa đổi bất hợp pháp trên Event Store trong:\n" + "\n".join(violations)
+    )
+

@@ -33,3 +33,4 @@ class EncounterRepository(ABC):
     def list_encounters(self, limit: int = 50) -> List[Encounter]:
         """Danh sách các đợt khám gần nhất."""
         pass
+

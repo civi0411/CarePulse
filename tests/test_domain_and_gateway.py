@@ -61,3 +61,4 @@ def test_llm_gateway_airlock_redaction():
     assert "0912345678" not in captured["prompt"]
     assert "012345678901" not in captured["prompt"]
     assert "Lê Văn Hoàng" not in captured["system"]
+

@@ -94,3 +94,4 @@ def unified_chat(req: UnifiedChatRequest):
         })
 
     raise HTTPException(status_code=400, detail=f"Vai trò '{req.role}' không được hỗ trợ.")
+

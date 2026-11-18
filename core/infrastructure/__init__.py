@@ -7,3 +7,4 @@ from core.infrastructure.in_memory_encounter_repo import (
 )
 
 __all__ = ["InMemoryEncounterRepository", "encounter_repository"]
+

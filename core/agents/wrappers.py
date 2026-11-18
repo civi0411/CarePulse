@@ -98,3 +98,4 @@ class PharmacistConsultantAgent(ClinicalAgent):
             hard_blocks=hard_blocks,
             human_review_required=len(hard_blocks) > 0 or len(warnings) > 0
         )
+

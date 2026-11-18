@@ -1,6 +1,6 @@
 """Bước 1 (Bronze): LiverTox và LactMed từ bản tải nguyên khối của NCBI Bookshelf.
 
-Chạy:  python -m core.pharmacist.rag.ingest.fetch_ncbi
+Chạy:  python -m core.clinical_domains.pharmacy.rag.ingest.fetch_ncbi
 Đọc luồng gói .tar.gz (khoảng 200 MB mỗi sách), không lưu gói. Chỉ giữ chương (BITS XML)
 của các thuốc trong drugs.py, ghi data/bronze/{livertox|lactmed}_{thuốc}.json.
 """

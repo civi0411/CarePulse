@@ -1,4 +1,4 @@
-"""Soạn câu trả lời có trích nguồn và kiểm tra trích dẫn. THUỘC: module dược sĩ (core/pharmacist).
+"""Soạn câu trả lời có trích nguồn và kiểm tra trích dẫn. THUỘC: module dược sĩ (core/clinical_domains/pharmacy).
 
 Quy tắc:
   - LLM chỉ được dùng các đoạn đã đánh số [1], [2]... (đoạn tri thức và dòng tra bảng).
@@ -11,9 +11,12 @@ from __future__ import annotations
 
 import re
 
+from core.infrastructure.governance.pii_redactor import pii_redactor
 from core.infrastructure.llm.client import generate_text
-from ..privacy.redact import redact
+
 from ..rag import config
+
+redact = pii_redactor.redact_clinical_text   # che định danh trước khi gửi LLM (Bất biến 4)
 
 NOT_FOUND = ("Không tìm thấy nguồn phù hợp trong kho tri thức hiện có. "
              "Vui lòng đối chiếu tài liệu chuyên môn.")

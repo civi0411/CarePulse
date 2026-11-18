@@ -1,6 +1,6 @@
-"""Bảng tra danh mục thuốc BHYT: Phụ lục I, Thông tư 20/2022/TT-BYT (1.037 hoạt chất). THUỘC: module dược sĩ (core/pharmacist).
+"""Bảng tra danh mục thuốc BHYT: Phụ lục I, Thông tư 20/2022/TT-BYT (1.037 hoạt chất). THUỘC: module dược sĩ (core/clinical_domains/pharmacy).
 
-Chạy:  python -m core.pharmacist.rag.bhyt
+Chạy:  python -m core.clinical_domains.pharmacy.rag.bhyt
 Đọc bản chuyển chữ (JSON của Datalab) của văn bản gốc trong data/bronze/docs/, ghi data/lookup/bhyt_tt20_2022.json.
 
 Mỗi hoạt chất: số thứ tự, tên, các đường dùng (kèm dấu "+" ở 4 cột hạng bệnh viện), nhóm tác dụng, trang bản gốc,

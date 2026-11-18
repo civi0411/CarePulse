@@ -1,6 +1,6 @@
-"""Bảng tra tương tác thuốc chống chỉ định: QĐ 5948/QĐ-BYT ngày 30/12/2021, Bảng 3.1. THUỘC: module dược sĩ (core/pharmacist).
+"""Bảng tra tương tác thuốc chống chỉ định: QĐ 5948/QĐ-BYT ngày 30/12/2021, Bảng 3.1. THUỘC: module dược sĩ (core/clinical_domains/pharmacy).
 
-Chạy:  python -m core.pharmacist.rag.contraindicated
+Chạy:  python -m core.clinical_domains.pharmacy.rag.contraindicated
 Đọc bản Word trong data/bronze/docs/, ghi data/lookup/qd5948_ccd.json.
 
 Luật cố định, không dùng LLM: hai hoạt chất của một cặp cùng có trong y lệnh hoặc câu hỏi thì báo, kèm cơ chế,

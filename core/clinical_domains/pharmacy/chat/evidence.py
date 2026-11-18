@@ -1,4 +1,4 @@
-"""Câu căn cứ: với mỗi ý trong câu trả lời, tìm câu trong đoạn nguồn được trích khớp nhất. THUỘC: module dược sĩ (core/pharmacist).
+"""Câu căn cứ: với mỗi ý trong câu trả lời, tìm câu trong đoạn nguồn được trích khớp nhất. THUỘC: module dược sĩ (core/clinical_domains/pharmacy).
 
 Không dùng LLM: chấm từng cặp (ý, câu nguồn) bằng reranker (cross-encoder đa ngôn ngữ, chạy cục bộ).
 Câu căn cứ hiện dưới nguồn để dược sĩ đối chiếu; link kèm text fragment (#:~:text=...) để trình duyệt

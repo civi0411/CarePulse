@@ -1,6 +1,6 @@
 """Kiểm mọi link nguồn trong chunks.jsonl còn mở được.
 
-Chạy:  python -m core.pharmacist.rag.ingest.check_links
+Chạy:  python -m core.clinical_domains.pharmacy.rag.ingest.check_links
 """
 from __future__ import annotations
 

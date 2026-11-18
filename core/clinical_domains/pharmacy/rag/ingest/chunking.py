@@ -1,6 +1,6 @@
 """Bước 2 (Gold): cắt nhãn thuốc thành chunk, mỗi chunk mang đủ metadata nguồn.
 
-Chạy:  python -m core.pharmacist.rag.ingest.chunking
+Chạy:  python -m core.clinical_domains.pharmacy.rag.ingest.chunking
 Đọc data/bronze/openfda_*.json, ghi data/gold/chunks.jsonl.
 
 Cách cắt:

@@ -1,7 +1,7 @@
 """Bước 3: embed các chunk trong data/gold/chunks.jsonl và nạp vào Qdrant.
 
-Chạy:  python -m core.pharmacist.rag.ingest.index           (dùng BGE-M3)
-       python -m core.pharmacist.rag.ingest.index --fake    (embedding giả, chỉ để thử đường ống)
+Chạy:  python -m core.clinical_domains.pharmacy.rag.ingest.index           (dùng BGE-M3)
+       python -m core.clinical_domains.pharmacy.rag.ingest.index --fake    (embedding giả, chỉ để thử đường ống)
 
 Nạp tăng dần theo chunk_id (băm nội dung + bản chunking + bản model):
   - chunk đã có trong collection thì không embed lại;

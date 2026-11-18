@@ -1,7 +1,7 @@
 """Bước 1 (Bronze): tải mọi nguồn tri thức mở.
 
-Chạy:  python -m core.pharmacist.rag.ingest.fetch                 (tất cả)
-       python -m core.pharmacist.rag.ingest.fetch openfda ncbi    (chỉ một số nguồn: openfda, ncbi, docs, renal, ddinter, bhyt, qd5948)
+Chạy:  python -m core.clinical_domains.pharmacy.rag.ingest.fetch                 (tất cả)
+       python -m core.clinical_domains.pharmacy.rag.ingest.fetch openfda ncbi    (chỉ một số nguồn: openfda, ncbi, docs, renal, ddinter, bhyt, qd5948)
 """
 from __future__ import annotations
 

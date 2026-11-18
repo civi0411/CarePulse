@@ -482,7 +482,7 @@ def get_hybrid_pipeline() -> HybridRAGFilterPipeline:
     global _GLOBAL_PIPELINE
     if _GLOBAL_PIPELINE is None:
         try:
-            from scripts.build_knowledge_graph import build_knowledge_graph
+            from core.kg.builder import build_knowledge_graph
             kg = build_knowledge_graph()
             _GLOBAL_PIPELINE = HybridRAGFilterPipeline(knowledge_graph=kg)
         except Exception as e:

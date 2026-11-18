@@ -1,7 +1,2 @@
-"""
-Core LLM Package.
-"""
-from core.llm.gateway import DefaultLLMGateway, LLMGateway, MockLLMGateway, llm_gateway
-
-__all__ = ["LLMGateway", "MockLLMGateway", "DefaultLLMGateway", "llm_gateway"]
-
+"""Backward compatibility facade for core.infrastructure.llm."""
+from core.infrastructure.llm import *  # noqa: F401, F403

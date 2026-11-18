@@ -1,12 +1,2 @@
-"""
-CarePulse Clinical Knowledge Graph Package.
-"""
-from core.kg.builder import build_knowledge_graph, validate_knowledge_graph
-from core.kg.service import ClinicalKnowledgeGraphService, kg_service
-
-__all__ = [
-    "ClinicalKnowledgeGraphService",
-    "kg_service",
-    "build_knowledge_graph",
-    "validate_knowledge_graph",
-]
+"""Backward compatibility facade for core.infrastructure.kg."""
+from core.infrastructure.kg import *  # noqa: F401, F403

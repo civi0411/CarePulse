@@ -1,0 +1,19 @@
+"""Clinical agents module."""
+
+from core.agents.clinical.delta_monitoring import DeltaMonitoringAgent
+from core.agents.clinical.diagnostic import DiagnosticAgent
+from core.agents.clinical.discharge import DischargeAgent
+from core.agents.clinical.nurse_assistant import NurseAssistantAgent
+from core.agents.clinical.nursing_planner import NursingPlannerAgent
+from core.agents.clinical.order_builder import OrderBuilderAgent
+from core.agents.clinical.pharmacist_consultant import PharmacistConsultantAgent
+
+__all__ = [
+    "DiagnosticAgent",
+    "OrderBuilderAgent",
+    "NursingPlannerAgent",
+    "DeltaMonitoringAgent",
+    "DischargeAgent",
+    "NurseAssistantAgent",
+    "PharmacistConsultantAgent",
+]

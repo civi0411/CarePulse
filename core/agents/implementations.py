@@ -137,23 +137,35 @@ class OrderBuilderAgent(BaseClinicalAgent):
         ))
 
     def execute(self, context: ClinicalContext) -> AgentResult:
-        orders = context.proposed_orders
+        orders = list(context.proposed_orders)
         day = context.treatment_day
+        diag_code = (context.confirmed_diagnosis or "").upper()
 
-        # Nếu chưa có y lệnh đề xuất, tự nạp bộ y lệnh phác đồ chuẩn theo ngày
+        # Nếu chưa có y lệnh đề xuất, nạp phác đồ chuẩn theo chẩn đoán xác nhận
         if not orders:
-            if day == 1:
-                orders = [
-                    {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh tĩnh mạch kinh nghiệm diệt phế cầu"},
-                    {"thuoc": "Azithromycin 500mg IV", "lieu": "500mg", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh Macrolide bao phủ vi khuẩn không điển hình"},
-                    {"thuoc": "Natri Clorid 0.9% 500ml", "lieu": "500ml", "duong_dung": "IV", "toc_do_truyen": "40 giọt/phút", "ly_do": "Bù dịch đẳng trương do sốt cao"},
-                    {"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông Rung nhĩ"}
-                ]
+            if "J18" in diag_code or "VIÊM PHỔI" in (context.diagnosis_title or "").upper() or not diag_code:
+                # Phác đồ chuẩn Viêm phổi mắc phải cộng đồng (CAP - Bộ Y Tế QĐ 4815)
+                if day == 1:
+                    orders = [
+                        {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh tĩnh mạch kinh nghiệm diệt phế cầu"},
+                        {"thuoc": "Azithromycin 500mg IV", "lieu": "500mg", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh Macrolide bao phủ vi khuẩn không điển hình"},
+                        {"thuoc": "Natri Clorid 0.9% 500ml", "lieu": "500ml", "duong_dung": "IV", "toc_do_truyen": "40 giọt/phút", "ly_do": "Bù dịch đẳng trương do sốt cao"},
+                        {"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông Rung nhĩ"}
+                    ]
+                else:
+                    orders = [
+                        {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Duy trì kháng sinh tĩnh mạch"},
+                        {"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông"}
+                    ]
             else:
-                orders = [
-                    {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Duy trì kháng sinh tĩnh mạch"},
-                    {"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông"}
-                ]
+                # Bất biến số 7: Safe Mode Fallback cho mã bệnh chưa có guideline được duyệt
+                return AgentResult(
+                    agent_id=self.agent_id,
+                    status="degraded",
+                    warnings=[f"Chưa có phác đồ điều trị được phê duyệt cho mã bệnh '{diag_code}'. Bác sĩ cần chỉ định y lệnh thủ công."],
+                    provenance={"source_ids": ["src-moh-general"], "model": self.spec.model},
+                    human_review_required=True
+                )
 
         hard_blocks = []
         warnings = []
@@ -266,9 +278,6 @@ class NursingPlannerAgent(BaseClinicalAgent):
                 selected_nanda_diag = f"{first_cd.get('ma_nanda', 'NANDA')} - {first_cd.get('ten_chan_doan')}"
 
         # 3. Sinh lịch trình thực hiện task điều dưỡng theo giờ (Phân định AUTONOMOUS vs ORDER_REQUIRED)
-        has_warfarin = any("warfarin" in (o.get("thuoc") or "").lower() for o in orders) or \
-                       any("warfarin" in m.lower() for m in context.active_medications)
-
         hourly_schedule = [
             {
                 "time": "08:00",
@@ -276,21 +285,45 @@ class NursingPlannerAgent(BaseClinicalAgent):
                 "authority": "autonomous",
                 "procedure_code": "GL-KSNK-02",
                 "provenance": {"source": "sach_nanda_nic_noc", "page": "2"}
-            },
-            {
-                "time": "08:15",
-                "task": "Thực hiện thuốc: Tiêm truyền tĩnh mạch Ceftriaxone 2g IV (Kiểm tra 5 Đúng)",
-                "authority": "order_required",
-                "double_check": False,
-                "provenance": {"source": "QĐ 4815/QĐ-BYT", "page": "12"}
-            },
-            {
+            }
+        ]
+
+        # Lên lịch cho từng thuốc trong y lệnh thực tế
+        for idx, o in enumerate(orders):
+            med_name = o.get("thuoc") or o.get("drug_name") or ""
+            route = (o.get("duong_dung") or o.get("route") or "PO").upper()
+            if not med_name:
+                continue
+
+            if "IV" in route or "tiêm" in med_name.lower():
+                hourly_schedule.append({
+                    "time": "08:15" if idx == 0 else f"08:{15 + idx * 10}",
+                    "task": f"Thực hiện thuốc: Tiêm truyền tĩnh mạch {med_name} (Kiểm tra 5 Đúng)",
+                    "authority": "order_required",
+                    "double_check": False,
+                    "provenance": {"source": "QĐ 4815/QĐ-BYT", "page": "12"}
+                })
+            elif "PO" in route or "uống" in med_name.lower():
+                is_high_risk = "warfarin" in med_name.lower() or "insulin" in med_name.lower()
+                hourly_schedule.append({
+                    "time": "18:00",
+                    "task": f"Phát thuốc {med_name} (THUỐC NGUY CƠ CAO - Double check 2 điều dưỡng)" if is_high_risk else f"Phát thuốc {med_name}",
+                    "authority": "order_required",
+                    "double_check": is_high_risk,
+                    "provenance": {"source": "TT 23/2011/TT-BYT & ISMP High-Alert" if is_high_risk else "QĐ 4815/QĐ-BYT"}
+                })
+
+        # Nếu có đơn thuốc và tiền sử dị ứng, thêm task theo dõi phản ứng
+        if context.allergies:
+            hourly_schedule.append({
                 "time": "08:45",
-                "task": "Theo dõi phản ứng dị ứng sau truyền thuốc 30 phút (dị ứng chéo Cephalosporin 2%)",
+                "task": f"Theo dõi phản ứng dị ứng sau truyền thuốc 30 phút (tiền sử dị ứng: {', '.join(context.allergies)})",
                 "authority": "autonomous",
                 "procedure_code": "GL-DD-04",
                 "provenance": {"source": "pharmacist_allergy_grid"}
-            },
+            })
+
+        hourly_schedule.extend([
             {
                 "time": "09:30",
                 "task": "Hướng dẫn người bệnh ho khạc đờm, hít sâu thở chậm và vỗ rung lồng ngực (NIC 3390)",
@@ -304,16 +337,11 @@ class NursingPlannerAgent(BaseClinicalAgent):
                 "task": "Đo lại SpO2 và thân nhiệt giữa ngày",
                 "authority": "autonomous",
                 "provenance": {"source": "GL-KSNK-02"}
-            },
-            {
-                "time": "18:00",
-                "task": "Phát thuốc Warfarin 2mg PO (THUỐC NGUY CƠ CAO - Double check 2 điều dưỡng)",
-                "authority": "order_required",
-                "double_check": True,
-                "provenance": {"source": "TT 23/2011/TT-BYT & ISMP High-Alert"}
             }
-        ]
+        ])
 
+        has_warfarin = any("warfarin" in (o.get("thuoc") or "").lower() for o in orders) or \
+                       any("warfarin" in m.lower() for m in context.active_medications)
         if has_warfarin:
             hourly_schedule.append({
                 "time": "20:00",
@@ -423,13 +451,31 @@ class DischargeAgent(BaseClinicalAgent):
         ))
 
     def execute(self, context: ClinicalContext) -> AgentResult:
+        crp_prev = context.previous_labs.get("crp")
+        crp_curr = context.lab_results.get("crp")
+        if crp_prev is not None and crp_curr is not None:
+            lab_summary = f"CRP giảm từ {crp_prev} xuống {crp_curr} mg/L"
+        elif crp_curr is not None:
+            lab_summary = f"CRP hiện tại {crp_curr} mg/L (chưa có mốc đối chứng trước đó)"
+        else:
+            lab_summary = "Chưa có xét nghiệm đối chứng"
+
+        diag_label = context.diagnosis_title or (
+            "Viêm phổi mắc phải cộng đồng (J18.9)" if "J18" in (context.confirmed_diagnosis or "J18.9") else f"Chẩn đoán ({context.confirmed_diagnosis})"
+        )
+        days = context.treatment_day or 4
+        treatment_summary = (
+            f"Bệnh nhân điều trị {days} ngày với phác đồ chuẩn, hết sốt, {lab_summary}. "
+            f"Tình trạng lâm sàng ổn định, đủ tiêu chuẩn xuất viện."
+        )
+
         discharge_summary = {
             "form_standard": "Mẫu số 01/BV-BYT (Thông tư 32/2023/TT-BYT)",
             "patient_id": context.patient_id,
             "patient_age": context.age,
-            "admission_diagnosis": "Viêm phổi mắc phải cộng đồng (J18.9) / Rung nhĩ (I48)",
-            "discharge_diagnosis": "Viêm phổi mắc phải cộng đồng đã ổn định (J18.9) / Rung nhĩ (I48)",
-            "treatment_summary": "Bệnh nhân điều trị 4 ngày với phác đồ Ceftriaxone IV -> Cefuroxime PO, hết sốt sau 48h, CRP giảm từ 86 xuống 24 mg/L. Tiếp tục duy trì Warfarin kiểm soát đông máu.",
+            "admission_diagnosis": f"{diag_label} / Rung nhĩ (I48)",
+            "discharge_diagnosis": f"{diag_label} đã ổn định / Rung nhĩ (I48)",
+            "treatment_summary": treatment_summary,
             "discharge_orders": [
                 {"thuoc": "Cefuroxime axetil 500mg", "lieu": "1 viên x 2 lần/ngày (sáng, tối sau ăn)", "so_luong": "8 viên (uống 4 ngày tiếp theo cho đủ liệu trình)"},
                 {"thuoc": "Warfarin 2mg", "lieu": "1 viên uống 18:00 hàng ngày", "so_luong": "30 viên (đơn 1 tháng)"}

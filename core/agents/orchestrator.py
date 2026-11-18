@@ -109,6 +109,8 @@ class ClinicalOrchestrator:
         elif stage in ["treatment", "orders", "3"]:
             # Giai đoạn 3: Kê đơn & Phê duyệt y lệnh -> Chuẩn bị cho GATE_4
             order_res = self.run_agent("therapeutic.order_builder", context)
+            if order_res.status in ["ok", "warning"] and not context.proposed_orders:
+                context.proposed_orders = order_res.data.get("recommended_orders", [])
             nurse_res = self.run_agent("therapeutic.nursing_planner", context)
             return {
                 "stage": "treatment",

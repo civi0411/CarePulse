@@ -150,65 +150,7 @@ Hệ thống phân định rạch ròi 3 vùng dữ liệu độc lập về b�
 
 ---
 
-## 5. KỊCH BẢN DEMO 5 PHÚT (THE 5-MINUTE GOLDEN DEMO)
 
-Hệ thống được thiết kế để trình diễn thuyết phục và trọn vẹn trong **5 phút** trên ca bệnh kinh điển **Nguyễn Văn An (`V2611-0042`)**:
-* **Bệnh nhân:** Nam, 67 tuổi, nhập viện vì Viêm phổi mắc phải cộng đồng (J18.9).
-* **Bệnh nền & Tiền sử:** Rung nhĩ mạn tính đang uống **Warfarin 3mg**, suy thận độ 3a ($\text{eGFR} = 48\text{ mL/min}$), dị ứng **Penicillin** (Type IV).
-
-```
-[0:00 - 0:30] TIẾP NHẬN BỆNH NHÂN (INTAKE)
-• Mở Doctor Workstation, chọn bệnh nhân V2611-0042.
-• Màn hình EMR hiển thị: Sốt 38.8°C, SpO2 93%, CRP 86 mg/L, eGFR 48 mL/min, đang dùng Warfarin.
-          │
-          ▼
-[0:30 - 1:00] CHẨN ĐOÁN LÂM SÀNG (DIAGNOSIS ➔ GATE_3)
-• AI tính điểm tự động: CURB-65 = 2 điểm (Tuổi 67 + Urea tăng) ➔ Khuyến cáo nhập viện nội trú.
-• Diagnostic Agent đề xuất: Viêm phổi mắc phải cộng đồng (ICD-10: J18.9).
-• Bác sĩ kiểm tra và bấm [Chốt chẩn đoán J18.9] ➔ Hoàn tất GATE_3.
-          │
-          ▼
-[1:00 - 2:00] KÊ ĐƠN & PHANH AN TOÀN KNOWLEDGE GRAPH (TREATMENT ➔ GATE_4)
-• AI kích hoạt OrderBuilderAgent soạn nháp phác đồ:
-  ⛔ Levofloxacin: BỊ CHẶN CỨNG (HARD BLOCK) cảnh báo đỏ: "Tương tác nghiêm trọng cấp độ CRITICAL
-     với Warfarin (ức chế CYP2C9 làm tăng INR, nguy cơ xuất huyết não đe dọa tính mạng)".
-  ✅ Ceftriaxone 2g IV: Đề xuất thay thế an toàn (đào thải kép, an toàn ở eGFR 48).
-     Kèm cảnh báo vàng: "Tiền sử dị ứng Penicillin (nguy cơ chéo ~2%), tự động thêm task theo dõi phản vệ".
-• Bác sĩ bấm [Duyệt Y Lệnh] ➔ Chuyển trạng thái chờ Dược sĩ & Điều dưỡng xác nhận (GATE_4).
-          │
-          ▼
-[2:00 - 2:45] DƯỢC SĨ LÂM SÀNG THẨM ĐỊNH (PHARMACIST CONSOLE)
-• Dược sĩ mở hàng đợi, xem giải trình của AI về cơ chế DDI Warfarin và kiểm tra eGFR = 48.
-• Dược sĩ bấm [Xác nhận Dược lâm sàng] (1/2 đồng thuận còn lại).
-          │
-          ▼
-[2:45 - 3:30] ĐIỀU DƯỠNG NHẬN LỊCH TRÌNH 24H & HOÀN TẤT GATE_4 (NURSE STATION)
-• Nurse Station trên Tablet tự động phân rã y lệnh thành thời gian biểu 24 giờ:
-  - 08:00: Tiêm tĩnh mạch Ceftriaxone 2g IV
-  - 08:30: Đánh giá dấu hiệu dị ứng da & phát ban sau tiêm
-  - 09:00: Đo SpO2 & Hướng dẫn tập thở/vỗ rung lồng ngực
-  - 18:00: Cho uống Warfarin 2mg (High-Alert: Nhắc kiểm tra chảy máu chân răng/bầm tím)
-• Điều dưỡng tick nhận ca chăm sóc ➔ Hoàn tất GATE_4, y lệnh chuyển sang trạng thái ACTIVE.
-          │
-          ▼
-[3:30 - 4:15] ĐỒNG HÀNH NGÀY 3: BIẾN THIÊN DELTA-LAB (MONITORING ➔ GATE_6)
-• Giả lập ngày điều trị thứ 3: CRP giảm mạnh từ 86 ➔ 24 mg/L (-72%), hết sốt 48h, SpO2 97%.
-• DeltaMonitoringAgent phát hiện đạt đủ 4 tiêu chí xuống thang lâm sàng:
-  Bắn khuyến cáo: "ĐỦ ĐIỀU KIỆN XUỐNG THANG: Chuyển từ Ceftriaxone tiêm sang Cefuroxime 500mg uống (IV-to-PO)".
-• Bác sĩ đi buồng duyệt chuyển kháng sinh uống ➔ Hoàn tất GATE_6.
-          │
-          ▼
-[4:15 - 5:00] XUẤT VIỆN & TỔNG KẾT BỆNH ÁN KÝ SỐ (DISCHARGE ➔ GATE_5)
-• Bác sĩ bấm [Tạo hồ sơ xuất viện].
-• DischargeAgent tự động điền sẵn bản Tổng kết Bệnh án chuẩn Mẫu số 01/BV-BYT (Thông tư 32/2023/TT-BYT):
-  - Chẩn đoán vào viện vs Chẩn đoán ra viện.
-  - Tóm tắt diễn biến: CRP giảm từ 86 xuống 24 mg/L, lâm sàng ổn định.
-  - Tự động kê đơn thuốc ngoại trú: Cefuroxime 500mg (4 ngày tiếp theo) + Warfarin 2mg (30 ngày).
-  - Lời dặn dò: Tái khám kiểm tra INR sau 7 ngày kèm cảnh báo dấu hiệu cờ đỏ xuất huyết.
-• Bác sĩ ký số xuất viện ➔ Hoàn tất GATE_5 ➔ ĐÓNG CA BỆNH THÀNH CÔNG RỰC RỠ.
-```
-
----
 
 ## 6. HƯỚNG DẪN CÀI ĐẶT & KHỞI CHẠY
 
@@ -242,9 +184,7 @@ Truy cập tài liệu Swagger API tại: **`http://localhost:8000/docs`**
 
 ---
 
-## 7. KIỂM THỬ & HỢP ĐỒNG KIẾN TRÚC AST
-
-CarePulse duy trì kiểm thử theo mô hình Kim tự tháp Chất lượng với **120 tests tự động đạt tỷ lệ Pass 100%**, được tổ chức thành 7 nhóm chủ đề:
+### 6.3. Test
 
 ```bash
 # Chạy toàn bộ 120 tests
@@ -253,45 +193,7 @@ make test
 uv run pytest -v
 ```
 
-```
-============================= test session starts ==============================
-collected 120 items / 1 skipped
-
-tests/agents/test_agent_system.py ........                               [  6%]
-tests/agents/test_oop_agents_and_pipeline.py .....                       [ 10%]
-tests/architecture/test_architecture_contracts.py .........              [ 18%]
-tests/architecture/test_harness.py ....                                  [ 21%]
-tests/clinical/doctor/test_hybrid_rag_filters.py ...........             [ 30%]
-tests/clinical/nursing/test_care_plan_kb.py .....                        [ 35%]
-tests/clinical/nursing/test_nurse_assistant.py ...........               [ 44%]
-tests/clinical/nursing/test_nursing_order_checker.py ....                [ 47%]
-tests/domain/test_domain_and_gateway.py ..                               [ 49%]
-tests/domain/test_p0_safety_and_rbac.py .........                        [ 56%]
-tests/domain/test_safety_risk_scores.py .......                          [ 62%]
-tests/e2e/test_golden_flow.py ....                                       [ 65%]
-tests/infrastructure/test_emr_sandbox_and_encounters.py ...              [ 68%]
-tests/infrastructure/test_kg_service_and_api.py ..........               [ 76%]
-tests/infrastructure/test_knowledge_graph.py ..............              [ 88%]
-tests/presentation/test_api_endpoints.py ..........                      [ 96%]
-tests/presentation/test_unified_chat_api.py ....                         [100%]
-
-======================= 120 passed, 1 skipped in 10.55s ========================
-```
-
-### 9 Hợp đồng Kiến trúc được kiểm tra tự động qua AST (`tests/architecture/`):
-1. `test_core_does_not_import_presentation_or_scripts`: Tuyệt đối cấm tầng `core/` import ngược từ `backend/` hoặc `scripts/` (One-Way Dependency).
-2. `test_agent_classes_inherit_from_clinical_agent`: Mọi Agent bắt buộc kế thừa từ `ClinicalAgent` hoặc `BaseClinicalAgent`.
-3. `test_no_sql_mutations_on_event_store`: Quét toàn bộ mã nguồn, bảo đảm không có từ khóa `UPDATE` hoặc `DELETE` trên Event Store.
-4. `test_main_py_remains_lean_controller`: Bắt buộc file `main.py` không vượt quá 100 dòng code.
-5. `test_clinical_agent_directory_modularization`: 7 Clinical Agents độc lập trong `core/agents/clinical/`.
-6. `test_no_fastapi_router_in_core`: Tuyệt đối cấm khai báo `APIRouter` bên trong tầng `core/`.
-7. `test_clinical_domains_pillars_exist`: Bắt buộc duy trì đủ 3 phân hệ trụ cột `doctor`, `pharmacy`, `nursing`.
-8. `test_core_strictly_four_pillars`: Kiểm tra `core/` chỉ chứa duy nhất 4 trụ cột và không còn bất kỳ thư mục legacy nào.
-9. `test_no_legacy_shims_imported`: Bảo đảm không còn file nào trong hệ thống import từ các đường dẫn shim cũ đã xóa.
-
----
-
 <div align="center">
 <b>CarePulse — Kiến tạo Chuẩn mực An toàn Mới cho Trí tuệ Nhân tạo Lâm sàng Bệnh viện</b><br/>
-Phát triển bởi Đội ngũ Kỹ sư & Bác sĩ Lâm sàng Vinmec Central Park × CarePulse
+Phát triển bởi một số thành viên Đội ngũ Kỹ sư AI thực chiến VinUni & Bác sĩ Lâm sàng Vinmec Central Park × CarePulse
 </div>

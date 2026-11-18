@@ -38,11 +38,9 @@ CLAUDE.local.md
 knowledge/external_datasets/icd10_codes/*.csv
 knowledge/external_datasets/patient_cases/
 
-# Dữ liệu module dược sĩ (core/pharmacist): tệp nguồn tải về, chunk, bảng tra, Qdrant cục bộ.
+# Dữ liệu module dược sĩ (core/clinical_domains/pharmacy): tệp nguồn tải về, chunk, bảng tra, Qdrant cục bộ.
 # Có nguồn giấy phép phi thương mại (DDInter) và văn bản quét: không commit.
 data/pharmacist/
-CarePulse_pharmacist_*/
-CarePulse_pharmacist_*.zip
 
 
 

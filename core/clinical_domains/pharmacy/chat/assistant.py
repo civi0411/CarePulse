@@ -1,4 +1,4 @@
-"""Một lượt hỏi đáp của chatbox soát y lệnh. THUỘC: module dược sĩ (core/pharmacist).
+"""Dịch vụ Trợ lý Dược lâm sàng (OOP PharmacistAssistant) & lượt hỏi đáp soát y lệnh.
 
 Các bước gọi tuần tự (không dùng tool calling):
   nhận diện thuốc -> tra bảng (chống chỉ định QĐ 5948, tương tác DDInter, liều theo Clcr; luật cố định)
@@ -8,47 +8,108 @@ Không lưu câu hỏi, y lệnh hay câu trả lời ở bất cứ đâu (docs
 from __future__ import annotations
 
 from core.infrastructure.llm import client as llm
-from ..rag import bhyt, contraindicated, interactions, renal
-from ..rag.drugs import BY_KEY
-from ..rag.engine import get_engine
+from ..rag import bhyt, contraindicated, engine as _engine_mod, interactions, renal
+from ..rag.drugs import BY_KEY, detect
 from ..rag.retrieve import retrieve_for_order
 from . import answer, evidence
 
 
+class PharmacistAssistant:
+    """Trợ lý Dược lâm sàng hướng đối tượng (Deterministic Lookup Tables + Hybrid RAG)."""
+
+    def __init__(self, engine_provider=None):
+        self._engine_provider = engine_provider
+        self._contra_table: dict | None = None
+        self._renal_table: dict | None = None
+        self._bhyt_table: dict | None = None
+        self._tables_loaded = False
+
+    def _ensure_tables(self) -> None:
+        if not self._tables_loaded:
+            self._contra_table = contraindicated.load()
+            self._renal_table = renal.load()
+            self._bhyt_table = bhyt.load()
+            self._tables_loaded = True
+
+    def review_tables(self, question: str = "", order_text: str = "") -> dict:
+        """Tra cứu 4 bảng luật cố định (QĐ 5948, DDInter 2.0, QĐ 2147 Clcr, BHYT TT 20/2022) độc lập với GPU/Qdrant."""
+        self._ensure_tables()
+        text = f"{order_text}\n{question}".strip()
+        found = detect(text)
+        ddi = interactions.check(found)
+        contra = contraindicated.lookup(found, text, self._contra_table) if self._contra_table else None
+        dosing = (
+            renal.lookup(found, text, self._renal_table)
+            if self._renal_table and renal.wants_renal(text)
+            else None
+        )
+        insured = (
+            bhyt.lookup(found, text, self._bhyt_table)
+            if self._bhyt_table and bhyt.wants_bhyt(text)
+            else None
+        )
+        source_ids: list[str] = []
+        if contra and contra.get("source_id"):
+            source_ids.append(contra["source_id"])
+        if ddi:
+            source_ids.append("S-DDINTER")
+        if dosing and dosing.get("source_id"):
+            source_ids.append(dosing["source_id"])
+        if insured and insured.get("source_id"):
+            source_ids.append(insured["source_id"])
+        return {
+            "drugs": [{"key": k, "vi": BY_KEY[k].vi} for k in found],
+            "contraindications": contra,
+            "interactions": ddi,
+            "renal": dosing,
+            "bhyt": insured,
+            "source_ids": source_ids,
+        }
+
+    def ask(self, question: str, order_text: str = "", use_llm: bool | None = None) -> dict:
+        eng = (self._engine_provider or _engine_mod.get_engine)()
+        with eng.lock:
+            found, hits = retrieve_for_order(
+                eng.client, eng.embedder, order_text, question, eng.reranker, name=eng.collection
+            )
+        ddi = interactions.check(found)
+        text = f"{order_text}\n{question}"
+        contra = contraindicated.lookup(found, text, eng.contra_table) if eng.contra_table else None
+        dosing = renal.lookup(found, text, eng.renal_table) if eng.renal_table and renal.wants_renal(text) else None
+        insured = bhyt.lookup(found, text, eng.bhyt_table) if eng.bhyt_table and bhyt.wants_bhyt(text) else None
+        facts = (
+            ([_contra_fact(contra, p) for p in contra["pairs"]] if contra else [])
+            + [_ddi_fact(r) for r in ddi]
+            + ([_renal_fact(dosing, r) for r in dosing["rows"]] if dosing else [])
+            + (_bhyt_facts(insured) if insured else [])
+        )
+        out = {
+            "drugs": [{"key": k, "vi": BY_KEY[k].vi} for k in found],
+            "contraindications": contra,
+            "interactions": ddi,
+            "renal": dosing,
+            "bhyt": insured,
+            "verify_with": answer.verify_with(hits),
+            "llm_used": False,
+            "passages": [_passage(h, i) for i, h in enumerate(hits, 1)],
+            "unverified": [],
+        }
+        if not hits and not facts:
+            return {**out, "answer": answer.NOT_FOUND, "sources": [], "ok": True}
+        if not (llm.ready() if use_llm is None else use_llm):
+            return {**out, "answer": None, "sources": [], "ok": True}
+        res = answer.generate(question, hits, order_text, facts)
+        if res["ok"] and res["sources"]:
+            with eng.lock:   # reranker dùng chung GPU
+                evidence.attach(res["sources"], hits, res["answer"], eng.reranker)
+        return {**out, **res, "llm_used": True}
+
+
+pharmacist_assistant = PharmacistAssistant()
+
+
 def ask(question: str, order_text: str = "", use_llm: bool | None = None) -> dict:
-    eng = get_engine()
-    with eng.lock:
-        found, hits = retrieve_for_order(eng.client, eng.embedder, order_text, question,
-                                         eng.reranker, name=eng.collection)
-    ddi = interactions.check(found)
-    text = f"{order_text}\n{question}"
-    contra = contraindicated.lookup(found, text, eng.contra_table) if eng.contra_table else None
-    dosing = renal.lookup(found, text, eng.renal_table) if eng.renal_table and renal.wants_renal(text) else None
-    insured = bhyt.lookup(found, text, eng.bhyt_table) if eng.bhyt_table and bhyt.wants_bhyt(text) else None
-    facts = (([_contra_fact(contra, p) for p in contra["pairs"]] if contra else [])
-             + [_ddi_fact(r) for r in ddi]
-             + ([_renal_fact(dosing, r) for r in dosing["rows"]] if dosing else [])
-             + (_bhyt_facts(insured) if insured else []))
-    out = {
-        "drugs": [{"key": k, "vi": BY_KEY[k].vi} for k in found],
-        "contraindications": contra,
-        "interactions": ddi,
-        "renal": dosing,
-        "bhyt": insured,
-        "verify_with": answer.verify_with(hits),
-        "llm_used": False,
-        "passages": [_passage(h, i) for i, h in enumerate(hits, 1)],
-        "unverified": [],
-    }
-    if not hits and not facts:
-        return {**out, "answer": answer.NOT_FOUND, "sources": [], "ok": True}
-    if not (llm.ready() if use_llm is None else use_llm):
-        return {**out, "answer": None, "sources": [], "ok": True}
-    res = answer.generate(question, hits, order_text, facts)
-    if res["ok"] and res["sources"]:
-        with eng.lock:   # reranker dùng chung GPU
-            evidence.attach(res["sources"], hits, res["answer"], eng.reranker)
-    return {**out, **res, "llm_used": True}
+    return pharmacist_assistant.ask(question, order_text, use_llm)
 
 
 def _contra_fact(contra: dict, p: dict) -> dict:

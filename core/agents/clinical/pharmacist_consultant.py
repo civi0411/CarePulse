@@ -1,13 +1,16 @@
 """
 Clinical Pharmacist Safety Consultant Agent.
-Bọc động cơ thẩm định an toàn dược lâm sàng (DDI, eGFR, Dị ứng chéo)
-vào giao diện chuẩn `ClinicalAgent`.
+Bọc động cơ thẩm định an toàn dược lâm sàng (DeterministicSafetyGrid + PharmacistAssistant:
+QĐ 5948/QĐ-BYT, DDInter 2.0, QĐ 2147 Clcr, BHYT TT 20/2022) vào giao diện chuẩn `ClinicalAgent`.
 """
 from __future__ import annotations
+
+from typing import Optional
 
 from core.agents.base import ClinicalAgent
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult
+from core.clinical_domains.pharmacy.chat.assistant import PharmacistAssistant, pharmacist_assistant
 from core.clinical_domains.pharmacy.safety_grid import safety_grid
 
 
@@ -18,23 +21,25 @@ class PharmacistConsultantAgent(ClinicalAgent):
     display_name = "Clinical Pharmacist Safety Consultant Agent"
     risk_tier = "high"
 
-    def __init__(self, grid=None):
+    def __init__(self, grid=None, assistant: Optional[PharmacistAssistant] = None):
         self.grid = grid or safety_grid
+        self.assistant = assistant or pharmacist_assistant
 
     def process(self, blackboard: EncounterBlackboard) -> AgentResult:
-        hard_blocks = []
-        warnings = []
-        source_ids = ["src-pharmacist-safety-grid"]
+        hard_blocks: list[str] = []
+        warnings: list[str] = []
+        source_ids: list[str] = ["src-pharmacist-safety-grid"]
 
-        # Thẩm định an toàn toàn bộ y lệnh thuốc trên bảng đen
         orders = blackboard.proposed_orders
         active_meds = blackboard.active_medications
         egfr = blackboard.lab_results.get("egfr", 60.0)
 
+        order_drugs: list[str] = []
         for order in orders:
             drug_name = order.get("thuoc") or order.get("drug_name") or ""
             if not drug_name:
                 continue
+            order_drugs.append(drug_name)
 
             safety_check = self.grid.check_drug_safety(
                 proposed_drug=drug_name,
@@ -52,11 +57,42 @@ class PharmacistConsultantAgent(ClinicalAgent):
             for w in allergy_check.get("warnings", []):
                 warnings.append(f"Cảnh báo dị ứng chéo: {w.get('drug')} với {w.get('allergy')}")
 
+        # Tra cứu 4 bảng dữ liệu dược chuẩn hóa (QĐ 5948, DDInter 2.0, QĐ 2147 Clcr, BHYT TT 20/2022)
+        combined_order_lines = [*active_meds, *order_drugs]
+        if "egfr" in blackboard.lab_results:
+            combined_order_lines.append(f"eGFR {egfr}")
+        table_review = self.assistant.review_tables(
+            question=blackboard.chief_complaint or "",
+            order_text="\n".join(combined_order_lines),
+        )
+
+        contra = table_review.get("contraindications")
+        if contra:
+            for p in contra.get("pairs", []):
+                hard_blocks.append(
+                    f"Chống chỉ định QĐ 5948/QĐ-BYT: {p['a']} + {p['b']} - {p['consequence']}"
+                )
+        for r in table_review.get("interactions", []):
+            warnings.append(
+                f"Tương tác DDInter ({r['level_vi']}): {r['part_a']} + {r['part_b']}"
+            )
+        for sid in table_review.get("source_ids", []):
+            if sid not in source_ids:
+                source_ids.append(sid)
+
         status = "blocked" if hard_blocks else ("warning" if warnings else "ok")
         return AgentResult(
             agent_id=self.agent_id,
             status=status,
-            data={"evaluated_orders_count": len(orders), "safe": len(hard_blocks) == 0},
+            data={
+                "evaluated_orders_count": len(orders),
+                "safe": len(hard_blocks) == 0,
+                "drugs": table_review.get("drugs", []),
+                "contraindications": contra,
+                "interactions": table_review.get("interactions", []),
+                "renal": table_review.get("renal"),
+                "bhyt": table_review.get("bhyt"),
+            },
             provenance={"source_ids": source_ids},
             warnings=warnings,
             hard_blocks=hard_blocks,

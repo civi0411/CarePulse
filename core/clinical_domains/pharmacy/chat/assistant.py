@@ -1,4 +1,5 @@
 """Dịch vụ Trợ lý Dược lâm sàng (OOP PharmacistAssistant) & lượt hỏi đáp soát y lệnh.
+THUỘC: module dược sĩ (core/clinical_domains/pharmacy).
 
 Các bước gọi tuần tự (không dùng tool calling):
   nhận diện thuốc -> tra bảng (chống chỉ định QĐ 5948, tương tác DDInter, liều theo Clcr; luật cố định)
@@ -101,7 +102,8 @@ class PharmacistAssistant:
         res = answer.generate(question, hits, order_text, facts)
         if res["ok"] and res["sources"]:
             with eng.lock:   # reranker dùng chung GPU
-                evidence.attach(res["sources"], hits, res["answer"], eng.reranker)
+                res["citations"] = evidence.cite(res["answer"], hits, facts, eng.reranker)
+            evidence.attach(res["sources"], hits, res["answer"], citations=res["citations"])
         return {**out, **res, "llm_used": True}
 
 
@@ -130,13 +132,15 @@ def _ddi_fact(r: dict) -> dict:
 def _bhyt_facts(insured: dict) -> list[dict]:
     """Có/không trong danh mục, đường dùng, có điều kiện hay không. Không đưa câu điều kiện (không có trong bảng)."""
     base = {"source_id": insured["source_id"], "title": "Danh mục thuốc BHYT (Phụ lục I, TT 20/2022/TT-BYT, tra bảng)",
-            "url": insured["pdf_url"], "license": insured["license"]}   # bấm nguồn: tải PDF gốc, xem trang ghi kèm
+            "url": insured["pdf_url"], "license": insured["license"]}   # chưa có bản lưu: tải PDF gốc, xem trang ghi kèm
+    view = insured.get("view_url")
     facts = []
     for r in insured["rows"]:
         routes = "; ".join(x["route"] for x in r["routes"])
         cond = (f"có điều kiện thanh toán riêng (xem bản gốc, trang {r['page']})" if r["has_condition"]
                 else "không ghi điều kiện thanh toán riêng")
-        facts.append({**base, "section": f"STT {r['stt']} – {r['name']}", "page": r["page"],
+        url = f"{view}#page={r['page']}" if view else base["url"]   # bấm nguồn: mở đúng trang của dòng này
+        facts.append({**base, "url": url, "section": f"STT {r['stt']} – {r['name']}", "page": r["page"],
                       "text": f"Có trong danh mục BHYT. Đường dùng: {routes}. {cond}."})
     for d in insured["not_found"]:
         facts.append({**base, "section": d["vi"],
@@ -144,15 +148,17 @@ def _bhyt_facts(insured: dict) -> list[dict]:
     return facts
 
 
-def _cell(value: str) -> str:
-    return value or "(ô trống trong bảng)"
+def _cell(value: str, page: int) -> str:
+    """Ô trống có thể do bảng gốc bỏ trống hoặc do tách PDF sai: báo thiếu dữ liệu, không để LLM suy ra."""
+    return value or f"ô trống (thiếu dữ liệu, dược sĩ đối chiếu trang {page})"
 
 
 def _renal_fact(dosing: dict, row: dict) -> dict:
+    p = row["page"]
     return {"source_id": dosing["source_id"], "title": "Bảng liều theo Clcr (Phụ lục 1, QĐ 2147/QĐ-BYT)",
             "section": f"{row['name']} – {row['route']}",
-            "text": (f"Liều thường dùng: {_cell(row['usual'])}. Clcr >50-90 ml/ph: {_cell(row['clcr_50_90'])}. "
-                     f"Clcr 10-50 ml/ph: {_cell(row['clcr_10_50'])}. Clcr <10 ml/ph: {_cell(row['clcr_lt10'])}."),
+            "text": (f"Liều thường dùng: {_cell(row['usual'], p)}. Clcr >50-90 ml/ph: {_cell(row['clcr_50_90'], p)}. "
+                     f"Clcr 10-50 ml/ph: {_cell(row['clcr_10_50'], p)}. Clcr <10 ml/ph: {_cell(row['clcr_lt10'], p)}."),
             "url": f"{dosing['url'].split('#')[0]}#page={row['page']}", "page": row["page"],
             "retrieved_at": dosing["retrieved_at"], "license": dosing["license"]}
 

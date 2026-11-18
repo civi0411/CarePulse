@@ -9,7 +9,8 @@ import type { RoleKey } from '../lib/roles'
 
 export type Step = { key: string; label: string; ms?: number; done: boolean }
 export type UserMsg = { id: string; role: 'user'; text: string; redacted: string[] }
-export type BotMsg = { id: string; role: 'assistant'; steps: Step[]; answer?: Answer; pharm?: PharmReply; error?: string; running: boolean }
+// reusedOrder: số dòng y lệnh lấy lại từ tin trước (tin này chỉ có câu hỏi), xem lastOrder bên dưới
+export type BotMsg = { id: string; role: 'assistant'; steps: Step[]; answer?: Answer; pharm?: PharmReply; reusedOrder?: number; error?: string; running: boolean }
 export type Msg = UserMsg | BotMsg
 
 const STEP_LABEL: Record<string, string> = {
@@ -62,6 +63,9 @@ export function useNurseRuntime(role: RoleKey | null = null, caseId: string | nu
   const seq = useRef(0)
   const roleRef = useRef(role)
   roleRef.current = role
+  // Y lệnh gần nhất đã gửi trợ lý dược sĩ (đã qua lớp ẩn định danh 1). Chỉ nằm trong RAM của tab: không ghi
+  // localStorage, máy chủ không lưu; mất khi tải lại trang hay bắt đầu hội thoại mới (reset).
+  const lastOrder = useRef('')
 
   const ask = useCallback(async (raw: string) => {
     if (!raw.trim() || abort.current) return
@@ -80,8 +84,11 @@ export function useNurseRuntime(role: RoleKey | null = null, caseId: string | nu
       if (roleRef.current === 'doctor_drug' && !ctxCase.current) {
         start('pharmacist_ask')
         const { question, order } = splitOrderAndQuestion(l1.text)
-        const pharm = await askPharmacist(question, order, ctrl.signal)
-        patch(() => ({ pharm }))
+        // Tin chỉ có câu hỏi (vd hỏi tiếp về BHYT): dùng lại y lệnh của tin trước trong phiên
+        const reused = order ? '' : lastOrder.current
+        if (order) lastOrder.current = order
+        const pharm = await askPharmacist(question, order || reused, ctrl.signal)
+        patch(() => ({ pharm, reusedOrder: reused ? reused.split('\n').length : undefined }))
         return
       }
       await streamChat(l1.text, thread.current, (ev) => {
@@ -113,7 +120,7 @@ export function useNurseRuntime(role: RoleKey | null = null, caseId: string | nu
     }
   }, [])
 
-  const reset = useCallback(() => { abort.current?.abort(); setMsgs([]); thread.current = null }, [])
+  const reset = useCallback(() => { abort.current?.abort(); setMsgs([]); thread.current = null; lastOrder.current = '' }, [])
 
   const runtime = useExternalStoreRuntime<Msg>({
     messages: msgs,

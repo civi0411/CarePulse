@@ -1,6 +1,6 @@
-"""Bảng tra danh mục thuốc BHYT: Phụ lục I, Thông tư 20/2022/TT-BYT (1.037 hoạt chất). THUỘC: module dược sĩ (core/pharmacist).
+"""Bảng tra danh mục thuốc BHYT: Phụ lục I, Thông tư 20/2022/TT-BYT (1.037 hoạt chất). THUỘC: module dược sĩ (core/clinical_domains/pharmacy).
 
-Chạy:  python -m core.pharmacist.rag.bhyt
+Chạy:  python -m core.clinical_domains.pharmacy.rag.bhyt
 Đọc bản chuyển chữ (JSON của Datalab) của văn bản gốc trong data/bronze/docs/, ghi data/lookup/bhyt_tt20_2022.json.
 
 Mỗi hoạt chất: số thứ tự, tên, các đường dùng (kèm dấu "+" ở 4 cột hạng bệnh viện), nhóm tác dụng, trang bản gốc,
@@ -139,6 +139,7 @@ def lookup(drug_keys: list[str], text: str = "", table: dict | None = None) -> d
     return {
         "source_id": table["source_id"], "doc_title": table["doc_title"], "url": table["url"],
         "pdf_url": DOC["pdf_url"],   # tải PDF gốc; "url" là trang giới thiệu văn bản
+        "view_url": config.view_url(DOC["pdf_file"]),   # bản lưu mở được tới trang (thêm #page=N); None nếu chưa có tệp
         "license": table["license"], "note": table["note"], "tiers": table["tiers"],
         "rows": [{k: r[k] for k in ("stt", "name", "group", "page", "routes", "has_condition", "tier_uncertain")}
                  for r in rows[:12]],

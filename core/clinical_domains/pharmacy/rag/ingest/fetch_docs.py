@@ -1,6 +1,6 @@
 """Bước 1 (Bronze): hướng dẫn điều trị và văn bản chuyên môn trong config.DOCUMENTS.
 
-Chạy:  python -m core.pharmacist.rag.ingest.fetch_docs
+Chạy:  python -m core.clinical_domains.pharmacy.rag.ingest.fetch_docs
 Tải file gốc về data/bronze/docs/, ghi kèm file .meta.json (ngày tải, link, cỡ file).
 """
 from __future__ import annotations

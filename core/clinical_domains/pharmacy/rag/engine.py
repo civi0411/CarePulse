@@ -1,6 +1,6 @@
 """Model embedding, reranker và kết nối Qdrant dùng chung trong tiến trình (nạp một lần).
 
-THUỘC: module dược sĩ (core/pharmacist). GPU 4 GB chỉ đủ cho một bộ BGE-M3 + reranker, nên mọi nơi lấy qua get_engine().
+THUỘC: module dược sĩ (core/clinical_domains/pharmacy). GPU 4 GB chỉ đủ cho một bộ BGE-M3 + reranker, nên mọi nơi lấy qua get_engine().
 RAG_FAKE=1: embedding giả, không reranker (kiểm thử, không cần model).
 """
 from __future__ import annotations

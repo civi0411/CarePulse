@@ -1,15 +1,14 @@
-"""Cấu hình kho tri thức (RAG). THUỘC: module dược sĩ (core/pharmacist).
+"""Cấu hình kho tri thức (RAG). THUỘC: module dược sĩ (core/clinical_domains/pharmacy).
 
 Mọi giá trị đọc từ biến môi trường (file .env ở gốc repo CarePulse), có mặc định để chạy ngay.
-Cấu hình LLM nằm ở core/pharmacist/llm/client.py. Chép từ Vinmec_AI_assistant/AI_service ngày 17/11/2026.
+Cấu hình LLM nằm ở core/infrastructure/llm/client.py. Chép từ Vinmec_AI_assistant/AI_service ngày 17/11/2026.
 """
 from __future__ import annotations
 
 from pathlib import Path
 
+from ..common.env import ROOT  # thư mục gốc CarePulse
 from ..common.env import get as _get
-
-ROOT = next((p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()), Path(__file__).resolve().parents[4])   # thư mục gốc CarePulse
 
 # Dữ liệu tải về, chunk, bảng tra, Qdrant cục bộ: không commit (có nguồn giấy phép phi thương mại, văn bản quét).
 DATA = Path(_get("PHARMACIST_DATA_DIR", str(ROOT / "data" / "pharmacist")))
@@ -164,6 +163,24 @@ BHYT = {
     "license": "văn bản quy phạm pháp luật, công khai",
     "note": "Chuyển chữ tự động từ bản quét (Datalab); cần dược sĩ rà xác suất. Thông tư danh mục mới đang dự thảo.",
 }
+
+# PDF gốc trong bronze/docs mà backend mở trực tiếp cho trình duyệt (văn bản nhà nước công khai), để link
+# "...pdf#page=N" mở đúng trang trong trình xem PDF của trình duyệt. Cổng gốc của BHYT chỉ cho tải về.
+LOCAL_PDFS = {BHYT["pdf_file"]}
+DOC_VIEW_PATH = "/api/v1/pharmacist/chat/docs/"   # endpoint trong pharmacist_router.py
+
+
+def local_pdf(name: str) -> Path | None:
+    """Đường dẫn PDF được phép mở; tên ngoài danh sách hay tệp chưa tải về thì None."""
+    path = BRONZE / "docs" / name
+    return path if name in LOCAL_PDFS and path.is_file() else None
+
+
+def view_url(name: str, page: int | None = None) -> str | None:
+    """Link xem PDF lưu cục bộ (tương đối theo gốc API), kèm trang nếu có. Không có tệp thì None."""
+    if not local_pdf(name):
+        return None
+    return DOC_VIEW_PATH + name + (f"#page={page}" if page else "")
 
 # Danh mục tương tác thuốc chống chỉ định: QĐ 5948/QĐ-BYT (Bảng 3.1, 633 cặp theo hoạt chất); bảng tra.
 # Chưa có bản PDF có chữ ký: dựng từ bản Word gõ lại do nhóm cung cấp (có từ bị cắt đôi, đã ghép tự động).

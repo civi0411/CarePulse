@@ -99,7 +99,7 @@ def test_golden_nurse_lookup_and_phi_scrub_flow():
     assert any("vb003" in c["sourceId"].lower() for c in lookup_res["citations"])
 
 
-def test_golden_pharmacist_safety_grid_and_status():
+def test_golden_pharmacist_safety_grid_and_status(monkeypatch):
     """
     Kịch bản Vàng 3 (Dược sĩ & An toàn thuốc):
     - Bất biến số 1: Deterministic safety grid phát hiện tương tác nguy hiểm và dị ứng chéo.
@@ -125,6 +125,13 @@ def test_golden_pharmacist_safety_grid_and_status():
     assert any("penicillin" in w["allergy"].lower() for w in allergy_check["warnings"])
 
     # 3. Status endpoint của Dược sĩ (Safe Mode: ok hoặc degraded khi thiếu dependency Qdrant/BGE)
+    # Giả lập kho tri thức chưa sẵn sàng: máy có data/pharmacist và .env sẽ nạp BGE-M3 thật và gửi câu hỏi ra LLM.
+    from core.clinical_domains.pharmacy.rag import engine
+
+    def unavailable():
+        raise RuntimeError("kho tri thức chưa sẵn sàng")
+    monkeypatch.setattr(engine, "get_engine", unavailable)
+
     res = client.get("/api/v1/pharmacist/chat/status")
     assert res.status_code == 200
     status_data = res.json()

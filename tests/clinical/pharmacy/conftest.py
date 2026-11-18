@@ -1,4 +1,4 @@
-"""Kiểm thử module dược sĩ (core/pharmacist). Embedding giả, Qdrant trong bộ nhớ: không cần GPU, mạng hay dữ liệu thật.
+"""Kiểm thử module dược sĩ (core/clinical_domains/pharmacy). Embedding giả, Qdrant trong bộ nhớ: không cần GPU, mạng hay dữ liệu thật.
 
 Cần nhóm thư viện [pharmacist] (uv sync --all-extras). Thiếu thì bỏ qua cả thư mục, không làm hỏng bộ test chung.
 """

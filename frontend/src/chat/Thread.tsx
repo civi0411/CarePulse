@@ -77,7 +77,7 @@ function AssistantMessage({ m }: { m: BotMsg }) {
         ) : m.answer ? (
           <AnswerView a={m.answer} onAsk={ask} onOpen={onOpen} onToast={onToast} />
         ) : m.pharm ? (
-          <PharmacistAnswer r={m.pharm} msgId={m.id} />
+          <PharmacistAnswer r={m.pharm} msgId={m.id} reusedOrder={m.reusedOrder} />
         ) : null}
         {!m.running && !m.error && m.answer?.kind === 'care_plan' && m.answer.diagnoses.length > 0 && (
           <ActionBarPrimitive.Root hideWhenRunning autohide="not-last" className="mt-1 flex gap-1">

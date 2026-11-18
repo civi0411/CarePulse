@@ -1,6 +1,6 @@
 """Bảng tra tương tác thuốc DDInter 2.0. Không nằm trong vector, tra theo cặp hoạt chất.
 
-Chạy:  python -m core.pharmacist.rag.ingest.interactions          (tải CSV về data/bronze/ddinter/, dựng data/lookup/ddinter.sqlite)
+Chạy:  python -m core.clinical_domains.pharmacy.rag.interactions          (tải CSV về data/bronze/ddinter/, dựng data/lookup/ddinter.sqlite)
 
 Đây là luật cố định (tra bảng), không dùng LLM.
 Giới hạn: DDInter chỉ cho mức độ (Major / Moderate / Minor / Unknown), không có cơ chế hay

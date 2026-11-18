@@ -1,7 +1,7 @@
 """Đo Recall@k trên bộ câu hỏi mẫu (evals/pharmacist/golden_set.jsonl).
 
-Chạy:  python -m core.pharmacist.rag.ingest.evaluate            (BGE-M3 + rerank)
-       python -m core.pharmacist.rag.ingest.evaluate --fake     (embedding giả)
+Chạy:  python -m core.clinical_domains.pharmacy.rag.ingest.evaluate            (BGE-M3 + rerank)
+       python -m core.clinical_domains.pharmacy.rag.ingest.evaluate --fake     (embedding giả)
 
 Mỗi dòng của golden_set.jsonl có một hoặc vài trường điều kiện:
   {"question": "...", "drug": "warfarin", "section_types": ["interaction"]}

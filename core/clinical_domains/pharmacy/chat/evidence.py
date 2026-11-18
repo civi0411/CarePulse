@@ -1,4 +1,4 @@
-"""Câu căn cứ: với mỗi ý trong câu trả lời, tìm câu trong đoạn nguồn được trích khớp nhất. THUỘC: module dược sĩ (core/pharmacist).
+"""Câu căn cứ: với mỗi ý trong câu trả lời, tìm câu trong đoạn nguồn được trích khớp nhất. THUỘC: module dược sĩ (core/clinical_domains/pharmacy).
 
 Không dùng LLM: chấm từng cặp (ý, câu nguồn) bằng reranker (cross-encoder đa ngôn ngữ, chạy cục bộ).
 Câu căn cứ hiện dưới nguồn để dược sĩ đối chiếu; link kèm text fragment (#:~:text=...) để trình duyệt
@@ -34,8 +34,11 @@ def sentences(text: str) -> list[str]:
             continue
         out.append(part)
         carry = ""
-    if carry:
-        out.append(carry)
+    if carry:   # mảnh cuối quá ngắn (vd "( 5.7 )"): ghép vào câu trước, không để thành câu căn cứ riêng
+        if out:
+            out[-1] = f"{out[-1]} {carry}"
+        else:
+            out.append(carry)
     return out
 
 
@@ -84,30 +87,76 @@ def text_fragment_url(url: str, sentence: str) -> str:
     return f"{base}#:~:text={frag}"
 
 
-def find(answer: str, hits: list[dict], scorer: Scorer | None = None) -> dict[int, list[dict]]:
-    """{số nguồn: [{"sentence", "score", "weak"}]}. Chỉ xét nguồn là đoạn tri thức (không xét dòng tra bảng)."""
+_CITES = re.compile(r"(?:[ \t]*\[\d+\])+")   # một nhóm số nguồn liền nhau: "[1][9]"
+
+
+def claims(line: str) -> list[tuple[str, list[int]]]:
+    """Tách một dòng trả lời thành các ý: mỗi ý là đoạn chữ đứng trước một nhóm số nguồn.
+    "A [7], B [7]; C [8]" -> [("A", [7]), ("B", [7]), ("C", [8])]. Chữ sau nhóm số nguồn cuối không có nguồn, bỏ qua."""
+    out: list[tuple[str, list[int]]] = []
+    pos = 0
+    for m in _CITES.finditer(line):
+        text = line[pos:m.start()].replace("**", "").strip(" \t-*•,;:.")
+        out.append((text, [int(n) for n in re.findall(r"\d+", m.group(0))]))
+        pos = m.end()
+    return out
+
+
+def cite(answer: str, hits: list[dict], facts: list[dict] | None = None,
+         scorer: Scorer | None = None) -> list[dict]:
+    """Câu căn cứ cho từng lần trích nguồn [n] trong câu trả lời, đúng thứ tự xuất hiện (giao diện ghép theo thứ tự).
+
+    Mỗi ý chấm riêng với từng nguồn nó trích, không chấm cả dòng: dòng "theo dõi A [7], B [7], C [7]" cho ba câu
+    căn cứ khác nhau. Ý được ghép chủ ngữ của dòng (phần trước dấu ":" đầu dòng, thường là tên thuốc) để có ngữ cảnh.
+    Nguồn là dòng tra bảng thì câu căn cứ là chính dòng đó (luật cố định, không chấm điểm).
+    Không tìm được câu nào (đoạn rỗng, ý quá ngắn) thì sentence=None, weak=True: giao diện báo cần đối chiếu.
+    """
     score = scorer.score if scorer is not None else _overlap_scorer
-    found: dict[int, list[dict]] = {}
+    facts = facts or []
+    cache: dict[int, list[str]] = {}
+    out: list[dict] = []
     for line in answer.splitlines():
-        refs = sorted({int(n) for n in re.findall(r"\[(\d+)\]", line) if 1 <= int(n) <= len(hits)})
-        claim = re.sub(r"\[\d+\]|\*\*", "", line).strip(" -*•\t")
-        if not refs or len(claim.split()) < 3:
+        parts = claims(line)
+        head = parts[0][0] if parts else ""
+        subject = head.split(":", 1)[0].strip() if ":" in head[:60] else ""
+        for text, refs in parts:
+            query = text if not subject or text.startswith(subject) else f"{subject}: {text}"
+            for n in refs:
+                item = {"n": n, "claim": text, "kind": None, "sentence": None, "score": None, "weak": True, "url": None}
+                if 1 <= n <= len(hits):
+                    sents = cache.setdefault(n, sentences(hits[n - 1]["text"]))
+                    if sents and len(text.split()) >= 2:
+                        scores = score(query, sents)
+                        best = max(range(len(sents)), key=lambda i: scores[i])
+                        url = hits[n - 1].get("url")
+                        item.update(kind="passage", sentence=sents[best], score=round(float(scores[best]), 3),
+                                    weak=scores[best] < WEAK, url=text_fragment_url(url, sents[best]) if url else None)
+                elif 1 <= n - len(hits) <= len(facts):
+                    f = facts[n - len(hits) - 1]
+                    item.update(kind="table", sentence=f["text"], weak=False, url=f.get("url"))
+                out.append(item)
+    return out
+
+
+def find(answer: str, hits: list[dict], scorer: Scorer | None = None) -> dict[int, list[dict]]:
+    """{số nguồn: [{"sentence", "score", "weak"}]}, gộp từ cite(). Chỉ xét đoạn tri thức (không xét dòng tra bảng)."""
+    return _by_source(cite(answer, hits, None, scorer))
+
+
+def _by_source(citations: list[dict]) -> dict[int, list[dict]]:
+    found: dict[int, list[dict]] = {}
+    for c in citations:
+        if c["kind"] != "passage":
             continue
-        for n in refs:
-            sents = sentences(hits[n - 1]["text"])
-            if not sents:
-                continue
-            scores = score(claim, sents)
-            best = max(range(len(sents)), key=lambda i: scores[i])
-            item = {"sentence": sents[best], "score": round(float(scores[best]), 3), "weak": scores[best] < WEAK}
-            if item["sentence"] not in [e["sentence"] for e in found.get(n, [])]:
-                found.setdefault(n, []).append(item)
+        if c["sentence"] not in [e["sentence"] for e in found.get(c["n"], [])]:
+            found.setdefault(c["n"], []).append({"sentence": c["sentence"], "score": c["score"], "weak": c["weak"]})
     return found
 
 
-def attach(sources: list[dict], hits: list[dict], answer: str, scorer: Scorer | None = None) -> list[dict]:
-    """Gắn câu căn cứ và link tô sáng vào danh sách nguồn của câu trả lời."""
-    ev = find(answer, hits, scorer)
+def attach(sources: list[dict], hits: list[dict], answer: str, scorer: Scorer | None = None,
+           citations: list[dict] | None = None) -> list[dict]:
+    """Gắn câu căn cứ và link tô sáng vào danh sách nguồn (mọi câu căn cứ của mỗi nguồn, không trùng)."""
+    ev = _by_source(citations if citations is not None else cite(answer, hits, None, scorer))
     for s in sources:
         items = ev.get(s["n"], [])
         for item in items:

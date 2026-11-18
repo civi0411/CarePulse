@@ -8,6 +8,7 @@ import logging
 
 from fastapi import APIRouter, HTTPException
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from core.infrastructure.governance.pii_redactor import pii_redactor
@@ -76,3 +77,13 @@ async def ask(body: AskIn) -> dict:
             detail=f"Lỗi xử lý ({e.__class__.__name__}{f', HTTP {code}' if code else ''})."
         ) from None
 
+
+@router.get("/docs/{name}")
+def document(name: str) -> FileResponse:
+    """PDF gốc lưu cục bộ (chỉ tệp trong config.LOCAL_PDFS), mở trực tiếp trong trình duyệt để link #page=N tới đúng trang."""
+    from core.clinical_domains.pharmacy.rag import config
+    path = config.local_pdf(name)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Không có tài liệu này.")
+    return FileResponse(path, media_type="application/pdf",
+                        headers={"Content-Disposition": f'inline; filename="{name}"'})

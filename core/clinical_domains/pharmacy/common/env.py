@@ -1,6 +1,6 @@
 """Đọc biến môi trường và file .env ở gốc repo CarePulse, chịu được các lỗi định dạng hay gặp.
 
-THUỘC: module dược sĩ (core/pharmacist). Dùng cho cấu hình RAG và LLM (Settings của config.py dùng pydantic-settings).
+THUỘC: module dược sĩ (core/clinical_domains/pharmacy). Dùng cho cấu hình RAG và LLM (Settings của config.py dùng pydantic-settings).
 - Bỏ một cặp dấu nháy quanh giá trị: KEY='abc' hay KEY="abc" đều thành abc (Docker truyền nguyên dấu nháy).
 - Bỏ BOM ở đầu file (lưu bằng Notepad) và tiền tố "export ".
 - Biến rỗng không che biến cùng tên có giá trị.
@@ -11,7 +11,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]   # thư mục gốc CarePulse
+# Thư mục gốc CarePulse: dò ngược tới nơi có pyproject.toml, để chuyển thư mục module không làm lệch đường dẫn.
+ROOT = next((p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()), Path.cwd())
 
 
 def unquote(value: str) -> str:

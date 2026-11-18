@@ -1,9 +1,9 @@
-# Image chạy backend CarePulse kèm module dược sĩ (core/pharmacist) trên Python 3.12, có GPU.
+# Image chạy backend CarePulse kèm module dược sĩ (core/clinical_domains/pharmacy) trên Python 3.12, có GPU.
 # Chỉ chứa thư viện, cài đúng uv.lock với mọi nhóm tuỳ chọn (giống CI). KHÔNG chứa code, dữ liệu hay .env:
 # khi chạy thì mount repo vào /app. Ngữ cảnh build chỉ gồm pyproject.toml và uv.lock (pharmacist.Dockerfile.dockerignore).
 #
 #   docker build -f docker/pharmacist.Dockerfile -t carepulse-pharmacist:py3.12 .
-#   docker run --rm -v "<repo>:/app" carepulse-pharmacist:py3.12 python -m pytest tests -q -p no:cacheprovider
+#   docker run --rm --network none -v "<repo>:/app" carepulse-pharmacist:py3.12 python -m pytest tests -q -p no:cacheprovider
 #
 # torch trên PyPI (Linux) đã kèm CUDA: chạy BGE-M3 và reranker thì thêm --gpus all. Model tải về HF_HOME (/hf),
 # nên mount một volume vào /hf để khỏi tải lại (khoảng 4,5 GB).

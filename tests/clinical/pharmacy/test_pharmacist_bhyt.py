@@ -65,3 +65,13 @@ def test_lookup_by_key_by_name_and_not_found(tmp_path, monkeypatch):
 def test_wants_bhyt_only_for_insurance_questions():
     assert bhyt.wants_bhyt("Thuốc này có được BHYT chi trả không?")
     assert bhyt.wants_bhyt("điều kiện thanh toán") and not bhyt.wants_bhyt("Liều ceftriaxon khi suy thận?")
+
+
+def test_bhyt_facts_link_each_row_to_its_page():
+    """Mỗi thuốc trong danh mục BHYT trích nguồn tới đúng trang của bản lưu; chưa có bản lưu thì về link tải PDF gốc."""
+    from core.clinical_domains.pharmacy.chat import assistant
+    insured = {"source_id": "S-BHYT", "pdf_url": "https://example.test/download", "license": "x", "not_found": [],
+               "view_url": "/api/v1/pharmacist/chat/docs/x.pdf",
+               "rows": [{"stt": 1, "name": "Thuốc X", "page": 7, "routes": [{"route": "Tiêm"}], "has_condition": False}]}
+    assert assistant._bhyt_facts(insured)[0]["url"] == "/api/v1/pharmacist/chat/docs/x.pdf#page=7"
+    assert assistant._bhyt_facts({**insured, "view_url": None})[0]["url"] == "https://example.test/download"

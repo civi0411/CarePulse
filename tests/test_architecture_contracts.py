@@ -121,3 +121,35 @@ def test_clinical_agent_directory_modularization():
         assert len(agent_classes) >= 1, f"Module core.agents.clinical.{mod_name} không định nghĩa ClinicalAgent subclass nào!"
 
 
+def test_no_fastapi_router_in_core():
+    """Kiểm tra nguyên tắc Clean Architecture: Tầng core/ KHÔNG BAO GIỜ chứa APIRouter."""
+    violations = []
+    for py_file in _get_python_files(CORE_DIR):
+        try:
+            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        except Exception:
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                if node.module == "fastapi" and any(alias.name == "APIRouter" for alias in node.names):
+                    violations.append(str(py_file.relative_to(ROOT)))
+            elif isinstance(node, ast.Call):
+                func = node.func
+                if isinstance(func, ast.Name) and func.id == "APIRouter":
+                    violations.append(str(py_file.relative_to(ROOT)))
+                elif isinstance(func, ast.Attribute) and func.attr == "APIRouter":
+                    violations.append(str(py_file.relative_to(ROOT)))
+
+    assert not violations, f"Phát hiện APIRouter nằm trong tầng core/ (phải chuyển sang presentation):\n" + "\n".join(violations)
+
+
+def test_clinical_domains_pillars_exist():
+    """Kiểm tra tầng core/clinical_domains tổ chức đủ 3 phân hệ trụ cột: doctor, pharmacy, nursing."""
+    domains_dir = CORE_DIR / "clinical_domains"
+    assert domains_dir.exists() and domains_dir.is_dir(), "Thiếu thư mục core/clinical_domains!"
+    for required in ("doctor", "pharmacy", "nursing"):
+        sub = domains_dir / required
+        assert sub.exists() and sub.is_dir(), f"Thiếu phân hệ trụ cột core/clinical_domains/{required}!"
+
+
+

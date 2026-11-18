@@ -24,7 +24,7 @@ from core.governance.pii_redactor import pii_redactor
 from .textnorm import fold, strip_html
 
 _this_dir = Path(__file__).resolve()
-ROOT = _this_dir.parents[3] if (_this_dir.parents[3] / "knowledge").exists() else _this_dir.parents[2]
+ROOT = next((p for p in _this_dir.parents if (p / "knowledge").exists()), _this_dir.parents[2])
 CP03_DIR = ROOT / "knowledge" / "nurse" / "cp03_database"
 KEYWORDS_FILE = Path(__file__).with_name("keywords.json")
 UNAPPROVED = "CHƯA DUYỆT · dữ liệu giả lập CP03"

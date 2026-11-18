@@ -1,0 +1,13 @@
+{
+ "drug": "ceftriaxone",
+ "retrieved_at": "2026-11-16",
+ "url": "https://example.test/label?setid=TEST-SET-ID",
+ "label": {
+  "set_id": "TEST-SET-ID",
+  "effective_time": "20250102",
+  "openfda": {"brand_name": ["TESTBRAND"], "generic_name": ["CEFTRIAXONE"], "substance_name": ["CEFTRIAXONE"], "product_type": ["HUMAN PRESCRIPTION DRUG LABEL"]},
+  "dosage_and_administration": ["2 DOSAGE AND ADMINISTRATION 2.1 Adult Dosage This is placeholder text for testing only. The usual test dose is one unit once daily. Do not use this text clinically. 2.2 Renal Impairment Placeholder sentence about kidney function for testing. No adjustment text here is real."],
+  "contraindications": ["4 CONTRAINDICATIONS Placeholder sentence about hypersensitivity for testing only."],
+  "drug_interactions": ["7 DRUG INTERACTIONS 7.1 Calcium Placeholder sentence about calcium containing solutions for testing only."]
+ }
+}

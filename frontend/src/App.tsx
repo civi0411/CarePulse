@@ -77,7 +77,7 @@ export function App() {
   const [role, setRole] = useState<RoleKey>('nurse')
   const [caseId, setCaseId] = useState<string | null>(null)
   const [cases, setCases] = useState<CaseListItem[] | null>(null)
-  const { runtime, ask, reset, empty, running } = useNurseRuntime(caseId)
+  const { runtime, ask, reset, empty, running } = useNurseRuntime(role, caseId)
   const [night, setNight] = useNightMode()
   const health = useHealth()
   const [drawer, setDrawer] = useState<DrawerTarget>(null)

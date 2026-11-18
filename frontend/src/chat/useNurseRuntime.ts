@@ -3,11 +3,13 @@
 import { useExternalStoreRuntime, type AppendMessage, type ThreadMessageLike } from '@assistant-ui/react'
 import { useCallback, useRef, useState } from 'react'
 import { ApiError, streamChat, type Answer } from '../lib/api'
+import { askPharmacist, splitOrderAndQuestion, type PharmReply } from '../lib/pharmacist'
 import { scrubPHI } from '../lib/phi'
+import type { RoleKey } from '../lib/roles'
 
 export type Step = { key: string; label: string; ms?: number; done: boolean }
 export type UserMsg = { id: string; role: 'user'; text: string; redacted: string[] }
-export type BotMsg = { id: string; role: 'assistant'; steps: Step[]; answer?: Answer; error?: string; running: boolean }
+export type BotMsg = { id: string; role: 'assistant'; steps: Step[]; answer?: Answer; pharm?: PharmReply; error?: string; running: boolean }
 export type Msg = UserMsg | BotMsg
 
 const STEP_LABEL: Record<string, string> = {
@@ -20,6 +22,7 @@ const STEP_LABEL: Record<string, string> = {
   'case.plan': 'Gợi ý kế hoạch từ hồ sơ và y lệnh chính thức',
   'case.note': 'Nháp phiếu chăm sóc theo mẫu 09/BV-01',
   'case.summary': 'Đọc hồ sơ ca',
+  pharmacist_ask: 'Tra bảng an toàn thuốc, truy xuất nguồn, soạn câu trả lời',
 }
 
 // Nội dung nút "Sao chép": câu trả lời + nguồn đầy đủ, dán được vào EMR hoặc tin nhắn nội bộ
@@ -46,8 +49,10 @@ function convert(m: Msg): ThreadMessageLike {
   }
 }
 
-// caseId: ngữ cảnh ca đang gắn (đổi ca → nên bắt đầu hội thoại mới để không lẫn ngữ cảnh)
-export function useNurseRuntime(caseId: string | null = null) {
+// caseId: ngữ cảnh ca đang gắn (đổi ca → nên bắt đầu hội thoại mới để không lẫn ngữ cảnh).
+// Vai "Bác sĩ · kiểm định thuốc" khi chưa gắn ca hỏi trợ lý dược sĩ (core/pharmacist); còn lại hỏi trợ lý chatbox
+// (đã gắn ca thì chatbox định tuyến tới công cụ theo ca: y lệnh, soát thuốc, kế hoạch, phiếu chăm sóc).
+export function useNurseRuntime(role: RoleKey | null = null, caseId: string | null = null) {
   const ctxCase = useRef(caseId)
   ctxCase.current = caseId
   const [msgs, setMsgs] = useState<Msg[]>([])
@@ -55,6 +60,8 @@ export function useNurseRuntime(caseId: string | null = null) {
   const thread = useRef<string | null>(null)
   const abort = useRef<AbortController | null>(null)
   const seq = useRef(0)
+  const roleRef = useRef(role)
+  roleRef.current = role
 
   const ask = useCallback(async (raw: string) => {
     if (!raw.trim() || abort.current) return
@@ -70,6 +77,13 @@ export function useNurseRuntime(caseId: string | null = null) {
     const start = (key: string) => patch((b) => ({ steps: [...b.steps.map((s) => ({ ...s, done: true })), { key, label: STEP_LABEL[key] ?? key, done: false }] }))
     const finish = (key: string, ms?: number) => patch((b) => ({ steps: b.steps.map((s) => (s.key === key ? { ...s, done: true, ms } : s)) }))
     try {
+      if (roleRef.current === 'doctor_drug' && !ctxCase.current) {
+        start('pharmacist_ask')
+        const { question, order } = splitOrderAndQuestion(l1.text)
+        const pharm = await askPharmacist(question, order, ctrl.signal)
+        patch(() => ({ pharm }))
+        return
+      }
       await streamChat(l1.text, thread.current, (ev) => {
         const e = ev as Record<string, unknown>
         switch (ev.type) {

@@ -11,6 +11,8 @@ from core.agents.base import BaseClinicalAgent
 from core.agents.context import AgentResult, ClinicalContext
 from core.agents.registry import AgentSpec, agent_registry
 from core.nursing.order_checker import NurseOrderChecker
+from core.rag.clinical_nlp import clinical_nlp_extractor
+from core.rag.hybrid_filter_pipeline import FilterContext, get_hybrid_pipeline
 from core.safety.red_flags import calculate_curb65, check_red_flags
 
 
@@ -28,82 +30,93 @@ class DiagnosticAgent(BaseClinicalAgent):
 
     def execute(self, context: ClinicalContext) -> AgentResult:
         vitals = context.vitals
-        temp = vitals.get("temp", 37.0)
-        rr = vitals.get("rr", 20)
-        sbp = vitals.get("sbp", 120)
-        dbp = vitals.get("dbp", 80)
-        bun = context.lab_results.get("bun", context.lab_results.get("urea", 5.0))
+        raw_symps = list(context.symptoms)
 
-        # 1. Tính toán thang điểm phân tầng nguy cơ CURB-65
-        curb_res = calculate_curb65(
-            confusion=False,
-            urea_high=bun > 7.0,
-            rr_high=rr >= 30,
-            bp_low=(sbp < 90 or dbp <= 60),
-            age=context.age
+        # 1. Bóc tách triệu chứng bổ sung từ Clinical NLP nếu có chief_complaint
+        if context.chief_complaint:
+            nlp_res = clinical_nlp_extractor.extract(context.chief_complaint)
+            for s in nlp_res.positive_symptoms:
+                if s not in raw_symps:
+                    raw_symps.append(s)
+
+        # 2. Xây dựng FilterContext và kích hoạt Hybrid RAG Pipeline F0 -> F7
+        filter_ctx = FilterContext(
+            patient_id=context.patient_id,
+            age=context.age,
+            sex="M" if context.gender.lower() in ["m", "male", "nam"] else ("F" if context.gender.lower() in ["f", "female", "nu"] else "ALL"),
+            symptoms=raw_symps,
+            vitals=vitals,
+            lab_results={k: float(v) for k, v in context.lab_results.items() if isinstance(v, (int, float))},
+            active_meds=context.active_medications,
+            allergies=context.allergies
         )
 
-        # 2. Quét cờ đỏ nguy kịch tính mạng
-        red_flags = check_red_flags(context.symptoms, vitals)
+        pipeline = get_hybrid_pipeline()
+        pipeline_res = pipeline.execute_diagnostic_pipeline(filter_ctx)
 
-        # 3. Phân tích chẩn đoán phân biệt (DDx)
-        ddx_candidates = [
-            {
-                "icd10": "J18.9",
-                "title": "Viêm phổi mắc phải cộng đồng (Community-acquired pneumonia)",
-                "probability": 0.88,
-                "evidence_level": "A",
-                "supporting_signs": [
-                    f"Sốt cao {temp}°C kèm ớn lạnh",
-                    "Ho khạc đờm mủ đục",
-                    f"CRP tăng cao ({context.lab_results.get('crp', 0)} mg/L) và bạch cầu tăng ({context.lab_results.get('wbc', 0)} G/L)",
-                    "Nghe phổi ran nổ khu trú vùng đáy phổi phải"
-                ],
-                "curb65_score": curb_res["score"],
-                "recommendation": curb_res["recommendation"]
-            },
-            {
-                "icd10": "J44.1",
-                "title": "Đợt cấp Bệnh phổi tắc nghẽn mạn tính (AECOPD)",
-                "probability": 0.35,
-                "evidence_level": "B",
-                "supporting_signs": ["Khó thở tăng dần, ho có đờm", "Tiền sử tiếp xúc yếu tố nguy cơ hô hấp"],
-                "contradicting_signs": ["Hình ảnh X-quang thâm nhiễm đông đặc thùy khu trú hướng về viêm phổi"]
-            },
-            {
-                "icd10": "I50.9",
-                "title": "Suy tim sung huyết mất bù cấp (ADHF)",
-                "probability": 0.20,
-                "evidence_level": "C",
-                "supporting_signs": ["Tiền sử rung nhĩ, khó thở khi gắng sức"],
-                "contradicting_signs": ["Có hội chứng nhiễm trùng rầm rộ (sốt cao, CRP tăng vọt)"]
-            }
-        ]
+        # 3. Tính toán thang điểm CURB-65, PSI, SMART-COP, qSOFA & Cờ đỏ nguy kịch tính mạng
+        curb_res = pipeline_res.get("curb65")
+        psi_res = pipeline_res.get("psi")
+        smart_cop_res = pipeline_res.get("smart_cop")
+        qsofa_res = pipeline_res.get("qsofa")
 
-        # 4. Đề xuất cận lâm sàng cần làm (Workup)
-        workup_orders = [
-            {"test_name": "Công thức máu tổng quát (CBC)", "reason": "Đánh giá số lượng bạch cầu và thiếu máu"},
-            {"test_name": "Định lượng CRP", "reason": "Dấu ấn phản ứng viêm cấp tính theo dõi kháng sinh"},
-            {"test_name": "eGFR & Điện giải đồ", "reason": "Đánh giá chức năng thận trước khi dùng kháng sinh đào thải qua thận"},
-            {"test_name": "Đông máu INR", "reason": "Bắt buộc do bệnh nhân đang dùng Warfarin điều trị Rung nhĩ"},
-            {"test_name": "X-quang ngực thẳng", "reason": "Xác định tổn thương thâm nhiễm nhu mô phổi"}
-        ]
+        if not curb_res:
+            bun = context.lab_results.get("bun", context.lab_results.get("urea", 5.0))
+            curb_res = calculate_curb65(
+                confusion=False,
+                urea_high=bun > 7.0,
+                rr_high=vitals.get("rr", 20) >= 30,
+                bp_low=(vitals.get("sbp", 120) < 90 or vitals.get("dbp", 80) <= 60),
+                age=context.age
+            )
+
+        red_flags = pipeline_res.get("red_flags") or check_red_flags(context.symptoms, vitals, labs=context.lab_results)
+
+        # 4. Trích xuất ứng viên DDx và Đề xuất Workup từ Knowledge Graph
+        primary_diag = pipeline_res.get("primary_diagnosis", {})
+        ddx_candidates = pipeline_res.get("differential_diagnoses", [])
+        if not ddx_candidates and primary_diag:
+            ddx_candidates = [primary_diag]
+
+        workup_orders = pipeline_res.get("suggested_workup", [])
+        if not workup_orders:
+            workup_orders = [
+                {"test_name": "Công thức máu tổng quát (CBC)", "reason": "Đánh giá số lượng bạch cầu và thiếu máu"},
+                {"test_name": "Định lượng CRP", "reason": "Dấu ấn phản ứng viêm cấp tính theo dõi kháng sinh"},
+                {"test_name": "eGFR & Điện giải đồ", "reason": "Đánh giá chức năng thận trước khi dùng kháng sinh"},
+                {"test_name": "X-quang ngực thẳng", "reason": "Xác định tổn thương thâm nhiễm nhu mô phổi"}
+            ]
+
+        # 5. Đính kèm Provenance bắt buộc (Bất biến số 3)
+        guideline = pipeline_res.get("guideline", {})
+        source_id = guideline.get("source_id", "src-by-cap-2020")
+        source_ids = [source_id]
+        if source_id == "src-by-cap-2020":
+            source_ids.append("src-idsa-cap-2019")
 
         warnings = [rf["message"] for rf in red_flags]
+        for anomaly in pipeline_res.get("f0_anomalies", []):
+            warnings.append(f"Cảnh báo sinh lý: {anomaly}")
+
         return AgentResult(
             agent_id=self.agent_id,
-            status="warning" if red_flags else "ok",
+            status="warning" if (red_flags or warnings) else "ok",
             data={
                 "curb65": curb_res,
+                "psi": psi_res,
+                "smart_cop": smart_cop_res,
+                "qsofa": qsofa_res,
                 "red_flags": red_flags,
-                "primary_diagnosis": ddx_candidates[0],
+                "primary_diagnosis": primary_diag,
                 "differential_diagnoses": ddx_candidates,
+                "active_questions": pipeline_res.get("active_questions", []),
+                "workup_panel": pipeline_res.get("workup_panel", {}),
                 "suggested_workup": workup_orders,
                 "requires_gate": "GATE_3"
             },
             provenance={
-                "source_ids": ["src-by-cap-2020", "src-idsa-cap-2019"],
-                "confidence": 0.88,
+                "source_ids": source_ids,
+                "confidence": primary_diag.get("probability", 0.88),
                 "model": self.spec.model
             },
             warnings=warnings,
@@ -226,44 +239,89 @@ class NursingPlannerAgent(BaseClinicalAgent):
             for w in order_warns:
                 all_warnings.append(f"[{w.get('nhom')}] {order.get('thuoc', '')}: {w.get('noi_dung')}")
 
-        # 2. Sinh lịch trình thực hiện task điều dưỡng theo giờ (Phân định AUTONOMOUS vs ORDER_REQUIRED)
+        # 2. Truy xuất Kế hoạch Chăm sóc NANDA-NIC-NOC từ CP03 Database
+        from core.nursing.care_plan_kb import care_plan_kb
+        diag_code = (context.confirmed_diagnosis or "").upper()
+        qt_id = "qt01"  # Mặc định hô hấp / COPD / CAP
+        if "I50" in diag_code or "I21" in diag_code or "TIM" in (context.diagnosis_title or "").upper():
+            qt_id = "qt03"
+        elif "I25" in diag_code or "CAN THIEP" in (context.diagnosis_title or "").upper():
+            qt_id = "qt04"
+
+        proc_data = care_plan_kb.load_procedure(qt_id)
+        selected_nanda_diag = "00031 - Làm sạch đường thở không hiệu quả liên quan đến tăng tiết đờm nhầy"
+        cp03_diagnoses = []
+        if proc_data:
+            for cd in proc_data.get("chan_doan", []):
+                cp03_diagnoses.append({
+                    "id": cd["id"],
+                    "ma_nanda": cd.get("ma_nanda"),
+                    "ten_chan_doan": cd.get("ten_chan_doan"),
+                    "lien_quan": cd.get("lien_quan"),
+                    "trang": cd.get("trang"),
+                    "tai_lieu": cd.get("tai_lieu")
+                })
+            if proc_data.get("chan_doan"):
+                first_cd = proc_data["chan_doan"][0]
+                selected_nanda_diag = f"{first_cd.get('ma_nanda', 'NANDA')} - {first_cd.get('ten_chan_doan')}"
+
+        # 3. Sinh lịch trình thực hiện task điều dưỡng theo giờ (Phân định AUTONOMOUS vs ORDER_REQUIRED)
+        has_warfarin = any("warfarin" in (o.get("thuoc") or "").lower() for o in orders) or \
+                       any("warfarin" in m.lower() for m in context.active_medications)
+
         hourly_schedule = [
             {
                 "time": "08:00",
                 "task": "Đo dấu hiệu sinh tồn (Mạch, Nhiệt độ, Huyết áp, SpO2, Nhịp thở)",
                 "authority": "autonomous",
-                "procedure_code": "GL-KSNK-02"
+                "procedure_code": "GL-KSNK-02",
+                "provenance": {"source": "sach_nanda_nic_noc", "page": "2"}
             },
             {
                 "time": "08:15",
                 "task": "Thực hiện thuốc: Tiêm truyền tĩnh mạch Ceftriaxone 2g IV (Kiểm tra 5 Đúng)",
                 "authority": "order_required",
-                "double_check": False
+                "double_check": False,
+                "provenance": {"source": "QĐ 4815/QĐ-BYT", "page": "12"}
             },
             {
                 "time": "08:45",
                 "task": "Theo dõi phản ứng dị ứng sau truyền thuốc 30 phút (dị ứng chéo Cephalosporin 2%)",
                 "authority": "autonomous",
-                "procedure_code": "GL-DD-04"
+                "procedure_code": "GL-DD-04",
+                "provenance": {"source": "pharmacist_allergy_grid"}
             },
             {
                 "time": "09:30",
-                "task": "Hướng dẫn bệnh nhân ho khạc đờm, hít sâu thở chậm và vỗ rung lồng ngực (NANDA 00031)",
+                "task": "Hướng dẫn người bệnh ho khạc đờm, hít sâu thở chậm và vỗ rung lồng ngực (NIC 3390)",
                 "authority": "autonomous",
-                "nanda_code": "00031"
+                "nanda_code": "00031",
+                "nic_code": "3390",
+                "provenance": {"source": "sach_nanda_nic_noc", "page": "2", "procedure": "qt01"}
             },
             {
                 "time": "12:00",
                 "task": "Đo lại SpO2 và thân nhiệt giữa ngày",
-                "authority": "autonomous"
+                "authority": "autonomous",
+                "provenance": {"source": "GL-KSNK-02"}
             },
             {
                 "time": "18:00",
                 "task": "Phát thuốc Warfarin 2mg PO (THUỐC NGUY CƠ CAO - Double check 2 điều dưỡng)",
                 "authority": "order_required",
-                "double_check": True
+                "double_check": True,
+                "provenance": {"source": "TT 23/2011/TT-BYT & ISMP High-Alert"}
             }
         ]
+
+        if has_warfarin:
+            hourly_schedule.append({
+                "time": "20:00",
+                "task": "Đánh giá dấu hiệu xuất huyết dưới da, chảy máu chân răng và xuất huyết niêm mạc (NANDA 00206)",
+                "authority": "autonomous",
+                "nanda_code": "00206",
+                "provenance": {"source": "sach_nanda_nic_noc", "page": "74", "procedure": "qt03"}
+            })
 
         return AgentResult(
             agent_id=self.agent_id,
@@ -271,12 +329,14 @@ class NursingPlannerAgent(BaseClinicalAgent):
             data={
                 "verified_orders": checked_orders,
                 "hourly_timeline": hourly_schedule,
-                "nanda_diagnosis": "00031 - Làm sạch đường thở không hiệu quả liên quan đến tăng tiết đờm nhầy",
+                "nanda_diagnosis": selected_nanda_diag,
+                "cp03_procedure": proc_data.get("quy_trinh") if proc_data else None,
+                "cp03_available_diagnoses": cp03_diagnoses,
                 "requires_gate": "GATE_6"
             },
             provenance={
-                "source_ids": ["src-by-tt23-2011", "src-nanda-i-2023", "src-by-tt32-2023"],
-                "confidence": 0.92,
+                "source_ids": ["sach_nanda_nic_noc", "src-by-tt23-2011", "ismp_high_alert"],
+                "confidence": 0.95,
                 "model": self.spec.model
             },
             warnings=all_warnings,

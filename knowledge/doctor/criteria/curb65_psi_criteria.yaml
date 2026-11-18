@@ -1,16 +1,18 @@
-# TIÊU CHUẨN THANG ĐIỂM ĐÁNH GIÁ NGUY CƠ VIÊM PHỔI (CURB-65 & PSI RISK STRATIFICATION)
-# Tham chiếu: BTS Pneumonia Guidelines & IDSA/ATS 2019
+# TIÊU CHUẨN THANG ĐIỂM ĐÁNH GIÁ NGUY CƠ LÂM SÀNG NỘI VIỆN CHUẨN BỘ Y TẾ
+# CLINICAL RISK STRATIFICATION CRITERIA (CURB-65, CRB-65, PSI/FINE, SMART-COP, qSOFA)
+# Tham chiếu: Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng (QĐ 4815/QĐ-BYT, IDSA/ATS 2019, BTS Guidelines)
 
 curb65_definition:
   name: "Thang điểm CURB-65"
+  description: "Đánh giá mức độ nặng và phân luồng điều trị viêm phổi mắc phải cộng đồng (CAP)"
   items:
     - code: "C"
-      parameter: "Confusion (Lú lẫn)"
+      parameter: "Confusion (Rối loạn ý thức / Lú lẫn)"
       threshold: "Điểm nghiệm thức tâm thần viết tắt (AMTS) <= 8 hoặc mất định hướng bản thân/thời gian/không gian"
       points: 1
     - code: "U"
       parameter: "Urea (Nồng độ Urê máu)"
-      threshold: "Urea máu > 7 mmol/L (hoặc BUN > 19 mg/dL)"
+      threshold: "Urea máu > 7.0 mmol/L (hoặc BUN > 19 mg/dL)"
       points: 1
     - code: "R"
       parameter: "Respiratory Rate (Tần số thở)"
@@ -25,10 +27,172 @@ curb65_definition:
       threshold: "Tuổi >= 65 tuổi"
       points: 1
 
-action_plan:
-  - score_range: "0 - 1"
-    management: "Nhóm nguy cơ thấp. Thích hợp điều trị ngoại trú với kháng sinh đường uống (Amoxicillin/Clavulanate hoặc Macrolide)."
-  - score_range: "2"
-    management: "Nhóm nguy cơ trung bình. Nhập viện điều trị nội trú tại Khoa Nội / Hô hấp. Khởi động kháng sinh tĩnh mạch (Ceftriaxone + Azithromycin)."
-  - score_range: "3 - 5"
-    management: "Nhóm nguy cơ cao. Bắt buộc nhập viện nội trú; nếu điểm 4-5 hoặc suy hô hấp cần chuyển Khoa Hồi sức tích cực (ICU)."
+  action_plan:
+    - score_range: "0 - 1"
+      mortality_risk: "0.6 - 2.7%"
+      severity: "LOW"
+      management: "Nguy cơ tử vong thấp. Thích hợp điều trị ngoại trú với kháng sinh uống (Amoxicillin/Clavulanate hoặc Macrolide/Cefuroxime)."
+    - score_range: "2"
+      mortality_risk: "6.8%"
+      severity: "MODERATE"
+      management: "Nguy cơ tử vong trung bình. Chỉ định nhập viện điều trị nội trú tại Khoa Nội / Hô hấp. Bắt đầu kháng sinh tiêm tĩnh mạch (Ceftriaxone + Macrolide hoặc Levofloxacin đơn trị nếu không có DDI)."
+    - score_range: "3 - 5"
+      mortality_risk: "14.0 - 27.8%"
+      severity: "HIGH"
+      management: "Nguy cơ tử vong cao. Bắt buộc nhập viện nội trú; nếu điểm 4-5 hoặc suy hô hấp tiến triển cần chuyển ngay Khoa Hồi sức tích cực (ICU)."
+
+crb65_definition:
+  name: "Thang điểm CRB-65 (Ngoại trú không cần xét nghiệm máu)"
+  description: "Dành cho phòng khám ngoại trú và trạm y tế khi chưa có kết quả xét nghiệm Urea máu"
+  items:
+    - code: "C"
+      parameter: "Confusion"
+      points: 1
+    - code: "R"
+      parameter: "Respiratory Rate >= 30"
+      points: 1
+    - code: "B"
+      parameter: "BP: SBP < 90 hoặc DBP <= 60"
+      points: 1
+    - code: "65"
+      parameter: "Age >= 65"
+      points: 1
+  action_plan:
+    - score_range: "0"
+      management: "Điều trị ngoại trú an toàn"
+    - score_range: "1 - 2"
+      management: "Cân nhắc chuyển viện / nhập viện theo dõi nội trú"
+    - score_range: "3 - 4"
+      management: "Chuyển cấp cứu khẩn cấp đến bệnh viện có ICU"
+
+psi_fine_score_definition:
+  name: "Chỉ số Độ nặng Viêm phổi PSI (Pneumonia Severity Index / Fine Score)"
+  description: "Thang điểm tiên lượng 20 biến số toàn diện, phân tầng nguy cơ tử vong 30 ngày (Class I đến Class V)"
+  factors:
+    demographics:
+      - parameter: "Tuổi nam giới"
+        points_rule: "Số điểm = Tuổi (năm)"
+      - parameter: "Tuổi nữ giới"
+        points_rule: "Số điểm = Tuổi - 10"
+      - parameter: "Sống tại viện dưỡng lão / cơ sở chăm sóc dài hạn"
+        points: 10
+    comorbidities:
+      - parameter: "Bệnh lý ác tính (Neoplastic disease)"
+        points: 30
+      - parameter: "Bệnh gan mạn tính / Xơ gan (Liver disease)"
+        points: 20
+      - parameter: "Suy tim sung huyết (Congestive heart failure)"
+        points: 10
+      - parameter: "Bệnh mạch máu não / Tiền sử đột quỵ (Cerebrovascular disease)"
+        points: 10
+      - parameter: "Bệnh thận mạn tính (Renal disease)"
+        points: 10
+    physical_exam:
+      - parameter: "Rối loạn ý thức / Lú lẫn (Altered mental status)"
+        points: 20
+      - parameter: "Tần số thở >= 30 lần/phút"
+        points: 20
+      - parameter: "Huyết áp tâm thu < 90 mmHg"
+        points: 20
+      - parameter: "Thân nhiệt < 35°C hoặc >= 40°C"
+        points: 15
+      - parameter: "Nhịp tim >= 125 lần/phút"
+        points: 10
+    laboratory_and_imaging:
+      - parameter: "pH máu động mạch < 7.35"
+        points: 30
+      - parameter: "BUN >= 10.7 mmol/L (Urea >= 10.7 mmol/L / BUN >= 30 mg/dL)"
+        points: 20
+      - parameter: "Natri máu < 130 mmol/L"
+        points: 20
+      - parameter: "Glucose máu >= 13.9 mmol/L (250 mg/dL)"
+        points: 10
+      - parameter: "Hematocrit < 30%"
+        points: 10
+      - parameter: "PaO2 < 60 mmHg hoặc SpO2 < 90%"
+        points: 10
+      - parameter: "Tràn dịch màng phổi trên X-quang ngực thẳng (Pleural effusion)"
+        points: 10
+
+  risk_classes:
+    - class: "I"
+      score_range: "Không yếu tố nguy cơ (Tuổi <= 50, không bệnh nền, sinh hiệu bình thường)"
+      mortality_30d: "0.1%"
+      recommended_site: "NGOẠI_TRÚ"
+    - class: "II"
+      score_range: "<= 70 điểm"
+      mortality_30d: "0.6%"
+      recommended_site: "NGOẠI_TRÚ"
+    - class: "III"
+      score_range: "71 - 90 điểm"
+      mortality_30d: "2.8%"
+      recommended_site: "LƯU_THEO_DÕI_HOẶC_NỘI_TRÚ_NGẮN_HẠN"
+    - class: "IV"
+      score_range: "91 - 130 điểm"
+      mortality_30d: "8.2%"
+      recommended_site: "NỘI_TRÚ_KHOA_HÔ_HẤP"
+    - class: "V"
+      score_range: "> 130 điểm"
+      mortality_30d: "29.2%"
+      recommended_site: "NỘI_TRÚ_NẶNG_HOẶC_ICU"
+
+smart_cop_definition:
+  name: "Thang điểm SMART-COP (Dự đoán nhu cầu hỗ trợ hô hấp / vận mạch chuyên sâu IRVS)"
+  description: "Xác định bệnh nhân CAP cần thở máy xâm nhập / không xâm nhập hoặc dùng thuốc vận mạch"
+  criteria:
+    - code: "S"
+      parameter: "Systolic BP < 90 mmHg"
+      points: 2
+    - code: "M"
+      parameter: "Multilobar chest radiography (Tổn thương đông đặc đa thùy phổi)"
+      points: 1
+    - code: "A"
+      parameter: "Albumin máu < 35 g/L"
+      points: 1
+    - code: "R"
+      parameter: "Respiratory Rate (Tuổi <= 50: >= 25 l/p; Tuổi > 50: >= 30 l/p)"
+      points: 1
+    - code: "T"
+      parameter: "Tachycardia (Nhịp tim >= 125 lần/phút)"
+      points: 1
+    - code: "C"
+      parameter: "Confusion (Lú lẫn mới xuất hiện)"
+      points: 1
+    - code: "O"
+      parameter: "Oxygen low (Tuổi <= 50: PaO2 < 70 hoặc SpO2 <= 93%; Tuổi > 50: PaO2 < 60 hoặc SpO2 <= 90%)"
+      points: 2
+    - code: "P"
+      parameter: "Arterial pH < 7.35"
+      points: 2
+
+  risk_categories:
+    - score_range: "0 - 2"
+      irvs_risk: "Thấp (1 in 50 cần IRVS)"
+      recommendation: "Điều trị tại bệnh phòng thông thường"
+    - score_range: "3 - 4"
+      irvs_risk: "Trung bình (1 in 8 cần IRVS)"
+      recommendation: "Theo dõi sát sinh hiệu và SpO2"
+    - score_range: "5 - 6"
+      irvs_risk: "Cao (1 in 3 cần IRVS)"
+      recommendation: "Hội chẩn khẩn Hồi sức tích cực (ICU)"
+    - score_range: "7 - 8"
+      irvs_risk: "Rất cao (2 in 3 cần IRVS)"
+      recommendation: "Chuyển ngay Khoa Hồi sức tích cực (ICU)"
+
+qsofa_definition:
+  name: "Thang điểm qSOFA (quick Sepsis-related Organ Failure Assessment)"
+  description: "Sàng lọc nhanh nguy cơ nhiễm khuẩn huyết và tử vong tại buồng bệnh thông thường"
+  criteria:
+    - parameter: "Rối loạn ý thức (Glasgow < 15 điểm)"
+      points: 1
+    - parameter: "Tần số thở >= 22 lần/phút"
+      points: 1
+    - parameter: "Huyết áp tâm thu <= 100 mmHg"
+      points: 1
+  interpretation:
+    - score_range: "0 - 1"
+      status: "Nguy cơ thấp"
+      action: "Tiếp tục theo dõi lâm sàng thường quy"
+    - score_range: ">= 2"
+      status: "Cảnh báo đỏ nhiễm khuẩn huyết"
+      action: "Khởi động Gói xử trí nhiễm khuẩn huyết trong 1 giờ (1-hour sepsis bundle: Định lượng Lactate máu, Cấy máu trước kháng sinh, Kháng sinh phổ rộng đường tĩnh mạch, Bù dịch tinh thể 30 ml/kg nếu tụt áp hoặc Lactate >= 4 mmol/L)."

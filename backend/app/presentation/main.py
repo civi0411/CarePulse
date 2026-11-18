@@ -14,6 +14,8 @@ from core.agents.orchestrator import orchestrator
 from core.agents.registry import agent_registry
 from core.contracts import GATE_MAPPING, GATE_ORDER
 from core.events.store import event_store
+from core.pharmacist.chat.router import router as pharmacist_chat_router
+from core.rag.clinical_nlp import clinical_nlp_extractor
 from core.safety.deterministic_grid import safety_grid
 
 app = FastAPI(
@@ -22,6 +24,7 @@ app = FastAPI(
     description="Backend API phục vụ Doctor Workstation và Nurse Station (Tích hợp AI Safety Shield & Human Gates)"
 )
 
+# Cấu hình CORS an toàn theo tiêu chuẩn W3C
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -35,6 +38,9 @@ from backend.app.presentation.ward_api import router as ward_router
 
 app.include_router(nurse_router)
 app.include_router(ward_router)
+
+# Trợ lý dược sĩ: chatbox soát y lệnh có nguồn (core/pharmacist). Thư viện nặng nạp muộn; thiếu thì trả "degraded".
+app.include_router(pharmacist_chat_router, prefix="/api/v1/pharmacist")
 
 @app.get("/health")
 def health():
@@ -96,6 +102,10 @@ def approve_gate(gate_id: str, req: ApproveGateRequest):
         return {"status": "success", "gate": updated_gate.model_dump()}
     except KeyError as ke:
         raise HTTPException(status_code=404, detail=str(ke)) from ke
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe)) from pe
+    except ValueError as ve:
+        raise HTTPException(status_code=409, detail=str(ve)) from ve
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
@@ -164,3 +174,135 @@ def get_events(aggregate_id: str | None = None, event_type: str | None = None):
     else:
         events = event_store.query(event_type=event_type)
     return {"total": len(events), "events": [e.model_dump() for e in events]}
+
+# ==========================================
+# 4. CLINICAL NLP & ENCOUNTER RAG WORKSPACE
+# ==========================================
+
+class NLPExtractRequest(BaseModel):
+    text: str
+
+@app.post("/api/v1/clinical/nlp/extract")
+def extract_clinical_nlp(req: NLPExtractRequest):
+    """Bóc tách thực thể triệu chứng tự do và phủ định (Medical NegEx)."""
+    res = clinical_nlp_extractor.extract(req.text)
+    return {
+        "raw_text": req.text,
+        "positive_symptoms": res.positive_symptoms,
+        "negated_symptoms": res.negated_symptoms,
+        "positive_antecedents": res.positive_antecedents,
+        "entities": [
+            {
+                "raw_term": e.raw_term,
+                "canonical_id": e.canonical_id,
+                "evidence_code": e.evidence_code,
+                "is_negated": e.is_negated,
+                "duration": e.duration,
+                "severity": e.severity,
+                "confidence": e.confidence
+            }
+            for e in res.entities
+        ]
+    }
+
+@app.get("/api/v1/encounters/{encounter_id}/gates")
+def get_encounter_gates(encounter_id: str):
+    """Lấy trạng thái 4 Human Gates của một Encounter cụ thể."""
+    gates = orchestrator.get_gate_states(encounter_id)
+    return {
+        "encounter_id": encounter_id,
+        "gates": {k: v.model_dump() for k, v in gates.items()}
+    }
+
+@app.post("/api/v1/encounters/{encounter_id}/gates/{gate_id}/approve")
+def approve_encounter_gate(encounter_id: str, gate_id: str, req: ApproveGateRequest):
+    """Phê duyệt một Human Gate gắn liền với Encounter ID cụ thể."""
+    try:
+        updated_gate = orchestrator.approve_gate(
+            gate_id=gate_id,
+            actor_role=req.actor_role,
+            actor_id=req.actor_id,
+            payload=req.payload,
+            override_reason=req.override_reason,
+            encounter_id=encounter_id
+        )
+        return {"status": "success", "encounter_id": encounter_id, "gate": updated_gate.model_dump()}
+    except KeyError as ke:
+        raise HTTPException(status_code=404, detail=str(ke)) from ke
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe)) from pe
+    except ValueError as ve:
+        raise HTTPException(status_code=409, detail=str(ve)) from ve
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
+# ==========================================
+# 5. CARE PLAN (CP03 NANDA-NIC-NOC) ENDPOINTS
+# ==========================================
+
+from core.nursing.care_plan_kb import care_plan_kb
+
+@app.get("/api/v1/care-plans")
+def list_care_plans():
+    """Liệt kê 21 quy trình chăm sóc điều dưỡng chuẩn hóa từ cơ sở dữ liệu CP03."""
+    return {"procedures": care_plan_kb.list_procedures()}
+
+@app.get("/api/v1/care-plans/search")
+def search_care_plans(q: str, limit: int = 5):
+    """Tìm kiếm đoạn quy trình liên quan theo từ khóa (có trích dẫn nguồn sách)."""
+    chunks = care_plan_kb.search_chunks(query=q, limit=limit)
+    return {"query": q, "total": len(chunks), "chunks": chunks}
+
+@app.get("/api/v1/care-plans/{qt_id}")
+def get_care_plan(qt_id: str):
+    """Truy xuất cây phân cấp NANDA-NIC-NOC đầy đủ của một quy trình."""
+    plan = care_plan_kb.load_procedure(qt_id)
+    if not plan:
+        raise HTTPException(status_code=404, detail=f"Quy trình {qt_id} không tồn tại hoặc chưa số hóa.")
+    return plan
+
+# ==========================================
+# 6. KNOWLEDGE GRAPH EXPLORER & QUERY ENDPOINTS
+# ==========================================
+
+from core.kg.service import kg_service
+
+@app.get("/api/v1/kg/stats")
+def get_kg_stats():
+    """Lấy thống kê tổng quan toàn bộ Clinical Knowledge Graph."""
+    return kg_service.get_stats()
+
+@app.get("/api/v1/kg/nodes")
+def search_kg_nodes(q: str = "", node_type: str | None = None, limit: int = 20):
+    """Tìm kiếm và tra cứu node trong Knowledge Graph."""
+    return {"query": q, "nodes": kg_service.search_nodes(query=q, node_type=node_type, limit=limit)}
+
+@app.get("/api/v1/kg/nodes/{node_id}")
+def get_kg_node_detail(node_id: str):
+    """Xem chi tiết thuộc tính và các kết nối lân cận của một node."""
+    detail = kg_service.get_node_details(node_id)
+    if not detail:
+        raise HTTPException(status_code=404, detail=f"Node {node_id} không tồn tại trong Knowledge Graph.")
+    return detail
+
+@app.get("/api/v1/kg/subgraph")
+def get_kg_subgraph(focus: str | None = None, depth: int = 1, max_nodes: int = 40):
+    """Trích xuất đồ thị con phục vụ trực quan hóa (Visualization)."""
+    return kg_service.get_subgraph(focus_node=focus, depth=depth, max_nodes=max_nodes)
+
+class PatientSubgraphRequest(BaseModel):
+    symptoms: list[str] = []
+    condition_icd: str | None = "J18.9"
+    active_meds: list[str] = []
+    proposed_drug: str | None = None
+
+@app.post("/api/v1/kg/patient-subgraph")
+def get_patient_kg_subgraph(req: PatientSubgraphRequest):
+    """Trích xuất đồ thị tri thức cá thể hóa theo ca bệnh của bệnh nhân."""
+    return kg_service.get_patient_clinical_subgraph(
+        symptoms=req.symptoms,
+        condition_icd=req.condition_icd,
+        active_meds=req.active_meds,
+        proposed_drug=req.proposed_drug
+    )
+

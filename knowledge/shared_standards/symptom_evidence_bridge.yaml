@@ -3,9 +3,10 @@ evidences:
   canonical_id: evid-e_91
   kind: SYMPTOM
   data_type: B
-  name_vi: Sốt (thân nhiệt >= 38.0°C)
+  name_vi: Sốt cấp tính (thân nhiệt >= 38.0°C)
   name_en: Do you have a fever (either felt or measured with a thermometer)?
-  question_vi: Người bệnh có bị sốt hoặc cảm giác rét run không?
+  question_vi: Người bệnh có bị sốt hoặc cảm giác người nóng sốt, đo nhiệt độ >= 38.0°C
+    không?
   question_en: Do you have a fever (either felt or measured with a thermometer)?
   default_value: 0
   qualifiers: []
@@ -13,7 +14,7 @@ evidences:
   canonical_id: evid-e_53
   kind: SYMPTOM
   data_type: B
-  name_vi: Đau / Tức tại vị trí bệnh
+  name_vi: Đau / Tức tại vị trí cơ quan tổn thương
   name_en: Do you have pain somewhere, related to your reason for consulting?
   question_vi: Người bệnh có bị đau hoặc khó chịu ở vị trí nào liên quan đến lý do
     vào viện không?
@@ -21,7 +22,7 @@ evidences:
   default_value: 0
   qualifiers:
   - evidence_code: E_55
-    name_vi: Vị trí đau
+    name_vi: Vị trí giải phẫu cơn đau
     name_en: Do you feel pain somewhere?
     data_type: M
     default_value: V_123
@@ -31,7 +32,7 @@ evidences:
     data_type: M
     default_value: V_123
   - evidence_code: E_54
-    name_vi: Tính chất đau
+    name_vi: Tính chất cơn đau (đè nặng, nhói buốt, bỏng rát...)
     name_en: 'Characterize your pain:'
     data_type: M
     default_value: V_11
@@ -41,7 +42,7 @@ evidences:
     data_type: C
     default_value: 0
   - evidence_code: E_56
-    name_vi: Mức độ đau (thang điểm 1-10)
+    name_vi: Cường độ đau (thang điểm VAS 1-10)
     name_en: How intense is the pain?
     data_type: C
     default_value: 0
@@ -54,9 +55,9 @@ evidences:
   canonical_id: evid-e_159
   kind: SYMPTOM
   data_type: B
-  name_vi: Did you lose consciousness?
+  name_vi: Mất ý thức / Ngất xỉu
   name_en: Did you lose consciousness?
-  question_vi: Did you lose consciousness?
+  question_vi: Người bệnh có bị mất ý thức, xỉu đi hoặc ngất đột ngột không?
   question_en: Did you lose consciousness?
   default_value: 0
   qualifiers: []
@@ -64,46 +65,47 @@ evidences:
   canonical_id: evid-e_129
   kind: SYMPTOM
   data_type: B
-  name_vi: Tổn thương da / Ban đỏ
+  name_vi: Tổn thương da / Phát ban đỏ
   name_en: Do you have any lesions, redness or problems on your skin that you believe
     are related to the condition you are consulting for?
-  question_vi: Người bệnh có phát ban hoặc tổn thương trên da không?
+  question_vi: Người bệnh có phát ban hoặc tổn thương bất thường trên da liên quan
+    đến đợt bệnh này không?
   question_en: Do you have any lesions, redness or problems on your skin that you
     believe are related to the condition you are consulting for?
   default_value: 0
   qualifiers:
   - evidence_code: E_133
-    name_vi: Where is the affected region located?
+    name_vi: Vị trí phát ban trên cơ thể
     name_en: Where is the affected region located?
     data_type: M
     default_value: V_123
   - evidence_code: E_130
-    name_vi: What color is the rash?
+    name_vi: Màu sắc ban da
     name_en: What color is the rash?
     data_type: C
     default_value: V_11
   - evidence_code: E_134
-    name_vi: How intense is the pain caused by the rash?
+    name_vi: Mức độ đau do tổn thương da
     name_en: How intense is the pain caused by the rash?
     data_type: C
     default_value: 0
   - evidence_code: E_132
-    name_vi: Is the rash swollen?
+    name_vi: Tổn thương da có sưng phù
     name_en: Is the rash swollen?
     data_type: C
     default_value: 0
   - evidence_code: E_136
-    name_vi: How severe is the itching?
+    name_vi: Mức độ ngứa của ban da
     name_en: How severe is the itching?
     data_type: C
     default_value: 0
   - evidence_code: E_135
-    name_vi: Is the lesion (or are the lesions) larger than 1cm?
+    name_vi: Kích thước tổn thương da lớn hơn 1cm
     name_en: Is the lesion (or are the lesions) larger than 1cm?
     data_type: C
     default_value: V_10
   - evidence_code: E_131
-    name_vi: Do your lesions peel off?
+    name_vi: Tổn thương da có bong tróc vảy
     name_en: Do your lesions peel off?
     data_type: C
     default_value: V_10
@@ -111,9 +113,10 @@ evidences:
   canonical_id: evid-e_154
   kind: SYMPTOM
   data_type: B
-  name_vi: Is your skin much paler than usual?
+  name_vi: Da niêm mạc xanh xao / Nhợt nhạt rõ rệt
   name_en: Is your skin much paler than usual?
-  question_vi: Is your skin much paler than usual?
+  question_vi: Da và niêm mạc của người bệnh có xanh tái, nhợt nhạt hơn bình thường
+    không?
   question_en: Is your skin much paler than usual?
   default_value: 0
   qualifiers: []
@@ -121,12 +124,11 @@ evidences:
   canonical_id: evid-e_155
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel your heart is beating fast (racing), irregularly (missing a
-    beat) or do you feel palpitations?
+  name_vi: Hồi hộp / Đánh trống ngực / Tim đập nhanh
   name_en: Do you feel your heart is beating fast (racing), irregularly (missing a
     beat) or do you feel palpitations?
-  question_vi: Do you feel your heart is beating fast (racing), irregularly (missing
-    a beat) or do you feel palpitations?
+  question_vi: Người bệnh có cảm giác tim đập thình thịch, đập nhanh, loạn nhịp hoặc
+    hẫng nhịp không?
   question_en: Do you feel your heart is beating fast (racing), irregularly (missing
     a beat) or do you feel palpitations?
   default_value: 0
@@ -135,9 +137,10 @@ evidences:
   canonical_id: evid-e_210
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you recently thrown up blood or something resembling coffee beans?
+  name_vi: Nôn ra máu tươi hoặc dịch màu bã cà phê
   name_en: Have you recently thrown up blood or something resembling coffee beans?
-  question_vi: Have you recently thrown up blood or something resembling coffee beans?
+  question_vi: Người bệnh gần đây có bị nôn ra máu tươi hoặc dịch nôn có cặn đen như
+    bã cà phê không?
   question_en: Have you recently thrown up blood or something resembling coffee beans?
   default_value: 0
   qualifiers: []
@@ -145,9 +148,10 @@ evidences:
   canonical_id: evid-e_140
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you recently had stools that were black (like coal)?
+  name_vi: Đi ngoài phân đen như than / bã cà phê
   name_en: Have you recently had stools that were black (like coal)?
-  question_vi: Have you recently had stools that were black (like coal)?
+  question_vi: Người bệnh gần đây có đi đại tiện ra phân màu đen bóng như than hoặc
+    như bã cà phê không? (Dấu hiệu xuất huyết tiêu hóa)
   question_en: Have you recently had stools that were black (like coal)?
   default_value: 0
   qualifiers: []
@@ -155,9 +159,10 @@ evidences:
   canonical_id: evid-e_51
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you had diarrhea or an increase in stool frequency?
+  name_vi: Tiêu chảy / Đi ngoài phân lỏng nhiều lần
   name_en: Have you had diarrhea or an increase in stool frequency?
-  question_vi: Have you had diarrhea or an increase in stool frequency?
+  question_vi: Người bệnh có bị tiêu chảy hoặc đi ngoài phân lỏng nhiều lần trong
+    ngày không?
   question_en: Have you had diarrhea or an increase in stool frequency?
   default_value: 0
   qualifiers: []
@@ -165,9 +170,10 @@ evidences:
   canonical_id: evid-e_75
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel like you are (or were) choking or suffocating?
+  name_vi: Cảm giác nghẹn thở / Nghẹt thở cấp tính
   name_en: Do you feel like you are (or were) choking or suffocating?
-  question_vi: Do you feel like you are (or were) choking or suffocating?
+  question_vi: Người bệnh có cảm giác nghẹt thở, tắc thở hoặc bị bóp nghẹt khí quản
+    không?
   question_en: Do you feel like you are (or were) choking or suffocating?
   default_value: 0
   qualifiers: []
@@ -175,9 +181,10 @@ evidences:
   canonical_id: evid-e_89
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you constantly feel fatigued or do you have non-restful sleep?
+  name_vi: Mệt mỏi mạn tính / Ngủ dậy không lại sức
   name_en: Do you constantly feel fatigued or do you have non-restful sleep?
-  question_vi: Do you constantly feel fatigued or do you have non-restful sleep?
+  question_vi: Người bệnh có liên tục cảm thấy uể oải, mệt mỏi hoặc ngủ không sâu
+    giấc không?
   question_en: Do you constantly feel fatigued or do you have non-restful sleep?
   default_value: 0
   qualifiers: []
@@ -185,9 +192,10 @@ evidences:
   canonical_id: evid-e_114
   kind: SYMPTOM
   data_type: B
-  name_vi: Are you more irritable or has your mood been very unstable recently?
+  name_vi: Dễ cáu gắt / Khí sắc thất thường
   name_en: Are you more irritable or has your mood been very unstable recently?
-  question_vi: Are you more irritable or has your mood been very unstable recently?
+  question_vi: Người bệnh gần đây có cảm thấy dễ nổi nóng, cáu kỉnh hoặc thay đổi
+    tâm trạng thất thường không?
   question_en: Are you more irritable or has your mood been very unstable recently?
   default_value: 0
   qualifiers: []
@@ -195,12 +203,11 @@ evidences:
   canonical_id: evid-e_82
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel lightheaded and dizzy or do you feel like you are about to
-    faint?
+  name_vi: Hoa mắt chóng mặt / Cảm giác sắp ngất
   name_en: Do you feel lightheaded and dizzy or do you feel like you are about to
     faint?
-  question_vi: Do you feel lightheaded and dizzy or do you feel like you are about
-    to faint?
+  question_vi: Người bệnh có cảm giác hoa mắt chóng mặt, nhà cửa chao đảo hoặc cảm
+    giác sắp ngất xỉu không?
   question_en: Do you feel lightheaded and dizzy or do you feel like you are about
     to faint?
   default_value: 0
@@ -209,9 +216,9 @@ evidences:
   canonical_id: evid-e_148
   kind: SYMPTOM
   data_type: B
-  name_vi: Are you feeling nauseous or do you feel like vomiting?
+  name_vi: Buồn nôn / Nôn ói
   name_en: Are you feeling nauseous or do you feel like vomiting?
-  question_vi: Are you feeling nauseous or do you feel like vomiting?
+  question_vi: Người bệnh có cảm giác buồn nôn hoặc đã nôn thức ăn/dịch tiêu hóa không?
   question_en: Are you feeling nauseous or do you feel like vomiting?
   default_value: 0
   qualifiers: []
@@ -219,9 +226,10 @@ evidences:
   canonical_id: evid-e_94
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you had chills or shivers?
+  name_vi: Cơn rét run / Ớn lạnh
   name_en: Have you had chills or shivers?
-  question_vi: Have you had chills or shivers?
+  question_vi: Người bệnh có xuất hiện các cơn rét run run rẩy toàn thân hoặc ớn lạnh
+    từng đợt không?
   question_en: Have you had chills or shivers?
   default_value: 0
   qualifiers: []
@@ -229,9 +237,10 @@ evidences:
   canonical_id: evid-e_220
   kind: SYMPTOM
   data_type: B
-  name_vi: Đau ngực tăng khi hít sâu
+  name_vi: Đau ngực kiểu màng phổi (tăng khi hít sâu hoặc ho)
   name_en: Do you have pain that is increased when you breathe in deeply?
-  question_vi: Cơn đau ngực có tăng lên khi người bệnh hít thở sâu không?
+  question_vi: Cơn đau ngực có tăng nhói lên khi người bệnh hít thở thật sâu hoặc
+    khi ho không? (Đau ngực màng phổi)
   question_en: Do you have pain that is increased when you breathe in deeply?
   default_value: 0
   qualifiers: []
@@ -239,12 +248,11 @@ evidences:
   canonical_id: evid-e_161
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you recently had a loss of appetite or do you get full more quickly
-    then usually?
+  name_vi: Chán ăn / Nhanh no hơn bình thường
   name_en: Have you recently had a loss of appetite or do you get full more quickly
     then usually?
-  question_vi: Have you recently had a loss of appetite or do you get full more quickly
-    then usually?
+  question_vi: Người bệnh có cảm giác ăn mau no hoặc ăn không ngon miệng sụt giảm
+    khẩu vị không?
   question_en: Have you recently had a loss of appetite or do you get full more quickly
     then usually?
   default_value: 0
@@ -253,9 +261,10 @@ evidences:
   canonical_id: evid-e_179
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you noticed light red blood or blood clots in your stool?
+  name_vi: Đi ngoài ra máu đỏ tươi hoặc máu cục
   name_en: Have you noticed light red blood or blood clots in your stool?
-  question_vi: Have you noticed light red blood or blood clots in your stool?
+  question_vi: Người bệnh có phát hiện máu đỏ tươi hoặc máu cục lẫn trong phân khi
+    đi đại tiện không?
   question_en: Have you noticed light red blood or blood clots in your stool?
   default_value: 0
   qualifiers: []
@@ -263,9 +272,9 @@ evidences:
   canonical_id: evid-e_162
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you had an involuntary weight loss over the last 3 months?
+  name_vi: Sụt cân không chủ ý trong 3 tháng qua
   name_en: Have you had an involuntary weight loss over the last 3 months?
-  question_vi: Have you had an involuntary weight loss over the last 3 months?
+  question_vi: Trong 3 tháng gần đây người bệnh có bị sụt cân ngoài ý muốn không?
   question_en: Have you had an involuntary weight loss over the last 3 months?
   default_value: 0
   qualifiers: []
@@ -273,12 +282,11 @@ evidences:
   canonical_id: evid-e_173
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have a burning sensation that starts in your stomach then goes up
-    into your throat, and can be associated with a bitter taste in your mouth?
+  name_vi: Ợ nóng / Cảm giác nóng rát sau xương ức trào lên họng
   name_en: Do you have a burning sensation that starts in your stomach then goes up
     into your throat, and can be associated with a bitter taste in your mouth?
-  question_vi: Do you have a burning sensation that starts in your stomach then goes
-    up into your throat, and can be associated with a bitter taste in your mouth?
+  question_vi: Người bệnh có cảm giác nóng rát từ vùng dạ dày trào ngược lên họng
+    kèm vị đắng chát trong miệng không?
   question_en: Do you have a burning sensation that starts in your stomach then goes
     up into your throat, and can be associated with a bitter taste in your mouth?
   default_value: 0
@@ -287,9 +295,10 @@ evidences:
   canonical_id: evid-e_33
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have pain that improves when you lean forward?
+  name_vi: Đau ngực giảm khi cúi người ra phía trước
   name_en: Do you have pain that improves when you lean forward?
-  question_vi: Do you have pain that improves when you lean forward?
+  question_vi: Cơn đau ngực có đỡ hơn khi người bệnh ngồi cúi người ra phía trước
+    không? (Dấu hiệu viêm màng ngoài tim)
   question_en: Do you have pain that improves when you lean forward?
   default_value: 0
   qualifiers: []
@@ -297,12 +306,11 @@ evidences:
   canonical_id: evid-e_218
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have symptoms that are increased with physical exertion but alleviated
-    with rest?
+  name_vi: Triệu chứng đau ngực tăng khi gắng sức, giảm khi nghỉ
   name_en: Do you have symptoms that are increased with physical exertion but alleviated
     with rest?
-  question_vi: Do you have symptoms that are increased with physical exertion but
-    alleviated with rest?
+  question_vi: Cơn đau tức ngực có xuất hiện khi gắng sức và dịu đi nhanh chóng sau
+    vài phút nghỉ ngơi không? (Cơn đau thắt ngực điển hình)
   question_en: Do you have symptoms that are increased with physical exertion but
     alleviated with rest?
   default_value: 0
@@ -311,9 +319,10 @@ evidences:
   canonical_id: evid-e_93
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have numbness, loss of sensation or tingling in the feet?
+  name_vi: Tê bì / Giảm cảm giác ở bàn chân
   name_en: Do you have numbness, loss of sensation or tingling in the feet?
-  question_vi: Do you have numbness, loss of sensation or tingling in the feet?
+  question_vi: Người bệnh có bị tê bì, châm chích hoặc mất cảm giác ở hai bàn chân
+    không?
   question_en: Do you have numbness, loss of sensation or tingling in the feet?
   default_value: 0
   qualifiers: []
@@ -321,10 +330,10 @@ evidences:
   canonical_id: evid-e_66
   kind: SYMPTOM
   data_type: B
-  name_vi: Khó thở / Thở hụt hơi
+  name_vi: Khó thở / Thở hụt hơi cấp tính
   name_en: Are you experiencing shortness of breath or difficulty breathing in a significant
     way?
-  question_vi: Người bệnh có cảm giác khó thở hoặc thở gấp không?
+  question_vi: Người bệnh có cảm giác khó thở, thở gấp hoặc không lấy đủ oxy không?
   question_en: Are you experiencing shortness of breath or difficulty breathing in
     a significant way?
   default_value: 0
@@ -333,9 +342,10 @@ evidences:
   canonical_id: evid-e_163
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you had any vaginal discharge?
+  name_vi: Khí hư âm đạo bất thường
   name_en: Have you had any vaginal discharge?
-  question_vi: Have you had any vaginal discharge?
+  question_vi: Người bệnh có xuất hiện khí hư âm đạo bất thường về màu sắc hoặc mùi
+    hôi không?
   question_en: Have you had any vaginal discharge?
   default_value: 0
   qualifiers: []
@@ -343,12 +353,11 @@ evidences:
   canonical_id: evid-e_30
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel your abdomen is bloated or distended (swollen due to pressure
-    from inside)?
+  name_vi: Chướng bụng / Bụng căng phình khó chịu
   name_en: Do you feel your abdomen is bloated or distended (swollen due to pressure
     from inside)?
-  question_vi: Do you feel your abdomen is bloated or distended (swollen due to pressure
-    from inside)?
+  question_vi: Người bệnh có cảm giác bụng căng cứng, chướng hơi hoặc phình to bất
+    thường không?
   question_en: Do you feel your abdomen is bloated or distended (swollen due to pressure
     from inside)?
   default_value: 0
@@ -357,9 +366,9 @@ evidences:
   canonical_id: evid-e_127
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel that your eyes produce excessive tears?
+  name_vi: Chảy nước mắt sống quá mức
   name_en: Do you feel that your eyes produce excessive tears?
-  question_vi: Do you feel that your eyes produce excessive tears?
+  question_vi: Mắt người bệnh có liên tục bị chảy nước mắt nhiều bất thường không?
   question_en: Do you feel that your eyes produce excessive tears?
   default_value: 0
   qualifiers: []
@@ -367,9 +376,9 @@ evidences:
   canonical_id: evid-e_181
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have nasal congestion or a clear runny nose?
+  name_vi: Nghẹt mũi / Chảy nước mũi trong
   name_en: Do you have nasal congestion or a clear runny nose?
-  question_vi: Do you have nasal congestion or a clear runny nose?
+  question_vi: Người bệnh có bị nghẹt mũi hoặc chảy nước mũi dịch trong không?
   question_en: Do you have nasal congestion or a clear runny nose?
   default_value: 0
   qualifiers: []
@@ -377,12 +386,11 @@ evidences:
   canonical_id: evid-e_88
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel so tired that you are unable to do your usual activities or
-    are you stuck in your bed all day long?
+  name_vi: Mệt mỏi kiệt sức / Liệt giường
   name_en: Do you feel so tired that you are unable to do your usual activities or
     are you stuck in your bed all day long?
-  question_vi: Do you feel so tired that you are unable to do your usual activities
-    or are you stuck in your bed all day long?
+  question_vi: Người bệnh có cảm thấy kiệt sức đến mức không làm được việc gì và phải
+    nằm liệt giường cả ngày không?
   question_en: Do you feel so tired that you are unable to do your usual activities
     or are you stuck in your bed all day long?
   default_value: 0
@@ -391,12 +399,11 @@ evidences:
   canonical_id: evid-e_43
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you lost consciousness associated with violent and sustained muscle
-    contractions or had an absence episode?
+  name_vi: Co giật toàn thân hoặc cơn vắng ý thức
   name_en: Have you lost consciousness associated with violent and sustained muscle
     contractions or had an absence episode?
-  question_vi: Have you lost consciousness associated with violent and sustained muscle
-    contractions or had an absence episode?
+  question_vi: Người bệnh có từng bị co giật giật cứng cơ toàn thân hoặc có cơn mất
+    ý thức thoáng qua không?
   question_en: Have you lost consciousness associated with violent and sustained muscle
     contractions or had an absence episode?
   default_value: 0
@@ -405,12 +412,10 @@ evidences:
   canonical_id: evid-e_156
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you had weakness or paralysis on one side of the face, which may still
-    be present or completely resolved?
+  name_vi: Liệt mặt ngoại biên một bên
   name_en: Have you had weakness or paralysis on one side of the face, which may still
     be present or completely resolved?
-  question_vi: Have you had weakness or paralysis on one side of the face, which may
-    still be present or completely resolved?
+  question_vi: Người bệnh có biểu hiện yếu liệt cơ mặt, méo miệng ở một bên mặt không?
   question_en: Have you had weakness or paralysis on one side of the face, which may
     still be present or completely resolved?
   default_value: 0
@@ -419,9 +424,9 @@ evidences:
   canonical_id: evid-e_144
   kind: SYMPTOM
   data_type: B
-  name_vi: Hồi hộp / Đánh trống ngực
+  name_vi: Đau nhức cơ bắp toàn thân lan tỏa
   name_en: Do you have diffuse (widespread) muscle pain?
-  question_vi: Người bệnh có cảm giác tim đập nhanh hoặc đánh trống ngực không?
+  question_vi: Người bệnh có cảm giác đau nhức mỏi cơ bắp lan tỏa khắp cơ thể không?
   question_en: Do you have diffuse (widespread) muscle pain?
   default_value: 0
   qualifiers: []
@@ -429,9 +434,10 @@ evidences:
   canonical_id: evid-e_216
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have pain that is increased with movement?
+  name_vi: Đau tăng lên khi vận động cơ thể
   name_en: Do you have pain that is increased with movement?
-  question_vi: Do you have pain that is increased with movement?
+  question_vi: Cơn đau có tăng lên rõ rệt khi người bệnh cử động, đi lại hoặc thay
+    đổi tư thế không?
   question_en: Do you have pain that is increased with movement?
   default_value: 0
   qualifiers: []
@@ -439,7 +445,7 @@ evidences:
   canonical_id: evid-e_201
   kind: SYMPTOM
   data_type: B
-  name_vi: Ho
+  name_vi: Ho cấp hoặc mạn tính
   name_en: Do you have a cough?
   question_vi: Người bệnh có bị ho không?
   question_en: Do you have a cough?
@@ -449,10 +455,10 @@ evidences:
   canonical_id: evid-e_217
   kind: SYMPTOM
   data_type: B
-  name_vi: Are your symptoms worse when lying down and alleviated while sitting up?
+  name_vi: Khó thở tăng khi nằm đầu bằng, giảm khi ngồi dậy (Orthopnea)
   name_en: Are your symptoms worse when lying down and alleviated while sitting up?
-  question_vi: Are your symptoms worse when lying down and alleviated while sitting
-    up?
+  question_vi: Người bệnh có bị khó thở tăng lên khi nằm ngửa đầu bằng và đỡ hơn hẳn
+    khi ngồi dậy không? (Dấu hiệu suy tim sung huyết)
   question_en: Are your symptoms worse when lying down and alleviated while sitting
     up?
   default_value: 0
@@ -461,9 +467,10 @@ evidences:
   canonical_id: evid-e_215
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have symptoms that get worse after eating?
+  name_vi: Triệu chứng tăng nặng hơn sau khi ăn
   name_en: Do you have symptoms that get worse after eating?
-  question_vi: Do you have symptoms that get worse after eating?
+  question_vi: Các triệu chứng khó chịu (đau bụng, ợ nóng, khó thở...) có tăng lên
+    sau các bữa ăn không?
   question_en: Do you have symptoms that get worse after eating?
   default_value: 0
   qualifiers: []
@@ -471,9 +478,10 @@ evidences:
   canonical_id: evid-e_64
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel out of breath with minimal physical effort?
+  name_vi: Khó thở khi gắng sức nhẹ
   name_en: Do you feel out of breath with minimal physical effort?
-  question_vi: Do you feel out of breath with minimal physical effort?
+  question_vi: Người bệnh có cảm thấy hụt hơi khó thở ngay cả khi chỉ đi bộ nhẹ hoặc
+    làm việc nhà nhẹ không?
   question_en: Do you feel out of breath with minimal physical effort?
   default_value: 0
   qualifiers: []
@@ -481,9 +489,10 @@ evidences:
   canonical_id: evid-e_96
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you gained weight recently?
+  name_vi: Tăng cân nhanh bất thường gần đây
   name_en: Have you gained weight recently?
-  question_vi: Have you gained weight recently?
+  question_vi: Người bệnh gần đây có bị tăng cân nhanh chóng trong thời gian ngắn
+    không?
   question_en: Have you gained weight recently?
   default_value: 0
   qualifiers: []
@@ -491,9 +500,9 @@ evidences:
   canonical_id: evid-e_16
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you feel anxious?
+  name_vi: Cảm giác lo âu / Căng thẳng
   name_en: Do you feel anxious?
-  question_vi: Do you feel anxious?
+  question_vi: Người bệnh có cảm thấy bồn chồn, lo lắng hoặc hoảng sợ không?
   question_en: Do you feel anxious?
   default_value: 0
   qualifiers: []
@@ -501,9 +510,10 @@ evidences:
   canonical_id: evid-e_50
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you had significantly increased sweating?
+  name_vi: Vã mồ hôi nhiều bất thường
   name_en: Have you had significantly increased sweating?
-  question_vi: Have you had significantly increased sweating?
+  question_vi: Người bệnh có bị toát mồ hôi nhiều đầm đìa hoặc vã mồ hôi trộm về đêm
+    không?
   question_en: Have you had significantly increased sweating?
   default_value: 0
   qualifiers: []
@@ -511,9 +521,9 @@ evidences:
   canonical_id: evid-e_97
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have a sore throat?
+  name_vi: Đau rát họng
   name_en: Do you have a sore throat?
-  question_vi: Do you have a sore throat?
+  question_vi: Người bệnh có bị đau rát, vướng víu ở cổ họng không?
   question_en: Do you have a sore throat?
   default_value: 0
   qualifiers: []
@@ -521,9 +531,10 @@ evidences:
   canonical_id: evid-e_9
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have swollen or painful lymph nodes?
+  name_vi: Hạch ngoại vi sưng to hoặc đau
   name_en: Do you have swollen or painful lymph nodes?
-  question_vi: Do you have swollen or painful lymph nodes?
+  question_vi: Người bệnh có sờ thấy hạch sưng to hoặc đau ở vùng cổ, nách hay bẹn
+    không?
   question_en: Do you have swollen or painful lymph nodes?
   default_value: 0
   qualifiers: []
@@ -531,9 +542,9 @@ evidences:
   canonical_id: evid-e_76
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel slightly dizzy or lightheaded?
+  name_vi: Cảm giác choáng váng nhẹ đầu
   name_en: Do you feel slightly dizzy or lightheaded?
-  question_vi: Do you feel slightly dizzy or lightheaded?
+  question_vi: Người bệnh có cảm giác choáng váng nhẹ hoặc lâng lâng trong đầu không?
   question_en: Do you feel slightly dizzy or lightheaded?
   default_value: 0
   qualifiers: []
@@ -541,9 +552,10 @@ evidences:
   canonical_id: evid-e_102
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you consulting because you have high blood pressure?
+  name_vi: Vào viện vì huyết áp tăng cao
   name_en: Are you consulting because you have high blood pressure?
-  question_vi: Are you consulting because you have high blood pressure?
+  question_vi: Lý do khám bệnh chính của người bệnh có phải là do phát hiện huyết
+    áp tăng vọt không?
   question_en: Are you consulting because you have high blood pressure?
   default_value: 0
   qualifiers: []
@@ -551,12 +563,11 @@ evidences:
   canonical_id: evid-e_65
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have difficulty swallowing, or have a feeling of discomfort/blockage
-    when swallowing?
+  name_vi: Nuốt khó / Nuốt nghẹn / Nuốt đau
   name_en: Do you have difficulty swallowing, or have a feeling of discomfort/blockage
     when swallowing?
-  question_vi: Do you have difficulty swallowing, or have a feeling of discomfort/blockage
-    when swallowing?
+  question_vi: Người bệnh có cảm giác nuốt nghẹn, nuốt đau hoặc thức ăn bị ứ tắc tại
+    cổ họng không?
   question_en: Do you have difficulty swallowing, or have a feeling of discomfort/blockage
     when swallowing?
   default_value: 0
@@ -565,9 +576,10 @@ evidences:
   canonical_id: evid-e_74
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you noticed a diffuse (widespread) redness in one or both eyes?
+  name_vi: Đỏ mắt / Cương tụ kết mạc toàn bộ
   name_en: Have you noticed a diffuse (widespread) redness in one or both eyes?
-  question_vi: Have you noticed a diffuse (widespread) redness in one or both eyes?
+  question_vi: Mắt người bệnh có bị đỏ hoe hoặc cương tụ kết mạc ở một hay cả hai
+    mắt không?
   question_en: Have you noticed a diffuse (widespread) redness in one or both eyes?
   default_value: 0
   qualifiers: []
@@ -575,12 +587,11 @@ evidences:
   canonical_id: evid-e_205
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you suddenly have difficulty or an inability to open your mouth or have
-    jaw pain when opening it?
+  name_vi: Khít hàm / Khó há miệng / Đau hàm khi há
   name_en: Do you suddenly have difficulty or an inability to open your mouth or have
     jaw pain when opening it?
-  question_vi: Do you suddenly have difficulty or an inability to open your mouth
-    or have jaw pain when opening it?
+  question_vi: Người bệnh có bị khó há miệng, cứng khít hàm hoặc đau dữ dội khi mở
+    miệng không?
   question_en: Do you suddenly have difficulty or an inability to open your mouth
     or have jaw pain when opening it?
   default_value: 0
@@ -589,9 +600,10 @@ evidences:
   canonical_id: evid-e_63
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have difficulty articulating words/speaking?
+  name_vi: Nói khó / Khó phát âm / Nói ngọng
   name_en: Do you have difficulty articulating words/speaking?
-  question_vi: Do you have difficulty articulating words/speaking?
+  question_vi: Người bệnh có biểu hiện nói khó, nói ngọng hoặc khó tìm từ để diễn
+    đạt không?
   question_en: Do you have difficulty articulating words/speaking?
   default_value: 0
   qualifiers: []
@@ -599,12 +611,11 @@ evidences:
   canonical_id: evid-e_128
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you ever felt like you were suffocating for a very short time associated
-    with inability to breathe or speak?
+  name_vi: Cơn co thắt thanh quản nghẹt thở thoáng qua
   name_en: Have you ever felt like you were suffocating for a very short time associated
     with inability to breathe or speak?
-  question_vi: Have you ever felt like you were suffocating for a very short time
-    associated with inability to breathe or speak?
+  question_vi: Người bệnh từng có cảm giác bị nghẹt thở đột ngột trong chốc lát không
+    nói hay thở được chưa?
   question_en: Have you ever felt like you were suffocating for a very short time
     associated with inability to breathe or speak?
   default_value: 0
@@ -613,9 +624,10 @@ evidences:
   canonical_id: evid-e_190
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you noticed that you produce more saliva than usual?
+  name_vi: Tăng tiết nước bọt quá mức
   name_en: Have you noticed that you produce more saliva than usual?
-  question_vi: Have you noticed that you produce more saliva than usual?
+  question_vi: Người bệnh có cảm thấy khoang miệng tiết nhiều nước bọt hơn bình thường
+    không?
   question_en: Have you noticed that you produce more saliva than usual?
   default_value: 0
   qualifiers: []
@@ -623,9 +635,10 @@ evidences:
   canonical_id: evid-e_39
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you felt confused or disorientated lately?
+  name_vi: Lú lẫn / Rối loạn định hướng không gian thời gian
   name_en: Have you felt confused or disorientated lately?
-  question_vi: Have you felt confused or disorientated lately?
+  question_vi: Người bệnh gần đây có biểu hiện lú lẫn, hay quên hoặc mất định hướng
+    không gian, thời gian không?
   question_en: Have you felt confused or disorientated lately?
   default_value: 0
   qualifiers: []
@@ -633,12 +646,11 @@ evidences:
   canonical_id: evid-e_212
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you noticed that the tone of your voice has become deeper, softer
-    or hoarse?
+  name_vi: Khàn tiếng / Thay đổi giọng nói
   name_en: Have you noticed that the tone of your voice has become deeper, softer
     or hoarse?
-  question_vi: Have you noticed that the tone of your voice has become deeper, softer
-    or hoarse?
+  question_vi: Giọng nói của người bệnh có bị khàn đục, trầm xuống hoặc mất tiếng
+    không?
   question_en: Have you noticed that the tone of your voice has become deeper, softer
     or hoarse?
   default_value: 0
@@ -647,9 +659,9 @@ evidences:
   canonical_id: evid-e_206
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have painful mouth ulcers or sores?
+  name_vi: Loét niêm mạc miệng / Nhiệt miệng đau rát
   name_en: Do you have painful mouth ulcers or sores?
-  question_vi: Do you have painful mouth ulcers or sores?
+  question_vi: Người bệnh có các vết loét đau rát trong niêm mạc miệng hoặc lưỡi không?
   question_en: Do you have painful mouth ulcers or sores?
   default_value: 0
   qualifiers: []
@@ -657,12 +669,11 @@ evidences:
   canonical_id: evid-e_52
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have the perception of seeing two images of a single object seen
-    overlapping or adjacent to each other (double vision)?
+  name_vi: Song thị / Nhìn một vật thành hai
   name_en: Do you have the perception of seeing two images of a single object seen
     overlapping or adjacent to each other (double vision)?
-  question_vi: Do you have the perception of seeing two images of a single object
-    seen overlapping or adjacent to each other (double vision)?
+  question_vi: Người bệnh có cảm giác nhìn một vật biến thành hai hình ảnh (nhìn đôi)
+    không?
   question_en: Do you have the perception of seeing two images of a single object
     seen overlapping or adjacent to each other (double vision)?
   default_value: 0
@@ -671,9 +682,10 @@ evidences:
   canonical_id: evid-e_203
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have intense coughing fits?
+  name_vi: Cơn ho kịch phát rũ rượi
   name_en: Do you have intense coughing fits?
-  question_vi: Do you have intense coughing fits?
+  question_vi: Người bệnh có xuất hiện các cơn ho rũ rượi liên tục không kìm lại được
+    không?
   question_en: Do you have intense coughing fits?
   default_value: 0
   qualifiers: []
@@ -681,9 +693,10 @@ evidences:
   canonical_id: evid-e_38
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have pain or weakness in your jaw?
+  name_vi: Đau hoặc yếu mỏi cơ hàm khi nhai
   name_en: Do you have pain or weakness in your jaw?
-  question_vi: Do you have pain or weakness in your jaw?
+  question_vi: Người bệnh có cảm giác đau buốt hoặc mỏi yếu khớp hàm khi nhai thức
+    ăn không?
   question_en: Do you have pain or weakness in your jaw?
   default_value: 0
   qualifiers: []
@@ -691,9 +704,10 @@ evidences:
   canonical_id: evid-e_172
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have a hard time opening/raising one or both eyelids?
+  name_vi: Sụp mi mắt / Khó mở mắt
   name_en: Do you have a hard time opening/raising one or both eyelids?
-  question_vi: Do you have a hard time opening/raising one or both eyelids?
+  question_vi: Người bệnh có gặp khó khăn khi mở hoặc nâng mí mắt lên không? (Dấu
+    hiệu sụp mi)
   question_en: Do you have a hard time opening/raising one or both eyelids?
   default_value: 0
   qualifiers: []
@@ -701,9 +715,9 @@ evidences:
   canonical_id: evid-e_84
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel weakness in both arms and/or both legs?
+  name_vi: Yếu cơ tứ chi (hai tay và hai chân)
   name_en: Do you feel weakness in both arms and/or both legs?
-  question_vi: Do you feel weakness in both arms and/or both legs?
+  question_vi: Người bệnh có cảm thấy yếu sức ở cả hai tay hoặc hai chân không?
   question_en: Do you feel weakness in both arms and/or both legs?
   default_value: 0
   qualifiers: []
@@ -711,9 +725,10 @@ evidences:
   canonical_id: evid-e_90
   kind: SYMPTOM
   data_type: B
-  name_vi: Do your symptoms of muscle weakness increase with fatigue and/or stress?
+  name_vi: Yếu cơ tăng khi mệt mỏi và giảm khi nghỉ
   name_en: Do your symptoms of muscle weakness increase with fatigue and/or stress?
-  question_vi: Do your symptoms of muscle weakness increase with fatigue and/or stress?
+  question_vi: Triệu chứng yếu cơ có nặng hơn sau khi vận động nhiều và hồi phục sau
+    khi nghỉ ngơi không? (Dấu hiệu nhược cơ)
   question_en: Do your symptoms of muscle weakness increase with fatigue and/or stress?
   default_value: 0
   qualifiers: []
@@ -721,10 +736,9 @@ evidences:
   canonical_id: evid-e_211
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you vomited several times or have you made several efforts to vomit?
+  name_vi: Nôn ói nhiều lần liên tiếp
   name_en: Have you vomited several times or have you made several efforts to vomit?
-  question_vi: Have you vomited several times or have you made several efforts to
-    vomit?
+  question_vi: Người bệnh có bị nôn ói liên tục nhiều lần trong đợt bệnh này không?
   question_en: Have you vomited several times or have you made several efforts to
     vomit?
   default_value: 0
@@ -733,9 +747,10 @@ evidences:
   canonical_id: evid-e_166
   kind: SYMPTOM
   data_type: B
-  name_vi: Did you vomit after coughing?
+  name_vi: Nôn ói sau cơn ho
   name_en: Did you vomit after coughing?
-  question_vi: Did you vomit after coughing?
+  question_vi: Người bệnh có bị nôn ói ra thức ăn hoặc dịch sau các cơn ho dữ dội
+    không?
   question_en: Did you vomit after coughing?
   default_value: 0
   qualifiers: []
@@ -743,12 +758,11 @@ evidences:
   canonical_id: evid-e_112
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you wheeze while inhaling or is your breathing noisy after coughing
-    spells?
+  name_vi: Thở rít thì hít vào sau cơn ho
   name_en: Do you wheeze while inhaling or is your breathing noisy after coughing
     spells?
-  question_vi: Do you wheeze while inhaling or is your breathing noisy after coughing
-    spells?
+  question_vi: Người bệnh có phát ra tiếng rít khò khè khi hít vào sau các cơn ho
+    dữ dội không?
   question_en: Do you wheeze while inhaling or is your breathing noisy after coughing
     spells?
   default_value: 0
@@ -757,12 +771,11 @@ evidences:
   canonical_id: evid-e_178
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you noticed any unusual bleeding or bruising related to your consultation
-    today?
+  name_vi: Chảy máu hoặc bầm tím bất thường dưới da
   name_en: Have you noticed any unusual bleeding or bruising related to your consultation
     today?
-  question_vi: Have you noticed any unusual bleeding or bruising related to your consultation
-    today?
+  question_vi: Người bệnh có phát hiện vết bầm tím tự nhiên dưới da hoặc chảy máu
+    bất thường không?
   question_en: Have you noticed any unusual bleeding or bruising related to your consultation
     today?
   default_value: 0
@@ -771,14 +784,15 @@ evidences:
   canonical_id: evid-e_151
   kind: SYMPTOM
   data_type: B
-  name_vi: Phù nề cơ thể
+  name_vi: Phù nề tại một hoặc nhiều vùng trên cơ thể
   name_en: Do you have swelling in one or more areas of your body?
-  question_vi: Người bệnh có bị sưng phù ở vùng nào trên cơ thể không?
+  question_vi: Người bệnh có bị sưng phù ở vùng nào trên cơ thể (mặt, mi mắt, hai
+    chân...) không?
   question_en: Do you have swelling in one or more areas of your body?
   default_value: 0
   qualifiers:
   - evidence_code: E_152
-    name_vi: Where is the swelling located?
+    name_vi: Vị trí phù nề
     name_en: Where is the swelling located?
     data_type: M
     default_value: V_123
@@ -786,9 +800,9 @@ evidences:
   canonical_id: evid-e_45
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you been coughing up blood?
+  name_vi: Ho ra máu / Khạc đờm lẫn máu
   name_en: Have you been coughing up blood?
-  question_vi: Have you been coughing up blood?
+  question_vi: Người bệnh có ho khạc ra máu tươi hoặc đờm vướng sợi máu không?
   question_en: Have you been coughing up blood?
   default_value: 0
   qualifiers: []
@@ -796,9 +810,10 @@ evidences:
   canonical_id: evid-e_194
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you noticed a high pitched sound when breathing in?
+  name_vi: Tiếng thở rít thanh quản thì hít vào (Stridor)
   name_en: Have you noticed a high pitched sound when breathing in?
-  question_vi: Have you noticed a high pitched sound when breathing in?
+  question_vi: Người bệnh khi hít vào có phát ra tiếng thở rít cao thanh quản không?
+    (Dấu hiệu tắc nghẽn đường thở trên)
   question_en: Have you noticed a high pitched sound when breathing in?
   default_value: 0
   qualifiers: []
@@ -806,9 +821,10 @@ evidences:
   canonical_id: evid-e_83
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you noticed weakness in your facial muscles and/or eyes?
+  name_vi: Yếu mỏi cơ mặt hoặc cơ vận nhãn
   name_en: Have you noticed weakness in your facial muscles and/or eyes?
-  question_vi: Have you noticed weakness in your facial muscles and/or eyes?
+  question_vi: Người bệnh có cảm thấy yếu các cơ ở vùng mặt hoặc cơ vận động nhãn
+    cầu không?
   question_en: Have you noticed weakness in your facial muscles and/or eyes?
   default_value: 0
   qualifiers: []
@@ -816,12 +832,11 @@ evidences:
   canonical_id: evid-e_157
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you recently had numbness, loss of sensation or tingling, in both
-    arms and legs and around your mouth?
+  name_vi: Tê bì quanh miệng và ngọn chi
   name_en: Have you recently had numbness, loss of sensation or tingling, in both
     arms and legs and around your mouth?
-  question_vi: Have you recently had numbness, loss of sensation or tingling, in both
-    arms and legs and around your mouth?
+  question_vi: Người bệnh gần đây có cảm giác tê rần quanh miệng và đầu các ngón tay
+    ngón chân không?
   question_en: Have you recently had numbness, loss of sensation or tingling, in both
     arms and legs and around your mouth?
   default_value: 0
@@ -830,12 +845,11 @@ evidences:
   canonical_id: evid-e_176
   kind: SYMPTOM
   data_type: B
-  name_vi: Did you previously, or do you currently, have any weakness/paralysis in
-    one or more of your limbs or in your face?
+  name_vi: Yếu liệt một hoặc nhiều chi / Liệt mặt
   name_en: Did you previously, or do you currently, have any weakness/paralysis in
     one or more of your limbs or in your face?
-  question_vi: Did you previously, or do you currently, have any weakness/paralysis
-    in one or more of your limbs or in your face?
+  question_vi: Người bệnh hiện tại hoặc trước đây có bị yếu liệt tay, chân hoặc cơ
+    mặt không?
   question_en: Did you previously, or do you currently, have any weakness/paralysis
     in one or more of your limbs or in your face?
   default_value: 0
@@ -844,12 +858,11 @@ evidences:
   canonical_id: evid-e_42
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you been in contact with or ate something that you have an allergy
-    to?
+  name_vi: Tiếp xúc dị nguyên hoặc thức ăn gây dị ứng
   name_en: Have you been in contact with or ate something that you have an allergy
     to?
-  question_vi: Have you been in contact with or ate something that you have an allergy
-    to?
+  question_vi: Người bệnh có vừa ăn thực phẩm lạ hoặc tiếp xúc với chất mà bản thân
+    từng bị dị ứng không?
   question_en: Have you been in contact with or ate something that you have an allergy
     to?
   default_value: 0
@@ -858,9 +871,10 @@ evidences:
   canonical_id: evid-e_214
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you noticed a wheezing sound when you exhale?
+  name_vi: Tiếng thở khò khè thì thở ra (Wheezing)
   name_en: Have you noticed a wheezing sound when you exhale?
-  question_vi: Have you noticed a wheezing sound when you exhale?
+  question_vi: Người bệnh hoặc người nhà có nghe thấy tiếng thở khò khè phát ra từ
+    lồng ngực khi thở ra không?
   question_en: Have you noticed a wheezing sound when you exhale?
   default_value: 0
   qualifiers: []
@@ -868,9 +882,10 @@ evidences:
   canonical_id: evid-e_150
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you been able to pass stools or gas since your symptoms increased?
+  name_vi: Bí trung đại tiện / Không đánh rắm được
   name_en: Have you been able to pass stools or gas since your symptoms increased?
-  question_vi: Have you been able to pass stools or gas since your symptoms increased?
+  question_vi: Kể từ khi xuất hiện triệu chứng, người bệnh có đi ngoài hoặc trung
+    tiện (đánh rắm) được không? (Dấu hiệu tắc ruột)
   question_en: Have you been able to pass stools or gas since your symptoms increased?
   default_value: 0
   qualifiers: []
@@ -878,9 +893,10 @@ evidences:
   canonical_id: evid-e_32
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have a decrease in appetite?
+  name_vi: Giảm cảm giác thèm ăn / Ăn không ngon miệng
   name_en: Do you have a decrease in appetite?
-  question_vi: Do you have a decrease in appetite?
+  question_vi: Người bệnh gần đây có cảm giác chán ăn hoặc ăn không thấy ngon miệng
+    không?
   question_en: Do you have a decrease in appetite?
   default_value: 0
   qualifiers: []
@@ -888,12 +904,11 @@ evidences:
   canonical_id: evid-e_221
   kind: SYMPTOM
   data_type: B
-  name_vi: Are the symptoms or pain increased with coughing, with an effort like lifting
-    a weight or from forcing a bowel movement?
+  name_vi: Đau hoặc triệu chứng tăng khi ho, rặn hoặc nâng vật nặng
   name_en: Are the symptoms or pain increased with coughing, with an effort like lifting
     a weight or from forcing a bowel movement?
-  question_vi: Are the symptoms or pain increased with coughing, with an effort like
-    lifting a weight or from forcing a bowel movement?
+  question_vi: Cơn đau có tăng lên khi người bệnh ho, rặn đại tiện hoặc khi cúi nâng
+    vật nặng không?
   question_en: Are the symptoms or pain increased with coughing, with an effort like
     lifting a weight or from forcing a bowel movement?
   default_value: 0
@@ -902,9 +917,10 @@ evidences:
   canonical_id: evid-e_202
   kind: SYMPTOM
   data_type: B
-  name_vi: Does the person have a whooping cough?
+  name_vi: Tiếng thở rít cuối cơn ho (dấu hiệu ho gà)
   name_en: Does the person have a whooping cough?
-  question_vi: Does the person have a whooping cough?
+  question_vi: Sau các cơn ho rũ rượi, người bệnh có hít vào tạo tiếng rít thé như
+    tiếng ho gà không?
   question_en: Does the person have a whooping cough?
   default_value: 0
   qualifiers: []
@@ -912,9 +928,10 @@ evidences:
   canonical_id: evid-e_219
   kind: SYMPTOM
   data_type: B
-  name_vi: Are your symptoms more prominent at night?
+  name_vi: Triệu chứng tăng nặng rõ rệt về ban đêm
   name_en: Are your symptoms more prominent at night?
-  question_vi: Are your symptoms more prominent at night?
+  question_vi: Các triệu chứng ho, khó thở hoặc đau có trở nên dữ dội hơn vào ban
+    đêm không?
   question_en: Are your symptoms more prominent at night?
   default_value: 0
   qualifiers: []
@@ -922,9 +939,9 @@ evidences:
   canonical_id: evid-e_196
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Tiền sử suy giảm miễn dịch
+  name_vi: Tiền sử phẫu thuật trong vòng 1 tháng qua
   name_en: Have you had surgery within the last month?
-  question_vi: Người bệnh có tình trạng suy giảm miễn dịch không?
+  question_vi: Trong vòng 1 tháng qua người bệnh có trải qua phẫu thuật nào không?
   question_en: Have you had surgery within the last month?
   default_value: 0
   qualifiers: []
@@ -932,9 +949,9 @@ evidences:
   canonical_id: evid-e_170
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have severe itching in one or both eyes?
+  name_vi: Ngứa nhiều ở một hoặc cả hai mắt
   name_en: Do you have severe itching in one or both eyes?
-  question_vi: Do you have severe itching in one or both eyes?
+  question_vi: Người bệnh có cảm giác ngứa ngáy dữ dội ở mắt không?
   question_en: Do you have severe itching in one or both eyes?
   default_value: 0
   qualifiers: []
@@ -945,8 +962,8 @@ evidences:
   name_vi: Ho khạc đờm mủ đục hoặc đờm đổi màu
   name_en: Do you have a cough that produces colored or more abundant sputum than
     usual?
-  question_vi: Người bệnh có ho khạc đờm màu đục hoặc lượng đờm tăng hơn bình thường
-    không?
+  question_vi: Người bệnh có ho khạc đờm màu đục, xanh, vàng hoặc đờm tăng nhiều hơn
+    bình thường không?
   question_en: Do you have a cough that produces colored or more abundant sputum than
     usual?
   default_value: 0
@@ -955,12 +972,11 @@ evidences:
   canonical_id: evid-e_13
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you find that your symptoms have worsened over the last 2 weeks and
-    that progressively less effort is required to cause the symptoms?
+  name_vi: Đau thắt ngực tiến triển nặng dần trong 2 tuần
   name_en: Do you find that your symptoms have worsened over the last 2 weeks and
     that progressively less effort is required to cause the symptoms?
-  question_vi: Do you find that your symptoms have worsened over the last 2 weeks
-    and that progressively less effort is required to cause the symptoms?
+  question_vi: Cơn đau ngực hoặc khó thở có tăng dần về tần suất và mức độ trong 2
+    tuần qua khi gắng sức nhẹ hơn không?
   question_en: Do you find that your symptoms have worsened over the last 2 weeks
     and that progressively less effort is required to cause the symptoms?
   default_value: 0
@@ -969,9 +985,9 @@ evidences:
   canonical_id: evid-e_14
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have chest pain even at rest?
+  name_vi: Đau thắt ngực xuất hiện ngay cả khi nghỉ ngơi
   name_en: Do you have chest pain even at rest?
-  question_vi: Do you have chest pain even at rest?
+  question_vi: Người bệnh có xuất hiện cơn đau ngực ngay cả khi đang nghỉ ngơi không?
   question_en: Do you have chest pain even at rest?
   default_value: 0
   qualifiers: []
@@ -979,9 +995,9 @@ evidences:
   canonical_id: evid-e_169
   kind: SYMPTOM
   data_type: B
-  name_vi: Is your nose or the back of your throat itchy?
+  name_vi: Ngứa mũi hoặc ngứa ngáy vùng hầu họng
   name_en: Is your nose or the back of your throat itchy?
-  question_vi: Is your nose or the back of your throat itchy?
+  question_vi: Người bệnh có cảm giác ngứa ngáy ở trong mũi hoặc vùng sau họng không?
   question_en: Is your nose or the back of your throat itchy?
   default_value: 0
   qualifiers: []
@@ -989,12 +1005,11 @@ evidences:
   canonical_id: evid-e_177
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you currently, or did you ever, have numbness, loss of sensitivity or
-    tingling anywhere on your body?
+  name_vi: Tê bì / Giảm xúc giác trên cơ thể
   name_en: Do you currently, or did you ever, have numbness, loss of sensitivity or
     tingling anywhere on your body?
-  question_vi: Do you currently, or did you ever, have numbness, loss of sensitivity
-    or tingling anywhere on your body?
+  question_vi: Người bệnh có vùng nào trên cơ thể bị tê buốt, châm chích hoặc mất
+    cảm giác không?
   question_en: Do you currently, or did you ever, have numbness, loss of sensitivity
     or tingling anywhere on your body?
   default_value: 0
@@ -1003,15 +1018,12 @@ evidences:
   canonical_id: evid-e_175
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you noticed any new fatigue, generalized and vague discomfort, diffuse
-    (widespread) muscle aches or a change in your general well-being related to your
-    consultation today?
+  name_vi: Mệt mỏi toàn thân / Khó chịu mơ hồ mới xuất hiện
   name_en: Have you noticed any new fatigue, generalized and vague discomfort, diffuse
     (widespread) muscle aches or a change in your general well-being related to your
     consultation today?
-  question_vi: Have you noticed any new fatigue, generalized and vague discomfort,
-    diffuse (widespread) muscle aches or a change in your general well-being related
-    to your consultation today?
+  question_vi: Người bệnh có cảm giác uể oải, mỏi mệt toàn thân mới xuất hiện liên
+    quan đến đợt bệnh này không?
   question_en: Have you noticed any new fatigue, generalized and vague discomfort,
     diffuse (widespread) muscle aches or a change in your general well-being related
     to your consultation today?
@@ -1021,9 +1033,10 @@ evidences:
   canonical_id: evid-e_174
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you been unintentionally losing weight or have you lost your appetite?
+  name_vi: Sụt cân sút cân kèm chán ăn kéo dài
   name_en: Have you been unintentionally losing weight or have you lost your appetite?
-  question_vi: Have you been unintentionally losing weight or have you lost your appetite?
+  question_vi: Người bệnh có bị sút cân không rõ nguyên nhân kèm theo chán ăn kéo
+    dài không?
   question_en: Have you been unintentionally losing weight or have you lost your appetite?
   default_value: 0
   qualifiers: []
@@ -1031,9 +1044,10 @@ evidences:
   canonical_id: evid-e_145
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have very abundant or very long menstruation periods?
+  name_vi: Rong kinh / Cường kinh lượng nhiều kéo dài
   name_en: Do you have very abundant or very long menstruation periods?
-  question_vi: Do you have very abundant or very long menstruation periods?
+  question_vi: Người bệnh có các chu kỳ kinh nguyệt ra máu lượng quá nhiều hoặc kéo
+    dài bất thường không?
   question_en: Do you have very abundant or very long menstruation periods?
   default_value: 0
   qualifiers: []
@@ -1041,9 +1055,9 @@ evidences:
   canonical_id: evid-e_92
   kind: SYMPTOM
   data_type: B
-  name_vi: Did your cheeks suddenly turn red?
+  name_vi: Đỏ bừng hai gò má đột ngột
   name_en: Did your cheeks suddenly turn red?
-  question_vi: Did your cheeks suddenly turn red?
+  question_vi: Hai bên má người bệnh có đột ngột đỏ ửng bừng lên không?
   question_en: Did your cheeks suddenly turn red?
   default_value: 0
   qualifiers: []
@@ -1051,12 +1065,11 @@ evidences:
   canonical_id: evid-e_192
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel that muscle spasms or soreness in your neck are keeping you
-    from turning your head to one side?
+  name_vi: Co cứng cơ cổ / Vẹo cổ cấp tính
   name_en: Do you feel that muscle spasms or soreness in your neck are keeping you
     from turning your head to one side?
-  question_vi: Do you feel that muscle spasms or soreness in your neck are keeping
-    you from turning your head to one side?
+  question_vi: Người bệnh có bị co rút cơ cổ khiến cổ bị vẹo sang một bên không thể
+    quay đầu được không?
   question_en: Do you feel that muscle spasms or soreness in your neck are keeping
     you from turning your head to one side?
   default_value: 0
@@ -1065,9 +1078,10 @@ evidences:
   canonical_id: evid-e_188
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have pale stools and dark urine?
+  name_vi: Phân bạc màu như phân cò và nước tiểu sẫm màu
   name_en: Do you have pale stools and dark urine?
-  question_vi: Do you have pale stools and dark urine?
+  question_vi: Người bệnh có thấy phân bị nhạt màu (bạc màu) và nước tiểu sẫm màu
+    như nước vối không? (Dấu hiệu tắc mật)
   question_en: Do you have pale stools and dark urine?
   default_value: 0
   qualifiers: []
@@ -1075,12 +1089,11 @@ evidences:
   canonical_id: evid-e_164
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel your heart is beating very irregularly or in a disorganized
-    pattern?
+  name_vi: Tim loạn nhịp hoàn toàn
   name_en: Do you feel your heart is beating very irregularly or in a disorganized
     pattern?
-  question_vi: Do you feel your heart is beating very irregularly or in a disorganized
-    pattern?
+  question_vi: Người bệnh có cảm giác tim đập hoàn toàn không đều nhịp, lúc nhanh
+    lúc chậm hỗn loạn không? (Dấu hiệu rung nhĩ)
   question_en: Do you feel your heart is beating very irregularly or in a disorganized
     pattern?
   default_value: 0
@@ -1089,12 +1102,11 @@ evidences:
   canonical_id: evid-e_193
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have annoying muscle spasms in your face, neck or any other part
-    of your body?
+  name_vi: Co giật cơ mặt hoặc co thắt cơ bất thường
   name_en: Do you have annoying muscle spasms in your face, neck or any other part
     of your body?
-  question_vi: Do you have annoying muscle spasms in your face, neck or any other
-    part of your body?
+  question_vi: Người bệnh có bị co giật các cơ ở mặt, cổ hoặc vùng nào khác ngoài
+    ý muốn không?
   question_en: Do you have annoying muscle spasms in your face, neck or any other
     part of your body?
   default_value: 0
@@ -1103,9 +1115,10 @@ evidences:
   canonical_id: evid-e_168
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have trouble keeping your tongue in your mouth?
+  name_vi: Khó giữ lưỡi trong miệng / Rối loạn vận động lưỡi
   name_en: Do you have trouble keeping your tongue in your mouth?
-  question_vi: Do you have trouble keeping your tongue in your mouth?
+  question_vi: Người bệnh có gặp khó khăn trong việc điều khiển lưỡi hoặc giữ lưỡi
+    trong khoang miệng không?
   question_en: Do you have trouble keeping your tongue in your mouth?
   default_value: 0
   qualifiers: []
@@ -1113,9 +1126,10 @@ evidences:
   canonical_id: evid-e_180
   kind: SYMPTOM
   data_type: B
-  name_vi: Are you unable to control the direction of your eyes?
+  name_vi: Mất phối hợp vận nhãn
   name_en: Are you unable to control the direction of your eyes?
-  question_vi: Are you unable to control the direction of your eyes?
+  question_vi: Người bệnh có gặp khó khăn trong việc điều khiển hướng nhìn của hai
+    mắt không?
   question_en: Are you unable to control the direction of your eyes?
   default_value: 0
   qualifiers: []
@@ -1123,12 +1137,11 @@ evidences:
   canonical_id: evid-e_67
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have bouts of choking or shortness of breath that wake you up at
-    night?
+  name_vi: Cơn khó thở kịch phát về đêm (PND)
   name_en: Do you have bouts of choking or shortness of breath that wake you up at
     night?
-  question_vi: Do you have bouts of choking or shortness of breath that wake you up
-    at night?
+  question_vi: Người bệnh có từng bị thức giấc giữa đêm vì cơn khó thở dữ dội phải
+    ngồi dậy để thở không?
   question_en: Do you have bouts of choking or shortness of breath that wake you up
     at night?
   default_value: 0
@@ -1137,9 +1150,10 @@ evidences:
   canonical_id: evid-e_78
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Tiền sử bệnh phổi tắc nghẽn mạn tính (COPD)
+  name_vi: Lạm dụng rượu / Nghiện rượu mạn tính
   name_en: Do you drink alcohol excessively or do you have an addiction to alcohol?
-  question_vi: Người bệnh có tiền sử chẩn đoán COPD không?
+  question_vi: Người bệnh có thói quen uống nhiều rượu bia hoặc nghiện rượu kéo dài
+    không?
   question_en: Do you drink alcohol excessively or do you have an addiction to alcohol?
   default_value: 0
   qualifiers: []
@@ -1147,9 +1161,10 @@ evidences:
   canonical_id: evid-e_146
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you taking any new oral anticoagulants ((NOACs)?
+  name_vi: Đang sử dụng thuốc chống đông đường uống mới (DOACs/NOACs)
   name_en: Are you taking any new oral anticoagulants ((NOACs)?
-  question_vi: Are you taking any new oral anticoagulants ((NOACs)?
+  question_vi: Người bệnh có đang uống thuốc chống đông thế hệ mới (như Rivaroxaban,
+    Dabigatran, Apixaban...) không?
   question_en: Are you taking any new oral anticoagulants ((NOACs)?
   default_value: 0
   qualifiers: []
@@ -1157,9 +1172,10 @@ evidences:
   canonical_id: evid-e_171
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel like you are detached from your own body or your surroundings?
+  name_vi: Cảm giác giải thể nhân cách / Tách rời cơ thể
   name_en: Do you feel like you are detached from your own body or your surroundings?
-  question_vi: Do you feel like you are detached from your own body or your surroundings?
+  question_vi: Người bệnh có cảm giác mơ hồ như tách rời khỏi cơ thể hoặc môi trường
+    xung quanh không?
   question_en: Do you feel like you are detached from your own body or your surroundings?
   default_value: 0
   qualifiers: []
@@ -1167,12 +1183,10 @@ evidences:
   canonical_id: evid-e_111
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you feel like you are dying or were you afraid that you were about do
-    die?
+  name_vi: Cảm giác hoảng sợ cận tử
   name_en: Do you feel like you are dying or were you afraid that you were about do
     die?
-  question_vi: Do you feel like you are dying or were you afraid that you were about
-    do die?
+  question_vi: Người bệnh có cảm giác hoảng sợ tột độ như sắp chết không? (Panic attack)
   question_en: Do you feel like you are dying or were you afraid that you were about
     do die?
   default_value: 0
@@ -1181,9 +1195,9 @@ evidences:
   canonical_id: evid-e_182
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you have greenish or yellowish nasal discharge?
+  name_vi: Chảy dịch mũi mủ màu xanh hoặc vàng
   name_en: Do you have greenish or yellowish nasal discharge?
-  question_vi: Do you have greenish or yellowish nasal discharge?
+  question_vi: Người bệnh có bị chảy dịch mũi đặc màu xanh hoặc vàng đục không?
   question_en: Do you have greenish or yellowish nasal discharge?
   default_value: 0
   qualifiers: []
@@ -1191,9 +1205,10 @@ evidences:
   canonical_id: evid-e_103
   kind: SYMPTOM
   data_type: B
-  name_vi: Have you lost your sense of smell?
+  name_vi: Mất khứu giác / Giảm khứu giác
   name_en: Have you lost your sense of smell?
-  question_vi: Have you lost your sense of smell?
+  question_vi: Người bệnh gần đây có bị mất khả năng ngửi mùi hoặc giảm cảm nhận mùi
+    hương không?
   question_en: Have you lost your sense of smell?
   default_value: 0
   qualifiers: []
@@ -1201,9 +1216,10 @@ evidences:
   canonical_id: evid-e_23
   kind: SYMPTOM
   data_type: B
-  name_vi: Do you ever temporarily stop breathing while you’re asleep?
+  name_vi: Hội chứng ngưng thở khi ngủ (chứng kiến ngừng thở)
   name_en: Do you ever temporarily stop breathing while you’re asleep?
-  question_vi: Do you ever temporarily stop breathing while you’re asleep?
+  question_vi: Người nhà có nhận thấy người bệnh thỉnh thoảng ngừng thở trong khi
+    ngủ không?
   question_en: Do you ever temporarily stop breathing while you’re asleep?
   default_value: 0
   qualifiers: []
@@ -1211,9 +1227,10 @@ evidences:
   canonical_id: evid-e_105
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever had a heart attack or do you have angina (chest pain)?
+  name_vi: Tiền sử Nhồi máu cơ tim / Đau thắt ngực
   name_en: Have you ever had a heart attack or do you have angina (chest pain)?
-  question_vi: Have you ever had a heart attack or do you have angina (chest pain)?
+  question_vi: Người bệnh từng có tiền sử nhồi máu cơ tim hoặc cơn đau thắt ngực mạch
+    vành chưa?
   question_en: Have you ever had a heart attack or do you have angina (chest pain)?
   default_value: 0
   qualifiers: []
@@ -1221,9 +1238,10 @@ evidences:
   canonical_id: evid-e_108
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have a problem with poor circulation?
+  name_vi: Bệnh động mạch ngoại biên / Kém tưới máu chi
   name_en: Do you have a problem with poor circulation?
-  question_vi: Do you have a problem with poor circulation?
+  question_vi: Người bệnh có tiền sử bệnh động mạch ngoại biên hoặc tắc mạch chi dưới
+    không?
   question_en: Do you have a problem with poor circulation?
   default_value: 0
   qualifiers: []
@@ -1231,12 +1249,11 @@ evidences:
   canonical_id: evid-e_104
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have high blood pressure or do you take medications to treat high
-    blood pressure?
+  name_vi: Tiền sử Tăng huyết áp
   name_en: Do you have high blood pressure or do you take medications to treat high
     blood pressure?
-  question_vi: Do you have high blood pressure or do you take medications to treat
-    high blood pressure?
+  question_vi: Người bệnh có tiền sử tăng huyết áp hoặc đang uống thuốc hạ áp hàng
+    ngày không?
   question_en: Do you have high blood pressure or do you take medications to treat
     high blood pressure?
   default_value: 0
@@ -1245,9 +1262,9 @@ evidences:
   canonical_id: evid-e_79
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Tiền sử hen phế quản
+  name_vi: Hút thuốc lá / thuốc lào
   name_en: Do you smoke cigarettes?
-  question_vi: Người bệnh có tiền sử hen suyễn không?
+  question_vi: Người bệnh hiện có đang hút thuốc lá hoặc thuốc lào không?
   question_en: Do you smoke cigarettes?
   default_value: 0
   qualifiers: []
@@ -1255,10 +1272,10 @@ evidences:
   canonical_id: evid-e_71
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have high cholesterol or do you take medications to treat high cholesterol?
+  name_vi: Tiền sử tăng mỡ máu / Rối loạn lipid máu
   name_en: Do you have high cholesterol or do you take medications to treat high cholesterol?
-  question_vi: Do you have high cholesterol or do you take medications to treat high
-    cholesterol?
+  question_vi: Người bệnh có tiền sử rối loạn chuyển hóa lipid máu hoặc đang uống
+    thuốc hạ mỡ máu không?
   question_en: Do you have high cholesterol or do you take medications to treat high
     cholesterol?
   default_value: 0
@@ -1267,12 +1284,11 @@ evidences:
   canonical_id: evid-e_41
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you been in contact with a person with similar symptoms in the past
-    2 weeks?
+  name_vi: Tiếp xúc người có triệu chứng tương tự trong 2 tuần
   name_en: Have you been in contact with a person with similar symptoms in the past
     2 weeks?
-  question_vi: Have you been in contact with a person with similar symptoms in the
-    past 2 weeks?
+  question_vi: Trong 2 tuần qua, người bệnh có tiếp xúc với ai có biểu hiện bệnh tương
+    tự không?
   question_en: Have you been in contact with a person with similar symptoms in the
     past 2 weeks?
   default_value: 0
@@ -1281,9 +1297,10 @@ evidences:
   canonical_id: evid-e_100
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you currently take hormones?
+  name_vi: Đang sử dụng liệu pháp hormone / nội tiết tố
   name_en: Do you currently take hormones?
-  question_vi: Do you currently take hormones?
+  question_vi: Người bệnh hiện có đang uống thuốc nội tiết tố (estrogen, progesterone,
+    hormone tuyến giáp...) không?
   question_en: Do you currently take hormones?
   default_value: 0
   qualifiers: []
@@ -1291,9 +1308,9 @@ evidences:
   canonical_id: evid-e_167
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you think you are pregnant or are you currently pregnant?
+  name_vi: Đang mang thai hoặc nghi ngờ có thai
   name_en: Do you think you are pregnant or are you currently pregnant?
-  question_vi: Do you think you are pregnant or are you currently pregnant?
+  question_vi: Người bệnh hiện có đang mang thai hoặc nghi ngờ mình có thai không?
   question_en: Do you think you are pregnant or are you currently pregnant?
   default_value: 0
   qualifiers: []
@@ -1301,10 +1318,10 @@ evidences:
   canonical_id: evid-e_115
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you had unprotected sex with more than one partner in the last 6 months?
+  name_vi: Quan hệ tình dục không an toàn với nhiều người
   name_en: Have you had unprotected sex with more than one partner in the last 6 months?
-  question_vi: Have you had unprotected sex with more than one partner in the last
-    6 months?
+  question_vi: Trong 6 tháng qua người bệnh có quan hệ tình dục không dùng bao cao
+    su với nhiều bạn tình không?
   question_en: Have you had unprotected sex with more than one partner in the last
     6 months?
   default_value: 0
@@ -1313,12 +1330,10 @@ evidences:
   canonical_id: evid-e_70
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you significantly overweight compared to people of the same height
-    as you?
+  name_vi: Thừa cân / Béo phì (BMI >= 25)
   name_en: Are you significantly overweight compared to people of the same height
     as you?
-  question_vi: Are you significantly overweight compared to people of the same height
-    as you?
+  question_vi: Người bệnh có thể trạng thừa cân hoặc béo phì rõ rệt so với chuẩn không?
   question_en: Are you significantly overweight compared to people of the same height
     as you?
   default_value: 0
@@ -1327,12 +1342,11 @@ evidences:
   canonical_id: evid-e_10
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you currently taking or have you recently taken anti-inflammatory drugs
-    (NSAIDs)?
+  name_vi: Đang hoặc vừa dùng thuốc chống viêm NSAIDs
   name_en: Are you currently taking or have you recently taken anti-inflammatory drugs
     (NSAIDs)?
-  question_vi: Are you currently taking or have you recently taken anti-inflammatory
-    drugs (NSAIDs)?
+  question_vi: Người bệnh có đang hoặc vừa sử dụng thuốc giảm đau chống viêm không
+    steroid (NSAIDs) không?
   question_en: Are you currently taking or have you recently taken anti-inflammatory
     drugs (NSAIDs)?
   default_value: 0
@@ -1341,9 +1355,9 @@ evidences:
   canonical_id: evid-e_165
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have any of your family members ever had a pneumothorax?
+  name_vi: Tiền sử gia đình có người bị tràn khí màng phổi
   name_en: Have any of your family members ever had a pneumothorax?
-  question_vi: Have any of your family members ever had a pneumothorax?
+  question_vi: Trong gia đình người bệnh có ai từng bị tràn khí màng phổi không?
   question_en: Have any of your family members ever had a pneumothorax?
   default_value: 0
   qualifiers: []
@@ -1351,9 +1365,9 @@ evidences:
   canonical_id: evid-e_8
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you currently undergo dialysis?
+  name_vi: Đang chạy thận nhân tạo chu kỳ
   name_en: Do you currently undergo dialysis?
-  question_vi: Do you currently undergo dialysis?
+  question_vi: Người bệnh hiện có đang phải chạy thận nhân tạo định kỳ không?
   question_en: Do you currently undergo dialysis?
   default_value: 0
   qualifiers: []
@@ -1361,9 +1375,10 @@ evidences:
   canonical_id: evid-e_25
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have any of your family members been diagnosed with cluster headaches?
+  name_vi: Tiền sử gia đình có người đau đầu từng chuỗi
   name_en: Have any of your family members been diagnosed with cluster headaches?
-  question_vi: Have any of your family members been diagnosed with cluster headaches?
+  question_vi: Trong gia đình có ai từng mắc chứng đau đầu từng chuỗi (Cluster headache)
+    không?
   question_en: Have any of your family members been diagnosed with cluster headaches?
   default_value: 0
   qualifiers: []
@@ -1371,9 +1386,10 @@ evidences:
   canonical_id: evid-e_184
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you take medication that dilates your blood vessels?
+  name_vi: Đang sử dụng thuốc giãn mạch
   name_en: Do you take medication that dilates your blood vessels?
-  question_vi: Do you take medication that dilates your blood vessels?
+  question_vi: Người bệnh có đang uống thuốc có tác dụng làm giãn mạch máu (như Nitrate,
+    Hydralazine...) không?
   question_en: Do you take medication that dilates your blood vessels?
   default_value: 0
   qualifiers: []
@@ -1381,9 +1397,9 @@ evidences:
   canonical_id: evid-e_185
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever had a head trauma?
+  name_vi: Tiền sử chấn thương đầu
   name_en: Have you ever had a head trauma?
-  question_vi: Have you ever had a head trauma?
+  question_vi: Người bệnh từng có tiền sử bị chấn thương vùng đầu trước đây chưa?
   question_en: Have you ever had a head trauma?
   default_value: 0
   qualifiers: []
@@ -1391,12 +1407,10 @@ evidences:
   canonical_id: evid-e_99
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever had a migraine or is a member of your family known to have
-    migraines?
+  name_vi: Tiền sử bản thân hoặc gia đình mắc Migraine
   name_en: Have you ever had a migraine or is a member of your family known to have
     migraines?
-  question_vi: Have you ever had a migraine or is a member of your family known to
-    have migraines?
+  question_vi: Người bệnh hoặc người nhà có tiền sử đau nửa đầu Migraine không?
   question_en: Have you ever had a migraine or is a member of your family known to
     have migraines?
   default_value: 0
@@ -1405,9 +1419,10 @@ evidences:
   canonical_id: evid-e_107
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever had a stroke?
+  name_vi: Tiền sử Đột quỵ não / Tai biến mạch máu não
   name_en: Have you ever had a stroke?
-  question_vi: Have you ever had a stroke?
+  question_vi: Người bệnh từng có tiền sử tai biến mạch máu não hoặc cơn thiếu máu
+    não thoáng qua chưa?
   question_en: Have you ever had a stroke?
   default_value: 0
   qualifiers: []
@@ -1415,9 +1430,10 @@ evidences:
   canonical_id: evid-e_226
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you more likely to develop common allergies than the general population?
+  name_vi: Cơ địa dị ứng (Atopy)
   name_en: Are you more likely to develop common allergies than the general population?
-  question_vi: Are you more likely to develop common allergies than the general population?
+  question_vi: Người bệnh có cơ địa dễ bị dị ứng hơn người bình thường (dễ nổi mề
+    đay, ngứa mũi dị ứng...) không?
   question_en: Are you more likely to develop common allergies than the general population?
   default_value: 0
   qualifiers: []
@@ -1425,9 +1441,9 @@ evidences:
   canonical_id: evid-e_62
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you regularly take stimulant drugs?
+  name_vi: Thường xuyên dùng thuốc kích thích thần kinh
   name_en: Do you regularly take stimulant drugs?
-  question_vi: Do you regularly take stimulant drugs?
+  question_vi: Người bệnh có sử dụng các chất kích thích thần kinh thường xuyên không?
   question_en: Do you regularly take stimulant drugs?
   default_value: 0
   qualifiers: []
@@ -1435,9 +1451,9 @@ evidences:
   canonical_id: evid-e_49
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Khàn tiếng / Mất giọng
+  name_vi: Làm việc hoặc sinh hoạt tại trường mầm non / nhà trẻ
   name_en: Do you attend or work in a daycare?
-  question_vi: Người bệnh có bị khàn tiếng hoặc thay đổi giọng nói không?
+  question_vi: Người bệnh có làm việc hoặc gửi con tại trường mẫu giáo, nhà trẻ không?
   question_en: Do you attend or work in a daycare?
   default_value: 0
   qualifiers: []
@@ -1445,9 +1461,9 @@ evidences:
   canonical_id: evid-e_95
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Tiền sử tăng huyết áp
+  name_vi: Tiền sử bệnh Parkinson
   name_en: Do you have Parkinson’s disease?
-  question_vi: Người bệnh có tiền sử tăng huyết áp không?
+  question_vi: Người bệnh có tiền sử chẩn đoán bệnh Parkinson không?
   question_en: Do you have Parkinson’s disease?
   default_value: 0
   qualifiers: []
@@ -1455,9 +1471,10 @@ evidences:
   canonical_id: evid-e_204
   kind: ANTECEDENT_RISK
   data_type: C
-  name_vi: Hút thuốc lá / thuốc lào
+  name_vi: Đi du lịch hoặc công tác nước ngoài trong 4 tuần qua
   name_en: Have you traveled out of the country in the last 4 weeks?
-  question_vi: Tiền sử hút thuốc lá/thuốc lào của người bệnh?
+  question_vi: Trong 4 tuần qua người bệnh có đi du lịch hoặc công tác đến các vùng
+    khác/nước ngoài không?
   question_en: Have you traveled out of the country in the last 4 weeks?
   default_value: V_10
   qualifiers: []
@@ -1465,9 +1482,10 @@ evidences:
   canonical_id: evid-e_153
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you being treated for osteoporosis?
+  name_vi: Đang điều trị bệnh Loãng xương
   name_en: Are you being treated for osteoporosis?
-  question_vi: Are you being treated for osteoporosis?
+  question_vi: Người bệnh hiện có đang uống hoặc tiêm thuốc điều trị bệnh loãng xương
+    không?
   question_en: Are you being treated for osteoporosis?
   default_value: 0
   qualifiers: []
@@ -1475,12 +1493,11 @@ evidences:
   canonical_id: evid-e_124
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have asthma or have you ever had to use a bronchodilator in the
-    past?
+  name_vi: Tiền sử Hen phế quản / Dùng thuốc giãn phế quản
   name_en: Do you have asthma or have you ever had to use a bronchodilator in the
     past?
-  question_vi: Do you have asthma or have you ever had to use a bronchodilator in
-    the past?
+  question_vi: Người bệnh có tiền sử hen suyễn hoặc từng phải dùng thuốc xịt giãn
+    phế quản không?
   question_en: Do you have asthma or have you ever had to use a bronchodilator in
     the past?
   default_value: 0
@@ -1489,9 +1506,9 @@ evidences:
   canonical_id: evid-e_98
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have a hiatal hernia?
+  name_vi: Thoát vị khe hoành (Hiatal hernia)
   name_en: Do you have a hiatal hernia?
-  question_vi: Do you have a hiatal hernia?
+  question_vi: Người bệnh từng được chẩn đoán thoát vị khe hoành chưa?
   question_en: Do you have a hiatal hernia?
   default_value: 0
   qualifiers: []
@@ -1499,9 +1516,9 @@ evidences:
   canonical_id: evid-e_116
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you had a cold in the last 2 weeks?
+  name_vi: Cảm lạnh / Nhiễm lạnh trong 2 tuần qua
   name_en: Have you had a cold in the last 2 weeks?
-  question_vi: Have you had a cold in the last 2 weeks?
+  question_vi: Người bệnh có bị cảm lạnh, hắt hơi sổ mũi trong 2 tuần gần đây không?
   question_en: Have you had a cold in the last 2 weeks?
   default_value: 0
   qualifiers: []
@@ -1509,9 +1526,10 @@ evidences:
   canonical_id: evid-e_48
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Đau họng
+  name_vi: Sống cùng nhà từ 4 người trở lên (mật độ đông)
   name_en: Do you live with 4 or more people?
-  question_vi: Người bệnh có bị đau rát họng không?
+  question_vi: Người bệnh hiện có đang sống trong gia đình hoặc tập thể có từ 4 người
+    trở lên không?
   question_en: Do you live with 4 or more people?
   default_value: 0
   qualifiers: []
@@ -1519,9 +1537,9 @@ evidences:
   canonical_id: evid-e_2
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you infected with the human immunodeficiency virus (HIV)?
+  name_vi: Tiền sử nhiễm HIV / AIDS
   name_en: Are you infected with the human immunodeficiency virus (HIV)?
-  question_vi: Are you infected with the human immunodeficiency virus (HIV)?
+  question_vi: Người bệnh có tiền sử nhiễm virus HIV không?
   question_en: Are you infected with the human immunodeficiency virus (HIV)?
   default_value: 0
   qualifiers: []
@@ -1529,9 +1547,10 @@ evidences:
   canonical_id: evid-e_227
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you immunosuppressed?
+  name_vi: Tình trạng suy giảm miễn dịch
   name_en: Are you immunosuppressed?
-  question_vi: Are you immunosuppressed?
+  question_vi: Người bệnh có đang bị suy giảm miễn dịch (do bệnh lý hoặc dùng thuốc
+    ức chế miễn dịch) không?
   question_en: Are you immunosuppressed?
   default_value: 0
   qualifiers: []
@@ -1539,9 +1558,10 @@ evidences:
   canonical_id: evid-e_61
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you currently using intravenous drugs?
+  name_vi: Tiêm chích ma túy / chất gây nghiện
   name_en: Are you currently using intravenous drugs?
-  question_vi: Are you currently using intravenous drugs?
+  question_vi: Người bệnh có tiền sử tiêm chích ma túy hoặc dùng chất gây nghiện qua
+    đường tĩnh mạch không?
   question_en: Are you currently using intravenous drugs?
   default_value: 0
   qualifiers: []
@@ -1549,9 +1569,9 @@ evidences:
   canonical_id: evid-e_47
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you suffer from Crohn’s disease or ulcerative colitis (UC)?
+  name_vi: Bệnh viêm ruột mạn tính (Crohn / Viêm loét đại trực tràng)
   name_en: Do you suffer from Crohn’s disease or ulcerative colitis (UC)?
-  question_vi: Do you suffer from Crohn’s disease or ulcerative colitis (UC)?
+  question_vi: Người bệnh có tiền sử mắc bệnh viêm ruột mạn tính (Crohn hoặc UC) không?
   question_en: Do you suffer from Crohn’s disease or ulcerative colitis (UC)?
   default_value: 0
   qualifiers: []
@@ -1559,9 +1579,10 @@ evidences:
   canonical_id: evid-e_27
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever had a sexually transmitted infection?
+  name_vi: Tiền sử mắc bệnh lây truyền qua đường tình dục (STI)
   name_en: Have you ever had a sexually transmitted infection?
-  question_vi: Have you ever had a sexually transmitted infection?
+  question_vi: Người bệnh từng được chẩn đoán mắc bệnh lây truyền qua đường tình dục
+    chưa?
   question_en: Have you ever had a sexually transmitted infection?
   default_value: 0
   qualifiers: []
@@ -1569,9 +1590,10 @@ evidences:
   canonical_id: evid-e_143
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you exercise regularly, 4 times per week or more?
+  name_vi: Tập thể dục thường xuyên (>= 4 lần/tuần)
   name_en: Do you exercise regularly, 4 times per week or more?
-  question_vi: Do you exercise regularly, 4 times per week or more?
+  question_vi: Người bệnh có thói quen tập luyện thể dục thể thao đều đặn từ 4 lần
+    mỗi tuần trở lên không?
   question_en: Do you exercise regularly, 4 times per week or more?
   default_value: 0
   qualifiers: []
@@ -1579,9 +1601,9 @@ evidences:
   canonical_id: evid-e_191
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you a former smoker?
+  name_vi: Tiền sử đã từng hút thuốc lá (đã cai thuốc)
   name_en: Are you a former smoker?
-  question_vi: Are you a former smoker?
+  question_vi: Người bệnh trước đây từng hút thuốc lá nhưng hiện tại đã bỏ thuốc chưa?
   question_en: Are you a former smoker?
   default_value: 0
   qualifiers: []
@@ -1589,9 +1611,9 @@ evidences:
   canonical_id: evid-e_208
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Is your BMI less than 18.5, or are you underweight?
+  name_vi: Chỉ số khối cơ thể BMI < 18.5 (Thể trạng gầy)
   name_en: Is your BMI less than 18.5, or are you underweight?
-  question_vi: Is your BMI less than 18.5, or are you underweight?
+  question_vi: Người bệnh có chỉ số khối cơ thể gầy ốm (BMI dưới 18.5) không?
   question_en: Is your BMI less than 18.5, or are you underweight?
   default_value: 0
   qualifiers: []
@@ -1599,9 +1621,9 @@ evidences:
   canonical_id: evid-e_126
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have liver cirrhosis?
+  name_vi: Tiền sử Xơ gan
   name_en: Do you have liver cirrhosis?
-  question_vi: Do you have liver cirrhosis?
+  question_vi: Người bệnh có tiền sử bệnh xơ gan không?
   question_en: Do you have liver cirrhosis?
   default_value: 0
   qualifiers: []
@@ -1609,12 +1631,11 @@ evidences:
   canonical_id: evid-e_189
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you had sexual intercourse with an HIV-positive partner in the past
-    12 months?
+  name_vi: Quan hệ tình dục với người nhiễm HIV trong năm qua
   name_en: Have you had sexual intercourse with an HIV-positive partner in the past
     12 months?
-  question_vi: Have you had sexual intercourse with an HIV-positive partner in the
-    past 12 months?
+  question_vi: Trong 12 tháng qua người bệnh có quan hệ tình dục với người có HIV
+    không?
   question_en: Have you had sexual intercourse with an HIV-positive partner in the
     past 12 months?
   default_value: 0
@@ -1623,9 +1644,9 @@ evidences:
   canonical_id: evid-e_7
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have a poor diet?
+  name_vi: Chế độ dinh dưỡng kém / Suy dinh dưỡng
   name_en: Do you have a poor diet?
-  question_vi: Do you have a poor diet?
+  question_vi: Người bệnh có chế độ ăn uống thiếu thốn hoặc suy dinh dưỡng không?
   question_en: Do you have a poor diet?
   default_value: 0
   qualifiers: []
@@ -1633,9 +1654,9 @@ evidences:
   canonical_id: evid-e_24
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever had a diagnosis of anemia?
+  name_vi: Tiền sử thiếu máu
   name_en: Have you ever had a diagnosis of anemia?
-  question_vi: Have you ever had a diagnosis of anemia?
+  question_vi: Người bệnh từng được chẩn đoán thiếu máu trước đây chưa?
   question_en: Have you ever had a diagnosis of anemia?
   default_value: 0
   qualifiers: []
@@ -1643,9 +1664,9 @@ evidences:
   canonical_id: evid-e_26
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have any family members who have been diagnosed with anemia?
+  name_vi: Tiền sử gia đình có người thiếu máu
   name_en: Do you have any family members who have been diagnosed with anemia?
-  question_vi: Do you have any family members who have been diagnosed with anemia?
+  question_vi: Trong gia đình có người thân nào mắc bệnh thiếu máu không?
   question_en: Do you have any family members who have been diagnosed with anemia?
   default_value: 0
   qualifiers: []
@@ -1653,9 +1674,9 @@ evidences:
   canonical_id: evid-e_113
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have chronic kidney failure?
+  name_vi: Bệnh Thận mạn tính (CKD) / Suy thận mạn
   name_en: Do you have chronic kidney failure?
-  question_vi: Do you have chronic kidney failure?
+  question_vi: Người bệnh có tiền sử suy thận mạn tính hoặc bệnh thận mạn không?
   question_en: Do you have chronic kidney failure?
   default_value: 0
   qualifiers: []
@@ -1663,9 +1684,10 @@ evidences:
   canonical_id: evid-e_160
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Were you born prematurely or did you suffer any complication at birth?
+  name_vi: Tiền sử sinh non hoặc tai biến sản khoa
   name_en: Were you born prematurely or did you suffer any complication at birth?
-  question_vi: Were you born prematurely or did you suffer any complication at birth?
+  question_vi: Người bệnh có tiền sử sinh thiếu tháng hoặc gặp biến chứng lúc chào
+    đời không?
   question_en: Were you born prematurely or did you suffer any complication at birth?
   default_value: 0
   qualifiers: []
@@ -1673,12 +1695,11 @@ evidences:
   canonical_id: evid-e_28
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are there any members of your family who have been diagnosed myasthenia
-    gravis?
+  name_vi: Tiền sử gia đình có người mắc bệnh nhược cơ
   name_en: Are there any members of your family who have been diagnosed myasthenia
     gravis?
-  question_vi: Are there any members of your family who have been diagnosed myasthenia
-    gravis?
+  question_vi: Trong gia đình có ai từng được chẩn đoán bệnh nhược cơ (Myasthenia
+    Gravis) không?
   question_en: Are there any members of your family who have been diagnosed myasthenia
     gravis?
   default_value: 0
@@ -1687,9 +1708,9 @@ evidences:
   canonical_id: evid-e_20
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have Rheumatoid Arthritis?
+  name_vi: Viêm khớp dạng thấp (RA)
   name_en: Do you have Rheumatoid Arthritis?
-  question_vi: Do you have Rheumatoid Arthritis?
+  question_vi: Người bệnh có tiền sử viêm khớp dạng thấp không?
   question_en: Do you have Rheumatoid Arthritis?
   default_value: 0
   qualifiers: []
@@ -1697,9 +1718,9 @@ evidences:
   canonical_id: evid-e_80
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever been diagnosed with depression?
+  name_vi: Tiền sử trầm cảm
   name_en: Have you ever been diagnosed with depression?
-  question_vi: Have you ever been diagnosed with depression?
+  question_vi: Người bệnh từng được chẩn đoán hoặc điều trị bệnh lý trầm cảm chưa?
   question_en: Have you ever been diagnosed with depression?
   default_value: 0
   qualifiers: []
@@ -1707,12 +1728,11 @@ evidences:
   canonical_id: evid-e_40
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you been in contact with someone who has had pertussis (whoooping
-    cough)?
+  name_vi: Tiếp xúc người mắc bệnh ho gà
   name_en: Have you been in contact with someone who has had pertussis (whoooping
     cough)?
-  question_vi: Have you been in contact with someone who has had pertussis (whoooping
-    cough)?
+  question_vi: Người bệnh có tiếp xúc gần với người đang bị bệnh ho gà trong vòng
+    3 tuần qua không?
   question_en: Have you been in contact with someone who has had pertussis (whoooping
     cough)?
   default_value: 0
@@ -1721,9 +1741,9 @@ evidences:
   canonical_id: evid-e_0
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you recently had a viral infection?
+  name_vi: Nhiễm virus hô hấp gần đây
   name_en: Have you recently had a viral infection?
-  question_vi: Have you recently had a viral infection?
+  question_vi: Người bệnh gần đây có bị cảm cúm hoặc nhiễm virus không?
   question_en: Have you recently had a viral infection?
   default_value: 0
   qualifiers: []
@@ -1731,12 +1751,11 @@ evidences:
   canonical_id: evid-e_1
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you currently being treated or have you recently been treated with
-    an oral antibiotic for an ear infection?
+  name_vi: Đang dùng kháng sinh uống điều trị viêm tai giữa
   name_en: Are you currently being treated or have you recently been treated with
     an oral antibiotic for an ear infection?
-  question_vi: Are you currently being treated or have you recently been treated with
-    an oral antibiotic for an ear infection?
+  question_vi: Người bệnh hiện có đang hoặc vừa uống kháng sinh điều trị viêm tai
+    giữa không?
   question_en: Are you currently being treated or have you recently been treated with
     an oral antibiotic for an ear infection?
   default_value: 0
@@ -1745,9 +1764,10 @@ evidences:
   canonical_id: evid-e_34
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have an active cancer?
+  name_vi: Bệnh lý ung thư đang tiến triển
   name_en: Do you have an active cancer?
-  question_vi: Do you have an active cancer?
+  question_vi: Người bệnh hiện có đang điều trị bệnh ung thư giai đoạn tiến triển
+    không?
   question_en: Do you have an active cancer?
   default_value: 0
   qualifiers: []
@@ -1755,9 +1775,10 @@ evidences:
   canonical_id: evid-e_209
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are your vaccinations up to date?
+  name_vi: Đã tiêm chủng vaccine đầy đủ theo lịch
   name_en: Are your vaccinations up to date?
-  question_vi: Are your vaccinations up to date?
+  question_vi: Người bệnh đã được tiêm chủng đầy đủ các loại vaccine cơ bản theo lịch
+    chưa?
   question_en: Are your vaccinations up to date?
   default_value: 0
   qualifiers: []
@@ -1765,9 +1786,9 @@ evidences:
   canonical_id: evid-e_139
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have a known heart defect?
+  name_vi: Bệnh tim bẩm sinh
   name_en: Do you have a known heart defect?
-  question_vi: Do you have a known heart defect?
+  question_vi: Người bệnh có bệnh lý tim bẩm sinh từ nhỏ không?
   question_en: Do you have a known heart defect?
   default_value: 0
   qualifiers: []
@@ -1775,9 +1796,9 @@ evidences:
   canonical_id: evid-e_19
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you been diagnosed with hyperthyroidism?
+  name_vi: Tiền sử cường giáp / Basedow
   name_en: Have you been diagnosed with hyperthyroidism?
-  question_vi: Have you been diagnosed with hyperthyroidism?
+  question_vi: Người bệnh có tiền sử bệnh lý cường giáp trạng không?
   question_en: Have you been diagnosed with hyperthyroidism?
   default_value: 0
   qualifiers: []
@@ -1785,9 +1806,10 @@ evidences:
   canonical_id: evid-e_31
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have severe Chronic Obstructive Pulmonary Disease (COPD)?
+  name_vi: Bệnh phổi tắc nghẽn mạn tính (COPD) mức độ nặng
   name_en: Do you have severe Chronic Obstructive Pulmonary Disease (COPD)?
-  question_vi: Do you have severe Chronic Obstructive Pulmonary Disease (COPD)?
+  question_vi: Người bệnh có tiền sử bệnh phổi tắc nghẽn mạn tính (COPD) giai đoạn
+    nặng không?
   question_en: Do you have severe Chronic Obstructive Pulmonary Disease (COPD)?
   default_value: 0
   qualifiers: []
@@ -1795,9 +1817,10 @@ evidences:
   canonical_id: evid-e_22
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have a known issue with one of your heart valves?
+  name_vi: Bệnh lý van tim đã biết
   name_en: Do you have a known issue with one of your heart valves?
-  question_vi: Do you have a known issue with one of your heart valves?
+  question_vi: Người bệnh có bệnh lý van tim (hẹp/hở van hai lá, van động mạch chủ...)
+    không?
   question_en: Do you have a known issue with one of your heart valves?
   default_value: 0
   qualifiers: []
@@ -1805,9 +1828,10 @@ evidences:
   canonical_id: evid-e_60
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you consume energy drinks regularly?
+  name_vi: Thường xuyên sử dụng nước tăng lực
   name_en: Do you consume energy drinks regularly?
-  question_vi: Do you consume energy drinks regularly?
+  question_vi: Người bệnh có thói quen uống nước tăng lực (Red Bull, Monster...) thường
+    xuyên không?
   question_en: Do you consume energy drinks regularly?
   default_value: 0
   qualifiers: []
@@ -1815,9 +1839,10 @@ evidences:
   canonical_id: evid-e_35
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you regularly drink coffee or tea?
+  name_vi: Thói quen thường xuyên uống cà phê hoặc trà
   name_en: Do you regularly drink coffee or tea?
-  question_vi: Do you regularly drink coffee or tea?
+  question_vi: Người bệnh có thói quen uống nhiều cà phê hoặc trà đậm đặc hàng ngày
+    không?
   question_en: Do you regularly drink coffee or tea?
   default_value: 0
   qualifiers: []
@@ -1825,12 +1850,11 @@ evidences:
   canonical_id: evid-e_213
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you recently taken decongestants or other substances that may have
-    stimulant effects?
+  name_vi: Mới dùng thuốc co mạch chống ngạt mũi / Chất kích thích
   name_en: Have you recently taken decongestants or other substances that may have
     stimulant effects?
-  question_vi: Have you recently taken decongestants or other substances that may
-    have stimulant effects?
+  question_vi: Người bệnh có vừa dùng thuốc xịt/uống chống ngạt mũi hoặc chất kích
+    thích gần đây không?
   question_en: Have you recently taken decongestants or other substances that may
     have stimulant effects?
   default_value: 0
@@ -1839,9 +1863,10 @@ evidences:
   canonical_id: evid-e_12
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have a known severe food allergy?
+  name_vi: Tiền sử dị ứng thức ăn mức độ nặng
   name_en: Do you have a known severe food allergy?
-  question_vi: Do you have a known severe food allergy?
+  question_vi: Người bệnh có tiền sử dị ứng thức ăn nghiêm trọng (hải sản, đậu phộng...)
+    không?
   question_en: Do you have a known severe food allergy?
   default_value: 0
   qualifiers: []
@@ -1849,9 +1874,10 @@ evidences:
   canonical_id: evid-e_44
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you take corticosteroids?
+  name_vi: Đang sử dụng thuốc Corticosteroid
   name_en: Do you take corticosteroids?
-  question_vi: Do you take corticosteroids?
+  question_vi: Người bệnh hiện có đang dùng thuốc Corticoid (như Medrol, Prednisolon,
+    Dexamethasone...) không?
   question_en: Do you take corticosteroids?
   default_value: 0
   qualifiers: []
@@ -1859,9 +1885,10 @@ evidences:
   canonical_id: evid-e_4
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you or any member of your family ever had croup?
+  name_vi: Tiền sử bản thân hoặc gia đình mắc Croup
   name_en: Have you or any member of your family ever had croup?
-  question_vi: Have you or any member of your family ever had croup?
+  question_vi: Người bệnh hoặc người nhà có tiền sử mắc viêm thanh khí phế quản cấp
+    (Croup) không?
   question_en: Have you or any member of your family ever had croup?
   default_value: 0
   qualifiers: []
@@ -1869,9 +1896,9 @@ evidences:
   canonical_id: evid-e_81
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you suffer from chronic anxiety?
+  name_vi: Rối loạn lo âu lan tỏa mạn tính
   name_en: Do you suffer from chronic anxiety?
-  question_vi: Do you suffer from chronic anxiety?
+  question_vi: Người bệnh có tiền sử mắc chứng rối loạn lo âu mạn tính không?
   question_en: Do you suffer from chronic anxiety?
   default_value: 0
   qualifiers: []
@@ -1879,9 +1906,10 @@ evidences:
   canonical_id: evid-e_109
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever had deep vein thrombosis (DVT)?
+  name_vi: Tiền sử Huyết khối tĩnh mạch sâu (DVT)
   name_en: Have you ever had deep vein thrombosis (DVT)?
-  question_vi: Have you ever had deep vein thrombosis (DVT)?
+  question_vi: Người bệnh từng bị huyết khối làm tắc tĩnh mạch sâu ở chân hoặc phổi
+    chưa?
   question_en: Have you ever had deep vein thrombosis (DVT)?
   default_value: 0
   qualifiers: []
@@ -1889,12 +1917,11 @@ evidences:
   canonical_id: evid-e_110
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you been unable to move or get up for more than 3 consecutive days
-    within the last 4 weeks?
+  name_vi: Bất động tại giường trên 3 ngày trong tháng qua
   name_en: Have you been unable to move or get up for more than 3 consecutive days
     within the last 4 weeks?
-  question_vi: Have you been unable to move or get up for more than 3 consecutive
-    days within the last 4 weeks?
+  question_vi: Trong 4 tuần qua, người bệnh có từng phải nằm bất động trên giường
+    liên tục từ 3 ngày trở lên không?
   question_en: Have you been unable to move or get up for more than 3 consecutive
     days within the last 4 weeks?
   default_value: 0
@@ -1903,9 +1930,9 @@ evidences:
   canonical_id: evid-e_17
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you of Asian descent?
+  name_vi: Chủng tộc châu Á
   name_en: Are you of Asian descent?
-  question_vi: Are you of Asian descent?
+  question_vi: Người bệnh có nguồn gốc chủng tộc châu Á không?
   question_en: Are you of Asian descent?
   default_value: 0
   qualifiers: []
@@ -1913,9 +1940,9 @@ evidences:
   canonical_id: evid-e_18
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have cystic fibrosis?
+  name_vi: Bệnh xơ nang (Cystic fibrosis)
   name_en: Do you have cystic fibrosis?
-  question_vi: Do you have cystic fibrosis?
+  question_vi: Người bệnh có tiền sử chẩn đoán bệnh xơ nang bẩm sinh không?
   question_en: Do you have cystic fibrosis?
   default_value: 0
   qualifiers: []
@@ -1923,9 +1950,10 @@ evidences:
   canonical_id: evid-e_207
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you live in in a big city?
+  name_vi: Sinh sống tại các đô thị lớn
   name_en: Do you live in in a big city?
-  question_vi: Do you live in in a big city?
+  question_vi: Người bệnh hiện có đang sinh sống tại các thành phố lớn đông dân cư
+    không?
   question_en: Do you live in in a big city?
   default_value: 0
   qualifiers: []
@@ -1933,12 +1961,11 @@ evidences:
   canonical_id: evid-e_86
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have any close family members who suffer from allergies (any type),
-    hay fever or eczema?
+  name_vi: Tiền sử gia đình có cơ địa dị ứng / Chàm / Hen
   name_en: Do you have any close family members who suffer from allergies (any type),
     hay fever or eczema?
-  question_vi: Do you have any close family members who suffer from allergies (any
-    type), hay fever or eczema?
+  question_vi: Gia đình người bệnh có ai bị dị ứng thời tiết, chàm cơ địa hoặc viêm
+    mũi dị ứng không?
   question_en: Do you have any close family members who suffer from allergies (any
     type), hay fever or eczema?
   default_value: 0
@@ -1947,9 +1974,9 @@ evidences:
   canonical_id: evid-e_141
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Did you have your first menstrual period before the age of 12?
+  name_vi: Dậy thì sớm trước 12 tuổi
   name_en: Did you have your first menstrual period before the age of 12?
-  question_vi: Did you have your first menstrual period before the age of 12?
+  question_vi: Người bệnh có kỳ kinh nguyệt đầu tiên trước năm 12 tuổi không?
   question_en: Did you have your first menstrual period before the age of 12?
   default_value: 0
   qualifiers: []
@@ -1957,9 +1984,9 @@ evidences:
   canonical_id: evid-e_11
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you breastfed one of your children for more than 9 months?
+  name_vi: Nuôi con bằng sữa mẹ trên 9 tháng
   name_en: Have you breastfed one of your children for more than 9 months?
-  question_vi: Have you breastfed one of your children for more than 9 months?
+  question_vi: Người bệnh có nuôi con bằng sữa mẹ kéo dài trên 9 tháng không?
   question_en: Have you breastfed one of your children for more than 9 months?
   default_value: 0
   qualifiers: []
@@ -1967,9 +1994,10 @@ evidences:
   canonical_id: evid-e_186
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever been diagnosed with obstructive sleep apnea (OSA)?
+  name_vi: Tiền sử Hội chứng ngưng thở khi ngủ do tắc nghẽn (OSA)
   name_en: Have you ever been diagnosed with obstructive sleep apnea (OSA)?
-  question_vi: Have you ever been diagnosed with obstructive sleep apnea (OSA)?
+  question_vi: Người bệnh từng được đo đa ký giấc ngủ và chẩn đoán ngưng thở khi ngủ
+    chưa?
   question_en: Have you ever been diagnosed with obstructive sleep apnea (OSA)?
   default_value: 0
   qualifiers: []
@@ -1977,9 +2005,9 @@ evidences:
   canonical_id: evid-e_106
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Tiền sử đái tháo đường
+  name_vi: Tiền sử Suy tim
   name_en: Do you have heart failure?
-  question_vi: Người bệnh có tiền sử đái tháo đường không?
+  question_vi: Người bệnh có tiền sử suy tim đã được bác sĩ chẩn đoán không?
   question_en: Do you have heart failure?
   default_value: 0
   qualifiers: []
@@ -1987,9 +2015,9 @@ evidences:
   canonical_id: evid-e_158
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Were you diagnosed with endocrine disease or a hormone dysfunction?
+  name_vi: Bệnh lý tuyến nội tiết / Rối loạn hormone
   name_en: Were you diagnosed with endocrine disease or a hormone dysfunction?
-  question_vi: Were you diagnosed with endocrine disease or a hormone dysfunction?
+  question_vi: Người bệnh từng được chẩn đoán bệnh lý tuyến nội tiết nào chưa?
   question_en: Were you diagnosed with endocrine disease or a hormone dysfunction?
   default_value: 0
   qualifiers: []
@@ -1997,12 +2025,11 @@ evidences:
   canonical_id: evid-e_187
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Did you eat dark-fleshed fish (such as tuna) or Swiss cheese before the
-    reaction occurred?
+  name_vi: Ăn cá biển sẫm màu (cá ngừ, cá thu) trước khi phát bệnh
   name_en: Did you eat dark-fleshed fish (such as tuna) or Swiss cheese before the
     reaction occurred?
-  question_vi: Did you eat dark-fleshed fish (such as tuna) or Swiss cheese before
-    the reaction occurred?
+  question_vi: Người bệnh có ăn cá biển sẫm màu hoặc phô mai lên men trước khi xuất
+    hiện phản ứng dị ứng không?
   question_en: Did you eat dark-fleshed fish (such as tuna) or Swiss cheese before
     the reaction occurred?
   default_value: 0
@@ -2011,9 +2038,9 @@ evidences:
   canonical_id: evid-e_6
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have chronic pancreatitis?
+  name_vi: Tiền sử viêm tụy mạn tính
   name_en: Do you have chronic pancreatitis?
-  question_vi: Do you have chronic pancreatitis?
+  question_vi: Người bệnh có tiền sử viêm tụy mạn tính không?
   question_en: Do you have chronic pancreatitis?
   default_value: 0
   qualifiers: []
@@ -2021,9 +2048,9 @@ evidences:
   canonical_id: evid-e_125
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever been diagnosed with gastroesophageal reflux?
+  name_vi: Trào ngược dạ dày thực quản (GERD)
   name_en: Have you ever been diagnosed with gastroesophageal reflux?
-  question_vi: Have you ever been diagnosed with gastroesophageal reflux?
+  question_vi: Người bệnh có tiền sử bệnh trào ngược dạ dày thực quản không?
   question_en: Have you ever been diagnosed with gastroesophageal reflux?
   default_value: 0
   qualifiers: []
@@ -2031,9 +2058,10 @@ evidences:
   canonical_id: evid-e_21
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever had a spontaneous pneumothorax?
+  name_vi: Tiền sử tràn khí màng phổi tự phát
   name_en: Have you ever had a spontaneous pneumothorax?
-  question_vi: Have you ever had a spontaneous pneumothorax?
+  question_vi: Người bệnh từng có tiền sử bị tràn khí màng phổi tự phát trước đây
+    chưa?
   question_en: Have you ever had a spontaneous pneumothorax?
   default_value: 0
   qualifiers: []
@@ -2041,9 +2069,10 @@ evidences:
   canonical_id: evid-e_222
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are you exposed to secondhand cigarette smoke on a daily basis?
+  name_vi: Tiếp xúc khói thuốc lá thụ động hàng ngày
   name_en: Are you exposed to secondhand cigarette smoke on a daily basis?
-  question_vi: Are you exposed to secondhand cigarette smoke on a daily basis?
+  question_vi: Người bệnh có thường xuyên phải hít khói thuốc lá thụ động từ người
+    xung quanh hàng ngày không?
   question_en: Are you exposed to secondhand cigarette smoke on a daily basis?
   default_value: 0
   qualifiers: []
@@ -2051,12 +2080,11 @@ evidences:
   canonical_id: evid-e_15
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you started or taken any antipsychotic medication within the last
-    7 days?
+  name_vi: Mới dùng thuốc chống loạn thần trong 7 ngày qua
   name_en: Have you started or taken any antipsychotic medication within the last
     7 days?
-  question_vi: Have you started or taken any antipsychotic medication within the last
-    7 days?
+  question_vi: Người bệnh có vừa bắt đầu sử dụng thuốc an thần hoặc chống loạn thần
+    trong 7 ngày qua không?
   question_en: Have you started or taken any antipsychotic medication within the last
     7 days?
   default_value: 0
@@ -2065,11 +2093,12 @@ evidences:
   canonical_id: evid-e_147
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Mệt mỏi / Suy nhược
+  name_vi: Vừa cấp cứu dùng an thần tiêm bắp/tĩnh mạch
   name_en: Have you been treated in hospital recently for nausea, agitation, intoxication
     or aggressive behavior and received medication via an intravenous or intramuscular
     route?
-  question_vi: Người bệnh có cảm giác kiệt sức hoặc suy nhược toàn thân không?
+  question_vi: Người bệnh gần đây có phải vào viện vì kích động, nôn ói và được tiêm
+    thuốc an thần không?
   question_en: Have you been treated in hospital recently for nausea, agitation, intoxication
     or aggressive behavior and received medication via an intravenous or intramuscular
     route?
@@ -2079,9 +2108,9 @@ evidences:
   canonical_id: evid-e_137
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever had surgery to remove lymph nodes?
+  name_vi: Tiền sử phẫu thuật nạo vét hạch bạch huyết
   name_en: Have you ever had surgery to remove lymph nodes?
-  question_vi: Have you ever had surgery to remove lymph nodes?
+  question_vi: Người bệnh từng trải qua phẫu thuật nạo vét hạch bạch huyết chưa?
   question_en: Have you ever had surgery to remove lymph nodes?
   default_value: 0
   qualifiers: []
@@ -2089,9 +2118,10 @@ evidences:
   canonical_id: evid-e_149
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you take a calcium channel blockers (medication)?
+  name_vi: Đang dùng thuốc Chẹn kênh Canxi hạ áp
   name_en: Do you take a calcium channel blockers (medication)?
-  question_vi: Do you take a calcium channel blockers (medication)?
+  question_vi: Người bệnh có đang uống thuốc hạ huyết áp nhóm chẹn kênh canxi (như
+    Amlodipine, Nifedipine...) không?
   question_en: Do you take a calcium channel blockers (medication)?
   default_value: 0
   qualifiers: []
@@ -2099,12 +2129,11 @@ evidences:
   canonical_id: evid-e_197
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have a known kidney problem resulting in an inability to retain
-    proteins?
+  name_vi: Bệnh Thận hư / Mất protein niệu nặng
   name_en: Do you have a known kidney problem resulting in an inability to retain
     proteins?
-  question_vi: Do you have a known kidney problem resulting in an inability to retain
-    proteins?
+  question_vi: Người bệnh có tiền sử bệnh thận gây thoát protein ra nước tiểu (Hội
+    chứng thận hư) không?
   question_en: Do you have a known kidney problem resulting in an inability to retain
     proteins?
   default_value: 0
@@ -2113,9 +2142,9 @@ evidences:
   canonical_id: evid-e_3
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever had a pericarditis?
+  name_vi: Tiền sử viêm màng ngoài tim
   name_en: Have you ever had a pericarditis?
-  question_vi: Have you ever had a pericarditis?
+  question_vi: Người bệnh từng có tiền sử viêm màng ngoài tim trước đây không?
   question_en: Have you ever had a pericarditis?
   default_value: 0
   qualifiers: []
@@ -2123,9 +2152,9 @@ evidences:
   canonical_id: evid-e_29
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do any members of your immediate family have a psychiatric illness?
+  name_vi: Tiền sử gia đình có người mắc bệnh lý tâm thần
   name_en: Do any members of your immediate family have a psychiatric illness?
-  question_vi: Do any members of your immediate family have a psychiatric illness?
+  question_vi: Gia đình người bệnh có người thân trực hệ mắc bệnh tâm thần không?
   question_en: Do any members of your immediate family have a psychiatric illness?
   default_value: 0
   qualifiers: []
@@ -2133,12 +2162,11 @@ evidences:
   canonical_id: evid-e_225
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have close family members who had a cardiovascular disease problem
-    before the age of 50?
+  name_vi: Tiền sử gia đình có người mắc bệnh tim mạch sớm trước 50 tuổi
   name_en: Do you have close family members who had a cardiovascular disease problem
     before the age of 50?
-  question_vi: Do you have close family members who had a cardiovascular disease problem
-    before the age of 50?
+  question_vi: Trong gia đình có người thân từng mắc bệnh tim mạch hoặc đột quỵ trước
+    tuổi 50 không?
   question_en: Do you have close family members who had a cardiovascular disease problem
     before the age of 50?
   default_value: 0
@@ -2147,12 +2175,11 @@ evidences:
   canonical_id: evid-e_73
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: In the last month, have you been in contact with anyone infected with the
-    Ebola virus?
+  name_vi: Tiếp xúc người nhiễm virus Ebola trong tháng qua
   name_en: In the last month, have you been in contact with anyone infected with the
     Ebola virus?
-  question_vi: In the last month, have you been in contact with anyone infected with
-    the Ebola virus?
+  question_vi: Trong tháng qua người bệnh có tiếp xúc với người bệnh Ebola hoặc vùng
+    dịch không?
   question_en: In the last month, have you been in contact with anyone infected with
     the Ebola virus?
   default_value: 0
@@ -2161,9 +2188,9 @@ evidences:
   canonical_id: evid-e_138
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you suffer from fibromyalgia?
+  name_vi: Đau cơ xơ hóa (Fibromyalgia)
   name_en: Do you suffer from fibromyalgia?
-  question_vi: Do you suffer from fibromyalgia?
+  question_vi: Người bệnh có tiền sử chẩn đoán hội chứng đau cơ xơ hóa không?
   question_en: Do you suffer from fibromyalgia?
   default_value: 0
   qualifiers: []
@@ -2171,9 +2198,10 @@ evidences:
   canonical_id: evid-e_101
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you been hospitalized for an asthma attack in the past year?
+  name_vi: Từng nhập viện vì cơn hen trong năm qua
   name_en: Have you been hospitalized for an asthma attack in the past year?
-  question_vi: Have you been hospitalized for an asthma attack in the past year?
+  question_vi: Trong 1 năm qua, người bệnh có từng phải nằm viện điều trị cơn hen
+    phế quản cấp không?
   question_en: Have you been hospitalized for an asthma attack in the past year?
   default_value: 0
   qualifiers: []
@@ -2181,9 +2209,10 @@ evidences:
   canonical_id: evid-e_46
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you had 2 or more asthma attacks in the past year?
+  name_vi: Có từ 2 cơn hen phế quản cấp trở lên trong năm qua
   name_en: Have you had 2 or more asthma attacks in the past year?
-  question_vi: Have you had 2 or more asthma attacks in the past year?
+  question_vi: Trong 1 năm qua, người bệnh đã từng bị từ 2 cơn hen phế quản cấp trở
+    lên chưa?
   question_en: Have you had 2 or more asthma attacks in the past year?
   default_value: 0
   qualifiers: []
@@ -2191,9 +2220,9 @@ evidences:
   canonical_id: evid-e_119
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you been diagnosed with chronic sinusitis?
+  name_vi: Viêm mũi xoang mạn tính
   name_en: Have you been diagnosed with chronic sinusitis?
-  question_vi: Have you been diagnosed with chronic sinusitis?
+  question_vi: Người bệnh có tiền sử viêm xoang mạn tính kéo dài không?
   question_en: Have you been diagnosed with chronic sinusitis?
   default_value: 0
   qualifiers: []
@@ -2201,12 +2230,11 @@ evidences:
   canonical_id: evid-e_72
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you had one or several flare ups of chronic obstructive pulmonary
-    disease (COPD) in the past year?
+  name_vi: Có đợt cấp COPD phải nhập viện trong năm qua
   name_en: Have you had one or several flare ups of chronic obstructive pulmonary
     disease (COPD) in the past year?
-  question_vi: Have you had one or several flare ups of chronic obstructive pulmonary
-    disease (COPD) in the past year?
+  question_vi: Trong 1 năm qua, người bệnh có từng phải đi cấp cứu hoặc nhập viện
+    vì đợt cấp COPD không?
   question_en: Have you had one or several flare ups of chronic obstructive pulmonary
     disease (COPD) in the past year?
   default_value: 0
@@ -2215,9 +2243,10 @@ evidences:
   canonical_id: evid-e_198
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you work in agriculture?
+  name_vi: Nghề nghiệp trong ngành nông nghiệp
   name_en: Do you work in agriculture?
-  question_vi: Do you work in agriculture?
+  question_vi: Người bệnh có làm các công việc liên quan đến nông nghiệp, trồng trọt,
+    chăn nuôi không?
   question_en: Do you work in agriculture?
   default_value: 0
   qualifiers: []
@@ -2225,9 +2254,10 @@ evidences:
   canonical_id: evid-e_200
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you work in the mining sector?
+  name_vi: Nghề nghiệp trong ngành khai thác mỏ
   name_en: Do you work in the mining sector?
-  question_vi: Do you work in the mining sector?
+  question_vi: Người bệnh có làm việc trong ngành khai khoáng, hầm mỏ tiếp xúc bụi
+    than, đá không?
   question_en: Do you work in the mining sector?
   default_value: 0
   qualifiers: []
@@ -2235,9 +2265,10 @@ evidences:
   canonical_id: evid-e_199
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you work in construction?
+  name_vi: Nghề nghiệp trong ngành xây dựng
   name_en: Do you work in construction?
-  question_vi: Do you work in construction?
+  question_vi: Người bệnh có làm việc trong ngành xây dựng tiếp xúc bụi công trình
+    không?
   question_en: Do you work in construction?
   default_value: 0
   qualifiers: []
@@ -2245,9 +2276,9 @@ evidences:
   canonical_id: evid-e_121
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have a deviated nasal septum?
+  name_vi: Vẹo vách ngăn mũi
   name_en: Do you have a deviated nasal septum?
-  question_vi: Do you have a deviated nasal septum?
+  question_vi: Người bệnh có bị vẹo vách ngăn mũi bẩm sinh hoặc sau chấn thương không?
   question_en: Do you have a deviated nasal septum?
   default_value: 0
   qualifiers: []
@@ -2255,9 +2286,9 @@ evidences:
   canonical_id: evid-e_120
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have polyps in your nose?
+  name_vi: Polyp mũi
   name_en: Do you have polyps in your nose?
-  question_vi: Do you have polyps in your nose?
+  question_vi: Người bệnh có được chẩn đoán có polyp trong hốc mũi không?
   question_en: Do you have polyps in your nose?
   default_value: 0
   qualifiers: []
@@ -2265,9 +2296,9 @@ evidences:
   canonical_id: evid-e_142
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Does your mother suffer from asthma?
+  name_vi: Mẹ đẻ có tiền sử mắc hen phế quản
   name_en: Does your mother suffer from asthma?
-  question_vi: Does your mother suffer from asthma?
+  question_vi: Mẹ ruột của người bệnh có bị bệnh hen phế quản không?
   question_en: Does your mother suffer from asthma?
   default_value: 0
   qualifiers: []
@@ -2275,9 +2306,9 @@ evidences:
   canonical_id: evid-e_195
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you live in the suburbs?
+  name_vi: Sinh sống tại khu vực ngoại ô
   name_en: Do you live in the suburbs?
-  question_vi: Do you live in the suburbs?
+  question_vi: Người bệnh hiện có đang cư trú tại khu vực ngoại ô thành phố không?
   question_en: Do you live in the suburbs?
   default_value: 0
   qualifiers: []
@@ -2285,9 +2316,9 @@ evidences:
   canonical_id: evid-e_183
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you live in a rural area?
+  name_vi: Sinh sống tại khu vực nông thôn
   name_en: Do you live in a rural area?
-  question_vi: Do you live in a rural area?
+  question_vi: Người bệnh hiện có đang cư trú tại vùng nông thôn không?
   question_en: Do you live in a rural area?
   default_value: 0
   qualifiers: []
@@ -2295,9 +2326,9 @@ evidences:
   canonical_id: evid-e_224
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Do you have family members who have had lung cancer?
+  name_vi: Tiền sử gia đình có người mắc ung thư phổi
   name_en: Do you have family members who have had lung cancer?
-  question_vi: Do you have family members who have had lung cancer?
+  question_vi: Trong gia đình có ai từng mắc bệnh ung thư phế quản phổi không?
   question_en: Do you have family members who have had lung cancer?
   default_value: 0
   qualifiers: []
@@ -2305,12 +2336,11 @@ evidences:
   canonical_id: evid-e_223
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Are there members of your family who have been diagnosed with pancreatic
-    cancer?
+  name_vi: Tiền sử gia đình có người mắc ung thư tụy
   name_en: Are there members of your family who have been diagnosed with pancreatic
     cancer?
-  question_vi: Are there members of your family who have been diagnosed with pancreatic
-    cancer?
+  question_vi: Trong gia đình có người thân trực hệ nào từng mắc bệnh ung thư tụy
+    không?
   question_en: Are there members of your family who have been diagnosed with pancreatic
     cancer?
   default_value: 0
@@ -2319,9 +2349,10 @@ evidences:
   canonical_id: evid-e_5
   kind: ANTECEDENT_RISK
   data_type: B
-  name_vi: Have you ever had fluid in your lungs?
+  name_vi: Tiền sử tràn dịch màng phổi / phù phổi
   name_en: Have you ever had fluid in your lungs?
-  question_vi: Have you ever had fluid in your lungs?
+  question_vi: Người bệnh từng có tiền sử ứ dịch trong phổi hoặc tràn dịch màng phổi
+    chưa?
   question_en: Have you ever had fluid in your lungs?
   default_value: 0
   qualifiers: []

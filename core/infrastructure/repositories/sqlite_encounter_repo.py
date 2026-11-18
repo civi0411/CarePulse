@@ -145,3 +145,4 @@ class SqliteEncounterRepository(EncounterRepository):
                 )
             )
         return enc
+

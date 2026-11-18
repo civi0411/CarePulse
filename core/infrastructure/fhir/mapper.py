@@ -133,3 +133,4 @@ class FHIRMapper:
 
 # Singleton instance
 fhir_mapper = FHIRMapper()
+

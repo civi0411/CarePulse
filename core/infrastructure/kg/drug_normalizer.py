@@ -107,3 +107,4 @@ class DrugNormalizer:
 
 # Singleton instance
 drug_normalizer = DrugNormalizer()
+

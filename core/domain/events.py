@@ -12,3 +12,4 @@ from core.infrastructure.events.schema import (
 )
 
 __all__ = ["DomainEvent", "Actor", "Provenance"]
+

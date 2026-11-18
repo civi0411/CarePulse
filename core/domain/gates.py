@@ -13,3 +13,4 @@ from core.contracts import GATE_MAPPING, GATE_ORDER, GateStatus
 from core.infrastructure.fsm.gates import GATES
 
 __all__ = ["GateStatus", "GATE_ORDER", "GATE_MAPPING", "GATES"]
+

@@ -80,3 +80,4 @@ Thư mục `knowledge/` chỉ chứa tri thức y khoa và dữ liệu tham chi�
 2. **Zero PHI/PII:**
    - Không bao giờ lưu trữ dữ liệu ca bệnh có danh tính thật vào bất kỳ thư mục nào trong `knowledge/`.
    - Dữ liệu bệnh nhân chỉ được tồn tại trong cơ sở dữ liệu vận hành EMR (`core/infrastructure/repositories/`) và phải đi qua `pii_redactor.py` trước khi đến AI.
+

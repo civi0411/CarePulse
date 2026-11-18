@@ -5,7 +5,7 @@
 ![HL7 FHIR R4](https://img.shields.io/badge/Interoperability-HL7%20FHIR%20R4-blue?style=for-the-badge&logo=healthicons)
 ![Knowledge Graph](https://img.shields.io/badge/Clinical%20Graph-469%20Nodes%20%7C%20502%20Edges-darkgreen?style=for-the-badge)
 ![Safety Grid](https://img.shields.io/badge/Deterministic%20Safety-100%25%20Code%20Pure-red?style=for-the-badge)
-![Test Suite](https://img.shields.io/badge/Tests-43%2F43%20Passing-brightgreen?style=for-the-badge)
+![Test Suite](https://img.shields.io/badge/Tests-120%2F120%20Passing-brightgreen?style=for-the-badge)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI%20%2B%20Python%203.13-009688?style=for-the-badge&logo=fastapi)
 ![React](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Tailwind-61DAFB?style=for-the-badge&logo=react)
 
@@ -37,7 +37,7 @@ flowchart TD
         G5["GATE_5: Bác Sĩ Ký Số Bệnh Án Xuất Viện Hoàn Tất"]
     end
 
-    subgraph TIER3["TẦNG 3: BỘ LỌC HYBRID RAG 8 TẦNG (core/rag/hybrid_filter_pipeline.py)"]
+    subgraph TIER3["TẦNG 3: BỘ LỌC HYBRID RAG 8 TẦNG (core/clinical_domains/doctor/hybrid_pipeline.py)"]
         F0["F0: PII Redactor & Sanity Bounds"] --> F1["F1: Clinical NLP & NegEx"]
         F1 --> F2["F2: Demographic & Tier Gate"] --> F3["F3: Subgraph DDx Scorer & Emergency Pinning"]
         F3 --> F4["F4: Active Questions & LOINC Workup"] --> F5["F5: Guideline Provenance"]
@@ -94,12 +94,12 @@ Theo quy định bắt buộc tại [`AGENTS.md`](AGENTS.md), mọi AI Agent và
 | **OrganFunction** | **1** | Chỉ số chức năng cơ quan trọng yếu (`eGFR`) dùng để tính toán hiệu chỉnh liều. |
 
 ### 3.2. Clinical NLP với Thuật Toán Medical NegEx
-Được triển khai tại [`core/rag/clinical_nlp.py`](core/rag/clinical_nlp.py), giải quyết bài toán nhập liệu văn bản tự do của bác sĩ:
+Được triển khai tại [`core/clinical_domains/doctor/nlp.py`](core/clinical_domains/doctor/nlp.py), giải quyết bài toán nhập liệu văn bản tự do của bác sĩ:
 - **Từ điển lâm sàng song ngữ (Bilingual Lexicon)**: Ánh xạ hơn 70 biến thể thuật ngữ tiếng Việt & tiếng Anh sang mã chuẩn KG.
 - **Medical NegEx**: Tự động nhận diện triệu chứng âm tính/phủ định (*"không sốt", "chưa từng đau ngực", "phủ nhận khó thở"*). Triệu chứng bị phủ định sẽ được đưa vào danh sách loại trừ (`negated_symptoms`) và **loại bỏ 100% khỏi danh sách triệu chứng dương tính**, ngăn chặn hoàn toàn việc chẩn đoán sai lệch.
 
 ### 3.3. Lưới Lọc Hybrid RAG 8 Tầng (F0 $\rightarrow$ F7)
-Tọa lạc tại [`core/rag/hybrid_filter_pipeline.py`](core/rag/hybrid_filter_pipeline.py), kiểm soát luồng dữ liệu trước khi đến LLM:
+Tọa lạc tại [`core/clinical_domains/doctor/hybrid_pipeline.py`](core/clinical_domains/doctor/hybrid_pipeline.py), kiểm soát luồng dữ liệu trước khi đến LLM:
 - **F0**: Khử PII & Kiểm tra ngưỡng sinh lý xét nghiệm (bắt lỗi gõ Glucose = 5000 mg/dL).
 - **F1**: Chuẩn hóa cây triệu chứng và kích hoạt Clinical NLP bóc tách văn bản tự do.
 - **F2**: Lọc ứng viên theo Tuổi/Giới (loại trừ bệnh nhi cho cụ già 72 tuổi) và phân loại Tier.
@@ -143,48 +143,40 @@ Hệ thống được chuẩn hóa để vượt qua kịch bản lâm sàng kin
 
 ```
 CarePulse/
-├── core/                           # Lõi Logic Lâm Sàng & An Toàn Bệnh Viện
+├── core/                           # Lõi Logic Lâm Sàng & An Toàn Bệnh Viện (4 Trụ Cột)
 │   ├── contracts.py                # [LOCKED] Hợp đồng Human Gates & Schemas chuẩn
-│   ├── rag/                        # Động cơ Hybrid RAG & Clinical NLP
-│   │   ├── clinical_nlp.py         # Bộ bóc tách thực thể & thuật toán Medical NegEx
-│   │   └── hybrid_filter_pipeline.py# Bộ lọc 8 tầng tất định F0 -> F7
-│   ├── safety/                     # Lưới an toàn DDI, eGFR, Dị ứng, Cờ đỏ sinh hiệu
-│   │   ├── deterministic_grid.py   # Lưới an toàn 100% Code thuần (Zero-LLM)
-│   │   └── red_flags.py            # Thang điểm CURB-65, NEWS-2 & Cờ đỏ cấp cứu
-│   ├── agents/                     # Hệ thống 5 OOP Clinical Agents
-│   │   ├── base.py                 # Abstract Base Agent
-│   │   ├── context.py              # ClinicalContext & AgentResult
-│   │   ├── implementations.py      # Diagnostic, OrderBuilder, Nurse, Delta, Discharge
-│   │   └── orchestrator.py         # Điều phối đa tác nhân qua các Gate
-│   ├── fhir/                       # Mô đun chuyển đổi HL7 FHIR R4 Bundle
-│   ├── events/                     # Event Sourcing Append-Only Event Store
-│   └── nursing/                    # Kiểm định phân định quyền tự chủ điều dưỡng
+│   ├── domain/                     # 1. Pure Domain Layer (Encounter, Events, Gates, Ports)
+│   ├── agents/                     # 2. OOP Multi-Agent Engine (7 Clinical Agents, Pipeline, Orchestrator)
+│   ├── clinical_domains/           # 3. Clinical Bounded Contexts (Doctor, Pharmacy, Nursing)
+│   └── infrastructure/             # 4. Technical Infrastructure (Events, FHIR, FSM, KG, LLM, Repos, Safety)
 │
-├── knowledge/                      # Kho Tri Thức Chuẩn Hóa (Source of Truth)
-│   ├── doctor/                     # Ma trận 49 bệnh, triệu chứng, DDx, phác đồ QĐ 4815
-│   ├── nurse/                      # Thư viện quy trình NANDA-I & can thiệp NIC theo giờ
-│   ├── pharmacist/                 # Quy tắc DDI tương tác thuốc, eGFR, dị ứng chéo
-│   ├── shared_standards/           # Từ điển triệu chứng bridge, danh mục 157 LOINC
-│   └── external_datasets/          # Kho dữ liệu thô ngoại sinh (đã bóc tách vào YAML)
+├── knowledge/                      # Kho Tri Thức Chuẩn Hóa & Datasets Tham Chiếu
+│   ├── shared_standards/           # Danh mục 146 LOINC chuẩn, ICD-10, khoảng tham chiếu, Evidence bridge
+│   ├── doctor/                     # Phác đồ QĐ 4815/BYT, thang điểm CURB-65/PSI, lộ trình nội trú từng ngày
+│   ├── pharmacist/                 # Dược thư quốc gia DDI, bảng chỉnh liều thận eGFR, dị ứng chéo, High-Alert
+│   ├── nurse/                      # Thư viện NANDA-I, NIC, NOC, quy trình kỹ thuật CP03, 5 Đúng
+│   └── external_datasets/          # Dữ liệu học thuật ngoại sinh (DDXPlus, EMR HealthKG) - Offline Benchmark
 │
-├── backend/                        # Backend API (FastAPI)
-│   └── app/presentation/main.py    # REST Endpoints, SSE Realtime Events & Healthcheck
+├── backend/                        # Tầng Trình Diễn Web (FastAPI)
+│   └── app/presentation/main.py    # Thin Controller (< 80 dòng) & Routers bóc tách theo Bounded Context
 │
 ├── frontend/                       # Giao diện Người dùng (React 19 + TypeScript + Tailwind)
-│   └── src/views/steps/            # 5 Bước: Intake, Triage, ClinicalOrder, CarePlan, Discharge
+│   └── src/workstations/           # 3 Trạm chuyên biệt: DoctorWorkstation, PharmacistConsole, NurseStation
 │
 ├── scripts/                        # Pipelines Xử Lý Dữ Liệu & Khởi Tạo
-│   ├── build_knowledge_graph.py    # Xây dựng & Validate NetworkX MultiDiGraph (469 nodes)
-│   └── process_external_knowledge.py# Pipeline chuẩn hóa dữ liệu DDXPlus, LOINC, ICD-10
+│   ├── build_knowledge_graph.py    # Xây dựng & Validate NetworkX MultiDiGraph
+│   └── seed_golden_patient.py      # Nạp dữ liệu ca bệnh mẫu V2611-0042 vào FHIR & Sandbox EMR
 │
-├── tests/                          # Bộ Kiểm Thử Tự Động (43 Tests Passed 100%)
-│   ├── test_knowledge_graph.py     # 14 Test cases kiểm tra DDI, eGFR, dị ứng, chuỗi lâm sàng
-│   ├── test_hybrid_rag_filters.py  # 11 Test cases kiểm tra F0-F7 & Clinical NLP NegEx
-│   ├── test_agent_system.py        # 8 Test cases kiểm tra 5 OOP Agents & Guardrails
-│   ├── test_api_endpoints.py       # 6 Test cases kiểm tra FastAPI REST endpoints
-│   └── test_nursing_order_checker.py# 4 Test cases kiểm tra quyền tự chủ điều dưỡng
+├── tests/                          # 7 Bộ Kiểm Thử Tự Động (120 Tests Passed 100%)
+│   ├── architecture/               # AST Architecture Fitness Tests (9 checks) & Harness Guard
+│   ├── domain/                     # Encounter Aggregate, Domain Events, Ports & P0 Safety Gates
+│   ├── agents/                     # 7 Clinical Agents độc lập & Pipeline Interceptors
+│   ├── clinical/                   # Bounded Contexts: doctor/, nursing/, pharmacy/
+│   ├── infrastructure/             # Knowledge Graph Traversal, Subgraph & EMR Sandbox Repos
+│   ├── presentation/               # FastAPI REST Endpoints & Unified Chat /api/v1/chat
+│   └── e2e/                        # Luồng chuẩn 5 phút demo Vinmec (Ca V2611-0042 qua cả 5 giai đoạn)
 │
-├── AGENTS.md                       # Bất biến an toàn sống còn cho AI Agents
+├── AGENTS.md                       # 7 Bất biến an toàn sống còn cho AI Agents
 ├── pyproject.toml                  # Quản lý phụ thuộc Python (uv / pip)
 └── docker-compose.yml              # Hạ tầng HAPI FHIR R4 + Redis Streams + Postgres
 ```

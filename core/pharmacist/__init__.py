@@ -1,4 +1,5 @@
-"""Module dược sĩ: kho tri thức thuốc có nguồn (RAG) và chatbox soát y lệnh. Xem core/pharmacist/README.md.
-
-Chép từ Vinmec_AI_assistant/AI_service (app/shared/{rag,chat,llm,privacy}) ngày 17/11/2026.
 """
+Backward compatibility facade for Pharmacist Domain.
+The canonical pharmacy bounded context resides in `core.clinical_domains.pharmacy`.
+"""
+from core.clinical_domains.pharmacy import *  # noqa: F401, F403

@@ -4,7 +4,7 @@ THUỘC: module dược sĩ (core/pharmacist).
 """
 from __future__ import annotations
 
-from core.governance.pii_redactor import RedactionResult, pii_redactor
+from core.infrastructure.governance.pii_redactor import RedactionResult, pii_redactor
 
 
 def redact(text: str) -> RedactionResult:

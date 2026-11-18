@@ -130,3 +130,7 @@ def generate(system: str, prompt: str, schema: type[T]) -> T:
         except ValidationError as e:
             error = f"\n\nLần trước JSON không hợp lệ: {e.errors()[:3]}. Sửa lại."
     raise ValueError("Model không trả JSON đúng schema sau 2 lần")
+
+
+is_available = ready
+

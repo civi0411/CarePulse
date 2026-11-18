@@ -95,3 +95,29 @@ def test_no_sql_mutations_on_event_store():
         f"Phát hiện câu lệnh sửa đổi bất hợp pháp trên Event Store trong:\n" + "\n".join(violations)
     )
 
+
+def test_main_py_remains_lean_controller():
+    """Kiểm tra backend/app/presentation/main.py không bị phình to thành God Controller (> 100 dòng)."""
+    main_file = ROOT / "backend" / "app" / "presentation" / "main.py"
+    lines = main_file.read_text(encoding="utf-8").splitlines()
+    assert len(lines) <= 100, f"main.py có {len(lines)} dòng (vượt ngưỡng 100 dòng). Cần tách routers!"
+
+
+def test_clinical_agent_directory_modularization():
+    """Kiểm tra tất cả agent trong core/agents/clinical/ đều là các module độc lập kế thừa ClinicalAgent/BaseClinicalAgent."""
+    import importlib
+    from core.agents.base import BaseClinicalAgent, ClinicalAgent
+    clinical_dir = CORE_DIR / "agents" / "clinical"
+    agent_modules = [p.stem for p in clinical_dir.glob("*.py") if p.name != "__init__.py"]
+
+    assert len(agent_modules) >= 7, f"Thiếu agent files trong {clinical_dir}: chỉ tìm thấy {agent_modules}"
+
+    for mod_name in agent_modules:
+        mod = importlib.import_module(f"core.agents.clinical.{mod_name}")
+        agent_classes = [
+            cls for name, cls in mod.__dict__.items()
+            if isinstance(cls, type) and issubclass(cls, (ClinicalAgent, BaseClinicalAgent)) and cls not in (ClinicalAgent, BaseClinicalAgent)
+        ]
+        assert len(agent_classes) >= 1, f"Module core.agents.clinical.{mod_name} không định nghĩa ClinicalAgent subclass nào!"
+
+

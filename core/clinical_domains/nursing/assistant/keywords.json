@@ -1,0 +1,25 @@
+{
+  "_note": "Từ khóa chọn tay cho dữ liệu CP03 m1 (tiếng Việt ghép âm tiết, tự sinh kém). Ưu tiên: cột tu_khoa trong CSV của CP03 > file này > tự sinh. Khóa: ma_van_ban (tài liệu) hoặc id đoạn (mục). Chỉ chứa từ khóa, không chép nội dung tài liệu.",
+  "documents": {
+    "GL-KSNK-01": ["đường không khí", "cách ly không khí", "cách ly đường không khí", "buồng cách ly không khí", "lao phổi", "sởi", "thủy đậu"],
+    "GL-KSNK-02": ["vệ sinh tay", "rửa tay", "sát khuẩn tay"],
+    "GL-KSNK-03": ["giọt bắn", "cách ly giọt bắn", "cách ly tiếp xúc", "tiếp xúc", "cúm", "ho gà", "mrsa", "đa kháng", "clostridioides difficile"]
+  },
+  "sections": {
+    "vb001.d001": ["phạm vi", "bệnh nào", "những bệnh", "áp dụng cho", "lao phổi", "sởi", "thủy đậu"],
+    "vb001.d002": ["buồng bệnh", "áp lực âm", "biển báo", "buồng riêng", "xếp buồng"],
+    "vb001.d003": ["phương tiện phòng hộ", "phòng hộ cá nhân", "ppe", "n95", "kính bảo hộ", "tấm che mặt", "cần dùng gì", "đeo gì"],
+    "vb001.d004": ["thứ tự mặc", "mặc đồ phòng hộ", "mặc ppe", "mặc theo thứ tự"],
+    "vb001.d005": ["thứ tự tháo", "tháo đồ phòng hộ", "tháo ppe", "tháo khẩu trang", "tháo n95", "ngoài buồng", "trong buồng hay ngoài buồng"],
+    "vb001.d006": ["vận chuyển", "chụp phim", "ra khỏi buồng", "đưa người bệnh đi", "chuyển khoa"],
+    "vb001.d007": ["người nhà", "khách thăm", "thăm bệnh"],
+    "vb001.d008": ["kết thúc cách ly", "ngừng cách ly", "ai quyết định", "dừng cách ly"],
+    "vb003.d001": ["thời điểm vệ sinh tay", "5 thời điểm", "năm thời điểm", "khi nào vệ sinh tay"],
+    "vb003.d002": ["dung dịch chứa cồn", "xà phòng", "cồn hay xà phòng", "tay bẩn"],
+    "vb003.d003": ["thời gian vệ sinh tay", "bao lâu", "mấy giây", "bao nhiêu giây"],
+    "vb003.d004": ["trang sức", "nhẫn", "đeo nhẫn", "đồng hồ", "móng tay", "móng giả", "vòng tay"],
+    "vb004.d001": ["bệnh cúm", "cúm thì", "bệnh lây qua giọt bắn", "ho gà", "khẩu trang y tế", "tiếp xúc gần"],
+    "vb004.d002": ["tiếp xúc", "mrsa", "đa kháng", "clostridioides difficile", "mặc gì khi vào buồng", "găng tay và áo choàng"],
+    "vb004.d003": ["dụng cụ dùng riêng", "ống nghe", "máy đo huyết áp", "nhiệt kế", "dụng cụ dùng chung", "khử khuẩn dụng cụ"]
+  }
+}

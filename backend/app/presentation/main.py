@@ -14,6 +14,7 @@ from core.agents.orchestrator import orchestrator
 from core.agents.registry import agent_registry
 from core.contracts import GATE_MAPPING, GATE_ORDER
 from core.events.store import event_store
+from core.pharmacist.chat.router import router as pharmacist_chat_router
 from core.rag.clinical_nlp import clinical_nlp_extractor
 from core.safety.deterministic_grid import safety_grid
 
@@ -35,6 +36,9 @@ app.add_middleware(
 from backend.app.presentation.nurse_api import router as nurse_router  # noqa: E402
 
 app.include_router(nurse_router)
+
+# Trợ lý dược sĩ: chatbox soát y lệnh có nguồn (core/pharmacist). Thư viện nặng nạp muộn; thiếu thì trả "degraded".
+app.include_router(pharmacist_chat_router, prefix="/api/v1/pharmacist")
 
 @app.get("/health")
 def health():

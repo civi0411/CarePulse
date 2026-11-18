@@ -1,0 +1,22 @@
+{"question": "Azithromycin dùng cùng warfarin có ảnh hưởng gì tới INR không?", "drug": "azithromycin", "section_types": ["interaction", "warning"]}
+{"question": "Warfarin tương tác với kháng sinh nào?", "drug": "warfarin", "section_types": ["interaction", "warning"]}
+{"question": "Ceftriaxone có cần chỉnh liều khi suy thận không?", "drug": "ceftriaxone", "section_types": ["dosing", "special_population", "warning"]}
+{"question": "Liều ceftriaxone cho người lớn là bao nhiêu?", "drug": "ceftriaxone", "section_types": ["dosing"]}
+{"question": "Ceftriaxone có dùng được cho người dị ứng penicillin không?", "drug": "ceftriaxone", "section_types": ["contraindication", "warning"]}
+{"question": "Ceftriaxone có được pha chung với dung dịch chứa calci không?", "drug": "ceftriaxone", "section_types": ["dosing", "warning", "contraindication"]}
+{"question": "Liều tối đa paracetamol mỗi ngày?", "drug": "acetaminophen", "section_types": ["dosing", "warning", "overdose", "boxed_warning"]}
+{"question": "Azithromycin có nguy cơ kéo dài QT không?", "drug": "azithromycin", "section_types": ["warning"]}
+{"question": "Chống chỉ định của warfarin là gì?", "drug": "warfarin", "section_types": ["contraindication"]}
+{"question": "Azithromycin dùng cho phụ nữ có thai được không?", "drug": "azithromycin", "section_types": ["pregnancy", "special_population"]}
+{"question": "Theo hướng dẫn Bộ Y tế, viêm phổi cộng đồng mức độ nhẹ điều trị ngoại trú dùng kháng sinh gì?", "source_id": "S-BYT-2147-2026"}
+{"question": "Thang điểm CURB-65 gồm những tiêu chí nào?", "source_id": "S-BYT-2147-2026"}
+{"question": "Liều amoxicilin khi độ thanh thải creatinin 10-30 ml/phút?", "source_id": "S-BYT-2147-2026"}
+{"question": "Khi nào chuyển kháng sinh từ đường tiêm sang đường uống?", "source_id": "S-BYT-5631-2020"}
+{"question": "Can thiệp xuống thang kháng sinh là gì?", "source_id": "S-BYT-5631-2020"}
+{"question": "Azithromycin có gây tổn thương gan không?", "drug": "azithromycin", "section_types": ["hepatotoxicity"]}
+{"question": "Amoxicilin + acid clavulanic gây viêm gan ứ mật như thế nào?", "drug": "amoxicillin-clavulanate", "section_types": ["hepatotoxicity", "warning"]}
+{"question": "Ceftriaxon có dùng được cho phụ nữ đang cho con bú không?", "drug": "ceftriaxone", "section_types": ["lactation"]}
+{"question": "Levofloxacin dùng chung với warfarin cần lưu ý gì?", "drug": "levofloxacin", "section_types": ["interaction", "warning"]}
+{"question": "Vancomycin có cần chỉnh liều theo chức năng thận không?", "drug": "vancomycin", "section_types": ["dosing", "special_population", "warning"]}
+{"question": "Liều enoxaparin ở người suy thận nặng?", "drug": "enoxaparin", "section_types": ["dosing", "special_population", "warning"]}
+{"question": "Metformin chống chỉ định khi eGFR bao nhiêu?", "drug": "metformin", "section_types": ["contraindication", "dosing", "warning", "boxed_warning"]}

@@ -1,0 +1,19 @@
+# Danh mục nguồn của chatbox trợ lý dược sĩ (core/pharmacist). MỌI source_id trong câu trả lời của chatbox
+# phải có ở đây (Bất biến 3, AGENTS.md). Chép từ knowledge/sources.yaml của Vinmec AI_service (17/11/2026).
+# access:
+#   open           : được nạp vào kho tri thức
+#   licensed       : chỉ nạp khi có xác nhận bản quyền bằng văn bản
+#   reference-only : chỉ trỏ tới trang gốc cho người tra, KHÔNG nạp nội dung
+# id có thể là mẫu (S-FDA-*): mỗi hoạt chất một mã, vd S-FDA-WARFARIN.
+sources:
+  - {id: "S-FDA-*",        kind: drug-label,    short: "Nhãn thuốc FDA (openFDA, DailyMed)", access: open, note: "CC0. Nhãn Mỹ, khác thực hành Việt Nam"}
+  - {id: "S-LIVERTOX-*",   kind: drug-data,     short: "LiverTox (NIH)",       access: open,           note: "Ấn phẩm NIH; chưa xác minh được dòng giấy phép trong tệp"}
+  - {id: "S-LACTMED-*",    kind: drug-data,     short: "LactMed (NIH)",        access: open,           note: "Như trên"}
+  - {id: S-BYT-2147-2026,  kind: guideline,     short: "QĐ 2147/QĐ-BYT 2026",  access: open,           note: "Hướng dẫn viêm phổi mắc phải cộng đồng ở người lớn; thay QĐ 4815/2020. Phụ lục 1 tách thành bảng liều theo Clcr, cần dược sĩ rà"}
+  - {id: S-BYT-5631-2020,  kind: guideline,     short: "QĐ 5631/QĐ-BYT 2020",  access: open,           note: "Hướng dẫn quản lý sử dụng kháng sinh trong bệnh viện"}
+  - {id: S-BYT-5948-2021,  kind: drug-data,     short: "QĐ 5948/QĐ-BYT 2021",  access: open,           note: "Danh mục tương tác thuốc chống chỉ định, Bảng 3.1 (633 cặp); bảng tra (core/pharmacist/rag/contraindicated.py), không vào vector. Dựng từ bản Word gõ lại, chưa đối chiếu bản có chữ ký; link dẫn về công cụ tra cứu của Bộ Y tế"}
+  - {id: S-DDINTER,        kind: drug-data,     short: "DDInter 2.0",          access: open,           note: "Bảng tra tương tác, không vào vector. CC BY-NC-SA 4.0, chỉ phi thương mại; chỉ có mức độ"}
+  - {id: S-IDSA,      kind: guideline,        short: "IDSA/ATS 2019",        access: reference-only, note: "Bản quyền ATS ('you may print one copy'), không phải giấy phép mở. Chỉ dẫn link, chờ Mentor xác nhận"}
+  - {id: S-BHYT,      kind: insurance,        short: "Danh mục thuốc BHYT (TT 20/2022)", access: open, note: "Phụ lục I, 1.037 hoạt chất; bảng tra (core/pharmacist/rag/bhyt.py), không vào vector. Bản gốc quét từ cổng Nghệ An, chuyển chữ bằng Datalab, cần dược sĩ rà. Không lưu câu điều kiện thanh toán. Thông tư mới đang dự thảo"}
+  - {id: S-UTD-CAP,   kind: guideline,        short: "UpToDate - CAP",       access: reference-only, note: "Dược sĩ tra bằng tài khoản riêng; chưa xác nhận quyền nạp"}
+  - {id: S-UTD-INT,   kind: drug-data,        short: "UpToDate - tương tác", access: reference-only, note: "Như trên"}

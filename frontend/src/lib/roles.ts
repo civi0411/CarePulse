@@ -36,7 +36,7 @@ export const ROLES: Role[] = [
     key: 'doctor_drug', label: 'Bác sĩ · kiểm định thuốc', short: 'BS · kiểm định',
     desc: 'Soát dị ứng, tương tác, chỉnh liều theo eGFR bằng luật cố định; hỏi thêm có nguồn.',
     hello: 'cần soát thuốc nào?',
-    placeholder: 'Hỏi tương tác, chỉnh liều, điều kiện BHYT (không ghi tên, mã người bệnh)…',
+    placeholder: 'Hỏi tương tác, chỉnh liều, BHYT. Dán y lệnh: Shift+Enter xuống dòng, dòng cuối là câu hỏi…',
     tools: { safety: true },
     examples: [
       { n: 3, title: 'Tương tác thuốc', desc: 'Cơ chế, cách xử trí.', example: 'Azithromycin tương tác với warfarin thế nào?' },

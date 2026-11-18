@@ -24,7 +24,7 @@ from typing import TypeVar
 
 from pydantic import BaseModel, ValidationError
 
-from ..common import env
+from core.clinical_domains.pharmacy.common import env
 
 T = TypeVar("T", bound=BaseModel)
 log = logging.getLogger("llm")

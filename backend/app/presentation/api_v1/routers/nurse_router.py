@@ -10,10 +10,10 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from core.events.schema import Actor, DomainEvent, Provenance
-from core.events.store import event_store
-from core.nursing.assistant.agent import MED_ORDER_SOURCE, NurseAssistant, RunRecord
-from core.nursing.assistant.knowledge import UNAPPROVED, cached_library
+from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
+from core.infrastructure.events.store import event_store
+from core.clinical_domains.nursing.assistant.agent import MED_ORDER_SOURCE, NurseAssistant, RunRecord
+from core.clinical_domains.nursing.assistant.knowledge import UNAPPROVED, cached_library
 
 router = APIRouter(prefix="/api/v1/nurse", tags=["nurse-assistant"])
 assistant = NurseAssistant()

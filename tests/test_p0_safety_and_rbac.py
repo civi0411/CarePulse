@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from backend.app.presentation.main import app
 from core.agents.orchestrator import ClinicalOrchestrator
 from core.contracts import GATE_ORDER
-from core.safety.deterministic_grid import DeterministicSafetyGrid
+from core.clinical_domains.pharmacy.safety_grid import DeterministicSafetyGrid
 
 client = TestClient(app)
 

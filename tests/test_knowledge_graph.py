@@ -4,7 +4,7 @@ Chứng minh định lượng: GraphRAG phát hiện 100% rủi ro lâm sàng m�
 """
 import pytest
 from scripts.build_knowledge_graph import build_knowledge_graph
-from core.safety.deterministic_grid import DeterministicSafetyGrid
+from core.clinical_domains.pharmacy.safety_grid import DeterministicSafetyGrid
 
 @pytest.fixture
 def graph():

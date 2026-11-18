@@ -1,7 +1,7 @@
 """Care Plans Router (CP03 NANDA-NIC-NOC)."""
 from fastapi import APIRouter, HTTPException
 
-from core.nursing.care_plan_kb import care_plan_kb
+from core.clinical_domains.nursing.care_plan_kb import care_plan_kb
 
 router = APIRouter(prefix="/api/v1/care-plans", tags=["care-plans"])
 

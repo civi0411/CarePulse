@@ -48,7 +48,7 @@ class ClinicalKnowledgeGraphService:
     def _ensure_loaded(self) -> None:
         if self._kg is None:
             try:
-                from core.kg.builder import build_knowledge_graph
+                from core.infrastructure.kg.builder import build_knowledge_graph
                 self._kg = build_knowledge_graph()
                 logger.info(f"Loaded Knowledge Graph: {self._kg.number_of_nodes()} nodes, {self._kg.number_of_edges()} edges.")
             except Exception as e:

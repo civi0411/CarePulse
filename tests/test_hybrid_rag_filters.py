@@ -12,7 +12,7 @@ Kiểm tra tính toàn vẹn và độ tin cậy của 8 lớp lọc lâm sàng:
 """
 import pytest
 from scripts.build_knowledge_graph import build_knowledge_graph
-from core.rag.hybrid_filter_pipeline import HybridRAGFilterPipeline, FilterContext
+from core.clinical_domains.doctor.hybrid_pipeline import HybridRAGFilterPipeline, FilterContext
 
 @pytest.fixture
 def graph():
@@ -168,7 +168,7 @@ def test_f7_output_guard_enforces_gate_and_allowlist(pipeline):
 # =========================================================================
 def test_clinical_nlp_extracts_positive_and_negated_symptoms():
     """NLP: Bóc tách chính xác triệu chứng dương tính và triệu chứng phủ định (NegEx)."""
-    from core.rag.clinical_nlp import clinical_nlp_extractor
+    from core.clinical_domains.doctor.nlp import clinical_nlp_extractor
     text = "Bệnh nhân nam 72 tuổi vào viện vì sốt cao rét run 3 ngày nay, ho khạc đờm mủ đục, nhưng không đau ngực và chưa từng khó thở."
     res = clinical_nlp_extractor.extract(text)
 
@@ -186,7 +186,7 @@ def test_clinical_nlp_extracts_positive_and_negated_symptoms():
 
 def test_clinical_nlp_antecedents_and_qualifiers():
     """NLP: Bóc tách chính xác tiền sử bệnh nền và triệu chứng tim mạch đặc thù."""
-    from core.rag.clinical_nlp import clinical_nlp_extractor
+    from core.clinical_domains.doctor.nlp import clinical_nlp_extractor
     text = "Khó thở khi nằm đầu bằng kèm phù 2 chi dưới, tiền sử tăng huyết áp và hút thuốc lá nhiều năm."
     res = clinical_nlp_extractor.extract(text)
 

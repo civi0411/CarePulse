@@ -10,7 +10,7 @@ import os
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
-from core.governance.pii_redactor import pii_redactor
+from core.infrastructure.governance.pii_redactor import pii_redactor
 
 logger = logging.getLogger("LLMGateway")
 
@@ -64,14 +64,14 @@ class DefaultLLMGateway(LLMGateway):
 
     def is_available(self) -> bool:
         try:
-            from core.pharmacist.llm import client as ph_client
+            from core.infrastructure.llm import client as ph_client
             return ph_client.is_available()
         except Exception:
             return bool(os.getenv("OPENAI_API_KEY") or os.getenv("ANTHROPIC_API_KEY") or os.getenv("NVIDIA_API_KEY"))
 
     def _do_generate(self, prompt: str, system_prompt: str) -> str:
         try:
-            from core.pharmacist.llm import client as ph_client
+            from core.infrastructure.llm import client as ph_client
             if ph_client.is_available():
                 res = ph_client.generate(prompt, system=system_prompt)
                 return res.text

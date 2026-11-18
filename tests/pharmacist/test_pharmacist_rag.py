@@ -10,14 +10,15 @@ from pathlib import Path
 import pytest
 from qdrant_client import QdrantClient
 
-from core.pharmacist.chat import answer
-from core.pharmacist.common import env
-from core.pharmacist.privacy.redact import redact
-from core.pharmacist.rag import drugs, fda_tables, interactions, renal, store
-from core.pharmacist.rag.embedder import BgeM3Embedder, FakeEmbedder
-from core.pharmacist.rag.ingest import chunk_docs, chunking
-from core.pharmacist.rag.ingest.fetch_openfda import pick_label
-from core.pharmacist.rag.retrieve import aspects, detect_drugs, retrieve
+from core.clinical_domains.pharmacy.chat import answer
+from core.clinical_domains.pharmacy.common import env
+from core.infrastructure.governance.pii_redactor import pii_redactor
+redact = pii_redactor.redact_clinical_text
+from core.clinical_domains.pharmacy.rag import drugs, fda_tables, interactions, renal, store
+from core.clinical_domains.pharmacy.rag.embedder import BgeM3Embedder, FakeEmbedder
+from core.clinical_domains.pharmacy.rag.ingest import chunk_docs, chunking
+from core.clinical_domains.pharmacy.rag.ingest.fetch_openfda import pick_label
+from core.clinical_domains.pharmacy.rag.retrieve import aspects, detect_drugs, retrieve
 
 FIXTURE = Path(__file__).parent / "fixtures" / "openfda_testdrug.json"
 NAME = "test_collection"

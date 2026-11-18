@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 
 from backend.app.presentation.api_v1.routers.workflow_router import ApproveGateRequest
 from core.agents.orchestrator import orchestrator
-from core.infrastructure.in_memory_encounter_repo import encounter_repository
+from core.infrastructure.repositories.in_memory_encounter_repo import encounter_repository
 
 router = APIRouter(prefix="/api/v1/encounters", tags=["encounters"])
 

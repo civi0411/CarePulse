@@ -3,7 +3,7 @@ Tests for Clinical Scoring Engines & Red Flag Panic Value Detectors.
 (CURB-65, PSI / Fine Score, SMART-COP, qSOFA, Panic Lab Values).
 """
 import pytest
-from core.safety.red_flags import (
+from core.clinical_domains.doctor.scoring import (
     calculate_curb65,
     calculate_psi,
     calculate_smart_cop,

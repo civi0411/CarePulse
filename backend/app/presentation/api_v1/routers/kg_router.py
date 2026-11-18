@@ -2,7 +2,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from core.kg.service import kg_service
+from core.infrastructure.kg.service import kg_service
 
 router = APIRouter(prefix="/api/v1/kg", tags=["knowledge-graph"])
 

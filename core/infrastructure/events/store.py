@@ -3,7 +3,7 @@ Append-Only Event Store Implementation with Postgres & In-Memory fallback.
 """
 from typing import List, Optional
 from datetime import datetime
-from core.events.schema import DomainEvent
+from core.infrastructure.events.schema import DomainEvent
 import logging
 
 logger = logging.getLogger("EventStore")

@@ -4,7 +4,7 @@ Event Bus for Realtime Synchronization (Redis Streams & PubSub).
 import json
 import logging
 from typing import Callable, Dict, List
-from core.events.schema import DomainEvent
+from core.infrastructure.events.schema import DomainEvent
 
 logger = logging.getLogger("EventBus")
 

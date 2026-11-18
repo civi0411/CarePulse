@@ -9,7 +9,7 @@ import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
-from core.governance.pii_redactor import pii_redactor
+from core.infrastructure.governance.pii_redactor import pii_redactor
 
 from . import careplan
 from .guards import grounded, sanitize_output

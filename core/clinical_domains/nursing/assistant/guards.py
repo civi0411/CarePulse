@@ -1,7 +1,7 @@
 """Chốt chặn nội dung (OWASP LLM Top 10): lọc định danh và thẻ HTML ở đầu ra, hậu kiểm ý trả lời với nguồn."""
 import re
 
-from core.governance.pii_redactor import pii_redactor
+from core.infrastructure.governance.pii_redactor import pii_redactor
 
 from .textnorm import fold
 

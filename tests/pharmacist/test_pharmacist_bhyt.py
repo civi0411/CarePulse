@@ -4,7 +4,7 @@ Tên hoạt chất là tên thật để kiểm việc khớp với drugs.py; s�
 """
 import json
 
-from core.pharmacist.rag import bhyt
+from core.clinical_domains.pharmacy.rag import bhyt
 
 
 def _table(html: str, page: int) -> dict:

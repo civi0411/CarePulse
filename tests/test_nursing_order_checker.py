@@ -1,5 +1,5 @@
 import pytest
-from core.nursing.order_checker import NurseOrderChecker
+from core.clinical_domains.nursing.order_checker import NurseOrderChecker
 
 @pytest.fixture
 def checker():

@@ -7,7 +7,7 @@ Không lưu câu hỏi, y lệnh hay câu trả lời ở bất cứ đâu (docs
 """
 from __future__ import annotations
 
-from core.pharmacist.llm import client as llm
+from core.infrastructure.llm import client as llm
 from ..rag import bhyt, contraindicated, interactions, renal
 from ..rag.drugs import BY_KEY
 from ..rag.engine import get_engine

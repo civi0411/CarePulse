@@ -7,11 +7,12 @@ from fastapi.testclient import TestClient
 from qdrant_client import QdrantClient
 
 from backend.app.presentation.main import app
-from core.pharmacist.privacy.redact import redact
-from core.pharmacist.rag import engine, store
-from core.pharmacist.rag.embedder import FakeEmbedder
-from core.pharmacist.rag.ingest import chunking
-from core.pharmacist.rag.retriever import retrieve, verify_sources
+from core.infrastructure.governance.pii_redactor import pii_redactor
+redact = pii_redactor.redact_clinical_text
+from core.clinical_domains.pharmacy.rag import engine, store
+from core.clinical_domains.pharmacy.rag.embedder import FakeEmbedder
+from core.clinical_domains.pharmacy.rag.ingest import chunking
+from core.clinical_domains.pharmacy.rag.retriever import retrieve, verify_sources
 
 FIXTURE = Path(__file__).parent / "fixtures" / "openfda_testdrug.json"
 
@@ -69,7 +70,7 @@ def test_chat_ask_returns_passages_without_llm(fake_engine):
 
 def test_chat_ask_redacts_with_carepulse_redactor_first(fake_engine, monkeypatch):
     """Bất biến 4 (AGENTS.md): pii_redactor của CarePulse chạy trước khi nội dung đi vào module."""
-    from core.pharmacist.chat import assistant
+    from core.clinical_domains.pharmacy.chat import assistant
     seen = {}
     monkeypatch.setattr(assistant, "ask", lambda q, o: seen.update(q=q, o=o) or {"ok": True})
     r = TestClient(app).post("/api/v1/pharmacist/chat/ask",

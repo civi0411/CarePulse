@@ -3,7 +3,7 @@ CLI Tool: Clinical Knowledge Graph Builder & Integrity Validator.
 Thin wrapper around `core.kg.builder.build_knowledge_graph`.
 """
 from collections import Counter
-from core.kg.builder import build_knowledge_graph, validate_knowledge_graph
+from core.infrastructure.kg.builder import build_knowledge_graph, validate_knowledge_graph
 
 __all__ = ["build_knowledge_graph", "validate_knowledge_graph"]
 

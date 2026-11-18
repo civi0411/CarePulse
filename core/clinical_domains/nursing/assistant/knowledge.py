@@ -19,7 +19,7 @@ from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
 
-from core.governance.pii_redactor import pii_redactor
+from core.infrastructure.governance.pii_redactor import pii_redactor
 
 from .textnorm import fold, strip_html
 

@@ -9,11 +9,11 @@ from fastapi.testclient import TestClient
 from backend.app.presentation.main import app
 from core.agents.context import ClinicalContext
 from core.agents.orchestrator import ClinicalOrchestrator
-from core.governance.pii_redactor import pii_redactor
-from core.kg.service import kg_service
-from core.nurse_assistant.agent import NurseAssistant
-from core.nurse_assistant.router import classify
-from core.safety.deterministic_grid import safety_grid
+from core.infrastructure.governance.pii_redactor import pii_redactor
+from core.infrastructure.kg.service import kg_service
+from core.clinical_domains.nursing.assistant.agent import NurseAssistant
+from core.clinical_domains.nursing.assistant.router import classify
+from core.clinical_domains.pharmacy.safety_grid import safety_grid
 
 client = TestClient(app)
 

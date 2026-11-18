@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.presentation.main import app
-from core.kg.service import kg_service
+from core.infrastructure.kg.service import kg_service
 
 client = TestClient(app)
 

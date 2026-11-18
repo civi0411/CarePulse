@@ -1,5 +1,5 @@
 """Kiểm thử tìm câu căn cứ và link tô sáng. Văn bản giữ chỗ, không phải nội dung nhãn thật."""
-from core.pharmacist.chat import evidence
+from core.clinical_domains.pharmacy.chat import evidence
 
 
 def test_sentences_merge_short_fragments_and_split_table_rows():

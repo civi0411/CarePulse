@@ -1,7 +1,7 @@
 """Events and Audit Log Router."""
 from fastapi import APIRouter
 
-from core.events.store import event_store
+from core.infrastructure.events.store import event_store
 
 router = APIRouter(prefix="/api/v1/events", tags=["events"])
 

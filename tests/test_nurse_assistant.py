@@ -5,11 +5,11 @@ import json
 from fastapi.testclient import TestClient
 
 from backend.app.presentation.main import app
-from core.events.store import event_store
-from core.governance.pii_redactor import pii_redactor
-from core.nurse_assistant.agent import NurseAssistant
-from core.nurse_assistant.knowledge import CP03_DIR, cached_library
-from core.nurse_assistant.router import classify
+from core.infrastructure.events.store import event_store
+from core.infrastructure.governance.pii_redactor import pii_redactor
+from core.clinical_domains.nursing.assistant.agent import NurseAssistant
+from core.clinical_domains.nursing.assistant.knowledge import CP03_DIR, cached_library
+from core.clinical_domains.nursing.assistant.router import classify
 
 client = TestClient(app)
 agent = NurseAssistant()

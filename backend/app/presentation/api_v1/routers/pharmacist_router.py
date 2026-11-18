@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
-from core.governance.pii_redactor import pii_redactor
+from core.infrastructure.governance.pii_redactor import pii_redactor
 
 router = APIRouter(prefix="/api/v1/pharmacist/chat", tags=["pharmacist-chat"])
 log = logging.getLogger("pharmacist.chat")
@@ -32,7 +32,7 @@ def _degraded(e: Exception) -> dict:
 
 
 def _engine():
-    from core.pharmacist.rag.engine import get_engine
+    from core.clinical_domains.pharmacy.rag.engine import get_engine
     return get_engine()
 
 
@@ -40,7 +40,7 @@ def _engine():
 def status() -> dict:
     """Kiểm tra trạng thái LLM và kho tri thức dược."""
     try:
-        from core.pharmacist.llm import client as llm
+        from core.infrastructure.llm import client as llm
         eng = _engine()
         chunks = eng.client.count(eng.collection).count
     except Exception as e:
@@ -62,7 +62,7 @@ async def ask(body: AskIn) -> dict:
     question = pii_redactor.redact_text(body.question)
     order = pii_redactor.redact_text(body.order)
     try:
-        from core.pharmacist.chat import assistant
+        from core.clinical_domains.pharmacy.chat import assistant
         await run_in_threadpool(_engine)
     except Exception as e:
         raise HTTPException(status_code=503, detail=_degraded(e)) from None

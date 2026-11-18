@@ -4,7 +4,7 @@ Tests for Phase 7: EMR Sandbox Adapter & Encounters API.
 from fastapi.testclient import TestClient
 
 from backend.app.presentation.main import app
-from core.infrastructure.in_memory_encounter_repo import encounter_repository
+from core.infrastructure.repositories.in_memory_encounter_repo import encounter_repository
 
 client = TestClient(app)
 

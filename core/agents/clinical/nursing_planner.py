@@ -7,7 +7,7 @@ from typing import Optional
 from core.agents.base import BaseClinicalAgent
 from core.agents.context import AgentResult, ClinicalContext
 from core.agents.registry import AgentSpec, agent_registry
-from core.nursing.order_checker import NurseOrderChecker
+from core.clinical_domains.nursing.order_checker import NurseOrderChecker
 
 
 class NursingPlannerAgent(BaseClinicalAgent):
@@ -40,7 +40,7 @@ class NursingPlannerAgent(BaseClinicalAgent):
                 all_warnings.append(f"[{w.get('nhom')}] {order.get('thuoc', '')}: {w.get('noi_dung')}")
 
         # 2. Truy xuất Kế hoạch Chăm sóc NANDA-NIC-NOC từ CP03 Database
-        from core.nursing.care_plan_kb import care_plan_kb
+        from core.clinical_domains.nursing.care_plan_kb import care_plan_kb
         diag_code = (context.confirmed_diagnosis or "").upper()
         qt_id = "qt01"  # Mặc định hô hấp / COPD / CAP
         if "I50" in diag_code or "I21" in diag_code or "TIM" in (context.diagnosis_title or "").upper():

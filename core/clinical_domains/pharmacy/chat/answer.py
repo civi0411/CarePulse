@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from core.pharmacist.llm.client import generate_text
+from core.infrastructure.llm.client import generate_text
 from ..privacy.redact import redact
 from ..rag import config
 

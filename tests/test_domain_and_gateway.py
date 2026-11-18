@@ -8,8 +8,8 @@ from core.domain.encounter import (
     LabValue,
     VitalSigns,
 )
-from core.governance.pii_redactor import pii_redactor
-from core.llm.gateway import MockLLMGateway
+from core.infrastructure.governance.pii_redactor import pii_redactor
+from core.infrastructure.llm.gateway import MockLLMGateway
 
 
 def test_domain_encounter_models():

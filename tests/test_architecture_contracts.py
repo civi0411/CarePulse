@@ -4,6 +4,8 @@ Sử dụng phân tích AST (Abstract Syntax Tree) để kiểm tra tự động
 1. One-Way Dependency: `core/` KHÔNG BAO GIỜ import từ `backend/app/presentation/` hoặc `scripts/`.
 2. OOP Agent Contract: Tất cả các lớp có đuôi `*Agent` bắt buộc kế thừa từ `ClinicalAgent` hoặc `BaseClinicalAgent`.
 3. Append-Only Event Store: Tuyệt đối không chứa câu lệnh SQL `UPDATE` hoặc `DELETE` tác động lên bảng sự kiện.
+4. Four Pillars Clean Architecture: `core/` chỉ chứa đúng 4 trụ cột nghiệp vụ (domain, agents, clinical_domains, infrastructure).
+5. Zero Legacy Shims: Không có file mã nguồn nào được import từ các đường dẫn shim cũ.
 """
 import ast
 import re
@@ -152,4 +154,53 @@ def test_clinical_domains_pillars_exist():
         assert sub.exists() and sub.is_dir(), f"Thiếu phân hệ trụ cột core/clinical_domains/{required}!"
 
 
+def test_core_strictly_four_pillars():
+    """Kiểm tra core/ chỉ chứa đúng 4 trụ cột Clean Architecture: domain, agents, clinical_domains, infrastructure."""
+    allowed_dirs = {"domain", "agents", "clinical_domains", "infrastructure", "__pycache__"}
+    allowed_files = {"contracts.py", "__init__.py"}
 
+    actual_dirs = {p.name for p in CORE_DIR.iterdir() if p.is_dir()}
+    actual_files = {p.name for p in CORE_DIR.iterdir() if p.is_file()}
+
+    unexpected_dirs = actual_dirs - allowed_dirs
+    unexpected_files = actual_files - allowed_files
+
+    assert not unexpected_dirs, f"Phát hiện thư mục bất thường không thuộc 4 trụ cột trong core/: {unexpected_dirs}"
+    assert not unexpected_files, f"Phát hiện file bất thường trong core/: {unexpected_files}"
+
+
+def test_no_legacy_shims_imported():
+    """Kiểm tra không còn bất kỳ import nào từ các đường dẫn shim cũ trong backend/ và core/."""
+    legacy_prefixes = (
+        "core.nurse_assistant",
+        "core.pharmacist",
+        "core.events",
+        "core.fhir",
+        "core.fsm",
+        "core.governance",
+        "core.kg",
+        "core.llm",
+        "core.nursing",
+        "core.rag",
+        "core.safety",
+    )
+    violations = []
+    scan_dirs = [CORE_DIR, ROOT / "backend" / "app"]
+
+    for d in scan_dirs:
+        for py_file in _get_python_files(d):
+            try:
+                tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+            except Exception:
+                continue
+
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        if any(alias.name.startswith(p) for p in legacy_prefixes):
+                            violations.append(f"{py_file.relative_to(ROOT)}:{node.lineno} -> import {alias.name}")
+                elif isinstance(node, ast.ImportFrom):
+                    if node.module and any(node.module.startswith(p) for p in legacy_prefixes):
+                        violations.append(f"{py_file.relative_to(ROOT)}:{node.lineno} -> from {node.module} import ...")
+
+    assert not violations, "Phát hiện import từ đường dẫn shim cũ đã bị loại bỏ:\n" + "\n".join(violations)

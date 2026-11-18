@@ -1,0 +1,292 @@
+"""Test luồng theo người bệnh (core/ward): y lệnh nháp, duyệt ba vai, chặn an toàn, kế hoạch điều dưỡng, xuất."""
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.app.presentation.main import app
+from core.events.store import event_store
+from core.ward import knowledge as kb
+from core.ward.cases import DEMO_CASES
+from core.ward.orders import ROLES, OrderError
+from core.ward.service import WardService
+
+ALL = ROLES
+
+
+@pytest.fixture
+def w():
+    return WardService()
+
+
+def line(sheet, lid):
+    return next(x for x in sheet["lines"] if x["id"] == lid)
+
+
+def by_drug(sheet, word):
+    return next(x for x in sheet["lines"] if word.lower() in x["drug"].lower() and not x["removed"])
+
+
+def confirm_all(w, cid, roles=ALL):
+    s = w.sheet(cid)
+    for ln in s["lines"]:
+        if ln["removed"]:
+            continue
+        for r in roles:
+            if not ln["confirm"][r]:
+                s = w.act(cid, "confirm", r, ln["id"])
+    return s
+
+
+# ------------------------------------------------------------------ dữ liệu
+def test_demo_cases_use_only_codes_from_knowledge():
+    icd, loinc = kb.icd10(), kb.lab_ranges()
+    for c in DEMO_CASES:
+        for d in c["diagnoses"]:
+            assert d["icd10"] in icd, d
+        for code in list(c["labs"]) + list(c.get("previousLabs") or {}):
+            assert code in loinc, code
+
+
+def test_every_source_id_in_sheet_exists(w):
+    known = kb.sources()
+    for cid in w.cases:
+        s = w.sheet(cid)
+        for ln in s["lines"]:
+            for sid in ln["sources"] + [x for f in ln["safety"]["findings"] for x in f["sources"]]:
+                assert sid in known, sid
+
+
+def test_record_has_units_and_reference_ranges(w):
+    r = w.record("ca-01")
+    assert all(v["unit"] and v["ref"] for v in r["vitals"])
+    egfr = next(lab for lab in r["labs"] if lab["loinc"] == "33914-3")
+    assert egfr["unit"] and egfr["min"] is not None and egfr["flag"] == "low"
+
+
+# ------------------------------------------------------------------ soạn nháp
+def test_draft_from_pathway_day1(w):
+    s = w.sheet("ca-01")
+    assert s["mode"] == "pathway" and s["pathway"]["day"] == 1
+    assert s["assessment"]["curb65"]["score"] == 2
+    drugs = [x["drug"] for x in s["lines"] if x["kind"] == "drug"]
+    assert any("Ceftriaxone" in d for d in drugs) and any("Warfarin" in d for d in drugs)
+    assert all(x["sources"] for x in s["lines"]), "mọi dòng AI soạn phải có nguồn"
+    assert "Amlodipine 5mg uống sáng" in s["homeMedsOutside"]  # thuốc đang dùng ngoài phác đồ: không tự bỏ, báo bác sĩ
+    assert not any(any(x["confirm"].values()) for x in s["lines"]), "không tự động duyệt"
+
+
+def test_draft_flags_allergy_and_ddi(w):
+    s = w.sheet("ca-01")
+    cef = by_drug(s, "ceftriaxone")
+    assert cef["safety"]["status"] == "warning"
+    assert any(f["kind"] == "allergy" for f in cef["safety"]["findings"])
+    assert cef["safety"]["nurseNotes"], "dị ứng chéo → ghi chú theo dõi cho điều dưỡng"
+    azi = by_drug(s, "azithromycin")
+    assert any(f["kind"] == "ddi" and "INR" in f["action"] for f in azi["safety"]["findings"])
+
+
+def test_chronic_pathway_meds_only_when_patient_takes_them(w):
+    s = w.sheet("ca-02")
+    assert s["pathway"]["day"] == 3
+    assert not any("warfarin" in x["drug"].lower() for x in s["lines"])
+    assert s["assessment"]["stepDown"]["met"] is True
+    assert s["homeMedsOutside"] == ["Metformin 500mg uống 2 lần/ngày"]
+
+
+def test_no_pathway_goes_safe_mode(w):
+    s = w.sheet("ca-03")
+    assert s["status"] == "degraded" and s["mode"] == "manual" and not s["lines"]
+    assert "chưa có phác đồ" in s["degradedReason"]
+
+
+# ------------------------------------------------------------------ duyệt ba vai
+def test_official_only_with_three_confirmations(w):
+    s = confirm_all(w, "ca-01", roles=("doctor_order", "doctor_drug"))
+    assert s["status"] == "draft"
+    s = confirm_all(w, "ca-01")
+    assert s["status"] == "official" and s["officialAt"]
+
+
+def test_doctor_edit_resets_other_roles(w):
+    confirm_all(w, "ca-01")
+    cef = by_drug(w.sheet("ca-01"), "ceftriaxone")["id"]
+    s = w.act("ca-01", "edit", "doctor_order", cef, changes={"frequency": "1 lần/ngày, truyền 60 phút"}, reason="Truyền chậm hơn")
+    ln = line(s, cef)
+    assert ln["edited"] and ln["rev"] == 2 and ln["history"][-1]["reason"] == "Truyền chậm hơn"
+    assert ln["confirm"] == {"doctor_order": True, "doctor_drug": False, "nurse": False}
+    assert s["status"] == "draft" and s["wasOfficial"]
+
+
+def test_only_doctor_order_can_edit(w):
+    lid = w.sheet("ca-01")["lines"][0]["id"]
+    for role in ("doctor_drug", "nurse"):
+        with pytest.raises(OrderError) as e:
+            w.act("ca-01", "edit", role, lid, changes={"dose": "1g"}, reason="x")
+        assert e.value.status == 403
+    with pytest.raises(OrderError):
+        w.act("ca-01", "edit", "doctor_order", lid, changes={"dose": "1g"}, reason="  ")  # bắt buộc lý do
+
+
+def test_comment_also_confirms_and_keeps_versions(w):
+    lid = by_drug(w.sheet("ca-01"), "azithromycin")["id"]
+    w.act("ca-01", "comment", "nurse", lid, text="Truyền sau ceftriaxone, cách 30 phút")
+    s = w.act("ca-01", "comment", "nurse", lid, text="Đã hẹn INR sau 48 giờ")
+    ln = line(s, lid)
+    assert ln["confirm"]["nurse"] and [c["n"] for c in ln["comments"]] == [1, 2]
+    with pytest.raises(OrderError):
+        w.act("ca-01", "comment", "doctor_order", lid, text="x")
+
+
+def test_critical_interaction_blocks_and_cannot_be_confirmed(w):
+    confirm_all(w, "ca-01")
+    cef = by_drug(w.sheet("ca-01"), "ceftriaxone")["id"]
+    s = w.act("ca-01", "edit", "doctor_order", cef, changes={"drug": "Levofloxacin 750mg IV"}, reason="Đổi kháng sinh")
+    levo, warf = line(s, cef), by_drug(s, "warfarin")
+    assert levo["safety"]["status"] == "blocked" and warf["safety"]["status"] == "blocked"
+    assert not any(levo["confirm"].values())
+    assert any(f["kind"] == "renal" for f in levo["safety"]["findings"])  # eGFR 48 < 50
+    for role in ALL:
+        with pytest.raises(OrderError):
+            w.act("ca-01", "confirm", role, cef)
+    s = w.act("ca-01", "remove", "doctor_order", cef, reason="Chống chỉ định với warfarin")
+    assert by_drug(s, "warfarin")["safety"]["status"] != "blocked"
+    assert s["status"] != "official", "dòng đổi kết quả soát phải được xác nhận lại"
+
+
+def test_manual_orders_in_safe_mode_still_checked(w):
+    s = w.act("ca-03", "add", "doctor_order", fields={"kind": "drug", "drug": "Ciprofloxacin 400mg IV", "reason": "Đợt cấp nhiễm khuẩn"})
+    ln = s["lines"][-1]
+    assert ln["origin"] == "doctor" and ln["confirm"]["doctor_order"] is False  # bị chặn → không ai xác nhận
+    assert ln["safety"]["status"] == "blocked"  # ciprofloxacin + theophylline (CRITICAL)
+    s = w.act("ca-03", "edit", "doctor_order", ln["id"], changes={"drug": "Ceftriaxone 1g IV"}, reason="Tránh tương tác theophylline")
+    assert line(s, ln["id"])["safety"]["status"] != "blocked" and line(s, ln["id"])["confirm"]["doctor_order"]
+
+
+# ------------------------------------------------------------------ kế hoạch điều dưỡng
+def test_careplan_locked_until_official(w):
+    cp = w.careplan("ca-01")
+    assert cp["locked"] and cp["suggestions"] is None
+    with pytest.raises(OrderError):
+        w.save_plan("ca-01", "nurse", {"diagnoses": []})
+    confirm_all(w, "ca-01")
+    cp = w.careplan("ca-01")
+    assert not cp["locked"] and cp["suggestions"]["diagnoses"]
+    assert cp["suggestions"]["diagnoses"][0]["code"] in {"00031", "00032", "00030"}  # hô hấp trước
+    assert cp["suggestions"]["fromOrders"], "ghi chú thực hiện từ y lệnh (dị ứng chéo, thuốc nguy cơ cao)"
+
+
+def test_order_required_items_become_requests_and_relock(w):
+    confirm_all(w, "ca-01")
+    d = w.careplan("ca-01")["suggestions"]["diagnoses"][0]
+    plan = {"diagnoses": [{"id": d["id"], "noc": [{"code": n["code"], "target": 4, "time": "24 giờ"} for n in d["noc"]],
+                           "nic": [{"code": n["code"], "acts": n["activities"] + ["Cho thở oxy 2 lít/phút"]} for n in d["nic"]]}],
+            "custom": ["Hướng dẫn người nhà nhận biết dấu hiệu chảy máu", "Truyền dịch nếu sốt cao"], "reviewed": True}
+    with pytest.raises(OrderError):
+        w.save_plan("ca-01", "doctor_order", plan)  # bác sĩ chỉ xem, góp ý
+    r = w.save_plan("ca-01", "nurse", plan)
+    assert set(r["moved"]) == {"Cho thở oxy 2 lít/phút", "Truyền dịch nếu sốt cao"}
+    assert r["plan"]["custom"] == ["Hướng dẫn người nhà nhận biết dấu hiệu chảy máu"]
+    acts = [a["text"] for n in r["plan"]["diagnoses"][0]["nic"] for a in n["acts"]]
+    assert "Cho thở oxy 2 lít/phút" not in acts  # hoạt động có sẵn trong thư viện thì giữ, hoạt động tự viết cần y lệnh thì chuyển
+    s = w.resolve_request("ca-01", "R1", "doctor_order", True)
+    assert s["lines"][-1]["origin"] == "nurse_request" and s["status"] == "draft"
+    assert w.careplan("ca-01")["locked"], "y lệnh đổi sau khi chốt → kế hoạch khóa"
+
+
+def test_unknown_nanda_rejected(w):
+    confirm_all(w, "ca-01")
+    r = w.save_plan("ca-01", "nurse", {"diagnoses": [{"id": "khong-co", "noc": [], "nic": []}]})
+    assert r["plan"]["diagnoses"] == []
+
+
+# ------------------------------------------------------------------ an toàn dữ liệu
+def test_events_carry_no_free_text(w):
+    n0 = len(event_store._memory_store)
+    lid = w.sheet("ca-01")["lines"][0]["id"]
+    w.act("ca-01", "comment", "nurse", lid, text="GOPY-BI-MAT truyền chậm")
+    w.act("ca-01", "edit", "doctor_order", lid, changes={"dose": "1g"}, reason="LYDO-BI-MAT")
+    dumped = json.dumps([e.model_dump(mode="json") for e in event_store._memory_store[n0:]], ensure_ascii=False)
+    assert "GOPY-BI-MAT" not in dumped and "LYDO-BI-MAT" not in dumped and "1g" not in dumped
+
+
+def test_free_text_is_scrubbed(w):
+    lid = w.sheet("ca-01")["lines"][0]["id"]
+    s = w.act("ca-01", "comment", "nurse", lid, text="Đã báo người nhà, số 0912345678")
+    assert "0912345678" not in line(s, lid)["comments"][-1]["text"]
+
+
+def test_fhir_export_only_when_official(w):
+    with pytest.raises(OrderError):
+        w.export_fhir("ca-01", "doctor_order")
+    confirm_all(w, "ca-01")
+    b = w.export_fhir("ca-01", "doctor_order")
+    kinds = [e["resource"]["resourceType"] for e in b["entry"]]
+    assert kinds.count("MedicationRequest") == 4 and "ServiceRequest" in kinds and kinds[-1] == "Provenance"
+    assert all(e["resource"]["status"] == "draft" for e in b["entry"] if e["resource"]["resourceType"].endswith("Request"))
+
+
+# ------------------------------------------------------------------ API
+def test_api_roundtrip():
+    c = TestClient(app)
+    assert c.post("/api/v1/ward/reset").status_code == 200
+    ids = [p["id"] for p in c.get("/api/v1/ward/patients").json()]
+    assert ids == ["ca-01", "ca-02", "ca-03"]
+    lid = c.get("/api/v1/ward/patients/ca-01/orders").json()["lines"][0]["id"]
+    r = c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/edit", json={"role": "nurse", "changes": {"dose": "1g"}, "reason": "x"})
+    assert r.status_code == 403
+    r = c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/confirm", json={"role": "nurse"})
+    assert r.status_code == 200 and r.json()["lines"][0]["confirm"]["nurse"]
+    assert c.get("/api/v1/ward/patients/ca-01/orders/export/fhir", params={"role": "doctor_order"}).status_code == 400
+    assert c.post("/api/v1/ward/classify", json={"text": "Tiêm insulin trước ăn"}).json()["authority"] == "ORDER_REQUIRED"
+    assert c.post("/api/v1/ward/classify", json={"text": "Vỗ rung lồng ngực"}).json()["authority"] == "AUTONOMOUS"
+    assert c.get("/api/v1/ward/patients/khong-co").status_code == 404
+    c.post("/api/v1/ward/reset")
+
+
+# ------------------------------------------------------------------ chatbox + ngữ cảnh ca
+def _chat(c, message, case_id=None):
+    r = c.post("/api/v1/nurse/chat", json={"message": message, "caseId": case_id})
+    assert r.status_code == 200, r.text
+    evs = [json.loads(line[6:]) for line in r.text.splitlines() if line.startswith("data: ")]
+    return next(e["value"] for e in evs if e["type"] == "CUSTOM" and e["name"] == "answer")
+
+
+def test_case_routing():
+    from core.ward.chat import CaseTools
+    assert CaseTools.route("Soát y lệnh giúp tôi") == "safety"  # không nhầm sang mở phiếu y lệnh
+    assert CaseTools.route("Soạn y lệnh nháp") == "orders"
+    assert CaseTools.route("Ghi phiếu chăm sóc nhận bệnh") == "note"
+    assert CaseTools.route("Lập kế hoạch chăm sóc") == "plan"
+    assert CaseTools.route("Tóm tắt ca") == "summary"
+    assert CaseTools.route("Rửa tay bao lâu là đủ?") is None
+
+
+def test_chat_with_case_context_routes_to_ward_tools():
+    c = TestClient(app)
+    c.post("/api/v1/ward/reset")
+    n0 = len(event_store._memory_store)
+    a = _chat(c, "Soạn y lệnh nháp", "ca-01")
+    assert a["kind"] == "case" and a["view"] == "orders" and a["caseId"] == "ca-01" and a["module"] == 3
+    s = _chat(c, "Soát an toàn thuốc", "ca-01")
+    assert s["view"] == "safety" and any(f["kind"] == "allergy" for f in s["findings"]) and s["sources"]
+    assert _chat(c, "Lập kế hoạch chăm sóc", "ca-01")["view"] == "plan"
+    note = _chat(c, "Ghi phiếu chăm sóc", "ca-01")
+    assert note["note"]["form"]["code"] == "MS: 09/BV-01" and "THEO DÕI DIỄN BIẾN" in note["text"]
+    assert "NB dị ứng Penicillin" in note["note"]["rows"][0]["follow"]
+    # không gắn ca: vẫn là chatbox tra cứu như cũ
+    assert _chat(c, "Rửa tay bao lâu là đủ?")["kind"] == "lookup"
+    assert _chat(c, "Soạn y lệnh nháp")["kind"] != "case"
+    # nhật ký chat không ghi mã ca
+    chat_events = [e for e in event_store._memory_store[n0:] if e.event_type == "nurse_assistant.query_answered"]
+    assert chat_events and all("ca-01" not in json.dumps(e.payload, ensure_ascii=False) for e in chat_events)
+    assert c.post("/api/v1/nurse/chat", json={"message": "Tóm tắt ca", "caseId": "khong-co"}).status_code == 404
+
+
+def test_care_note_lists_official_orders_only(w):
+    from core.ward.note import care_note
+    draft = care_note(w.case("ca-01"), w.sheets["ca-01"], None)
+    assert any("chưa chính thức" in x for x in draft["rows"][0]["do"])
+    confirm_all(w, "ca-01")
+    done = care_note(w.case("ca-01"), w.sheets["ca-01"], None)
+    assert any(x.startswith("+ Ceftriaxone") for x in done["rows"][0]["do"])

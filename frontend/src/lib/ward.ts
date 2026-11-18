@@ -1,0 +1,109 @@
+// Client cho backend/app/presentation/ward_api.py: hồ sơ ca minh họa, phiếu y lệnh, kế hoạch điều dưỡng.
+// Không lưu gì xuống trình duyệt: mọi trạng thái nằm ở backend (bộ nhớ, dữ liệu minh họa).
+import { ApiError, type Diagnosis } from './api'
+import type { RoleKey } from './roles'
+
+const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1/ward'
+
+export type Dx = { icd10: string; primary?: boolean; title: string }
+export type OrderSummary = {
+  status: SheetStatus; lines: number; blocked: number; warnings: number
+  confirmed: Record<RoleKey, number>; fullyConfirmed: number
+}
+export type CaseHead = {
+  id: string; label: string; room: string; bed: string; sex: string; age: number; treatmentDay: number; admittedAt: string
+  allergies: string[]; diagnoses: Dx[]
+}
+export type CaseListItem = CaseHead & { orders: OrderSummary; mode: 'pathway' | 'manual'; plan: 'saved' | 'none'; openRequests: number }
+
+export type Vital = { key: string; label: string; value: number; unit: string; ref: string; flag: 'normal' | 'abnormal' }
+export type Lab = { loinc: string; name: string; value: number; unit: string; min: number | null; max: number | null; flag: 'high' | 'low' | 'normal'; previous: number | null; note: string }
+export type Curb65 = { score: number; items: { code: string; label: string; hit: boolean }[]; sources: string[] }
+export type StepDown = { met: boolean; items: { label: string; ok: boolean }[]; sources: string[] }
+export type Assessment = { curb65?: Curb65; stepDown?: StepDown }
+export type CaseRecord = CaseHead & {
+  chiefComplaint: string; history: string; homeMeds: string[]; nursing: { braden?: number; morse?: number }
+  vitals: Vital[]; vitalsSource: string; labs: Lab[]; labsSource: string; assessment: Assessment
+  sources: Record<string, SourceBrief>
+}
+
+export type SheetStatus = 'draft' | 'official' | 'degraded'
+export type Finding = { level: 'block' | 'warning' | 'info'; kind: string; severity: string; title: string; text: string; action: string; sources: string[] }
+export type Note = { text: string; sources: string[] }
+export type Comment = { role: RoleKey; text: string; rev: number; n: number; at: string }
+export type LineKind = 'drug' | 'lab' | 'monitor' | 'other'
+export type OrderLine = {
+  id: string; kind: LineKind; origin: 'ai' | 'doctor' | 'nurse_request'; rev: number
+  drug: string; ingredient: string; dose: string; route: string; frequency: string; duration: string; text: string; reason: string
+  highAlert: boolean; sources: string[]; dataRead: string[]; notes: Note[]
+  safety: { status: 'ok' | 'warning' | 'blocked'; findings: Finding[]; nurseNotes: Note[] }
+  confirm: Record<RoleKey, boolean>; edited: boolean
+  history: { rev: number; at: string; reason: string; changes: Record<string, { from: string; to: string }> }[]
+  comments: Comment[]; removed: boolean; removeReason: string; safetyChanged: boolean
+}
+export type SourceBrief = { id: string; title: string; ref?: string; issuer?: string; year?: number; scope?: string; known: boolean }
+export type NurseRequest = { id: string; text: string; status: 'open' | 'accepted' | 'dismissed'; at: string; lineId: string | null; authority: Authority }
+export type Sheet = {
+  caseId: string; version: number; status: SheetStatus; mode: 'pathway' | 'manual'; degradedReason: string
+  pathway: { id: string; title: string; day: number; phase: string; goals: string[]; sources: string[] } | null
+  lines: OrderLine[]; homeMedsOutside: string[]; officialAt: string | null; wasOfficial: boolean; assessment: Assessment
+  summary: OrderSummary; requests: NurseRequest[]; sources: Record<string, SourceBrief>
+}
+export type LineFields = Pick<OrderLine, 'kind' | 'drug' | 'dose' | 'route' | 'frequency' | 'duration' | 'text' | 'reason'>
+
+export type Authority = { authority: 'AUTONOMOUS' | 'ORDER_REQUIRED'; matched: string[] }
+export type PlanItem = {
+  id: string; code: string; name: string; nameEn: string; evidence: string
+  noc: { code: string; name: string; target: number; time: string }[]
+  nic: { code: string; name: string; acts: { text: string; custom: boolean }[] }[]
+}
+export type Plan = { diagnoses: PlanItem[]; custom: string[]; reviewed: boolean; version: number; savedAt: string; orderVersion: number }
+export type CarePlanState = {
+  locked: boolean; lockReason: string; plan: Plan | null; stale: boolean; approval: string
+  suggestions: { facts: { label: string; risk: boolean }[]; diagnoses: Diagnosis[]; contexts: string[]
+    fromOrders: { lineId: string; order: string; text: string; sources: string[] }[]; sources: string[] } | null
+  requests: NurseRequest[]; comments: { role: RoleKey; text: string; at: string; planVersion: number | null }[]
+  moved?: string[]
+}
+export type PlanPayload = {
+  diagnoses: { id: string; evidence?: string; noc: { code: string; target: number; time: string }[]; nic: { code: string; acts: string[] }[] }[]
+  custom: string[]; reviewed: boolean
+}
+
+async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers)
+  if (init.body) headers.set('Content-Type', 'application/json')
+  const res = await fetch(`${BASE}${path}`, { ...init, headers, cache: 'no-store', credentials: 'omit' })
+  if (!res.ok) {
+    const detail = await res.json().then((j) => (typeof j.detail === 'string' ? j.detail : 'Yêu cầu không hợp lệ')).catch(() => res.statusText)
+    throw new ApiError(res.status, detail)
+  }
+  return res.json() as Promise<T>
+}
+const post = <T,>(path: string, body: unknown) => call<T>(path, { method: 'POST', body: JSON.stringify(body) })
+const p = (cid: string) => `/patients/${encodeURIComponent(cid)}`
+
+export const ward = {
+  patients: () => call<CaseListItem[]>('/patients'),
+  record: (cid: string) => call<CaseRecord>(p(cid)),
+  orders: (cid: string) => call<Sheet>(`${p(cid)}/orders`),
+  addLine: (cid: string, role: RoleKey, line: LineFields) => post<Sheet>(`${p(cid)}/orders/lines`, { role, line }),
+  editLine: (cid: string, lid: string, role: RoleKey, changes: Partial<LineFields>, reason: string) =>
+    post<Sheet>(`${p(cid)}/orders/lines/${lid}/edit`, { role, changes, reason }),
+  removeLine: (cid: string, lid: string, role: RoleKey, reason: string) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/remove`, { role, reason }),
+  confirm: (cid: string, lid: string, role: RoleKey, value = true) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/confirm`, { role, value }),
+  comment: (cid: string, lid: string, role: RoleKey, text: string) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/comment`, { role, text }),
+  fhir: (cid: string, role: RoleKey) => call<Record<string, unknown>>(`${p(cid)}/orders/export/fhir?role=${role}`),
+  printed: (cid: string, role: RoleKey) => post<{ ok: boolean }>(`${p(cid)}/orders/export/print`, { role }),
+  careplan: (cid: string) => call<CarePlanState>(`${p(cid)}/careplan`),
+  savePlan: (cid: string, role: RoleKey, plan: PlanPayload) => post<CarePlanState>(`${p(cid)}/careplan`, { role, plan }),
+  commentPlan: (cid: string, role: RoleKey, text: string) => post<CarePlanState>(`${p(cid)}/careplan/comment`, { role, text }),
+  request: (cid: string, role: RoleKey, text: string) => post<CarePlanState>(`${p(cid)}/requests`, { role, text }),
+  resolve: (cid: string, rid: string, role: RoleKey, accept: boolean) => post<Sheet>(`${p(cid)}/requests/${rid}/resolve`, { role, accept }),
+  classify: (text: string) => post<Authority>('/classify', { text }),
+  reset: () => post<{ ok: boolean }>('/reset', {}),
+}
+
+export const ROLE_ORDER: RoleKey[] = ['doctor_order', 'doctor_drug', 'nurse']
+export const STATUS_LABEL: Record<SheetStatus, string> = { draft: 'Bản nháp', official: 'Chính thức', degraded: 'Bác sĩ tự kê' }
+export const KIND_LABEL: Record<LineKind, string> = { drug: 'Thuốc', lab: 'Xét nghiệm', monitor: 'Theo dõi', other: 'Khác' }

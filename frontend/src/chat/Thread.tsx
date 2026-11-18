@@ -9,7 +9,7 @@ import { SafetyCheck } from './SafetyCheck'
 import type { DrawerTarget } from './SourceDrawer'
 import type { BotMsg, Step } from './useNurseRuntime'
 
-type Ctx = { ask: (q: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void }
+type Ctx = { ask: (q: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void; onHelp?: () => void }
 export const ChatCtx = createContext<Ctx>({ ask: () => {}, onOpen: () => {}, onToast: () => {} })
 
 function Redacted({ text }: { text: string }) {
@@ -88,41 +88,20 @@ function AssistantMessage({ m }: { m: BotMsg }) {
   )
 }
 
-// Lần đầu: màn chào "Ca trực ban ngày" + 3 chương module. "Hỏi mới" về sau: một dòng + chip, không chiếm màn hình.
-function Empty({ full, role }: { full: boolean; role: Role }) {
-  const { ask } = useContext(ChatCtx)
-  if (!full) {
-    return (
-      <div className="mx-auto w-full max-w-[860px] px-4 pt-6">
-        <p className="mb-2 font-semibold">Gợi ý câu hỏi</p>
-        <div className="chips">{role.examples.map((c, i) => <button key={i} type="button" className="chip" data-mod={c.n} onClick={() => ask(c.example)}>{c.title}</button>)}</div>
-      </div>
-    )
-  }
+// Màn chào tối giản: hình minh họa làm nền mờ và một câu chào. Hướng dẫn nằm sau nút vịt "?".
+function Empty({ role }: { role: Role }) {
   return (
-    <section className="welcome mx-auto w-full max-w-[960px] px-4 pt-4 pb-4 sm:pt-8">
-      <div className="hero mb-3">
-        <div className="hero-art" aria-hidden>
-          <GiantCross className="giant" />
-          <span className="duck"><Duck size={88} /></span>
-          <span className="quip">Không nguồn,<br />không nói.</span>
-          <Sparkle className="spark s1" /><Sparkle className="spark s2" /><Sparkle className="spark s3" />
-        </div>
-        <div className="hero-copy">
-          <p className="eyebrow"><span className="live" />Ca trực · tra cứu tại điểm chăm sóc</p>
-          <h1>Chào {role.short},<br /><mark>{role.hello}</mark></h1>
-          <p className="lede">Mọi câu trả lời đều lấy từ tài liệu đã nạp, có mã, phiên bản, mục và trang. Không có căn cứ thì tôi nói thẳng là không có.</p>
-        </div>
+    <section className="welcome-min">
+      <div className="welcome-bg" aria-hidden>
+        <GiantCross className="welcome-cross" />
+        <span className="welcome-duck"><Duck size={96} /></span>
+        <Sparkle className="spark s1" /><Sparkle className="spark s3" />
       </div>
-      <div className="chapters">
-        {role.examples.map((c, i) => (
-          <button key={i} type="button" className="chapter" data-mod={c.n} onClick={() => ask(c.example)}>
-            <span className="ch-n" aria-hidden>0{i + 1}</span>
-            <span className="ch-t">{c.title}</span>
-            <span className="ch-d">{c.desc}</span>
-            <span className="ch-go">Thử ví dụ <span aria-hidden>→</span></span>
-          </button>
-        ))}
+      <div className="relative">
+        <h1 className="m-0 font-display text-[clamp(28px,4.4vw,44px)] leading-[1.08] font-extrabold tracking-[-0.03em]">
+          Chào {role.short},<br /><mark>{role.hello}</mark>
+        </h1>
+        <p className="mx-auto mt-3 mb-0 max-w-[40ch] text-[15px] text-ink-2">Trả lời có nguồn. Không có căn cứ thì nói thẳng là không có.</p>
       </div>
     </section>
   )
@@ -153,13 +132,13 @@ function Composer({ placeholder }: { placeholder: string }) {
   )
 }
 
-export function Thread({ firstRun, empty, role }: { firstRun: boolean; empty: boolean; role: Role }) {
+export function Thread({ empty, role, context }: { empty: boolean; role: Role; context?: React.ReactNode }) {
   return (
     <ThreadPrimitive.Root className="flex min-h-0 flex-1 flex-col">
       {/* Không tự cuộn xuống đáy khi mới mở: màn chào trên điện thoại cao hơn màn hình, phải thấy phần đầu trước */}
       <ThreadPrimitive.Viewport autoScroll={!empty} scrollToBottomOnInitialize={false} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
         {role.tools.safety && <SafetyCheck />}
-        <ThreadPrimitive.Empty><Empty full={firstRun && !role.tools.safety} role={role} /></ThreadPrimitive.Empty>
+        <ThreadPrimitive.Empty>{!role.tools.safety && <Empty role={role} />}</ThreadPrimitive.Empty>
         <div className="mx-auto w-full max-w-[820px] px-4 pt-4 pb-2">
           <ThreadPrimitive.Messages>
             {({ message }) => {
@@ -181,6 +160,7 @@ export function Thread({ firstRun, empty, role }: { firstRun: boolean; empty: bo
                   className="absolute -top-12 left-1/2 -translate-x-1/2 rounded-full bg-card disabled:invisible"><ArrowDown /></Button>
               </ThreadPrimitive.ScrollToBottom>
             )}
+            {context}
             <Composer placeholder={role.placeholder} />
             <p className="mt-1.5 flex items-center justify-center gap-1.5 text-center text-[12px] text-muted">
               <ShieldCheck className="size-3.5 shrink-0 text-mint" aria-hidden />Không nhập họ tên, mã người bệnh, SĐT: hệ thống tự ẩn hai lớp. Công cụ hỗ trợ, không thay thế y lệnh.

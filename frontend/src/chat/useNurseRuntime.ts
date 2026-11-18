@@ -15,6 +15,11 @@ const STEP_LABEL: Record<string, string> = {
   classify: 'Phân loại yêu cầu',
   search_approved_documents: 'Tìm trong quy trình đang hiệu lực',
   match_nanda_library: 'Đối chiếu thư viện NANDA-I · NOC · NIC',
+  'case.orders': 'Đọc phiếu y lệnh của ca (soạn từ phác đồ)',
+  'case.safety': 'Soát an toàn thuốc bằng luật cố định',
+  'case.plan': 'Gợi ý kế hoạch từ hồ sơ và y lệnh chính thức',
+  'case.note': 'Nháp phiếu chăm sóc theo mẫu 09/BV-01',
+  'case.summary': 'Đọc hồ sơ ca',
 }
 
 // Nội dung nút "Sao chép": câu trả lời + nguồn đầy đủ, dán được vào EMR hoặc tin nhắn nội bộ
@@ -41,7 +46,10 @@ function convert(m: Msg): ThreadMessageLike {
   }
 }
 
-export function useNurseRuntime() {
+// caseId: ngữ cảnh ca đang gắn (đổi ca → nên bắt đầu hội thoại mới để không lẫn ngữ cảnh)
+export function useNurseRuntime(caseId: string | null = null) {
+  const ctxCase = useRef(caseId)
+  ctxCase.current = caseId
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [running, setRunning] = useState(false)
   const thread = useRef<string | null>(null)
@@ -78,7 +86,7 @@ export function useNurseRuntime() {
                 ? { ...x, text: v.text, redacted: [...new Set([...x.redacted, ...v.redacted])] } : x)))
             } else if (e.name === 'answer') patch(() => ({ answer: e.value as Answer }))
         }
-      }, ctrl.signal)
+      }, ctrl.signal, ctxCase.current)
     } catch (err) {
       patch(() => ({
         error: ctrl.signal.aborted ? 'Đã dừng theo yêu cầu.'
@@ -107,5 +115,5 @@ export function useNurseRuntime() {
     },
   })
 
-  return { runtime, ask, reset, empty: msgs.length === 0 }
+  return { runtime, ask, reset, empty: msgs.length === 0, running }
 }

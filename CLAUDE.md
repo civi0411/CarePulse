@@ -10,11 +10,14 @@
 ## Cấu trúc chính
 | Đường dẫn | Nội dung |
 |---|---|
+| `core/ward/` | Chức năng theo ca (PRD F2–F7) gọi từ chatbox khi gắn ngữ cảnh ca (`chat.py`): y lệnh nháp từ phác đồ, soát an toàn bằng luật, duyệt ba vai, kế hoạch điều dưỡng, phiếu chăm sóc 09/BV-01, xuất FHIR |
+| `backend/app/presentation/ward_api.py` | API `/api/v1/ward/*` (vai gửi kèm request vì chưa có SSO; backend kiểm quyền theo vai) |
 | `core/nurse_assistant/` | Agent chatbox: nạp CP03, tra cứu, kế hoạch chăm sóc, phân loại, chốt chặn đầu ra |
 | `core/governance/pii_redactor.py` | Ẩn định danh (lớp 2, máy chủ). `scrub()` dùng cho chatbox |
 | `backend/app/presentation/nurse_api.py` | API `/api/v1/nurse/*` (SSE theo AG-UI) |
 | `frontend/` | Vite + React 19 + Tailwind 4 + assistant-ui. Phong cách "Ca trực ban ngày" từ gp1 |
 | `tests/test_nurse_assistant.py` | Test chatbox (gồm bộ câu hỏi chuẩn CP03 ≥ 90%) |
+| `tests/test_ward.py` | Test luồng theo người bệnh: không tự duyệt, chặn CRITICAL, đặt lại xác nhận, ORDER_REQUIRED, sự kiện không chứa văn bản |
 
 ## Lệnh
 ```bash

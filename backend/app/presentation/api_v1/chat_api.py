@@ -20,8 +20,8 @@ from backend.app.presentation.nurse_api import chat as nurse_chat_handler
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.pipeline import default_pipeline
 from core.agents.wrappers import NurseAssistantAgent, PharmacistConsultantAgent
-from core.governance.pii_redactor import pii_redactor
-from core.safety.deterministic_grid import safety_grid
+from core.infrastructure.governance.pii_redactor import pii_redactor
+from core.clinical_domains.pharmacy.safety_grid import safety_grid
 
 logger = logging.getLogger("UnifiedChatAPI")
 

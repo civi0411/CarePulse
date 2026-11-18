@@ -1,13 +1,3 @@
-"""
-Core RAG Module: Hybrid RAG Filter Pipeline (F0 -> F7) & Clinical NLP.
-"""
-from core.rag.hybrid_filter_pipeline import HybridRAGFilterPipeline, FilterContext
-from core.rag.clinical_nlp import clinical_nlp_extractor, ClinicalNLPResult, ClinicalNLPExtractor
-
-__all__ = [
-    "HybridRAGFilterPipeline",
-    "FilterContext",
-    "clinical_nlp_extractor",
-    "ClinicalNLPResult",
-    "ClinicalNLPExtractor"
-]
+"""Backward compatibility facade for clinical RAG subsystems."""
+from core.clinical_domains.doctor.hybrid_pipeline import *  # noqa: F401, F403
+from core.clinical_domains.doctor.nlp import *  # noqa: F401, F403

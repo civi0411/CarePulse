@@ -8,7 +8,7 @@ from __future__ import annotations
 from core.agents.base import ClinicalAgent
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult
-from core.safety.deterministic_grid import safety_grid
+from core.clinical_domains.pharmacy.safety_grid import safety_grid
 
 
 class PharmacistConsultantAgent(ClinicalAgent):

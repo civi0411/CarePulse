@@ -2,7 +2,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from core.rag.clinical_nlp import clinical_nlp_extractor
+from core.clinical_domains.doctor.nlp import clinical_nlp_extractor
 
 router = APIRouter(prefix="/api/v1/clinical/nlp", tags=["clinical-nlp"])
 

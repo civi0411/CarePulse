@@ -12,10 +12,10 @@ from typing import Any, List, Optional
 
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult, ClinicalContext
-from core.events.schema import Actor, DomainEvent
-from core.events.store import event_store
-from core.governance.pii_redactor import pii_redactor
-from core.safety.pre_execution import pre_execution_check
+from core.infrastructure.events.schema import Actor, DomainEvent
+from core.infrastructure.events.store import event_store
+from core.infrastructure.governance.pii_redactor import pii_redactor
+from core.infrastructure.safety.pre_execution import pre_execution_check
 
 logger = logging.getLogger("AgentPipeline")
 

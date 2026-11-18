@@ -2,7 +2,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from core.safety.deterministic_grid import safety_grid
+from core.clinical_domains.pharmacy.safety_grid import safety_grid
 
 router = APIRouter(prefix="/api/v1/safety", tags=["safety"])
 

@@ -9,9 +9,9 @@ from __future__ import annotations
 from core.agents.base import BaseClinicalAgent
 from core.agents.context import AgentResult, ClinicalContext
 from core.agents.registry import AgentSpec, agent_registry
-from core.rag.clinical_nlp import clinical_nlp_extractor
-from core.rag.hybrid_filter_pipeline import FilterContext, get_hybrid_pipeline
-from core.safety.red_flags import calculate_curb65, check_red_flags
+from core.clinical_domains.doctor.nlp import clinical_nlp_extractor
+from core.clinical_domains.doctor.hybrid_pipeline import FilterContext, get_hybrid_pipeline
+from core.clinical_domains.doctor.scoring import calculate_curb65, check_red_flags
 
 
 class DiagnosticAgent(BaseClinicalAgent):

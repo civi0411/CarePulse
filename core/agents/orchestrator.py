@@ -17,10 +17,10 @@ from core.agents.implementations import (
     OrderBuilderAgent,
 )
 from core.contracts import GATE_MAPPING, GATE_ORDER, GateStatus
-from core.events.schema import Actor, DomainEvent, Provenance
-from core.fsm.gates import GATES
-from core.fsm.reset_policy import apply_edit_reset_policy
-from core.safety.post_commit import audit_and_monitor
+from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
+from core.infrastructure.fsm.gates import GATES
+from core.infrastructure.fsm.reset_policy import apply_edit_reset_policy
+from core.infrastructure.safety.post_commit import audit_and_monitor
 
 logger = logging.getLogger("ClinicalOrchestrator")
 

@@ -15,7 +15,7 @@ from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult, ClinicalContext
 from core.agents.pipeline import default_pipeline
 from core.agents.registry import AgentSpec
-from core.safety.deterministic_grid import safety_grid
+from core.clinical_domains.pharmacy.safety_grid import safety_grid
 
 logger = logging.getLogger("BaseClinicalAgent")
 

@@ -1,8 +1,9 @@
 # KHO DỮ LIỆU CHUẨN Y KHOA NGOẠI SINH (CAREPULSE EXTERNAL CLINICAL DATASETS)
 
-> [!IMPORTANT]
-> Toàn bộ các bộ dữ liệu trong thư mục này được điều tra và tải về từ các cơ sở dữ liệu y tế, chuẩn mở quốc tế (LOINC, ICD-10, Mila DDXPlus NeurIPS Benchmark, ClinicalML EMR Knowledge Graph).
-> Dùng làm tài nguyên nền tảng để nghiên cứu, sinh dữ liệu ca bệnh (synthetic patient generator) và nạp vào Knowledge Graph (KG).
+> [!NOTE]
+> Toàn bộ các bộ dữ liệu trong thư mục này được thu thập từ các cơ sở dữ liệu mở quốc tế (Mila DDXPlus NeurIPS Benchmark, ClinicalML EMR Knowledge Graph, WHO ICD-10 full raw catalogue).
+> **Phân định ranh giới:** Dùng làm tài nguyên nền tảng để nghiên cứu, sinh ca bệnh thực nghiệm và benchmark thuật toán offline (Offline Benchmark Only).
+> **Lưu ý an toàn:** Core Knowledge Graph vận hành và Lưới an toàn Deterministic trong bệnh viện được xây dựng trực tiếp từ `knowledge/shared_standards/` và các tài liệu đã được chuyên gia y tế thẩm định trong `doctor/`, `pharmacist/`, `nurse/`.
 
 ---
 

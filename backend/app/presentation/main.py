@@ -205,6 +205,25 @@ def extract_clinical_nlp(req: NLPExtractRequest):
         ]
     }
 
+from core.infrastructure.in_memory_encounter_repo import encounter_repository
+
+@app.get("/api/v1/encounters")
+def list_encounters(limit: int = 50):
+    """Liệt kê danh sách các đợt khám/điều trị (hỗ trợ mô phỏng EMR cho pitching)."""
+    encs = encounter_repository.list_encounters(limit=limit)
+    return {
+        "total": len(encs),
+        "encounters": [e.model_dump() for e in encs]
+    }
+
+@app.get("/api/v1/encounters/{encounter_id}")
+def get_encounter(encounter_id: str):
+    """Truy xuất chi tiết hồ sơ bệnh án theo encounter_id."""
+    enc = encounter_repository.get_by_id(encounter_id)
+    if not enc:
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy hồ sơ đợt khám: {encounter_id}")
+    return enc.model_dump()
+
 @app.get("/api/v1/encounters/{encounter_id}/gates")
 def get_encounter_gates(encounter_id: str):
     """Lấy trạng thái 4 Human Gates của một Encounter cụ thể."""

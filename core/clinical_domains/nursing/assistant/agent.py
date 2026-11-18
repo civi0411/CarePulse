@@ -90,7 +90,7 @@ class NurseAssistant:
         return {"kind": "care_plan", "facts": s["facts"], "diagnoses": s["diagnoses"], "related": related if s["diagnoses"] else []}
 
     def run(self, message: str, thread_id: str | None = None, record: RunRecord | None = None, case_tools=None) -> Iterator[dict]:
-        """case_tools: ngữ cảnh ca bệnh đã gắn (core.ward.chat.CaseTools) hoặc None khi hỏi kiến thức chung."""
+        """case_tools: ngữ cảnh ca bệnh đã gắn (core.clinical_domains.nursing.ward.chat.CaseTools) hoặc None khi hỏi kiến thức chung."""
         rec = record if record is not None else RunRecord()
         t0 = time.perf_counter()
         thread_id = thread_id or uuid.uuid4().hex

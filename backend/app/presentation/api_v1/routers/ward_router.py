@@ -9,8 +9,8 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from core.ward.orders import OrderError
-from core.ward.service import ward
+from core.clinical_domains.nursing.ward.orders import OrderError
+from core.clinical_domains.nursing.ward.service import ward
 
 router = APIRouter(prefix="/api/v1/ward", tags=["ward"])
 Role = Literal["doctor_order", "doctor_drug", "nurse"]
@@ -162,3 +162,4 @@ def reset():
     """Khôi phục dữ liệu minh họa gốc (chỉ trạng thái trong bộ nhớ; Event Store vẫn giữ nguyên)."""
     ward.reset()
     return {"ok": True}
+

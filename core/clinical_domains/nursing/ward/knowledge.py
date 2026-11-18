@@ -8,7 +8,8 @@ from pathlib import Path
 
 import yaml
 
-K = Path(__file__).resolve().parents[2] / "knowledge"
+ROOT = next((p for p in Path(__file__).resolve().parents if (p / "knowledge").exists()), Path(__file__).resolve().parents[4])
+K = ROOT / "knowledge"
 PATHWAY_FILE = K / "doctor" / "cap_clinical_pathway.yaml"
 GUIDELINE_FILE = K / "doctor" / "guidelines" / "cap_guideline_byt.yaml"
 

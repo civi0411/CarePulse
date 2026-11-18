@@ -109,7 +109,7 @@ flowchart TD
 - **`core/clinical_domains/` (Quy chuẩn Chuyên môn Lâm sàng):**
   - `doctor/`: Công cụ tính điểm lâm sàng (`scoring.py`), NLP y khoa nhận diện phủ định NegEx (`nlp.py`), bộ lọc phân biệt chẩn đoán 8 bước (`hybrid_pipeline.py`).
   - `pharmacy/`: Phanh an toàn thuốc tiền định (`safety_grid.py`), ma trận tương tác DDI (`interactions.py`), bảng chỉnh liều theo chức năng thận eGFR (`renal.py`), quy định thanh toán BHYT Thông tư 20/2022/TT-BYT (`bhyt.py`).
-  - `nursing/`: Cơ sở tri thức NANDA-I / NIC / NOC (`care_plan_kb.py`), kiểm tra quy tắc 5 Đúng (`order_checker.py`), trợ lý kỹ thuật điều dưỡng (`assistant/`).
+  - `nursing/`: Cơ sở tri thức NANDA-I / NIC / NOC (`care_plan_kb.py`), kiểm tra quy tắc 5 Đúng (`order_checker.py`), trợ lý kỹ thuật điều dưỡng (`assistant/`), quy trình bệnh phòng nội trú (`ward/`).
 - **`core/infrastructure/` (Hạ tầng Kỹ thuật & Cầu nối):**
   - `events/`: Event Store bất biến dạng Append-Only (`SqliteEventStore`, `EventBus`).
   - `fhir/`: Tương thích chuẩn quốc tế HL7 FHIR R4 (`FHIRMapper`, `FHIRClient`).
@@ -221,7 +221,7 @@ Khi được giao nhiệm vụ bổ sung hoặc nâng cấp một tính năng, b
 Trước khi hoàn tất bất kỳ thay đổi nào, hãy thực hiện quy trình kiểm tra 3 bước tinh gọn:
 
 ```bash
-# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (143 passed, 1 skipped + 9 kiến trúc hợp đồng AST)
+# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (145 passed, 1 skipped + 9 kiến trúc hợp đồng AST)
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 uv run pytest -q
 

@@ -14,9 +14,9 @@ from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
 from core.infrastructure.events.store import event_store
 from core.clinical_domains.nursing.assistant.agent import MED_ORDER_SOURCE, NurseAssistant, RunRecord
 from core.clinical_domains.nursing.assistant.knowledge import UNAPPROVED, cached_library
-from core.ward.chat import CaseTools
-from core.ward.orders import OrderError
-from core.ward.service import ward
+from core.clinical_domains.nursing.ward.chat import CaseTools
+from core.clinical_domains.nursing.ward.orders import OrderError
+from core.clinical_domains.nursing.ward.service import ward
 
 router = APIRouter(prefix="/api/v1/nurse", tags=["nurse-assistant"])
 assistant = NurseAssistant()

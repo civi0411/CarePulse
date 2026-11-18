@@ -155,8 +155,8 @@ def test_clinical_domains_pillars_exist():
 
 
 def test_core_strictly_four_pillars():
-    """Kiểm tra core/ chỉ chứa đúng 4 trụ cột Clean Architecture: domain, agents, clinical_domains, infrastructure (kèm ward module)."""
-    allowed_dirs = {"domain", "agents", "clinical_domains", "infrastructure", "ward", "__pycache__"}
+    """Kiểm tra core/ chỉ chứa đúng 4 trụ cột Clean Architecture: domain, agents, clinical_domains, infrastructure."""
+    allowed_dirs = {"domain", "agents", "clinical_domains", "infrastructure", "__pycache__"}
     allowed_files = {"contracts.py", "__init__.py"}
 
     actual_dirs = {p.name for p in CORE_DIR.iterdir() if p.is_dir()}
@@ -172,6 +172,7 @@ def test_core_strictly_four_pillars():
 def test_no_legacy_shims_imported():
     """Kiểm tra không còn bất kỳ import nào từ các đường dẫn shim cũ trong backend/ và core/."""
     legacy_prefixes = (
+        "core.ward",
         "core.nurse_assistant",
         "core.pharmacist",
         "core.events",

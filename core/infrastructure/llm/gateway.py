@@ -73,7 +73,7 @@ class DefaultLLMGateway(LLMGateway):
         try:
             from core.infrastructure.llm import client as ph_client
             if ph_client.is_available():
-                res = ph_client.generate(prompt, system=system_prompt)
+                res = ph_client.generate_text(system=system_prompt, prompt=prompt)
                 return res.text
         except Exception as e:
             logger.warning("Không thể gọi pharmacist.llm.client: %s. Trả về fallback.", e)

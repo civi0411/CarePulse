@@ -53,12 +53,33 @@ def config() -> LLMConfig:
     """Đọc cấu hình mỗi lần gọi để đổi .env không cần khởi động lại tiến trình kiểm thử."""
     nim_key = next((env.get(k) for k in _NIM_KEYS if env.get(k)), "")
     anthropic_key = env.get("ANTHROPIC_API_KEY")
-    provider = env.get("LLM_PROVIDER").lower() or ("nim" if nim_key and not anthropic_key else "anthropic")
+    gemini_key = env.get("GEMINI_API_KEY") or env.get("GOOGLE_API_KEY")
+    openai_key = env.get("OPENAI_API_KEY")
     generic_key = env.get("LLM_API_KEY")
+
+    provider = env.get("LLM_PROVIDER").lower()
+    if not provider:
+        if nim_key and not anthropic_key:
+            provider = "nim"
+        elif gemini_key and not anthropic_key:
+            provider = "gemini"
+        elif openai_key and not anthropic_key:
+            provider = "openai"
+        else:
+            provider = "anthropic"
+
     if provider == "nim":
         model = env.get("NIM_MODEL") or env.get("LLM_MODEL") or "deepseek-ai/deepseek-v4.1-flash"
         return LLMConfig("nim", model, generic_key or nim_key,
                          env.get("NIM_BASE_URL", "https://integrate.api.nvidia.com/v1"))
+    if provider == "gemini":
+        model = env.get("GEMINI_MODEL") or env.get("LLM_MODEL") or "gemini-2.5-flash"
+        return LLMConfig("gemini", model, generic_key or gemini_key,
+                         env.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai"))
+    if provider == "openai":
+        model = env.get("OPENAI_MODEL") or env.get("LLM_MODEL") or "gpt-4o-mini"
+        return LLMConfig("openai", model, generic_key or openai_key,
+                         env.get("OPENAI_BASE_URL", "https://api.openai.com/v1"))
     return LLMConfig("anthropic", env.get("LLM_MODEL") or "claude-sonnet-5-5", generic_key or anthropic_key, "")
 
 
@@ -108,7 +129,7 @@ def generate_text(system: str, prompt: str, max_tokens: int = 16000) -> LLMResul
         raise RuntimeError("Chưa cấu hình khoá LLM (LLM_API_KEY, NVIDIA_API_KEY hoặc ANTHROPIC_API_KEY)")
     start = time.time()
     try:
-        result = (_nim if cfg.provider == "nim" else _anthropic)(cfg, system, prompt, max_tokens)
+        result = (_anthropic if cfg.provider == "anthropic" else _nim)(cfg, system, prompt, max_tokens)
     except Exception as e:  # chỉ ghi loại lỗi, không ghi nội dung
         log.error("llm %s %s failed: %s", cfg.provider, cfg.model, e.__class__.__name__)
         raise

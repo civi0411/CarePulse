@@ -5,6 +5,11 @@ Collection này chỉ chứa tri thức mở. Không bao giờ ghi dữ liệu n
 """
 from __future__ import annotations
 
+import json
+import re
+from pathlib import Path
+from types import SimpleNamespace
+
 from qdrant_client import QdrantClient, models
 
 from . import config
@@ -14,6 +19,51 @@ from .embedder import Embedder
 INDEXED_FIELDS = ["drug", "drugs_mentioned", "section_type", "doc_type", "source_id", "status", "lang"]
 # Trường không lưu vào payload (chỉ dùng lúc embed)
 SKIP_FIELDS = {"embed_text"}
+
+
+class GoldJsonlClient:
+    """Client dự phòng đọc trực tiếp data/pharmacist/gold/chunks.jsonl khi máy trạm không có GPU/FlagEmbedding."""
+
+    def __init__(self, path: Path | None = None) -> None:
+        self.path = path or (config.GOLD / "chunks.jsonl")
+        if not self.path.exists():
+            raise FileNotFoundError(f"Chưa có dữ liệu {self.path}")
+        self._chunks: list[dict] = [
+            json.loads(line) for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()
+        ]
+
+    def count(self, collection_name: str = "") -> SimpleNamespace:
+        return SimpleNamespace(count=len(self._chunks))
+
+    def search_chunks(
+        self,
+        query: str,
+        drugs: list[str] | None = None,
+        doc_types: list[str] | None = None,
+        limit: int = config.CANDIDATES,
+    ) -> list[dict]:
+        tokens = set(re.findall(r"\w+", query.lower()))
+        drug_set = set(drugs or [])
+        type_set = set(doc_types or [])
+        scored: list[dict] = []
+        for c in self._chunks:
+            if c.get("status") != "current":
+                continue
+            if type_set and c.get("doc_type") not in type_set:
+                continue
+            if drug_set:
+                mentioned = set(c.get("drugs_mentioned") or [])
+                if c.get("drug") not in drug_set and not (mentioned & drug_set):
+                    continue
+            sec = str(c.get("section_title", "")).lower()
+            hay_tokens = set(re.findall(r"\w+", f"{sec} {c.get('text', '')}".lower()))
+            sec_tokens = set(re.findall(r"\w+", sec))
+            overlap = len(tokens & hay_tokens) + 2.0 * len(tokens & sec_tokens)
+            score = overlap / max(len(tokens), 1)
+            payload = {k: v for k, v in c.items() if k not in SKIP_FIELDS}
+            scored.append({**payload, "score": round(score, 4)})
+        scored.sort(key=lambda x: x["score"], reverse=True)
+        return scored[:limit]
 
 
 def get_client() -> QdrantClient:
@@ -88,6 +138,8 @@ def hybrid_search(client: QdrantClient, embedder: Embedder, query: str,
     Ghi chú: giáo trình cho thấy trộn tuyến tính có thể tốt hơn RRF.
     Bắt đầu bằng RRF vì Qdrant có sẵn, đo trên bộ câu hỏi mẫu rồi mới đổi.
     """
+    if hasattr(client, "search_chunks"):
+        return client.search_chunks(query, drugs=drugs, doc_types=doc_types, limit=limit)
     dense, sparse = embedder.encode([query])
     must: list = [models.FieldCondition(key="status", match=models.MatchValue(value="current"))]
     if doc_types:

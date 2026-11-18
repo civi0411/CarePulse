@@ -75,3 +75,4 @@ async def ask(body: AskIn) -> dict:
             status_code=502,
             detail=f"Lỗi xử lý ({e.__class__.__name__}{f', HTTP {code}' if code else ''})."
         ) from None
+

@@ -8,7 +8,9 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-_base_k = Path(__file__).resolve().parents[2] / "knowledge"
+_this_dir = Path(__file__).resolve()
+_project_root = next((p for p in _this_dir.parents if (p / "knowledge").exists()), _this_dir.parents[3])
+_base_k = _project_root / "knowledge"
 _primary_k = _base_k / "pharmacist"
 _fallback_k = _base_k / "nurse" / "order_verification"
 _legacy_k = _base_k / "nursing" / "m3_order_verification"

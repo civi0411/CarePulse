@@ -139,6 +139,7 @@ def lookup(drug_keys: list[str], text: str = "", table: dict | None = None) -> d
     return {
         "source_id": table["source_id"], "doc_title": table["doc_title"], "url": table["url"],
         "pdf_url": DOC["pdf_url"],   # tải PDF gốc; "url" là trang giới thiệu văn bản
+        "view_url": config.view_url(DOC["pdf_file"]),   # bản lưu mở được tới trang (thêm #page=N); None nếu chưa có tệp
         "license": table["license"], "note": table["note"], "tiers": table["tiers"],
         "rows": [{k: r[k] for k in ("stt", "name", "group", "page", "routes", "has_condition", "tier_uncertain")}
                  for r in rows[:12]],

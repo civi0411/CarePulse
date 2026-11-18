@@ -304,6 +304,36 @@ def test_generate_rejects_unknown_citation_and_refusal(monkeypatch):
     assert out["answer"] == answer.NOT_FOUND and not out["ok"]
 
 
+def test_generate_retries_once_then_drops_answer_with_foreign_script(monkeypatch):
+    """NIM đôi khi chèn chữ Hàn, Hán vào giữa câu: gọi lại một lần, vẫn lỗi thì bỏ cả câu trả lời."""
+    from core.infrastructure.llm.client import LLMResult
+    replies = iter(["Theo dõi 빈 huyết tan máu [1].", "Theo dõi thiếu máu tan máu [1]."])
+    monkeypatch.setattr(answer, "generate_text", lambda system, user: LLMResult(next(replies), "end_turn"))
+    out = answer.generate("Cần theo dõi gì?", make_chunks()[:1])
+    assert out["ok"] and out["answer"] == "Theo dõi thiếu máu tan máu [1]."
+    monkeypatch.setattr(answer, "generate_text", lambda system, user: LLMResult("Đau thắt ngực tăng重 [1].", "end_turn"))
+    out = answer.generate("Cần theo dõi gì?", make_chunks()[:1])
+    assert not out["ok"] and out["reason"] == "foreign_script" and out["answer"] == answer.NOT_FOUND
+    assert not answer._FOREIGN.search("β-lactam, 5 µg/kg, Clcr ≥ 30 mL/phút")   # Hy Lạp, ký hiệu: hợp lệ
+
+
+def test_unverified_numbers_read_grams_minutes_and_drip_rate():
+    """"3 g" khớp nguồn ghi "3 grams"; thời gian truyền LLM tự tính ("33 phút") phải bị bắt."""
+    hits = [{"text": "Should not exceed 3 grams per day. Infuse over approximately 30 minutes."}]
+    ans = "- Không vượt 3 g/ngày [1]\n- Truyền khoảng 30 phút [1]\n- 30 giọt/phút tức khoảng 33 phút cho 500 mL [1]"
+    out = answer.unverified_numbers(ans, hits, [], "NaCl 0,9% 500 mL truyền 30 giọt/phút")
+    assert [u["values"] for u in out] == [["33 min"]]
+
+
+def test_empty_renal_cell_is_reported_as_missing_data():
+    from core.clinical_domains.pharmacy.chat import assistant
+    row = {"name": "Thuốc X", "route": "Tĩnh mạch", "usual": "1 g mỗi 24h", "clcr_50_90": "",
+           "clcr_10_50": "Không cần hiệu chỉnh liều", "clcr_lt10": "Không cần hiệu chỉnh liều", "page": 70}
+    dosing = {"source_id": "S-X", "url": "https://example.test/d.pdf", "retrieved_at": "2026-11-18", "license": "x"}
+    text = assistant._renal_fact(dosing, row)["text"]
+    assert "Clcr >50-90 ml/ph: ô trống (thiếu dữ liệu, dược sĩ đối chiếu trang 70)" in text
+
+
 def test_renal_table_only_when_kidney_or_dose_is_asked():
     assert renal.wants_renal("eGFR 48") and renal.wants_renal("Liều vancomycin khi suy thận?")
     assert not renal.wants_renal("Ceftriaxon có dùng được khi cho con bú không?")

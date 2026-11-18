@@ -44,6 +44,17 @@ def test_redact_keeps_drug_names_after_titles():
     assert redact("BN đang dùng Warfarin 3 mg").text == "BN đang dùng Warfarin 3 mg"
 
 
+def test_redact_names_after_colon_or_name_label():
+    """Phiếu y lệnh hay ghi "Bệnh nhân: <tên>" hay "Họ và tên: <tên>": trước đây dấu ":" làm lọt tên ra LLM. Tên bịa."""
+    for s in ("Bệnh nhân: Lê Văn Bịa, 68 tuổi, nam", "Họ và tên - Lê Văn Bịa", "HỌ TÊN: Lê Văn Bịa", "Bệnh nhân Lê Văn Bịa"):
+        out = redact(s).text
+        assert "Bịa" not in out and "[TÊN]" in out, s
+    assert redact("Bệnh nhân: Nam, 68 tuổi").text.startswith("Bệnh nhân: Nam")   # một từ viết hoa: không phải tên
+    # scrub() (lớp 2 của chatbox điều dưỡng) dùng cùng luật với lớp 1 trên trình duyệt (frontend/src/lib/phi.ts)
+    for s in ("Bệnh nhân: Lê Văn Bịa, 68 tuổi", "Họ và tên - Lê Văn Bịa"):
+        assert "Bịa" not in pii_redactor.scrub(s).text, s
+
+
 def test_verify_sources_accepts_patterns_and_flags_unknown():
     assert verify_sources(["S-FDA-WARFARIN", "S-BYT-2147-2026", "S-DDINTER"]) == []
     assert verify_sources(["S-KHONG-CO"]) == ["S-KHONG-CO"]
@@ -90,6 +101,23 @@ def test_chat_degrades_when_knowledge_base_unavailable(monkeypatch):
     assert r.status_code == 503 and r.json()["detail"]["status"] == "degraded"
     s = client.get("/api/v1/pharmacist/chat/status").json()
     assert s["status"] == "degraded" and s["llm"] is False and s["chunks"] == 0
+
+
+def test_docs_endpoint_serves_only_listed_pdfs_inline(tmp_path, monkeypatch):
+    """Link "bản gốc, trang N" của BHYT: bản lưu mở trực tiếp (inline) để #page=N tới đúng trang. Tệp ngoài danh sách: 404."""
+    from core.clinical_domains.pharmacy.rag import config
+    name = config.BHYT["pdf_file"]
+    (tmp_path / "docs").mkdir()
+    for f in (name, "other.pdf"):
+        (tmp_path / "docs" / f).write_bytes(b"%PDF-1.4 placeholder")
+    monkeypatch.setattr(config, "BRONZE", tmp_path)
+    client = TestClient(app)
+    r = client.get(f"/api/v1/pharmacist/chat/docs/{name}")
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+    assert r.headers["content-disposition"].startswith("inline")
+    assert client.get("/api/v1/pharmacist/chat/docs/other.pdf").status_code == 404
+    assert client.get("/api/v1/pharmacist/chat/docs/..%2F..%2F.env").status_code == 404
+    assert config.view_url(name, 12) == f"/api/v1/pharmacist/chat/docs/{name}#page=12"
 
 
 def test_chat_rejects_empty_or_too_long_question(fake_engine):

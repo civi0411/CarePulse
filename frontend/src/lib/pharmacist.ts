@@ -2,7 +2,11 @@
 // Chép từ Vinmec_AI_assistant/FE/src/lib/aiService.ts. Nội dung chỉ đi trong thân request, không lưu hội thoại.
 import { ApiError } from './api'
 
-const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1/pharmacist'
+const ROOT = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')
+const BASE = ROOT + '/api/v1/pharmacist'
+
+// Link máy chủ trả về dạng tương đối "/api/..." (vd bản lưu PDF mở theo trang): ghép gốc API như các request khác
+export const apiHref = (url: string) => (url.startsWith('/api/') ? ROOT + url : url)
 
 export type PharmSource = {
   n: number; source_id: string; title: string; section: string; page: number | null; url: string
@@ -13,6 +17,13 @@ export type PharmSource = {
   evidence_url?: string
 }
 export type PharmPassage = PharmSource & { excerpt: string; score: number; lang: string }
+
+// Câu căn cứ cho một lần trích [n] trong câu trả lời, theo đúng thứ tự xuất hiện. passage: câu khớp nhất trong đoạn
+// nguồn với chính ý đứng trước [n] (reranker); table: dòng tra bảng (luật cố định); null: không tìm được câu nào.
+export type Citation = {
+  n: number; claim: string; kind: 'passage' | 'table' | null; sentence: string | null
+  score: number | null; weak: boolean; url: string | null
+}
 
 // Một cặp trong danh mục tương tác thuốc chống chỉ định (QĐ 5948/QĐ-BYT, Bảng 3.1)
 export type ContraPair = { stt: number; a: string; b: string; mechanism: string; consequence: string; management: string }
@@ -25,6 +36,9 @@ export type BhytRow = {
 
 export type PharmReply = {
   answer: string | null; ok: boolean; llm_used: boolean
+  // Vì sao câu trả lời của LLM bị bỏ (ok=false): sai trích dẫn, bị cắt, từ chối, có chữ ngoài tiếng Việt
+  reason?: 'citations' | 'truncated' | 'refusal' | 'foreign_script' | null
+  citations?: Citation[]
   drugs: { key: string; vi: string }[]
   contraindications?: { source_id: string; doc_title: string; url: string; note: string; pairs: ContraPair[] } | null
   interactions: Interaction[]
@@ -33,7 +47,8 @@ export type PharmReply = {
     band: 'clcr_50_90' | 'clcr_10_50' | 'clcr_lt10' | null; band_label: string | null; rows: RenalRow[]
   } | null
   bhyt?: {
-    doc_title: string; url: string; pdf_url?: string; note: string; tiers: string[]
+    // view_url: bản PDF lưu trên máy chủ, mở được tới trang bằng "#page=N" (null nếu máy chủ chưa có tệp)
+    doc_title: string; url: string; pdf_url?: string; view_url?: string | null; note: string; tiers: string[]
     rows: BhytRow[]; not_found: { key: string; vi: string }[]
   } | null
   sources: PharmSource[]

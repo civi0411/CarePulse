@@ -1,4 +1,4 @@
-.PHONY: setup test graph seed up down lint fe-install fe-dev fe-build
+.PHONY: setup test graph seed up down lint hooks api fe-install fe-dev fe-build
 
 setup:
 	uv sync --all-extras
@@ -12,6 +12,12 @@ graph:
 
 seed:
 	uv run scripts/seed_golden_patient.py
+
+hooks:
+	git config core.hooksPath .githooks
+
+api:
+	uv run uvicorn backend.app.presentation.main:app --reload --port 8000
 
 fe-dev:
 	cd frontend && npm run dev

@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 
 from core.infrastructure.llm.client import generate_text
-from ..privacy.redact import redact
+from core.infrastructure.governance.pii_redactor import redact
 from ..rag import config
 
 NOT_FOUND = ("Không tìm thấy nguồn phù hợp trong kho tri thức hiện có. "

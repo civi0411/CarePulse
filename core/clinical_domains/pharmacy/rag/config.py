@@ -9,7 +9,7 @@ from pathlib import Path
 
 from ..common.env import get as _get
 
-ROOT = Path(__file__).resolve().parents[3]   # thư mục gốc CarePulse
+ROOT = next((p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()), Path(__file__).resolve().parents[4])   # thư mục gốc CarePulse
 
 # Dữ liệu tải về, chunk, bảng tra, Qdrant cục bộ: không commit (có nguồn giấy phép phi thương mại, văn bản quét).
 DATA = Path(_get("PHARMACIST_DATA_DIR", str(ROOT / "data" / "pharmacist")))

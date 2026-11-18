@@ -157,3 +157,9 @@ class PIIRedactor:
 
 
 pii_redactor = PIIRedactor()
+
+
+def redact(text: str) -> RedactionResult:
+    """Hàm tiện ích tương thích chuẩn: redact(text) -> RedactionResult."""
+    return pii_redactor.redact_clinical_text(text)
+

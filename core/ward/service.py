@@ -7,10 +7,10 @@ Văn bản tự do (góp ý, lý do, đầu mục tự viết) được ẩn đ�
 import copy
 import threading
 
-from core.events.schema import Actor, DomainEvent, Provenance
-from core.events.store import event_store
-from core.governance.pii_redactor import pii_redactor
-from core.nurse_assistant.knowledge import UNAPPROVED
+from core.domain.events import Actor, DomainEvent, Provenance
+from core.infrastructure.events.store import event_store
+from core.infrastructure.governance.pii_redactor import pii_redactor
+from core.clinical_domains.nursing.assistant.knowledge import UNAPPROVED
 
 from . import knowledge as kb
 from . import nursing, orders

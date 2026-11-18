@@ -7,9 +7,9 @@
 """
 import re
 
-from core.nurse_assistant.careplan import _RULES, suggest
-from core.nurse_assistant.knowledge import cached_library
-from core.nurse_assistant.textnorm import fold
+from core.clinical_domains.nursing.assistant.careplan import _RULES, suggest
+from core.clinical_domains.nursing.assistant.knowledge import cached_library
+from core.clinical_domains.nursing.assistant.textnorm import fold
 
 from .orders import active
 from .safety import mentions

@@ -4,7 +4,7 @@
 trong knowledge/pharmacist/. Mức CRITICAL → chặn (Bất biến 1): dòng bị chặn không ai xác nhận được,
 bác sĩ phải sửa hoặc bỏ dòng.
 """
-from core.nurse_assistant.textnorm import fold
+from core.clinical_domains.nursing.assistant.textnorm import fold
 
 from . import knowledge as kb
 

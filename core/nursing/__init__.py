@@ -1,4 +1,6 @@
-from .order_checker import NurseOrderChecker
+"""Nursing domain package."""
 
-__all__ = ["NurseOrderChecker"]
+from core.nursing.care_plan_kb import care_plan_kb
+from core.nursing.order_checker import NurseOrderChecker
 
+__all__ = ["NurseOrderChecker", "care_plan_kb"]

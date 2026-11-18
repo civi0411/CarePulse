@@ -14,6 +14,25 @@ def test_find_picks_best_sentence_per_cited_source():
     assert list(ev) == [1] and ev[1][0]["sentence"].startswith("Cross allergy")
 
 
+def test_cite_gives_each_claim_its_own_sentence_and_quotes_table_rows():
+    """Dòng nhiều ý cùng trích [1]: mỗi ý một câu căn cứ riêng (trước đây cả dòng chỉ được một câu)."""
+    hits = [{"text": "Hypersensitivity may occur in patients allergic to penicillin. Diarrhea caused by difficile toxin "
+                     "may occur. Neurological reactions such as seizures were reported.", "url": "https://example.test/x"}]
+    facts = [{"text": "Clcr 10-50 ml/ph: Không cần hiệu chỉnh liều.", "url": "https://example.test/d.pdf#page=70"}]
+    ans = ("- Thuốc X: hypersensitivity in penicillin allergic patients [1], diarrhea difficile toxin [1], "
+           "seizures neurological reactions [1]; Clcr 10-50 không cần hiệu chỉnh [2]")
+    cs = evidence.cite(ans, hits, facts)
+    assert [c["n"] for c in cs] == [1, 1, 1, 2]
+    assert [c["sentence"].split()[0] for c in cs[:3]] == ["Hypersensitivity", "Diarrhea", "Neurological"]
+    assert cs[1]["url"].startswith("https://example.test/x#:~:text=")
+    assert cs[3]["kind"] == "table" and cs[3]["sentence"].startswith("Clcr 10-50") and not cs[3]["weak"]
+    assert len(evidence.find(ans, hits)[1]) == 3   # danh sách nguồn: đủ ba câu, không trùng
+
+
+def test_claims_split_at_each_citation_group():
+    assert evidence.claims("A dài [1][9]; B ngắn [6], **C** [7].") == [("A dài", [1, 9]), ("B ngắn", [6]), ("C", [7])]
+
+
 def test_text_fragment_url_encodes_and_skips_pdf():
     url = evidence.text_fragment_url("https://example.test/label?setid=x",
                                      "5.1 Hypersensitivity Reactions cross-hypersensitivity may occur in up to 10% of patients, so monitor closely")

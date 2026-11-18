@@ -16,7 +16,8 @@ PLACEHOLDER = "[ĐÃ ẨN]"
 _MARK = "\u0000"
 
 _NAME = re.compile(
-    r"((?:[Bb]ệnh nhân|[Nn]gười bệnh|BN|NB|[Ôô]ng|[Bb]à|[Aa]nh|[Cc]hị|[Cc]háu|[Cc]ụ)\s+)"
+    r"((?:[Bb]ệnh nhân|[Nn]gười bệnh|BN|NB|[Ôô]ng|[Bb]à|[Aa]nh|[Cc]hị|[Cc]háu|[Cc]ụ|(?i:họ(?: và)? tên))"
+    r"(?:[ \t]*[:\-–][ \t]*|\s+))"   # "Bệnh nhân: …", "Họ và tên - …": dấu ":" hay "-" trước tên
     r"([^\W\d_]+(?:\s+[^\W\d_]+){1,3})"
 )
 _RULES: list[tuple[re.Pattern, str]] = [
@@ -85,7 +86,9 @@ class PIIRedactor:
             ("ngày", re.compile(r"\bngày\s+\d{1,2}\s+tháng\s+\d{1,2}(\s+năm\s+\d{4})?", re.I), "[NGÀY]"),
             ("dãy_số", re.compile(r"\b\d{8,}\b"), "[DÃY_SỐ]"),
             ("giường", re.compile(r"\b(giường|phòng)\s*(số\s*)?\d+\w*", re.I), "[GIƯỜNG]"),
-            ("tên", re.compile(r"\b(BN|[Bb]ệnh nhân|[Nn]gười bệnh|[Ôô]ng|[Bb]à|[Aa]nh|[Cc]hị)\s+((?:\w+[ \t]*){1,4})"), _extract_name_token),
+            # Danh xưng hay nhãn ô ("Bệnh nhân: …", "Họ và tên - …") rồi tên: chấp nhận dấu ":" hoặc "-" ở giữa
+            ("tên", re.compile(r"\b(BN|[Bb]ệnh nhân|[Nn]gười bệnh|[Ôô]ng|[Bb]à|[Aa]nh|[Cc]hị|(?i:họ(?: và)? tên))"
+                               r"(?:[ \t]*[:\-–][ \t]*|[ \t]+)((?:\w+[ \t]*){1,4})"), _extract_name_token),
         ]
         self._llm_generalize: list[tuple[str, re.Pattern, object]] = [
             ("tuổi", re.compile(r"\b(\d{1,3})\s*tuổi\b", re.I), _range_replacer(5, "tuổi", True)),

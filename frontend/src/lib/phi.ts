@@ -4,7 +4,8 @@ export const PLACEHOLDER = '[ĐÃ ẨN]'
 const MARK = '\u0000'
 
 const RULES: [RegExp, string, boolean][] = [
-  [/(?:[Bb]ệnh nhân|[Nn]gười bệnh|BN|NB|[Ôô]ng|[Bb]à|[Aa]nh|[Cc]hị|[Cc]háu|[Cc]ụ)\s+(\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}*){1,3})/gu, 'họ tên', true],
+  // Danh xưng hay nhãn ô ("Bệnh nhân: …", "Họ và tên - …") rồi tên: chấp nhận dấu ":" hoặc "-" ở giữa
+  [/(?:[Bb]ệnh nhân|[Nn]gười bệnh|BN|NB|[Ôô]ng|[Bb]à|[Aa]nh|[Cc]hị|[Cc]háu|[Cc]ụ|[Hh]ọ(?: và)? [Tt]ên|HỌ(?: VÀ)? TÊN)(?:\s*[:\-–]\s*|\s+)(\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}*){1,3})/gu, 'họ tên', true],
   [/(?:mã\s*(?:bn|nb|bệnh nhân|người bệnh|hồ sơ)|\bpid\b|số hồ sơ|số bệnh án)\s*[:#]?\s*[A-Za-z0-9-]+/giu, 'mã người bệnh', false],
   [/(?:sđt|điện thoại|đt)?\s*:?\s*\b0\d{9,10}\b/giu, 'số điện thoại', false],
   [/\b\d{12}\b/g, 'số CCCD', false],

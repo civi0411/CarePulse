@@ -21,11 +21,20 @@ redact = pii_redactor.redact_clinical_text   # che định danh trước khi g�
 NOT_FOUND = ("Không tìm thấy nguồn phù hợp trong kho tri thức hiện có. "
              "Vui lòng đối chiếu tài liệu chuyên môn.")
 
+# Chữ ngoài Latin mà model đôi khi chèn giữa câu (Kirin, Do Thái, Ả Rập, Devanagari, Thái, Hàn, Nhật, Hán).
+# Không chặn chữ Hy Lạp: thuật ngữ dược có α, β, µ.
+_FOREIGN = re.compile(r"[Ѐ-ӿ֐-ۿݐ-ݿऀ-ॿ฀-๿ᄀ-ᇿ"
+                      r"぀-ヿ㄰-㆏㐀-䶿一-鿿가-힯豈-﫿]")
+
 SYSTEM = """Bạn hỗ trợ dược sĩ lâm sàng soát y lệnh và tra cứu thông tin thuốc.
 Chỉ trả lời dựa trên các nguồn được đánh số bên dưới. Không dùng kiến thức ngoài.
 Sau mỗi ý, ghi số nguồn trong ngoặc vuông, ví dụ [1] hoặc [2][3].
 Nếu nguồn không đủ để trả lời một ý, ghi rõ "không tìm thấy nguồn" cho ý đó.
 Không tự tính hay tự suy ra liều. Chỉ nêu liều, ngưỡng chức năng thận, tần suất đúng như nguồn ghi.
+Không tự tính hay quy đổi bất kỳ con số nào: tốc độ truyền, thời gian truyền, số giọt, tổng liều trong ngày, đổi đơn vị.
+Ý nào cần phép tính thì ghi "cần tính lại theo y lệnh và dụng cụ đang dùng", không đưa con số tự tính.
+Mỗi số nguồn đặt ngay sau ý mà nguồn đó chứa đúng thông tin; không gắn một số nguồn cho ý nguồn đó không nói.
+Ô bảng ghi "ô trống" là thiếu dữ liệu: nói rõ thiếu dữ liệu, cần dược sĩ đối chiếu trang gốc; không suy ra từ cột khác.
 Nguồn nhãn thuốc FDA là nhãn Mỹ, có thể khác thực hành tại Việt Nam; nói rõ khi dùng nguồn này để nêu liều.
 Các dòng "QĐ 5948" là tra danh mục tương tác thuốc chống chỉ định của Bộ Y tế: luôn nêu cặp đó đầu tiên,
 nói rõ thuộc danh mục chống chỉ định, kèm hậu quả và cách xử trí đúng như dòng đó (giữ cả điều kiện áp dụng nếu có).
@@ -35,7 +44,7 @@ Bảng tính theo Clcr (ml/phút). Nếu y lệnh chỉ ghi eGFR, nói rõ cần
 Các dòng "Danh mục thuốc BHYT" là tra bảng Phụ lục I TT 20/2022: nêu đúng có hay không trong danh mục và đường dùng.
 Nguồn không có nội dung điều kiện thanh toán: chỉ nói "có điều kiện thanh toán" và dẫn trang bản gốc, không tự nêu điều kiện.
 Khi người dùng dán y lệnh, đi lần lượt từng dòng thuốc: điểm cần theo dõi hoặc cần đối chiếu, kèm nguồn.
-Trả lời bằng tiếng Việt, ngắn gọn, giữ nguyên tên thuốc và đơn vị.
+Trả lời bằng tiếng Việt, ngắn gọn, giữ nguyên tên thuốc và đơn vị. Chỉ dùng chữ Latin (tiếng Việt, tiếng Anh).
 Định dạng: gạch đầu dòng ngắn, mỗi ý một dòng kèm số nguồn ở cuối dòng. Không dùng bảng, không dùng tiêu đề markdown.
 Chép đúng con số như trong nguồn (liều, khoảng cách liều, ngưỡng Clcr); không đổi đơn vị, không quy đổi hàm lượng.
 Tóm tắt bằng lời của bạn, không chép nguyên văn dài.
@@ -82,10 +91,14 @@ def source_list(hits: list[dict], used: list[int], facts: list[dict] | None = No
 # hoặc trong y lệnh và câu hỏi. Luật cố định, không dùng LLM. Không bắt được việc lấy nhầm một con số
 # có thật trong nguồn (vd. nhầm cột của bảng), chỉ bắt số không có trong nguồn.
 _NUM_UNIT = re.compile(
-    r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(mg/kg|mcg|µg|mg|g|ml/phút|ml/ph|ml/min|ml/minute|ml|giờ|hours?|hrs?|h|"
+    r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(mg/kg|mcg|µg|micrograms?|milligrams?|mg|grams?|g|ml/phút|ml/ph|ml/min|"
+    r"ml/minute|ml|giọt/phút|giọt|phút|minutes?|mins?|giờ|hours?|hrs?|h|"
     r"ngày|days?|tuần|weeks?|%|ui|iu|đơn vị|units?)(?![a-zà-ỹ])", re.I)
-_UNIT = {"mcg": "mcg", "µg": "mcg", "mg": "mg", "g": "g", "mg/kg": "mg/kg", "ml": "ml",
+_UNIT = {"mcg": "mcg", "µg": "mcg", "microgram": "mcg", "micrograms": "mcg", "mg": "mg", "milligram": "mg",
+         "milligrams": "mg", "g": "g", "gram": "g", "grams": "g", "mg/kg": "mg/kg", "ml": "ml",
          "ml/phút": "ml/min", "ml/ph": "ml/min", "ml/min": "ml/min", "ml/minute": "ml/min",
+         "giọt/phút": "gtt/min", "giọt": "gtt", "phút": "min", "minute": "min", "minutes": "min",
+         "min": "min", "mins": "min",
          "giờ": "h", "hour": "h", "hours": "h", "hr": "h", "hrs": "h", "h": "h",
          "ngày": "d", "day": "d", "days": "d", "tuần": "w", "week": "w", "weeks": "w",
          "%": "%", "ui": "iu", "iu": "iu", "đơn vị": "iu", "unit": "iu", "units": "iu"}
@@ -142,12 +155,17 @@ def generate(question: str, hits: list[dict], order_text: str = "",
     user += f"Câu hỏi: {redact(question).text}"
 
     result = generate_text(SYSTEM, user)
+    if result.stop != "refusal" and _FOREIGN.search(result.text):
+        result = generate_text(SYSTEM, user)   # chữ lạ thường xuất hiện ngẫu nhiên: gọi lại một lần
     if result.stop == "refusal":
-        return {"answer": NOT_FOUND, "sources": [], "ok": False, "unverified": []}
+        return {"answer": NOT_FOUND, "sources": [], "ok": False, "unverified": [], "reason": "refusal"}
     answer = result.text
+    if _FOREIGN.search(answer):   # vẫn lỗi: bỏ cả câu trả lời, không xoá chữ lạ (xoá thì có thể đổi nghĩa câu)
+        return {"answer": NOT_FOUND, "sources": [], "ok": False, "unverified": [], "reason": "foreign_script"}
     valid, invalid = verify_citations(answer, len(hits) + len(facts))
     # Không có trích dẫn hợp lệ, hoặc trích nguồn không tồn tại: không tin câu trả lời
     ok = bool(valid) and not invalid and result.stop != "max_tokens"
     unverified = unverified_numbers(answer, hits, facts, f"{order_text}\n{question}") if ok else []
-    return {"answer": answer if ok else NOT_FOUND,
-            "sources": source_list(hits, valid, facts) if ok else [], "ok": ok, "unverified": unverified}
+    reason = None if ok else ("truncated" if result.stop == "max_tokens" else "citations")
+    return {"answer": answer if ok else NOT_FOUND, "sources": source_list(hits, valid, facts) if ok else [],
+            "ok": ok, "unverified": unverified, "reason": reason}

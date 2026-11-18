@@ -8,4 +8,21 @@ export default defineConfig({
   server: {
     proxy: { '/api': { target: process.env.VITE_AGENT_URL || 'http://localhost:8000', changeOrigin: true } },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('@assistant-ui')) {
+              return 'vendor-assistant-ui'
+            }
+            if (id.includes('lucide-react')) {
+              return 'vendor-icons'
+            }
+            return 'vendor-core'
+          }
+        },
+      },
+    },
+  },
 })

@@ -65,14 +65,14 @@ function SourcesMenu({ sources, offline }: { sources: SourceStatus[] | null; off
 }
 
 export function App() {
-  const { runtime, ask, reset, empty } = useNurseRuntime()
+  // Vai và phạm vi chỉ giữ trong bộ nhớ: tải lại trang thì chọn lại (không lưu gì xuống trình duyệt)
+  const [role, setRole] = useState<RoleKey | null>(null)
+  const { runtime, ask, reset, empty } = useNurseRuntime(role)
   const [night, setNight] = useNightMode()
   const health = useHealth()
   const [drawer, setDrawer] = useState<DrawerTarget>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [firstRun, setFirstRun] = useState(true)
-  // Vai và phạm vi chỉ giữ trong bộ nhớ: tải lại trang thì chọn lại (không lưu gì xuống trình duyệt)
-  const [role, setRole] = useState<RoleKey | null>(null)
   const [scope, setScope] = useState<Scope | null>(null)
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const pickRole = (r: RoleKey) => { if (r !== role) { reset(); setFirstRun(true) } setRole(r); setStep(scope ? 3 : 2) }

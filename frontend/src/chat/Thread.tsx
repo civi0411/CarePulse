@@ -5,6 +5,7 @@ import { Duck, GiantCross, Pulse, Sparkle } from '../components/Decor'
 import { Button } from '../components/ui/button'
 import { AnswerView } from './AnswerView'
 import type { Role } from '../lib/roles'
+import { PharmacistAnswer } from './PharmacistAnswer'
 import { SafetyCheck } from './SafetyCheck'
 import type { DrawerTarget } from './SourceDrawer'
 import type { BotMsg, Step } from './useNurseRuntime'
@@ -64,10 +65,10 @@ function Steps({ steps, running }: { steps: Step[]; running: boolean }) {
 function AssistantMessage({ m }: { m: BotMsg }) {
   const { ask, onOpen, onToast } = useContext(ChatCtx)
   return (
-    <MessagePrimitive.Root className="flex gap-3 py-2 sm:pr-6" data-mod={m.answer?.module ?? undefined}>
+    <MessagePrimitive.Root className="flex gap-3 py-2 sm:pr-6" data-mod={m.answer?.module ?? (m.pharm ? 3 : undefined)}>
       <span className="ava" aria-hidden><Duck size={26} /></span>
       <div className="min-w-0 flex-1">
-        <Steps steps={m.steps} running={m.running && !m.answer} />
+        <Steps steps={m.steps} running={m.running && !m.answer && !m.pharm} />
         {m.error ? (
           <div className="answer is-error flex flex-wrap items-center justify-between gap-2" role="alert">
             <p className="m-0">{m.error}</p>
@@ -75,6 +76,8 @@ function AssistantMessage({ m }: { m: BotMsg }) {
           </div>
         ) : m.answer ? (
           <AnswerView a={m.answer} onAsk={ask} onOpen={onOpen} onToast={onToast} />
+        ) : m.pharm ? (
+          <PharmacistAnswer r={m.pharm} msgId={m.id} />
         ) : null}
         {!m.running && !m.error && m.answer?.kind === 'care_plan' && m.answer.diagnoses.length > 0 && (
           <ActionBarPrimitive.Root hideWhenRunning autohide="not-last" className="mt-1 flex gap-1">

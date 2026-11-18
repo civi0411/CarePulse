@@ -1,4 +1,4 @@
-"""Một lượt hỏi đáp của chatbox soát y lệnh. THUỘC: module dược sĩ (core/pharmacist).
+"""Một lượt hỏi đáp của chatbox soát y lệnh. THUỘC: module dược sĩ (core/clinical_domains/pharmacy).
 
 Các bước gọi tuần tự (không dùng tool calling):
   nhận diện thuốc -> tra bảng (chống chỉ định QĐ 5948, tương tác DDInter, liều theo Clcr; luật cố định)

@@ -14,7 +14,7 @@ from core.clinical_domains.pharmacy.chat import answer
 from core.clinical_domains.pharmacy.common import env
 from core.infrastructure.governance.pii_redactor import pii_redactor
 redact = pii_redactor.redact_clinical_text
-from core.clinical_domains.pharmacy.rag import drugs, fda_tables, interactions, renal, store
+from core.clinical_domains.pharmacy.rag import config, drugs, fda_tables, interactions, renal, store
 from core.clinical_domains.pharmacy.rag.embedder import BgeM3Embedder, FakeEmbedder
 from core.clinical_domains.pharmacy.rag.ingest import chunk_docs, chunking
 from core.clinical_domains.pharmacy.rag.ingest.fetch_openfda import pick_label
@@ -336,6 +336,12 @@ def test_generate_via_nvidia_nim_strips_think_and_checks_citations(monkeypatch):
     assert sent["url"].endswith("/chat/completions") and sent["headers"]["Authorization"] == "Bearer test-key"
     assert sent["body"]["model"] == "test/nim-model"
     assert "V2611-0042" not in sent["body"]["messages"][1]["content"]
+
+
+def test_root_is_repo_root_so_env_data_and_sources_are_found():
+    """Chuyển thư mục module (refactor) không được làm lệch ROOT: .env, data/pharmacist, danh mục nguồn chatbox."""
+    assert (env.ROOT / "pyproject.toml").exists() and config.ROOT == env.ROOT
+    assert config.SOURCES.exists() and config.GOLDEN_SET.exists()
 
 
 def test_env_values_lose_surrounding_quotes():

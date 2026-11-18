@@ -1,0 +1,5 @@
+# Ngữ cảnh build của docker/pharmacist.Dockerfile: chỉ cần danh sách thư viện.
+# Chặn mọi thứ khác, nhất là .env (khoá API) và data/ (dữ liệu không được commit).
+*
+!pyproject.toml
+!uv.lock

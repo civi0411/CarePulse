@@ -1,4 +1,4 @@
-"""Truy xuất tri thức kèm mã nguồn. THUỘC: module dược sĩ (core/pharmacist).
+"""Truy xuất tri thức kèm mã nguồn. THUỘC: module dược sĩ (core/clinical_domains/pharmacy).
 
 HỢP ĐỒNG mà cả ba vai dựa vào:
     retrieve(query, role, top_k) -> list[SourceChunk]

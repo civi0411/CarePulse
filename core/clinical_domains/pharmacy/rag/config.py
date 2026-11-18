@@ -1,15 +1,14 @@
-"""Cấu hình kho tri thức (RAG). THUỘC: module dược sĩ (core/pharmacist).
+"""Cấu hình kho tri thức (RAG). THUỘC: module dược sĩ (core/clinical_domains/pharmacy).
 
 Mọi giá trị đọc từ biến môi trường (file .env ở gốc repo CarePulse), có mặc định để chạy ngay.
-Cấu hình LLM nằm ở core/pharmacist/llm/client.py. Chép từ Vinmec_AI_assistant/AI_service ngày 17/11/2026.
+Cấu hình LLM nằm ở core/infrastructure/llm/client.py. Chép từ Vinmec_AI_assistant/AI_service ngày 17/11/2026.
 """
 from __future__ import annotations
 
 from pathlib import Path
 
+from ..common.env import ROOT  # thư mục gốc CarePulse
 from ..common.env import get as _get
-
-ROOT = Path(__file__).resolve().parents[3]   # thư mục gốc CarePulse
 
 # Dữ liệu tải về, chunk, bảng tra, Qdrant cục bộ: không commit (có nguồn giấy phép phi thương mại, văn bản quét).
 DATA = Path(_get("PHARMACIST_DATA_DIR", str(ROOT / "data" / "pharmacist")))

@@ -1,6 +1,6 @@
 """Bảng tra liều kháng sinh theo độ thanh thải creatinin (Phụ lục 1, QĐ 2147/QĐ-BYT 2026).
 
-Chạy:  python -m core.pharmacist.rag.ingest.renal     (đọc PDF trong data/bronze/docs/, ghi data/lookup/renal_dosing.json)
+Chạy:  python -m core.clinical_domains.pharmacy.rag.renal     (đọc PDF trong data/bronze/docs/, ghi data/lookup/renal_dosing.json)
 
 Đây là luật cố định: chọn cột theo giá trị Clcr ghi trong y lệnh, không dùng LLM.
 Bảng tách tự động từ PDF theo toạ độ ô, CẦN DƯỢC SĨ RÀ trước khi dùng.

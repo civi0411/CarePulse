@@ -1,6 +1,6 @@
 """Bước 1 (Bronze): tải nhãn thuốc từ openFDA về data/bronze/.
 
-Chạy:  python -m core.pharmacist.rag.ingest.fetch_openfda
+Chạy:  python -m core.clinical_domains.pharmacy.rag.ingest.fetch_openfda
 Mỗi hoạt chất trong drugs.py lưu một file JSON gốc, kèm ngày tải và link trích dẫn.
 Dữ liệu openFDA thuộc phạm vi công cộng (CC0).
 """

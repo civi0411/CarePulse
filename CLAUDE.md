@@ -2,36 +2,46 @@
 
 Đọc **AGENTS.md** trước: 7 bất biến an toàn và các việc agent tuyệt đối không được làm. File này chỉ bổ sung cách làm việc.
 
-## Hiện trạng
-- **UX/UI v1** = một chatbox Trợ lý điều dưỡng (điểm chung CarePulse × gp1): tra cứu quy trình có nguồn (Module 1),
-  gợi ý kế hoạch chăm sóc NANDA-I · NOC · NIC (Module 2). Module 3 (kiểm tra y lệnh) **tắt** tới khi Khoa Dược duyệt tiêu chí.
-- Tri thức đọc thẳng từ `knowledge/nurse/cp03_database/` (dữ liệu giả lập CP03, CHƯA DUYỆT). Không có LLM: trả lời trích nguyên văn.
+## Hiện trạng Kiến trúc
+Hệ thống CarePulse đã chuẩn hóa theo **4 Trụ cột Clean Architecture**:
+- **Trụ cột 1 - Domain Layer (`core/domain/`)**: `encounter.py`, `events.py`, `gates.py`, `ports.py`.
+- **Trụ cột 2 - Agent Orchestration (`core/agents/`)**: 7 Clinical Agents độc lập (`clinical/`), `orchestrator.py`, `blackboard.py`, `pipeline.py`.
+- **Trụ cột 3 - Clinical Bounded Contexts (`core/clinical_domains/`)**:
+  - `doctor/`: Clinical NLP NegEx, Scoring CURB-65, Hybrid Filter F0-F7.
+  - `pharmacy/`: Deterministic Safety Grid (DDI, eGFR, Dị ứng chéo, BHYT).
+  - `nursing/`: Care Plan KB NANDA-NIC-NOC, Order Checker 5 Đúng, Trợ lý điều dưỡng (`assistant/`).
+- **Trụ cột 4 - Technical Infrastructure (`core/infrastructure/`)**:
+  - `events/`: Event Store (Append-Only), Event Bus.
+  - `fhir/`: FHIR Client, Validator & Mapper (HL7 FHIR R4).
+  - `governance/`: PII Redactor (`core/infrastructure/governance/pii_redactor.py`).
+  - `kg/`: Knowledge Graph Builder, Service & Drug Normalizer.
+  - `llm/`: LLM Airlock Gateway.
+  - `repositories/`: InMemoryEncounterRepository & SqliteEncounterRepository.
+  - `safety/`: Pre/Post Execution Interceptors.
 
-## Cấu trúc chính
+## Cấu trúc đường dẫn chính
 | Đường dẫn | Nội dung |
 |---|---|
-| `core/ward/` | Chức năng theo ca (PRD F2–F7) gọi từ chatbox khi gắn ngữ cảnh ca (`chat.py`): y lệnh nháp từ phác đồ, soát an toàn bằng luật, duyệt ba vai, kế hoạch điều dưỡng, phiếu chăm sóc 09/BV-01, xuất FHIR |
-| `backend/app/presentation/ward_api.py` | API `/api/v1/ward/*` (vai gửi kèm request vì chưa có SSO; backend kiểm quyền theo vai) |
-| `core/nurse_assistant/` | Agent chatbox: nạp CP03, tra cứu, kế hoạch chăm sóc, phân loại, chốt chặn đầu ra |
-| `core/governance/pii_redactor.py` | Ẩn định danh (lớp 2, máy chủ). `scrub()` dùng cho chatbox |
-| `backend/app/presentation/nurse_api.py` | API `/api/v1/nurse/*` (SSE theo AG-UI) |
-| `frontend/` | Vite + React 19 + Tailwind 4 + assistant-ui. Phong cách "Ca trực ban ngày" từ gp1 |
-| `tests/test_nurse_assistant.py` | Test chatbox (gồm bộ câu hỏi chuẩn CP03 ≥ 90%) |
-| `tests/test_ward.py` | Test luồng theo người bệnh: không tự duyệt, chặn CRITICAL, đặt lại xác nhận, ORDER_REQUIRED, sự kiện không chứa văn bản |
+| `core/clinical_domains/nursing/assistant/` | Agent chatbox điều dưỡng: nạp CP03, tra cứu, kế hoạch chăm sóc, phân loại, chốt chặn đầu ra |
+| `core/ward/` | Chức năng theo ca (PRD F2–F7) gọi từ chatbox khi gắn ngữ cảnh ca (`chat.py`): y lệnh nháp từ phác đồ, soát an toàn bằng luật, duyệt ba vai, kế hoạch điều dưỡng, phiếu chăm sóc 09/BV-01 |
+| `core/infrastructure/governance/pii_redactor.py` | Ẩn định danh Zero-PHI (máy chủ). `scrub()` dùng cho chatbox, `redact_clinical_text()` cho Gateway |
+| `backend/app/presentation/api_v1/routers/` | Routers REST API bóc tách: `nurse_router.py`, `pharmacist_router.py`, `encounters_router.py`, `workflow_router.py` |
+| `backend/app/presentation/ward_api.py` | API `/api/v1/ward/*` (chức năng theo ca từ chatbox) |
+| `frontend/` | Vite + React 19 + Tailwind + assistant-ui (3 Trạm: Bác sĩ, Dược sĩ, Điều dưỡng) |
+| `tests/` | 7 bộ kiểm thử chuyên biệt: `architecture/`, `domain/`, `agents/`, `clinical/`, `infrastructure/`, `presentation/`, `e2e/` |
 
-## Lệnh
+## Lệnh vận hành
 ```bash
 make api        # backend FastAPI cổng 8000
 make fe-dev     # frontend http://localhost:5173 (proxy /api → 8000)
-make test       # pytest
+make test       # pytest (chạy toàn bộ 120 tests)
 make hooks      # bật pre-commit quét bí mật + PHI (một lần mỗi máy)
 python scripts/security/scan_repo.py   # quét toàn repo
 ```
 
 ## Harness (đã cài)
 - `.claude/hooks/phi_guard.py`: chặn Write/Edit có SĐT, CCCD, mã người bệnh, ngày sinh, họ tên sau "bệnh nhân". Miễn trừ `tests/`.
-- `.claude/hooks/boundary_guard.py`: chặn sửa `core/contracts.py`, `knowledge/{doctor,pharmacist,nurse,shared_standards}/`,
-  chặn UPDATE/DELETE trên Event Store, chặn `git --no-verify`. **Không tắt hook để lách.**
+- `.claude/hooks/boundary_guard.py`: chặn sửa `core/contracts.py`, `knowledge/{doctor,pharmacist,nurse,shared_standards}/`, chặn UPDATE/DELETE trên Event Store, chặn `git --no-verify`. **Không tắt hook để lách.**
 - `.githooks/pre-commit` + `.github/workflows/ci.yml`: quét bí mật/PHI, pytest, build frontend, npm audit.
 
 ## Quy ước
@@ -40,4 +50,4 @@ python scripts/security/scan_repo.py   # quét toàn repo
 - Không ghi câu hỏi gốc (chưa lọc) vào sự kiện, nhật ký, phản hồi. Event Store chỉ ghi thêm, payload chỉ chứa mã và số đếm.
 - Frontend không lưu nội dung chat/kế hoạch vào localStorage/sessionStorage (chỉ lưu lựa chọn giao diện như ca đêm).
 - Dữ liệu định danh bịa để kiểm thử bộ lọc chỉ đặt trong `tests/`.
-- Đổi hành vi tra cứu/phân loại → chạy lại `pytest tests/test_nurse_assistant.py` (bộ câu hỏi chuẩn CP03).
+- Đổi hành vi tra cứu/phân loại → chạy lại `pytest tests/clinical/nursing/test_nurse_assistant.py` (bộ câu hỏi chuẩn CP03).

@@ -1,34 +1,43 @@
 version: "2.0.0"
 description: "CarePulse Role-Based Clinical Domain Knowledge Registry"
-last_updated: "2026-11-17"
+last_updated: "2026-11-18"
 
 # PHÂN TẦNG TRI THỨC LÂM SÀNG THEO CHUYÊN MÔN BỆNH VIỆN:
-# Thay thế hoàn toàn cách đặt tên cũ (root1 / root2) bằng 4 miền lâm sàng chuẩn hóa:
 # 1. shared_standards : Danh mục chuẩn hóa dùng chung (LOINC, ICD-10, Nguồn tài liệu sources.yaml)
 # 2. doctor           : Tri thức chẩn đoán & theo dõi cận lâm sàng của Bác sĩ (IDSA/ATS, BYT, Condition-Lab)
 # 3. pharmacist       : Lưới an toàn Dược lâm sàng Deterministic (DDI, eGFR, Dị ứng chéo, High-Alert, LASA, TT 23/2011)
 # 4. nurse            : Tri thức Thực hành & Chăm sóc Bệnh phòng của Điều dưỡng (MS: 09/BV-01, Quy trình KSNK/VIP, NANDA-NIC-NOC)
+# 5. external_datasets: Dữ liệu nghiên cứu & benchmark mở (DDXPlus, EMR HealthKG) - Chỉ dùng cho offline evaluation
 
 domains:
   shared_standards:
     name: "Shared Clinical Standards & Vocabularies"
     path: "knowledge/shared_standards"
     scope: "LOINC reference ranges, ICD-10 catalogues, FHIR R4 mappings, Evidence sources"
+    runtime_tier: "CORE_KNOWLEDGE_GRAPH"
     files:
       - sources.yaml
       - lab_reference_ranges.yaml
+      - loinc_reference_catalogue.yaml
+      - icd10_catalogue.yaml
+      - symptom_evidence_bridge.yaml
 
   doctor:
     name: "Physician Diagnostic & Workup Knowledge"
     path: "knowledge/doctor"
     scope: "Diagnostic guidelines (CAP, Sepsis), Condition-to-Lab monitoring edges, Differential diagnosis rules"
+    runtime_tier: "CORE_KNOWLEDGE_GRAPH"
     files:
       - condition_lab_edges.yaml
+      - cap_clinical_pathway.yaml
+      - symptom_disease_matching.yaml
+      - symptom_lab_edges.yaml
 
   pharmacist:
     name: "Clinical Pharmacist Medication Safety Grid"
     path: "knowledge/pharmacist"
     scope: "Drug-Drug Interactions (DDI), Renal adjustments (eGFR), Allergy cross-reactivity, ISMP High-Alert, LASA pairs, Circular 23/2011/TT-BYT order verification criteria"
+    runtime_tier: "CORE_KNOWLEDGE_GRAPH"
     files:
       - drug_interactions.yaml
       - renal_adjustments.yaml
@@ -41,12 +50,25 @@ domains:
     name: "Nursing Bedside Care & Protocol Knowledge"
     path: "knowledge/nurse"
     scope: "Form MS: 09/BV-01 care sheet schema & templates, Clinical procedures (IPC, VIP score), NANDA-I/NIC/NOC ontology, SBAR handover"
+    runtime_tier: "CORE_KNOWLEDGE_GRAPH"
     subdirectories:
       - procedures/
       - care_plans/
       - protocols/
       - order_verification/
       - cp03_database/   # Bản sao database CP03 (NANDA-NIC-NOC: QT01, QT03, QT04; chunk RAG; phiếu MS 09/BV-01). Chỉ đồng bộ bằng scripts/sync_cp03_database.py; xem cp03_database/CAREPULSE_INTEGRATION.md
+
+  external_datasets:
+    name: "External Research & Benchmark Datasets"
+    path: "knowledge/external_datasets"
+    scope: "Offline ML benchmarking, synthetic case generators, academic research datasets (Mila DDXPlus, MIT ClinicalML, WHO ICD-10 full catalogue)"
+    runtime_tier: "OFFLINE_BENCHMARK_ONLY"
+    note: "Tuyệt đối không nạp trực tiếp vào Core Knowledge Graph vận hành bệnh viện khi chưa qua thẩm định lâm sàng."
+    subdirectories:
+      - symptoms_and_diagnoses/
+      - laboratory_loinc/
+      - patient_cases/
+      - icd10_codes/
 
 # BẢO TỒN TƯƠNG THÍCH NGƯỢC (LEGACY ROOTS MAPPING)
 roots:

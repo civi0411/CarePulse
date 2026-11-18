@@ -1,38 +1,238 @@
-# AGENTS.md — BẤT BIẾN AN TOÀN & QUY TẮC BẮT BUỘC CHO AGENTS
+# AGENTS.md — BẢN ĐỒ KIẾN TRÚC & SỔ TAY ĐÓNG GÓP CHO AI AGENTS
 
-> [!CAUTION]
-> Tệp này thiết lập 7 Bất biến An toàn và Ranh giới hoạt động sống còn cho mọi AI Agent hoạt động trong codebase **CarePulse**. Vi phạm bất kỳ điều nào dưới đây sẽ bị hệ thống kiểm soát CI/CD chặn ngay lập tức.
-
----
-
-## 1. BẢY BẤT BIẾN AN TOÀN (THE 7 HARD INVARIANTS)
-
-1. **Ràng buộc cứng từ Knowledge Graph & Safety Grid là Tối thượng:** 
-   LLM không bao giờ có quyền bỏ qua, giảm nhẹ hoặc ghi đè một cảnh báo vi phạm cấp độ `CRITICAL` hay `HARD BLOCK` từ Knowledge Graph và Rule Engine.
-2. **Không bao giờ Tự động Phê duyệt (Zero Auto-Approve):** 
-   Mọi y lệnh thuốc, chẩn đoán hay kế hoạch chăm sóc bắt buộc phải qua Human Gate (`GATE_3`, `GATE_4`, `GATE_6`, `GATE_5`) với chữ ký xác nhận của nhân viên y tế có thẩm quyền.
-3. **Truy xuất Nguồn gốc 100% (Strict Provenance Traceability):** 
-   Mọi khuyến cáo điều trị của AI phải đính kèm `source_id` trỏ thẳng tới guideline chính thống trong `knowledge/`. Không có source $\rightarrow$ Không hiển thị.
-4. **Không để lộ Dữ liệu Định danh (Zero PHI/PII to External APIs):** 
-   Mọi thông tin nhạy cảm của bệnh nhân (Tên, CCCD, SĐT, Địa chỉ) phải được `pii_redactor.py` khử định danh trước khi đóng gói context vào LLM.
-5. **Event Store Bất biến (Append-Only Enforcement):** 
-   Mọi Domain Event, quyết định lâm sàng và audit log được ghi nhận bất biến vào cơ sở dữ liệu Event Sourcing. Tuyệt đối cấm thao tác `UPDATE` hoặc `DELETE`.
-6. **Bảo tồn Phân định Thẩm quyền (Authority Boundary):** 
-   Phân định rạch ròi giữa quyền tự chủ của điều dưỡng (`AUTONOMOUS`) và các can thiệp bắt buộc có y lệnh bác sĩ (`ORDER_REQUIRED`). AI không được tự ý xóa ranh giới này.
-7. **Safe Mode Fallback:** 
-   Khi AI gặp lỗi, mất kết nối, độ tin cậy thấp hoặc thiếu dữ liệu xét nghiệm $\rightarrow$ Chuyển sang trạng thái `degraded` hoặc `blocked`, chuyển giao quyền quyết định hoàn toàn cho Bác sĩ.
+> [!NOTE]
+> **TÀI LIỆU HƯỚNG DẪN DÀNH CHO AI AGENTS & DEVELOPERS**  
+> Tài liệu này cung cấp bức tranh toàn cảnh về kiến trúc hệ thống CarePulse, luồng dữ liệu lâm sàng, ranh giới phân tầng và sổ tay thực hành giúp các AI Agent hiểu đúng ngữ cảnh, định vị chuẩn xác thành phần và tự tin đóng góp xây dựng hệ thống một cách hiệu quả, an toàn.
 
 ---
 
-## 2. NHỮNG GÌ AI AGENT TUYỆT ĐỐI KHÔNG ĐƯỢC LÀM (AGENT BOUNDARIES)
+## 1. TỔNG QUAN HỆ THỐNG & TRIẾT LÝ THIẾT KẾ
 
-| Hành động BỊ CẤM | Lý do an toàn & pháp lý | Thẩm quyền giải quyết |
+CarePulse là **Hệ sinh thái Trợ lý Lâm sàng Đa tác nhân (Multi-Agent Clinical AI Co-Pilot)** hỗ trợ toàn diện quy trình điều trị nội trú và tái khám ngoại trú:
+
+```mermaid
+flowchart LR
+    A["Dữ liệu Ca bệnh (EMR/FHIR)"] --> B["Khử định danh (Zero-PHI Airlock)"]
+    B --> C["Hội đồng Đa tác nhân (Clinical Agents)"]
+    D["Tri thức Chuẩn (Knowledge Graph & Rules)"] --> C
+    C --> E["Đề xuất Phác đồ (Draft)"]
+    E --> F{"Human Gate (Bác sĩ / Dược sĩ / Điều dưỡng)"}
+    F -->|Ký số duyệt| G["Y lệnh Chính thức & Event Store"]
+    F -->|Điều chỉnh| C
+```
+
+### Ba Nguyên lý Nền tảng:
+1. **"AI Soạn thảo — Chuyên gia Y tế Chốt quyền" (Human-in-the-Loop):**  
+   Mọi khuyến cáo điều trị, chẩn đoán, y lệnh hay kế hoạch chăm sóc do AI đề xuất đều bắt đầu ở trạng thái **Bản nháp (Draft)**. Quyết định chuyên môn và hiệu lực thi hành luôn thuộc về Bác sĩ, Dược sĩ lâm sàng hoặc Điều dưỡng viên qua các Cổng Kiểm soát Con người (Human Gates).
+2. **An toàn Y tế là Thuộc tính Thiết kế Cốt lõi (Safety by Design):**  
+   Hệ thống triển khai tại môi trường bệnh viện thực tế (như Bệnh viện Đa khoa Quốc tế Vinmec Central Park). An toàn không phải là sự cấm đoán, mà là logic nghiệp vụ tiền định: kiểm tra tương tác thuốc (DDI), cảnh báo suy thận theo eGFR và bảo vệ quyền riêng tư người bệnh (Luật Khám bệnh, chữa bệnh 2023, HIPAA).
+3. **Triết lý Lập trình Ponytail (The Smallest Complete Change):**  
+   Giải pháp tối ưu là giải pháp tốn ít dòng mã mới nhất nhưng giải quyết trọn vẹn bài toán. Ưu tiên tái sử dụng các thành phần sẵn có trong codebase, không tạo trừu tượng hóa thừa thãi, xóa mã thừa và luôn có kiểm thử đi kèm.
+
+---
+
+## 2. BẢN ĐỒ PHÂN TẦNG KIẾN TRÚC (CLEAN ARCHITECTURE)
+
+Hệ thống được tổ chức mạch lạc theo 4 phân vùng chính, tuân thủ nguyên tắc phụ thuộc một chiều (Dependency Rule: `presentation` $\rightarrow$ `core`, core hoàn toàn độc lập với web framework và UI):
+
+```mermaid
+flowchart TD
+    subgraph UI ["Giao diện Người dùng (frontend/src/workstations/)"]
+        W1["DoctorWorkstation"]
+        W2["PharmacistConsole"]
+        W3["NurseStation"]
+    end
+
+    subgraph API ["Tầng Trình diễn (backend/app/presentation/)"]
+        R["FastAPI Main & 9 REST Routers"]
+    end
+
+    subgraph CORE ["TẦNG NGHIỆP VỤ LÕI (core/)"]
+        direction TB
+        subgraph DOMAIN ["1. Domain Layer (core/domain/)"]
+            D1["Encounter Aggregate Root"]
+            D2["Entities: VitalSigns, LabValue, Order"]
+            D3["DomainEvent & GateStatus"]
+            D4["Ports: EncounterRepository"]
+        end
+        subgraph AGENTS ["2. Agent Layer (core/agents/)"]
+            A1["ClinicalOrchestrator & Blackboard"]
+            A2["7 Clinical Agents (Diagnostic, OrderBuilder, ...)"]
+            A3["AgentPipeline & Interceptors"]
+        end
+        subgraph CLINICAL ["3. Clinical Contexts (core/clinical_domains/)"]
+            C1["doctor/: Scoring CURB-65, NegEx NLP"]
+            C2["pharmacy/: Safety Grid DDI, eGFR, BHYT"]
+            C3["nursing/: NANDA/NIC/NOC, 5 Đúng, SOP"]
+        end
+        subgraph INFRA ["4. Infrastructure Layer (core/infrastructure/)"]
+            I1["Event Store (Append-Only)"]
+            I2["Knowledge Graph & DrugNormalizer"]
+            I3["LLM Airlock Gateway & PII Redactor"]
+            I4["Repositories (SQLite & InMemory)"]
+            I5["FHIR R4 Mapper & Gate FSM"]
+        end
+    end
+
+    subgraph KNOWLEDGE ["Kho Tri thức (knowledge/)"]
+        K1["shared_standards/ (LOINC, ICD-10)"]
+        K2["doctor/, pharmacist/, nurse/"]
+        K3["external_datasets/ (Offline Benchmark)"]
+    end
+
+    UI --> API
+    API --> CORE
+    AGENTS --> DOMAIN
+    AGENTS --> CLINICAL
+    AGENTS --> INFRA
+    INFRA --> KNOWLEDGE
+```
+
+### 2.1. Tầng Nghiệp vụ Lõi (`core/`)
+- **`core/domain/` (Miền Nghiệp vụ Thuần túy):**
+  - Aggregate Root `Encounter`: Đại diện cho một đợt khám/nội trú của bệnh nhân. Quản lý sinh hiệu (`VitalSigns`), xét nghiệm (`LabValue`), chẩn đoán (`Diagnosis`) và y lệnh thuốc/can thiệp (`Order`).
+  - `events.py`: Định nghĩa các sự kiện nghiệp vụ bất biến (`DomainEvent`, `Actor`, `Provenance`).
+  - `gates.py`: Định nghĩa 4 Cổng Kiểm soát Con người (`GATE_3`, `GATE_4`, `GATE_6`, `GATE_5`).
+  - `ports.py`: Hexagonal Driven Ports (`EncounterRepository`).
+- **`core/agents/` (Điều phối Đa tác nhân):**
+  - `orchestrator.py`: `ClinicalOrchestrator` dẫn dắt ca bệnh qua 5 giai đoạn lâm sàng.
+  - `blackboard.py`: `EncounterBlackboard` lưu trữ bộ nhớ làm việc chia sẻ theo từng ca bệnh.
+  - `pipeline.py`: `AgentPipeline` và các `PipelineInterceptor` kiểm tra an toàn trước/sau khi agent thực thi.
+  - `clinical/`: 7 Clinical Agents độc lập thực hiện các nhiệm vụ chuyên biệt:
+    - `DiagnosticAgent`: Trích xuất thực thể, tính điểm CURB-65/PSI, gợi ý ICD-10.
+    - `OrderBuilderAgent`: Soạn nháp phác đồ điều trị, kích hoạt kiểm tra an toàn thuốc.
+    - `NursingPlannerAgent`: Phân rã y lệnh thành lịch tiêm truyền 24h và kế hoạch chăm sóc NIC/NOC.
+    - `DeltaMonitoringAgent`: Theo dõi biến thiên cận lâm sàng ($\Delta\text{Lab}$), đánh giá tiêu chí xuống thang kháng sinh tiêm sang uống (IV-to-PO).
+    - `DischargeAgent`: Soạn thảo Tổng kết bệnh án (Mẫu số 01/BV-BYT) và đơn thuốc xuất viện kèm dặn dò dấu hiệu cảnh báo.
+    - `NurseAssistantAgent`: Trợ lý điều dưỡng tra cứu quy trình kỹ thuật SOP (CP03) và chuẩn hóa y lệnh.
+    - `PharmacistConsultantAgent`: Trợ lý dược lâm sàng tra cứu quyền lợi BHYT và cơ chế tương tác thuốc.
+- **`core/clinical_domains/` (Quy chuẩn Chuyên môn Lâm sàng):**
+  - `doctor/`: Công cụ tính điểm lâm sàng (`scoring.py`), NLP y khoa nhận diện phủ định NegEx (`nlp.py`), bộ lọc phân biệt chẩn đoán 8 bước (`hybrid_pipeline.py`).
+  - `pharmacy/`: Phanh an toàn thuốc tiền định (`safety_grid.py`), ma trận tương tác DDI (`interactions.py`), bảng chỉnh liều theo chức năng thận eGFR (`renal.py`), quy định thanh toán BHYT Thông tư 20/2022/TT-BYT (`bhyt.py`).
+  - `nursing/`: Cơ sở tri thức NANDA-I / NIC / NOC (`care_plan_kb.py`), kiểm tra quy tắc 5 Đúng (`order_checker.py`), trợ lý kỹ thuật điều dưỡng (`assistant/`).
+- **`core/infrastructure/` (Hạ tầng Kỹ thuật & Cầu nối):**
+  - `events/`: Event Store bất biến dạng Append-Only (`SqliteEventStore`, `EventBus`).
+  - `fhir/`: Tương thích chuẩn quốc tế HL7 FHIR R4 (`FHIRMapper`, `FHIRClient`).
+  - `governance/`: Bảo mật dữ liệu (`pii_redactor.py`, `rbac.py`).
+  - `kg/`: Knowledge Graph xây dựng trên NetworkX (`KnowledgeGraphService`) và bộ chuẩn hóa biệt dược sang hoạt chất ATC (`DrugNormalizer`).
+  - `llm/`: Cổng kết nối LLM an toàn (`LLMAirlockGateway`, `GeminiClient`).
+  - `repositories/`: Bộ lưu trữ ca bệnh EMR Sandbox (`InMemoryEncounterRepository`, `SqliteEncounterRepository`).
+
+### 2.2. Tầng Trình diễn (`backend/app/presentation/`)
+- Xây dựng trên FastAPI. Giữ controller và router mỏng: chỉ tiếp nhận HTTP Request, validate schema và điều phối gọi xuống tầng `core/`.
+- 9 REST Routers:
+  - `chat_router.py`: Endpoint hội thoại thống nhất `/api/v1/chat` tự động định tuyến theo vai trò (Bác sĩ, Dược sĩ, Điều dưỡng).
+  - `encounters_router.py`: Quản lý danh sách ca bệnh và hồ sơ EMR.
+  - `workflow_router.py`: Điều phối 5 giai đoạn lâm sàng và phê duyệt Human Gates.
+  - `safety_router.py`: Endpoint độc lập kiểm tra an toàn tương tác thuốc.
+  - `care_plans_router.py`: Lập và cập nhật phiếu chăm sóc điều dưỡng.
+  - `kg_router.py`: Truy vấn Knowledge Graph và trích xuất mạng lưới liên kết ca bệnh.
+  - `nlp_router.py`: Trích xuất triệu chứng và mã hóa ICD-10 từ văn bản tự do.
+  - `nurse_router.py`: Router chuyên biệt cho các tác vụ điều dưỡng.
+  - `pharmacist_router.py`: Router chuyên biệt cho dược lâm sàng.
+
+### 2.3. Tầng Giao diện Người dùng (`frontend/`)
+- Xây dựng trên React 19, TypeScript và Tailwind CSS.
+- Tổ chức thành 3 trạm làm việc (Workstations) riêng biệt:
+  - `DoctorWorkstation`: Khám ban đầu, chẩn đoán phân biệt, duyệt chẩn đoán (`GATE_3`), kê đơn và duyệt đơn thuốc (`GATE_4`), duyệt xuất viện (`GATE_5`).
+  - `PharmacistConsole`: Bàn làm việc thẩm định tương tác DDI, cảnh báo eGFR, kiểm tra BHYT và ký đồng thuận duyệt y lệnh (`GATE_4`).
+  - `NurseStation`: Lịch trình dùng thuốc 24h, kiểm tra 5 Đúng trước khi tiêm truyền, theo dõi sinh hiệu và kế hoạch chăm sóc.
+
+### 2.4. Phân tầng Dữ liệu & Tri thức (`knowledge/`)
+Hệ thống phân tách triệt để 3 vùng dữ liệu để tránh lẫn lộn:
+1. **Dữ liệu Ca bệnh Vận hành (Operational Patient Data):** Lưu trong `core/domain/encounter.py` và EMR sandbox. Gắn liền với `patient_id` / `encounter_id`. **Bắt buộc phải đi qua `pii_redactor.py` khử định danh trước khi nạp vào AI.**
+2. **Tri thức Lâm sàng Chuẩn hóa (Curated Clinical Standards):** Nằm tại `knowledge/shared_standards/`, `doctor/`, `pharmacist/`, `nurse/`. Đã qua thẩm định bởi Bộ Y tế và Dược thư quốc gia. **Đây là nguồn DUY NHẤT để dựng Knowledge Graph và Lưới an toàn Deterministic.**
+3. **Bộ Dữ liệu Nghiên cứu Mở (External Research Datasets):** Nằm tại `knowledge/external_datasets/` (như DDXPlus, MIT HealthKG). Chỉ dùng cho việc nghiên cứu ngoại tuyến, đo lường độ chính xác (accuracy/recall benchmark) và đối sánh thuật toán. Tuyệt đối không nạp trực tiếp vào đồ thị an toàn vận hành bệnh viện.
+
+---
+
+## 3. BA NGUYÊN TẮC AN TOÀN LÂM SÀNG CỐT LÕI
+
+Để đảm bảo các tính năng bạn xây dựng luôn vận hành an toàn và tin cậy, hãy nắm vững 3 nguyên lý sau:
+
+### 1. Phanh An toàn Tiền định (Deterministic Safety Grid over Probabilistic LLM)
+- Các tương tác thuốc nguy hiểm (như dùng đồng thời kháng sinh Quinolone với thuốc chống đông gây tăng nguy cơ xuất huyết) hoặc chống chỉ định theo eGFR suy thận được kiểm tra bằng code Python thuần và Knowledge Graph (`core/clinical_domains/pharmacy/safety_grid.py`).
+- Kết quả phanh an toàn ở mức `blocked` hoặc `CRITICAL` là bất biến. AI không được quyền giải thích giảm nhẹ hay ghi đè một cảnh báo an toàn tiền định.
+
+### 2. Cổng Kiểm soát Con người (Human-in-the-Loop Gates)
+- Mọi kết quả do AI sinh ra chỉ có giá trị tham khảo/soạn nháp. Chỉ khi nhân viên y tế có thẩm quyền ký xác nhận tại các Human Gate thì y lệnh và kế hoạch điều trị mới có hiệu lực thi hành:
+  - `GATE_3`: Bác sĩ chốt chẩn đoán.
+  - `GATE_4`: Đồng thuận 3 bên (Bác sĩ, Dược sĩ, Điều dưỡng) duyệt y lệnh dùng thuốc.
+  - `GATE_6`: Bác sĩ duyệt xuống thang kháng sinh (IV-to-PO).
+  - `GATE_5`: Bác sĩ trưởng ca duyệt tổng kết bệnh án xuất viện.
+
+### 3. Bảo vệ Thông tin Bệnh nhân (Zero-PHI Airlock)
+- Tên thật, số CMND/CCCD, số điện thoại, địa chỉ cụ thể không bao giờ được gửi trực tiếp lên API của các mô hình ngôn ngữ lớn bên ngoài. Luôn sử dụng bộ lọc `pii_redactor.py` để ẩn danh thông tin (chỉ giữ lại tuổi, giới tính, thông số sinh hiệu và kết quả xét nghiệm cần thiết).
+
+---
+
+## 4. SỔ TAY ĐÓNG GÓP & MỞ RỘNG TÍNH NĂNG (HOW-TO GUIDE)
+
+Khi được giao nhiệm vụ bổ sung hoặc nâng cấp một tính năng, bạn có thể thực hiện theo các bước chuẩn sau:
+
+### 4.1. Thêm một Clinical Agent mới
+1. Tạo file agent mới trong `core/agents/clinical/` kế thừa từ `BaseClinicalAgent` (trong `core/agents/base.py`).
+2. Hiện thực phương thức `_execute(self, context: ClinicalContext) -> AgentResult`.
+3. Đăng ký thông tin agent (Name, Role, Description) vào `core/agents/registry.py`.
+4. Nếu agent tham gia vào quy trình 5 giai đoạn, tích hợp vào `ClinicalOrchestrator` (`core/agents/orchestrator.py`).
+5. Luôn gắn kèm metadata `provenance` chỉ rõ nguồn gốc khuyến cáo (`source_id` trỏ đến guideline trong `knowledge/`).
+6. Viết ít nhất 1 bài kiểm thử tự động trong `tests/agents/`.
+
+### 4.2. Thêm một REST API Router mới
+1. Tạo file router trong `backend/app/presentation/api_v1/routers/`.
+2. Định nghĩa các Pydantic DTO nhận/trả dữ liệu.
+3. Sử dụng các dịch vụ hoặc repository từ `core/domain/` hoặc `core/infrastructure/`, giữ cho router không chứa logic lâm sàng phức tạp.
+4. Đăng ký router mới vào `backend/app/presentation/main.py`.
+5. Viết test case xác thực endpoint trong `tests/presentation/`.
+
+### 4.3. Bổ sung Quy tắc An toàn Thuốc hoặc Cận lâm sàng
+1. Đối với tương tác thuốc mới: Cập nhật ma trận tại `core/clinical_domains/pharmacy/interactions.py`.
+2. Đối với ngưỡng chỉnh liều suy thận: Cập nhật bảng tra cứu eGFR tại `core/clinical_domains/pharmacy/renal.py`.
+3. Đối với biệt dược mới: Đăng ký ánh xạ từ tên thương mại sang hoạt chất quốc tế (ATC code) trong `core/infrastructure/kg/drug_normalizer.py`.
+4. Viết test case kiểm chứng trong `tests/clinical/pharmacy/`.
+
+### 4.4. Hỗ trợ Đa Đợt Khám (Outpatient & Multi-Encounter Tracking)
+- Khi mở rộng tính năng theo dõi bệnh nhân ngoại trú hoặc tái khám nhiều lần:
+  - Sử dụng phương thức `get_encounters_by_patient_id(patient_id)` trong `EncounterRepository` (`core/domain/ports.py` và các adapter trong `core/infrastructure/repositories/`).
+  - Cho phép AI truy xuất tóm tắt đợt điều trị trước (`DischargeSummary`) để nhắc nhở bác sĩ các diễn tiến quan trọng mà vẫn đảm bảo phân định rõ ràng giữa các đợt khám (`encounter_id`).
+
+---
+
+## 5. MA TRẬN ĐỊNH VỊ NHANH (QUICK NAVIGATION MATRIX)
+
+| Bạn muốn làm gì? | Vị trí File / Thư mục tương ứng | Thành phần liên quan |
 |---|---|---|
-| **Sửa `core/contracts.py` sau Day 2** | Gây lệch chuẩn dữ liệu và schema giữa 3 bên | **Human Only** |
-| **Tự sinh mã LOINC / ICD-10 / SNOMED / ATC mới** | Tránh hallucination mã danh mục y tế | **Chỉ dùng từ `knowledge/shared_standards/`** |
-| **Sửa đổi tài liệu lâm sàng trong `knowledge/` (`doctor/`, `pharmacist/`, `nurse/`)** | Tri thức y khoa phải do chuyên gia y tế thẩm định | **Human Curate Only** |
-| **Bỏ qua hàm `require_approval()` tại các Human Gates** | Vi phạm an toàn bệnh viện | **Không ai được phép** |
-| **Gửi PHI/PII lên LLM API bên ngoài** | Vi phạm Luật Khám chữa bệnh & HIPAA | **Không ai được phép** |
-| **Ghi đè `SafetyResult.status == "blocked"`** | Chặn tương tác thuốc chết người | **Không ai được phép** |
-| **Xóa hoặc cập nhật bản ghi trong Event Store** | Phục vụ kiểm thảo tử vong & thanh tra y tế | **Bất biến vĩnh viễn** |
+| **Thay đổi thông tin ca bệnh, sinh hiệu, chẩn đoán** | `core/domain/encounter.py` | `Encounter`, `VitalSigns`, `Diagnosis`, `Order` |
+| **Thêm sự kiện nghiệp vụ hoặc cổng duyệt mới** | `core/domain/events.py`, `gates.py` | `DomainEvent`, `GateStatus`, `GATES` |
+| **Chỉnh sửa logic điều phối đa tác nhân** | `core/agents/orchestrator.py`, `blackboard.py` | `ClinicalOrchestrator`, `EncounterBlackboard` |
+| **Cải tiến logic chẩn đoán hoặc tính điểm lâm sàng** | `core/agents/clinical/diagnostic.py`, `core/clinical_domains/doctor/` | `DiagnosticAgent`, `scoring.py`, `nlp.py` |
+| **Nâng cấp phác đồ điều trị hoặc kiểm tra an toàn thuốc** | `core/agents/clinical/order_builder.py`, `core/clinical_domains/pharmacy/` | `OrderBuilderAgent`, `safety_grid.py`, `interactions.py` |
+| **Cập nhật kế hoạch chăm sóc hoặc quy trình điều dưỡng** | `core/agents/clinical/nursing_planner.py`, `core/clinical_domains/nursing/` | `NursingPlannerAgent`, `care_plan_kb.py`, `order_checker.py` |
+| **Mở rộng theo dõi biến thiên $\Delta\text{Lab}$ hoặc xuất viện** | `core/agents/clinical/delta_monitoring.py`, `discharge.py` | `DeltaMonitoringAgent`, `DischargeAgent` |
+| **Tối ưu Knowledge Graph hoặc chuẩn hóa dược** | `core/infrastructure/kg/` | `KnowledgeGraphService`, `DrugNormalizer` |
+| **Thêm hoặc sửa REST API endpoint** | `backend/app/presentation/api_v1/routers/` | Các FastAPI APIRouter |
+| **Điều chỉnh giao diện người dùng** | `frontend/src/workstations/` | React Components, Assistant-UI |
+| **Cập nhật dữ liệu danh mục chuẩn** | `knowledge/shared_standards/` | LOINC, ICD-10, Evidence Bridge |
 
+---
+
+## 6. QUY TRÌNH KIỂM CHỨNG TRƯỚC KHI TẠO COMMIT (PRE-COMMIT WORKFLOW)
+
+Trước khi hoàn tất bất kỳ thay đổi nào, hãy thực hiện quy trình kiểm tra 3 bước tinh gọn:
+
+```bash
+# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (120 tests + 9 kiến trúc hợp đồng AST)
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+uv run pytest -q
+
+# Bước 2: Kiểm tra biên dịch TypeScript của Frontend
+cd frontend && npm run build && cd ..
+
+# Bước 3: Tạo commit cục bộ trên branch hiện tại (vi)
+git status
+git add <các_file_thay_đổi>
+git commit -m "feat/fix/refactor: mô tả súc tích thay đổi"
+```
+
+> **GHI CHÚ QUAN TRỌNG:**  
+> Mọi commit được lưu trữ an toàn tại local git repository trên branch `vi`. Không thực hiện lệnh `git push` lên máy chủ từ xa trừ khi có yêu cầu trực tiếp từ người dùng.

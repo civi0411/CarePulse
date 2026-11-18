@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.presentation.main import app
-from core.events.store import event_store
+from core.infrastructure.events.store import event_store
 from core.ward import knowledge as kb
 from core.ward.cases import DEMO_CASES
 from core.ward.orders import ROLES, OrderError

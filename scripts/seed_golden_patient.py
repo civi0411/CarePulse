@@ -4,7 +4,7 @@ Chuẩn bị sẵn dữ liệu bệnh nhân mẫu để demo và chạy integrat
 """
 import json
 import logging
-from core.fhir.client import fhir_client
+from core.infrastructure.fhir.client import fhir_client
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("SeedGoldenPatient")

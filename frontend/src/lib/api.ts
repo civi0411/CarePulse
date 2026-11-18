@@ -1,3 +1,4 @@
+import type { Finding, SourceBrief } from './ward'
 // Client cho backend (backend/app/presentation/nurse_api.py). Nhận luồng sự kiện AG-UI qua SSE.
 // Không lưu câu hỏi, câu trả lời hay kế hoạch xuống trình duyệt (localStorage/sessionStorage): đóng tab là mất.
 const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1/nurse'
@@ -22,7 +23,24 @@ export type Answer = Base & (
   | { kind: 'not_linked'; source: SourceStatus & { fallback: string } }
   | { kind: 'intro' }
   | { kind: 'out_of_scope' }
+  | CaseAnswer
 )
+// Câu trả lời khi đã gắn ngữ cảnh ca: thẻ chức năng (y lệnh, soát thuốc, kế hoạch, phiếu chăm sóc, tóm tắt).
+export type CaseView = 'orders' | 'safety' | 'plan' | 'note' | 'summary'
+export type CaseAnswer = {
+  kind: 'case'; view: CaseView; caseId: string; headline: string
+  case: { id: string; label: string; room: string; bed: string; sex: string; age: number; treatmentDay: number; allergies: string[]
+    diagnoses: { icd10: string; primary?: boolean; title: string }[] }
+  findings?: (Finding & { lineId: string; order: string })[]; homeMedsOutside?: string[]; sources?: Record<string, SourceBrief>
+  egfr?: number | null; allergies?: string[]
+  note?: CareNote; text?: string
+}
+export type CareNote = {
+  form: { title: string; code: string; writer: string; template: string }
+  patient: { gender: string; diagnosis: string | null }
+  rows: { date: string; time: string; follow: string[]; do: string[]; sign: string }[]
+  links: { nanda: string; name: string; nic: string[] }[]; ordersOfficial: boolean; planVersion: number | null
+}
 export type AgEvent = { type: string; [k: string]: unknown }
 
 export type DocDetail = {
@@ -52,8 +70,9 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
 }
 const getJSON = async <T,>(path: string) => (await call(path)).json() as Promise<T>
 
-export async function streamChat(message: string, threadId: string | null, onEvent: (e: AgEvent) => void, signal?: AbortSignal) {
-  const res = await call('/chat', { method: 'POST', body: JSON.stringify({ message, threadId }), signal })
+// caseId: ngữ cảnh ca đã gắn (chỉ mã ca, máy chủ tự tra hồ sơ). Không gửi dữ liệu hồ sơ từ trình duyệt.
+export async function streamChat(message: string, threadId: string | null, onEvent: (e: AgEvent) => void, signal?: AbortSignal, caseId?: string | null) {
+  const res = await call('/chat', { method: 'POST', body: JSON.stringify({ message, threadId, caseId: caseId ?? null }), signal })
   if (!res.body) throw new ApiError(500, 'Không nhận được luồng trả lời')
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
   let buf = ''

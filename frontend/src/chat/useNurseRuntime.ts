@@ -17,6 +17,11 @@ const STEP_LABEL: Record<string, string> = {
   classify: 'Phân loại yêu cầu',
   search_approved_documents: 'Tìm trong quy trình đang hiệu lực',
   match_nanda_library: 'Đối chiếu thư viện NANDA-I · NOC · NIC',
+  'case.orders': 'Đọc phiếu y lệnh của ca (soạn từ phác đồ)',
+  'case.safety': 'Soát an toàn thuốc bằng luật cố định',
+  'case.plan': 'Gợi ý kế hoạch từ hồ sơ và y lệnh chính thức',
+  'case.note': 'Nháp phiếu chăm sóc theo mẫu 09/BV-01',
+  'case.summary': 'Đọc hồ sơ ca',
   pharmacist_ask: 'Tra bảng an toàn thuốc, truy xuất nguồn, soạn câu trả lời',
 }
 
@@ -44,8 +49,12 @@ function convert(m: Msg): ThreadMessageLike {
   }
 }
 
-// Vai "Bác sĩ · kiểm định thuốc" hỏi trợ lý dược sĩ (core/pharmacist); các vai khác hỏi trợ lý điều dưỡng.
-export function useNurseRuntime(role: RoleKey | null = null) {
+// caseId: ngữ cảnh ca đang gắn (đổi ca → nên bắt đầu hội thoại mới để không lẫn ngữ cảnh).
+// Vai "Bác sĩ · kiểm định thuốc" khi chưa gắn ca hỏi trợ lý dược sĩ (core/pharmacist); còn lại hỏi trợ lý chatbox
+// (đã gắn ca thì chatbox định tuyến tới công cụ theo ca: y lệnh, soát thuốc, kế hoạch, phiếu chăm sóc).
+export function useNurseRuntime(role: RoleKey | null = null, caseId: string | null = null) {
+  const ctxCase = useRef(caseId)
+  ctxCase.current = caseId
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [running, setRunning] = useState(false)
   const thread = useRef<string | null>(null)
@@ -68,7 +77,7 @@ export function useNurseRuntime(role: RoleKey | null = null) {
     const start = (key: string) => patch((b) => ({ steps: [...b.steps.map((s) => ({ ...s, done: true })), { key, label: STEP_LABEL[key] ?? key, done: false }] }))
     const finish = (key: string, ms?: number) => patch((b) => ({ steps: b.steps.map((s) => (s.key === key ? { ...s, done: true, ms } : s)) }))
     try {
-      if (roleRef.current === 'doctor_drug') {
+      if (roleRef.current === 'doctor_drug' && !ctxCase.current) {
         start('pharmacist_ask')
         const { question, order } = splitOrderAndQuestion(l1.text)
         const pharm = await askPharmacist(question, order, ctrl.signal)
@@ -91,7 +100,7 @@ export function useNurseRuntime(role: RoleKey | null = null) {
                 ? { ...x, text: v.text, redacted: [...new Set([...x.redacted, ...v.redacted])] } : x)))
             } else if (e.name === 'answer') patch(() => ({ answer: e.value as Answer }))
         }
-      }, ctrl.signal)
+      }, ctrl.signal, ctxCase.current)
     } catch (err) {
       patch(() => ({
         error: ctrl.signal.aborted ? 'Đã dừng theo yêu cầu.'
@@ -120,5 +129,5 @@ export function useNurseRuntime(role: RoleKey | null = null) {
     },
   })
 
-  return { runtime, ask, reset, empty: msgs.length === 0 }
+  return { runtime, ask, reset, empty: msgs.length === 0, running }
 }

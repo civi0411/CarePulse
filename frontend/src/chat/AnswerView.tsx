@@ -3,6 +3,7 @@ import { Copy, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useState } from 'react'
 import { api, FEEDBACK_REASONS, type Answer, type FeedbackReason } from '../lib/api'
 import { vnDate } from '../lib/utils'
+import { CaseAnswer } from '../ward/CaseAnswer'
 import { CarePlan } from './CarePlan'
 import type { DrawerTarget } from './SourceDrawer'
 import { PRIMARY } from './examples'
@@ -88,6 +89,8 @@ function Lookup({ a, onAsk, onOpen, onToast }: { a: Found } & Omit<Props, 'a'>) 
 
 export function AnswerView({ a, onAsk, onOpen, onToast }: Props) {
   switch (a.kind) {
+    case 'case':
+      return <CaseAnswer a={a} onAsk={onAsk} onToast={onToast} />
     case 'intro':
       return <div className="answer" data-mod={a.module ?? undefined}><p className="m-0">Chào chị, tôi là trợ lý điều dưỡng: tra cứu quy trình kèm nguồn và gợi ý kế hoạch chăm sóc.</p><Suggest onAsk={onAsk} /></div>
     case 'out_of_scope':

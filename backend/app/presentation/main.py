@@ -33,6 +33,9 @@ app.add_middleware(
 # Đăng ký tập trung toàn bộ router miền API v1
 register_routers(app)
 
+from backend.app.presentation.ward_api import router as ward_router
+
+app.include_router(ward_router)
 
 @app.get("/health")
 def health():

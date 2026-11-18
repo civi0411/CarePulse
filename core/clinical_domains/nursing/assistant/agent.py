@@ -89,7 +89,8 @@ class NurseAssistant:
         related = [x for x in careplan.RELATED_LOOKUPS if self.retriever.confident(self.retriever.search(x))]
         return {"kind": "care_plan", "facts": s["facts"], "diagnoses": s["diagnoses"], "related": related if s["diagnoses"] else []}
 
-    def run(self, message: str, thread_id: str | None = None, record: RunRecord | None = None) -> Iterator[dict]:
+    def run(self, message: str, thread_id: str | None = None, record: RunRecord | None = None, case_tools=None) -> Iterator[dict]:
+        """case_tools: ngữ cảnh ca bệnh đã gắn (core.ward.chat.CaseTools) hoặc None khi hỏi kiến thức chung."""
         rec = record if record is not None else RunRecord()
         t0 = time.perf_counter()
         thread_id = thread_id or uuid.uuid4().hex
@@ -108,13 +109,27 @@ class NurseAssistant:
             ts = time.perf_counter()
             intent = classify(q, self.retriever) if q else "out_of_scope"
             module = INTENT_MODULE.get(intent)
+            view = case_tools.route(q) if case_tools is not None and q else None
+            if case_tools is not None and not view and intent == "care_plan":
+                view = "plan"  # đã gắn ca: kế hoạch dựng từ hồ sơ ca, không cần mô tả lại bằng lời
+            if view:
+                intent = f"case_{view}"
+                module = None
             rec.intent, rec.module = intent, module
             yield _ev("STEP_FINISHED", stepName="classify", intent=intent, module=module,
                       durationMs=int((time.perf_counter() - ts) * 1000))
             msg = uuid.uuid4().hex
             rec.message_id = msg
 
-            if intent == "lookup":
+            if view:
+                tc = uuid.uuid4().hex[:12]
+                yield _ev("TOOL_CALL_START", toolCallId=tc, toolCallName=f"case.{view}")
+                answer = case_tools.answer(view)
+                yield _ev("TOOL_CALL_END", toolCallId=tc)
+                module = answer["module"]
+                rec.found = True
+                rec.source_ids = sorted(answer.get("sources", {}))
+            elif intent == "lookup":
                 tc = uuid.uuid4().hex[:12]
                 yield _ev("TOOL_CALL_START", toolCallId=tc, toolCallName="search_approved_documents")
                 answer = self.lookup(q)
@@ -135,7 +150,7 @@ class NurseAssistant:
             else:
                 answer = {"kind": "out_of_scope"}
 
-            answer = sanitize_output({**answer, "module": module, "moduleName": MODULES.get(module)})
+            answer = sanitize_output({**answer, "module": module, "moduleName": answer.get("moduleName") or MODULES.get(module)})
             yield _ev("TEXT_MESSAGE_START", messageId=msg, role="assistant")
             yield _ev("CUSTOM", name="answer", value={"messageId": msg, **answer})
             yield _ev("TEXT_MESSAGE_END", messageId=msg)

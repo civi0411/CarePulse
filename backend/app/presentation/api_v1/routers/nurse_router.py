@@ -14,6 +14,9 @@ from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
 from core.infrastructure.events.store import event_store
 from core.clinical_domains.nursing.assistant.agent import MED_ORDER_SOURCE, NurseAssistant, RunRecord
 from core.clinical_domains.nursing.assistant.knowledge import UNAPPROVED, cached_library
+from core.ward.chat import CaseTools
+from core.ward.orders import OrderError
+from core.ward.service import ward
 
 router = APIRouter(prefix="/api/v1/nurse", tags=["nurse-assistant"])
 assistant = NurseAssistant()
@@ -23,6 +26,7 @@ ACTOR = Actor(user_id="dev-nurse", role="charge_nurse")  # SSO chưa liên kết
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     threadId: str | None = Field(default=None, max_length=64)
+    caseId: str | None = Field(default=None, max_length=32)  # ngữ cảnh ca đã gắn; không ghi vào nhật ký chat
 
 
 class FeedbackRequest(BaseModel):
@@ -42,16 +46,22 @@ def _audit(event_type: str, aggregate_id: str, payload: dict, source_ids: list[s
 def chat(req: ChatRequest):
     """Luồng sự kiện AG-UI qua SSE."""
     rec = RunRecord()
+    tools = None
+    if req.caseId:
+        try:
+            tools = CaseTools(ward, req.caseId)
+        except OrderError as e:
+            raise HTTPException(e.status, str(e)) from e
 
     def stream():
         thread = req.threadId
-        for ev in assistant.run(req.message, req.threadId, rec):
+        for ev in assistant.run(req.message, req.threadId, rec, case_tools=tools):
             if ev["type"] == "RUN_STARTED":
                 thread = ev["threadId"]
             yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
         _audit("nurse_assistant.query_answered", f"thread-{thread}", {
             "messageId": rec.message_id, "intent": rec.intent, "module": rec.module, "found": rec.found,
-            "phiRedacted": rec.phi_labels, "latencyMs": rec.latency_ms, "error": rec.error,
+            "phiRedacted": rec.phi_labels, "latencyMs": rec.latency_ms, "error": rec.error, "withCaseContext": tools is not None,
         }, rec.source_ids)
 
     return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})

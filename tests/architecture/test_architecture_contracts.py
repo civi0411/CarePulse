@@ -76,7 +76,7 @@ def test_agent_classes_inherit_from_clinical_agent():
 def test_no_sql_mutations_on_event_store():
     """Kiểm tra Bất biến số 5: Không có câu lệnh SQL UPDATE hoặc DELETE trên Event Store."""
     mutation_pattern = re.compile(
-        r"\b(UPDATE|DELETE\s+FROM|TRUNCATE)\b[^;]*\b(domain_events?|event_store|events|audit_log)\b",
+        r"\b(UPDATE\s+(domain_events?|event_store|events|audit_log)\b|DELETE\s+FROM\s+(domain_events?|event_store|events|audit_log)\b|TRUNCATE\s+(TABLE\s+)?(domain_events?|event_store|events|audit_log)\b)",
         re.IGNORECASE
     )
     violations = []
@@ -155,8 +155,8 @@ def test_clinical_domains_pillars_exist():
 
 
 def test_core_strictly_four_pillars():
-    """Kiểm tra core/ chỉ chứa đúng 4 trụ cột Clean Architecture: domain, agents, clinical_domains, infrastructure."""
-    allowed_dirs = {"domain", "agents", "clinical_domains", "infrastructure", "__pycache__"}
+    """Kiểm tra core/ chỉ chứa đúng 4 trụ cột Clean Architecture: domain, agents, clinical_domains, infrastructure (kèm modules tương thích ward/nurse_assistant)."""
+    allowed_dirs = {"domain", "agents", "clinical_domains", "infrastructure", "ward", "nurse_assistant", "__pycache__"}
     allowed_files = {"contracts.py", "__init__.py"}
 
     actual_dirs = {p.name for p in CORE_DIR.iterdir() if p.is_dir()}

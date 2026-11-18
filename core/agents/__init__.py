@@ -1,8 +1,9 @@
 """
 CarePulse Core Agents Module.
-Exposes Agent Architecture, Contracts, Base Classes, and Orchestrator.
+Exposes Agent Architecture, Contracts, Base Classes, Blackboard, Pipeline, and Orchestrator.
 """
-from core.agents.base import BaseClinicalAgent
+from core.agents.base import BaseClinicalAgent, ClinicalAgent
+from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult, ClinicalContext
 from core.agents.implementations import (
     DeltaMonitoringAgent,
@@ -12,20 +13,38 @@ from core.agents.implementations import (
     OrderBuilderAgent,
 )
 from core.agents.orchestrator import ClinicalOrchestrator, orchestrator
+from core.agents.pipeline import (
+    AgentInterceptor,
+    AgentPipeline,
+    AuditLogInterceptor,
+    ProvenanceInterceptor,
+    SafetyGridInterceptor,
+    SanitizationInterceptor,
+    default_pipeline,
+)
 from core.agents.registry import AgentRegistry, AgentSpec, agent_registry
 
 __all__ = [
+    "AgentInterceptor",
+    "AgentPipeline",
     "AgentRegistry",
     "AgentResult",
     "AgentSpec",
+    "AuditLogInterceptor",
     "BaseClinicalAgent",
+    "ClinicalAgent",
     "ClinicalContext",
     "ClinicalOrchestrator",
     "DeltaMonitoringAgent",
     "DiagnosticAgent",
     "DischargeAgent",
+    "EncounterBlackboard",
     "NursingPlannerAgent",
     "OrderBuilderAgent",
+    "ProvenanceInterceptor",
+    "SafetyGridInterceptor",
+    "SanitizationInterceptor",
     "agent_registry",
+    "default_pipeline",
     "orchestrator",
 ]

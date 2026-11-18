@@ -17,10 +17,10 @@ from core.agents.implementations import (
     OrderBuilderAgent,
 )
 from core.contracts import GATE_MAPPING, GATE_ORDER, GateStatus
-from core.events.schema import Actor, DomainEvent, Provenance
-from core.fsm.gates import GATES
-from core.fsm.reset_policy import apply_edit_reset_policy
-from core.safety.post_commit import audit_and_monitor
+from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
+from core.infrastructure.fsm.gates import GATES
+from core.infrastructure.fsm.reset_policy import apply_edit_reset_policy
+from core.infrastructure.safety.post_commit import audit_and_monitor
 
 logger = logging.getLogger("ClinicalOrchestrator")
 
@@ -109,6 +109,8 @@ class ClinicalOrchestrator:
         elif stage in ["treatment", "orders", "3"]:
             # Giai đoạn 3: Kê đơn & Phê duyệt y lệnh -> Chuẩn bị cho GATE_4
             order_res = self.run_agent("therapeutic.order_builder", context)
+            if order_res.status in ["ok", "warning"] and not context.proposed_orders:
+                context.proposed_orders = order_res.data.get("recommended_orders", [])
             nurse_res = self.run_agent("therapeutic.nursing_planner", context)
             return {
                 "stage": "treatment",

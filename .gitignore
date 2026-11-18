@@ -14,6 +14,7 @@ venv/
 !.env.example
 
 # Cấu hình riêng của máy
+CLAUDE.local.md
 .claude/settings.local.json
 .impeccable/config.local.json
 
@@ -36,5 +37,9 @@ venv/
 # Dữ liệu ngoại vi kích thước lớn (>10MB)
 knowledge/external_datasets/icd10_codes/*.csv
 knowledge/external_datasets/patient_cases/
+
+# Dữ liệu module dược sĩ (core/pharmacist): tệp nguồn tải về, chunk, bảng tra, Qdrant cục bộ.
+# Có nguồn giấy phép phi thương mại (DDInter) và văn bản quét: không commit.
+data/pharmacist/
 
 

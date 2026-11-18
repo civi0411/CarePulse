@@ -50,3 +50,4 @@ def get_patient_kg_subgraph(req: PatientSubgraphRequest):
         active_meds=req.active_meds,
         proposed_drug=req.proposed_drug
     )
+

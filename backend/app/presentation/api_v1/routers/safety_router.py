@@ -31,3 +31,4 @@ def check_safety(req: SafetyCheckRequest):
         "allergy_safety": allergy_check,
         "is_safe_to_prescribe": drug_check["safe"] and allergy_check["safe"]
     }
+

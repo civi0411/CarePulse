@@ -1,0 +1,77 @@
+"""
+Pharmacist Chat Presentation Router.
+Provides HTTP API endpoints for clinical pharmacist chat & drug order reviews.
+"""
+from __future__ import annotations
+
+import logging
+
+from fastapi import APIRouter, HTTPException
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel, Field
+
+from core.governance.pii_redactor import pii_redactor
+
+router = APIRouter(prefix="/api/v1/pharmacist/chat", tags=["pharmacist-chat"])
+log = logging.getLogger("pharmacist.chat")
+
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    order: str = Field(default="", max_length=8000, description="Y lệnh dán vào (không bắt buộc)")
+
+
+def _degraded(e: Exception) -> dict:
+    log.error("pharmacist chat degraded: %s", e.__class__.__name__)
+    return {
+        "status": "degraded",
+        "reason": e.__class__.__name__,
+        "detail": "Kho tri thức dược chưa sẵn sàng (thiếu thư viện, dữ liệu hoặc Qdrant). "
+                  "Dược sĩ tự thẩm định theo tài liệu gốc."
+    }
+
+
+def _engine():
+    from core.pharmacist.rag.engine import get_engine
+    return get_engine()
+
+
+@router.get("/status")
+def status() -> dict:
+    """Kiểm tra trạng thái LLM và kho tri thức dược."""
+    try:
+        from core.pharmacist.llm import client as llm
+        eng = _engine()
+        chunks = eng.client.count(eng.collection).count
+    except Exception as e:
+        return {**_degraded(e), "llm": False, "chunks": 0}
+    cfg = llm.config()
+    ready = bool(cfg.api_key)
+    return {
+        "status": "ok",
+        "llm": ready,
+        "llm_provider": cfg.provider if ready else None,
+        "llm_model": cfg.model if ready else None,
+        "collection": eng.collection,
+        "chunks": chunks,
+    }
+
+
+@router.post("/ask")
+async def ask(body: AskIn) -> dict:
+    question = pii_redactor.redact_text(body.question)
+    order = pii_redactor.redact_text(body.order)
+    try:
+        from core.pharmacist.chat import assistant
+        await run_in_threadpool(_engine)
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=_degraded(e)) from None
+    try:
+        return await run_in_threadpool(assistant.ask, question, order)
+    except Exception as e:
+        code = getattr(getattr(e, "response", None), "status_code", None)
+        log.error("pharmacist chat ask failed: %s %s", e.__class__.__name__, code or "")
+        raise HTTPException(
+            status_code=502,
+            detail=f"Lỗi xử lý ({e.__class__.__name__}{f', HTTP {code}' if code else ''})."
+        ) from None

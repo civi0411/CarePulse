@@ -33,3 +33,4 @@ def extract_clinical_nlp(req: NLPExtractRequest):
             for e in res.entities
         ]
     }
+

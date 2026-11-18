@@ -14,3 +14,4 @@ def get_events(aggregate_id: str | None = None, event_type: str | None = None):
     else:
         events = event_store.query(event_type=event_type)
     return {"total": len(events), "events": [e.model_dump() for e in events]}
+

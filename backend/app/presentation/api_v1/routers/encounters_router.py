@@ -58,3 +58,4 @@ def approve_encounter_gate(encounter_id: str, gate_id: str, req: ApproveGateRequ
         raise HTTPException(status_code=409, detail=str(ve)) from ve
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
+

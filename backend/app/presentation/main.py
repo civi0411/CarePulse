@@ -14,13 +14,11 @@ from backend.app.presentation.api_v1.routers.workflow_router import (
     EditOrderRequest,
     WorkflowStepRequest,
 )
-from backend.app.presentation.nurse_api import router as nurse_router
-from core.pharmacist.chat.router import router as pharmacist_chat_router
 
 app = FastAPI(
     title="CarePulse Clinical AI Co-Pilot & Workflow API",
     version="1.0.0",
-    description="Backend API phục vụ Doctor Workstation và Nurse Station (Tích hợp AI Safety Shield & Human Gates)"
+    description="Backend API phục vụ Doctor Workstation, Pharmacist Console và Nurse Station (Tích hợp AI Safety Shield & Human Gates)"
 )
 
 # Cấu hình CORS an toàn theo tiêu chuẩn W3C
@@ -32,9 +30,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Đăng ký các router chuyên biệt
-app.include_router(nurse_router)
-app.include_router(pharmacist_chat_router, prefix="/api/v1/pharmacist")
+# Đăng ký tập trung toàn bộ router miền API v1
 register_routers(app)
 
 

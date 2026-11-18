@@ -26,3 +26,4 @@ def get_care_plan(qt_id: str):
     if not plan:
         raise HTTPException(status_code=404, detail=f"Quy trình {qt_id} không tồn tại hoặc chưa số hóa.")
     return plan
+

@@ -26,16 +26,15 @@ app = FastAPI(
 # Cấu hình CORS an toàn theo tiêu chuẩn W3C
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+from backend.app.presentation.nurse_api import router as nurse_router  # noqa: E402
+
+app.include_router(nurse_router)
 
 @app.get("/health")
 def health():

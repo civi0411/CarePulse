@@ -77,11 +77,12 @@ class ClinicalStandardsCatalogue:
         self._load()
 
     def _load(self) -> None:
-        json_path = self.standards_dir / "icd10.json"
-        if not json_path.is_file():
-            json_path = REPO_ROOT / "data" / "benchmarks" / "icd10_codes" / "icd10.json"
+        # Nguon danh ba ICD-10 WHO chuan dat tai Tru cot 2: data/benchmarks/ (khong lam phinh knowledge/)
+        json_path = REPO_ROOT / "data" / "benchmarks" / "icd10_codes" / "icd10.json"
         if not json_path.is_file():
             json_path = REPO_ROOT / "data" / "benchmarks" / "external_datasets" / "icd10_codes" / "icd10.json"
+        if not json_path.is_file():
+            json_path = self.standards_dir / "icd10.json"
         yaml_path = self.standards_dir / "icd10_catalogue.yaml"
 
         # 1. Nap danh ba ICD-10 day du (>74.000 ma)

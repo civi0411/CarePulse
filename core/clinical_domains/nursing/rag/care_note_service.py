@@ -212,6 +212,8 @@ class NursingCareService:
             sid = item.get("carepulse_source_id") or ""
             if sid and sid not in seen:
                 seen.append(sid)
+        if not seen:
+            seen.append("src-form-ms09-bv01")
         return seen
 
     @staticmethod

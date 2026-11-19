@@ -39,24 +39,39 @@ class NursingLLMConfig:
             env.load_dotenv(override=False)
         except Exception:
             pass
-        base_url = (
-            os.getenv("NURSE_LLM_BASE_URL")
-            or os.getenv("OPENROUTER_BASE_URL")
-            or os.getenv("OPENAI_BASE_URL")
-            or "https://openrouter.ai/api/v1"
-        ).rstrip("/")
         api_key = (
             os.getenv("NURSE_LLM_API_KEY")
             or os.getenv("OPENROUTER_API_KEY")
             or os.getenv("OPENAI_API_KEY")
             or os.getenv("NVIDIA_API_KEY")
+            or os.getenv("GEMINI_API_KEY")
+            or os.getenv("LLM_API_KEY")
             or ""
         ).strip()
+
+        default_base_url = "https://openrouter.ai/api/v1"
+        default_model = "google/gemma-3-27b-it:free"
+
+        if not os.getenv("NURSE_LLM_BASE_URL") and not os.getenv("OPENROUTER_BASE_URL") and not os.getenv("OPENAI_BASE_URL"):
+            if os.getenv("GEMINI_API_KEY") and not os.getenv("OPENROUTER_API_KEY"):
+                default_base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+                default_model = "gemini-1.5-flash"
+            elif os.getenv("NVIDIA_API_KEY") and not os.getenv("OPENROUTER_API_KEY"):
+                default_base_url = "https://integrate.api.nvidia.com/v1"
+                default_model = "deepseek-ai/deepseek-v4.1-flash"
+
+        base_url = (
+            os.getenv("NURSE_LLM_BASE_URL")
+            or os.getenv("OPENROUTER_BASE_URL")
+            or os.getenv("OPENAI_BASE_URL")
+            or default_base_url
+        ).rstrip("/")
+
         model = (
             os.getenv("NURSE_LLM_MODEL")
             or os.getenv("OPENROUTER_MODEL")
             or os.getenv("OPENAI_MODEL")
-            or "google/gemma-3-27b-it:free"
+            or default_model
         ).strip()
         return cls(
             base_url=base_url,

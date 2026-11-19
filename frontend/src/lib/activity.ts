@@ -22,7 +22,7 @@ export function describe(e: ActivityEvent): ActivityItem {
   const base = { id: e.id, at: e.at, actor: ACTOR_LABEL[e.actorRole] ?? e.actorRole }
   switch (e.type) {
     case 'case_record.viewed': return { ...base, group: 'record', title: 'Mở hồ sơ' }
-    case 'case.demo_reset': return { ...base, group: 'system', title: 'Khôi phục dữ liệu minh họa gốc (các thao tác trước mốc này không còn hiệu lực)' }
+    case 'case.demo_reset': return { ...base, group: 'system', title: 'Nạp lại hồ sơ gốc từ data/patients (các thao tác trước mốc này không còn hiệu lực)' }
     case 'order_line.confirmed': return { ...base, group: 'orders', title: `Xác nhận dòng ${line} (bản dòng ${str(p.rev)})` }
     case 'order_line.unconfirmed': return { ...base, group: 'orders', title: `Bỏ xác nhận dòng ${line}` }
     case 'order_line.edited': {

@@ -1,7 +1,7 @@
 import { ActionBarPrimitive, ComposerPrimitive, MessagePrimitive, ThreadPrimitive } from '@assistant-ui/react'
 import { ArrowDown, ArrowRight, Copy, RotateCcw, ShieldCheck, Square } from 'lucide-react'
-import { createContext, lazy, Suspense, useContext, useState } from 'react'
-import { Duck, GiantCross, Pulse, Sparkle } from '../components/Decor'
+import { createContext, lazy, Suspense, useContext, useEffect, useState } from 'react'
+import { Duck, Pulse } from '../components/Decor'
 import { Button } from '../components/ui/button'
 import type { Role } from '../lib/roles'
 import { cn } from '../lib/utils'
@@ -11,7 +11,7 @@ import type { BotMsg, Step } from './useAssistantRuntime'
 
 const SafetyCheck = lazy(() => import('./SafetyCheck').then((m) => ({ default: m.SafetyCheck })))
 
-type Ctx = { ask: (q: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void; onHelp?: () => void }
+type Ctx = { ask: (q: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void; fill?: (q: string) => void }
 export const ChatCtx = createContext<Ctx>({ ask: () => {}, onOpen: () => {}, onToast: () => {} })
 
 function Redacted({ text }: { text: string }) {
@@ -88,54 +88,41 @@ function AssistantMessage({ m, compact }: { m: BotMsg; compact?: boolean }) {
   )
 }
 
-// Màn chào tối giản: hình minh họa làm nền mờ và một câu chào. Hướng dẫn nằm sau nút vịt "?".
-function Empty({ role }: { role: Role }) {
+// Màn chào: một câu chào, không thẻ gợi ý. Gợi ý hiện bằng chữ mờ trong ô nhập (Tab để dùng).
+function Empty({ role, compact }: { role: Role; compact?: boolean }) {
   return (
-    <section className="welcome-min">
-      <div className="welcome-bg" aria-hidden>
-        <GiantCross className="welcome-cross" />
-        <span className="welcome-duck"><Duck size={96} /></span>
-        <Sparkle className="spark s1" /><Sparkle className="spark s3" />
-      </div>
-      <div className="relative">
-        <h1 className="m-0 font-display text-[clamp(28px,4.4vw,44px)] leading-[1.08] font-extrabold tracking-[-0.03em]">
-          Chào {role.short},<br /><mark>{role.hello}</mark>
-        </h1>
-        <p className="mx-auto mt-3 mb-0 max-w-[40ch] text-[15px] text-ink-2">Trả lời có nguồn. Không có căn cứ thì nói thẳng là không có.</p>
-      </div>
+    <section className={cn('mx-auto grid w-full gap-1 px-4 pb-4', compact ? 'max-w-[760px] pt-[18vh]' : 'max-w-[820px] pt-[16vh]')}>
+      <h2 className="m-0 font-sans text-[24px] font-semibold tracking-tight">{compact ? role.hello : `Chào ${role.short}, ${role.hello}`}</h2>
+      <p className="m-0 text-[14px] text-muted">{compact ? 'Trợ lý đã đọc hồ sơ này. Hỏi bằng lời thường.' : 'Trả lời có nguồn. Không có căn cứ thì nói thẳng là không có.'}</p>
     </section>
   )
 }
 
-// Khung chat nhỏ trong trang hồ sơ: một dòng chào và lối tắt theo vai, không có hình minh họa lớn
-function CompactEmpty({ role }: { role: Role }) {
-  const { ask } = useContext(ChatCtx)
-  return (
-    <section className="mx-auto grid w-full max-w-[760px] gap-4 px-4 pt-[12vh] pb-4">
-      <div>
-        <h2 className="m-0 font-sans text-[22px] font-semibold tracking-tight">{role.hello}</h2>
-        <p className="m-0 mt-1 text-[14px] text-muted">Trợ lý đã đọc hồ sơ này. Hỏi bằng lời thường, hoặc bắt đầu từ một việc:</p>
-      </div>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {role.examples.map((e) => (
-          <button key={e.example} type="button" className="starter" onClick={() => ask(e.example)}>
-            <span className="block text-[14px] font-medium text-ink">{e.title}</span>
-            <span className="block text-[13px] text-muted">{e.desc}</span>
-          </button>
-        ))}
-      </div>
-    </section>
-  )
+// Gợi ý luân phiên trong ô nhập khi còn trống; Tab điền gợi ý đang hiện
+function useRotating(list: string[], ms = 4000) {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    setI(0)
+    if (list.length < 2) return
+    const t = setInterval(() => setI((x) => (x + 1) % list.length), ms)
+    return () => clearInterval(t)
+  }, [list, ms])
+  return list.length ? list[i % list.length] : ''
 }
 
-function Composer({ placeholder, compact }: { placeholder: string; compact?: boolean }) {
+function Composer({ placeholder, compact, suggestions }: { placeholder: string; compact?: boolean; suggestions: string[] }) {
+  const { fill } = useContext(ChatCtx)
+  const hint = useRotating(suggestions)
   return (
     <ComposerPrimitive.Root className={cn('flex items-end gap-2 border-[1.5px] border-line-2 bg-card shadow-[var(--shadow-2)] transition-colors focus-within:border-sky', compact ? 'rounded-2xl p-1.5 pl-3' : 'rounded-[20px] p-2 pl-4')}>
       <ComposerPrimitive.Input
         rows={1} maxLength={4000} autoComplete="off" spellCheck={false} aria-label="Tin nhắn" submitOnEnter
         // Chỉ tự focus trên màn rộng: điện thoại sẽ bật bàn phím và cuộn mất màn chào
         autoFocus={window.matchMedia('(min-width: 640px)').matches}
-        placeholder={placeholder}
+        placeholder={hint ? `${hint}   ⇥ Tab` : placeholder}
+        onKeyDown={(e) => {
+          if (e.key === 'Tab' && !e.shiftKey && hint && !e.currentTarget.value) { e.preventDefault(); fill?.(hint) }
+        }}
         // 16px: iOS không tự phóng to khi chạm vào ô nhập
         className={cn('flex-1 resize-none bg-transparent text-base outline-none placeholder:text-muted/80', compact ? 'max-h-32 min-h-9 py-1.5 sm:text-[14.5px]' : 'max-h-40 min-h-10 py-2')}
       />
@@ -159,7 +146,7 @@ export function Thread({ empty, role, context, compact }: { empty: boolean; role
       {/* Không tự cuộn xuống đáy khi mới mở: màn chào trên điện thoại cao hơn màn hình, phải thấy phần đầu trước */}
       <ThreadPrimitive.Viewport autoScroll={!empty} scrollToBottomOnInitialize={false} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
         {role.tools.safety && !compact && <Suspense fallback={null}><SafetyCheck /></Suspense>}
-        <ThreadPrimitive.Empty>{compact ? <CompactEmpty role={role} /> : !role.tools.safety && <Empty role={role} />}</ThreadPrimitive.Empty>
+        <ThreadPrimitive.Empty>{(compact || !role.tools.safety) && <Empty role={role} compact={compact} />}</ThreadPrimitive.Empty>
         <div className={cn('mx-auto w-full', compact ? 'max-w-[760px] px-4 pt-4 pb-1' : 'max-w-[820px] px-4 pt-4 pb-2')}>
           <ThreadPrimitive.Messages>
             {({ message }) => {
@@ -182,7 +169,7 @@ export function Thread({ empty, role, context, compact }: { empty: boolean; role
               </ThreadPrimitive.ScrollToBottom>
             )}
             {context}
-            <Composer placeholder={role.placeholder} compact={compact} />
+            <Composer placeholder={role.placeholder} compact={compact} suggestions={role.examples.map((e) => e.example)} />
             <p className={cn('flex items-center justify-center gap-1.5 text-center text-muted', compact ? 'mt-1 text-[11.5px]' : 'mt-1.5 text-[12px]')}>
               <ShieldCheck className="size-3.5 shrink-0 text-mint" aria-hidden />{compact ? 'Không nhập họ tên, mã, SĐT: hệ thống tự ẩn. AI chỉ đề xuất.' : 'Không nhập họ tên, mã người bệnh, SĐT: hệ thống tự ẩn hai lớp. Công cụ hỗ trợ, không thay thế y lệnh.'}
             </p>

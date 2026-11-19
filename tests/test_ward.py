@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from backend.app.presentation.main import app
 from core.infrastructure.events.store import event_store
 from core.clinical_domains.nursing.ward import knowledge as kb
-from core.clinical_domains.nursing.ward.cases import DEMO_CASES
+from core.clinical_domains.nursing.ward.cases import load_cases
+from tests.ward_fixture_cases import WARD_CASES
 from core.clinical_domains.nursing.ward.orders import ROLES, OrderError
 from core.clinical_domains.nursing.ward.service import WardService
 
@@ -16,7 +17,7 @@ ALL = ROLES
 
 @pytest.fixture
 def w():
-    return WardService()
+    return WardService(cases=WARD_CASES)
 
 
 def line(sheet, lid):
@@ -41,7 +42,7 @@ def confirm_all(w, cid, roles=ALL):
 # ------------------------------------------------------------------ dữ liệu
 def test_demo_cases_use_only_codes_from_knowledge():
     icd, loinc = kb.icd10(), kb.lab_ranges()
-    for c in DEMO_CASES:
+    for c in WARD_CASES:
         for d in c["diagnoses"]:
             assert d["icd10"] in icd, d
         for code in list(c["labs"]) + list(c.get("previousLabs") or {}):
@@ -231,7 +232,7 @@ def test_api_roundtrip():
     c = TestClient(app)
     assert c.post("/api/v1/ward/reset").status_code == 200
     ids = [p["id"] for p in c.get("/api/v1/ward/patients").json()]
-    assert ids == ["ca-01", "ca-02", "ca-03", "ca-04", "ca-05"]
+    assert ids == [c["id"] for c in load_cases()]
     lid = c.get("/api/v1/ward/patients/ca-01/orders").json()["lines"][0]["id"]
     r = c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/edit", json={"role": "nurse", "changes": {"dose": "1g"}, "reason": "x"})
     assert r.status_code == 403
@@ -296,19 +297,19 @@ def test_care_note_lists_official_orders_only(w):
 def test_activity_per_case_codes_only():
     c = TestClient(app)
     c.post("/api/v1/ward/reset")
-    assert c.post("/api/v1/ward/patients/ca-02/viewed", json={"role": "nurse"}).status_code == 200
-    lid = c.get("/api/v1/ward/patients/ca-02/orders").json()["lines"][0]["id"]
-    c.post(f"/api/v1/ward/patients/ca-02/orders/lines/{lid}/comment", json={"role": "nurse", "text": "GOPY-RIENG-TU truyền chậm"})
-    evs = c.get("/api/v1/ward/patients/ca-02/activity").json()
+    assert c.post("/api/v1/ward/patients/ca-01/viewed", json={"role": "nurse"}).status_code == 200
+    lid = c.get("/api/v1/ward/patients/ca-01/orders").json()["lines"][0]["id"]
+    c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/comment", json={"role": "nurse", "text": "GOPY-RIENG-TU truyền chậm"})
+    evs = c.get("/api/v1/ward/patients/ca-01/activity").json()
     types = [e["type"] for e in evs]
     assert types.index("order_line.commented") < types.index("case_record.viewed"), "mới nhất trước"
     assert all("caseId" not in e["payload"] for e in evs)
     assert "GOPY-RIENG-TU" not in json.dumps(evs, ensure_ascii=False)
-    other = c.get("/api/v1/ward/patients/ca-01/activity").json()
+    other = c.get("/api/v1/ward/patients/ca-02/activity").json()
     assert all(e["id"] not in {x["id"] for x in evs} for e in other), "lịch sử tách theo ca"
     assert c.get("/api/v1/ward/patients/khong-co/activity").status_code == 404
     c.post("/api/v1/ward/reset")
-    assert c.get("/api/v1/ward/patients/ca-02/activity").json()[0]["type"] == "case.demo_reset"
+    assert c.get("/api/v1/ward/patients/ca-01/activity").json()[0]["type"] == "case.demo_reset"
 
 
 def test_note_endpoint_and_safe_mode_cases():
@@ -316,10 +317,27 @@ def test_note_endpoint_and_safe_mode_cases():
     c.post("/api/v1/ward/reset")
     r = c.get("/api/v1/ward/patients/ca-01/note").json()
     assert r["note"]["form"]["code"] and r["note"]["rows"]
-    s5 = c.get("/api/v1/ward/patients/ca-05/orders").json()
-    assert s5["mode"] == "manual" and not s5["lines"], "chưa có phác đồ suy tim → AI không soạn nháp"
+    s1 = c.get("/api/v1/ward/patients/ca-01/orders").json()
+    assert s1["mode"] == "manual" and len(s1["lines"]) == 2, "ca có y lệnh trong hồ sơ → nạp đúng các dòng đó"
+    assert all(ln["origin"] == "doctor" and ln["confirm"]["doctor_order"] for ln in s1["lines"])
     s4 = c.get("/api/v1/ward/patients/ca-04/orders").json()
-    assert s4["mode"] == "pathway" and s4["lines"]
+    assert s4["mode"] == "manual" and not s4["lines"], "Z96.6 chưa có phác đồ → AI không soạn nháp"
+
+
+def test_patients_from_seed_without_full_names():
+    import json as _json
+    from core.clinical_domains.nursing.ward.cases import SEED_FILE
+    c = TestClient(app)
+    c.post("/api/v1/ward/reset")
+    seed = _json.loads(SEED_FILE.read_text(encoding="utf-8"))
+    names = [p["full_name"] for p in seed["patients"]]
+    expected = sorted(e["ward_case_id"] for p in seed["patients"] for e in p["encounters"] if e.get("ward_case_id") and e["encounter_type"] == "inpatient")
+    lst = c.get("/api/v1/ward/patients").json()
+    assert [x["id"] for x in lst] == expected
+    blob = _json.dumps([lst] + [c.get(f"/api/v1/ward/patients/{x['id']}").json() for x in lst], ensure_ascii=False)
+    assert not any(n in blob for n in names), "họ tên đầy đủ không rời backend"
+    ca4 = next(x for x in lst if x["id"] == "ca-04")
+    assert ca4["diagnoses"][0]["known"] is False and ca4["diagnoses"][0]["title"]
 
 
 def test_document_has_provenance_fields():

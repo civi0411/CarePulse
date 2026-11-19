@@ -5,14 +5,9 @@ import { api, FEEDBACK_REASONS, type Answer, type FeedbackReason } from '../lib/
 import { vnDate } from '../lib/utils'
 import { CarePlan } from './CarePlan'
 import type { DrawerTarget } from './SourceDrawer'
-import { PRIMARY } from './examples'
 
 type Props = { a: Answer; onAsk: (q: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void }
 type Found = Extract<Answer, { kind: 'lookup'; found: true }>
-
-function Suggest({ onAsk }: { onAsk: (q: string) => void }) {
-  return <div className="chips mt-2">{PRIMARY.map((c) => <button key={c.n} type="button" className="chip" data-mod={c.n} onClick={() => onAsk(c.example)}>0{c.n} · {c.title}: thử ví dụ</button>)}</div>
-}
 
 function ModuleTag({ a }: { a: Answer }) {
   return a.module ? <div className="mod"><b>{a.module}</b>Module {a.module} · {a.moduleName}</div> : null
@@ -89,13 +84,12 @@ function Lookup({ a, onAsk, onOpen, onToast }: { a: Found } & Omit<Props, 'a'>) 
 export function AnswerView({ a, onAsk, onOpen, onToast }: Props) {
   switch (a.kind) {
     case 'intro':
-      return <div className="answer" data-mod={a.module ?? undefined}><p className="m-0">Chào chị, tôi là trợ lý điều dưỡng: tra cứu quy trình kèm nguồn và gợi ý kế hoạch chăm sóc.</p><Suggest onAsk={onAsk} /></div>
+      return <div className="answer" data-mod={a.module ?? undefined}><p className="m-0">Chào chị, tôi là trợ lý điều dưỡng: tra cứu quy trình kèm nguồn và gợi ý kế hoạch chăm sóc.</p></div>
     case 'out_of_scope':
       return (
         <div className="answer" data-mod={a.module ?? undefined}>
           <span className="badge no">Ngoài phạm vi hỗ trợ</span>
           <p className="mt-2 mb-0">Yêu cầu này nằm ngoài phạm vi của tôi. Để đảm bảo an toàn, tôi chỉ tra cứu quy trình và gợi ý kế hoạch chăm sóc.</p>
-          <Suggest onAsk={onAsk} />
         </div>
       )
     case 'not_linked':

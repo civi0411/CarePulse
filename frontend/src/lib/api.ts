@@ -30,7 +30,7 @@ export type CaseView = 'orders' | 'safety' | 'plan' | 'note' | 'summary'
 export type CaseAnswer = {
   kind: 'case'; view: CaseView; caseId: string; headline: string
   case: { id: string; label: string; room: string; bed: string; sex: string; age: number; treatmentDay: number; allergies: string[]
-    diagnoses: { icd10: string; primary?: boolean; title: string }[] }
+    diagnoses: { icd10: string; primary?: boolean; title: string; known?: boolean }[] }
   findings?: (Finding & { lineId: string; order: string })[]; homeMedsOutside?: string[]; sources?: Record<string, SourceBrief>
   egfr?: number | null; allergies?: string[]
   note?: CareNote; text?: string

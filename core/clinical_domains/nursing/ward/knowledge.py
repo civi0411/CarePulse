@@ -43,7 +43,21 @@ def icd10() -> dict[str, dict]:
 
 @lru_cache(maxsize=1)
 def lab_ranges() -> dict[str, dict]:
-    return {r["loinc"]: r for r in _yaml(K / "shared_standards" / "lab_reference_ranges.yaml").get("ranges", [])}
+    """Khoảng tham chiếu xét nghiệm: lab_reference_ranges.yaml, bổ sung mã còn thiếu từ loinc_reference_catalogue.yaml."""
+    out = {r["loinc"]: r for r in _yaml(K / "shared_standards" / "lab_reference_ranges.yaml").get("ranges", [])}
+    path = K / "shared_standards" / "loinc_reference_catalogue.yaml"
+    if path.exists():
+        with open(path, encoding="utf-8") as f:
+            cat = yaml.safe_load(f) or []
+        rows = cat if isinstance(cat, list) else next((v for v in cat.values() if isinstance(v, list)), [])
+        for r in rows:
+            if not isinstance(r, dict) or not r.get("loinc") or r["loinc"] in out:
+                continue
+            b = r.get("clinical_bounds") or {}
+            out[r["loinc"]] = {"loinc": r["loinc"], "display": r.get("name_vi") or r.get("name_en") or r["loinc"], "unit": r.get("unit", ""),
+                               "normal_min": b.get("normal_min"), "normal_max": b.get("normal_max"),
+                               "clinical_interpretation": r.get("clinical_rationale", "")}
+    return out
 
 
 @lru_cache(maxsize=1)

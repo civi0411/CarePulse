@@ -5,13 +5,14 @@ import type { RoleKey } from './roles'
 
 const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1/ward'
 
-export type Dx = { icd10: string; primary?: boolean; title: string }
+// known=false: mã không có trong danh mục ICD-10 của kho tri thức, title lấy từ hồ sơ
+export type Dx = { icd10: string; primary?: boolean; title: string; known?: boolean }
 export type OrderSummary = {
   status: SheetStatus; lines: number; blocked: number; warnings: number
   confirmed: Record<RoleKey, number>; fullyConfirmed: number
 }
 export type CaseHead = {
-  id: string; label: string; room: string; bed: string; sex: string; age: number; treatmentDay: number; admittedAt: string
+  id: string; patientId: string; dischargedAt?: string | null; label: string; room: string; bed: string; sex: string; age: number; treatmentDay: number; admittedAt: string
   allergies: string[]; diagnoses: Dx[]
 }
 export type CaseListItem = CaseHead & { orders: OrderSummary; mode: 'pathway' | 'manual'; plan: 'saved' | 'none'; openRequests: number }

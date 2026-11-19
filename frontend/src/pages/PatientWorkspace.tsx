@@ -75,14 +75,17 @@ function Sidebar({ cid, head, cases, tab, onTab, sessions, activeSession, onSess
           <b className="truncate text-[14px]">{head?.label ?? cid}</b>
           {head && <span className="shrink-0 font-mono text-[11.5px] text-muted">{head.room} · {head.bed}</span>}
         </div>
+        {head && <p className="m-0 font-mono text-[11.5px] text-muted">{head.patientId}</p>}
         {head && <p className="m-0 text-[12.5px] text-muted">{head.sex}, {head.age} tuổi · ngày {head.treatmentDay}</p>}
-        {dx && <p className="m-0 mt-1 text-[12.5px] leading-snug text-ink-2"><span className="font-mono text-muted">{dx.icd10}</span> {dx.title.split(' (')[0]}</p>}
+        {dx && <p className="m-0 mt-1 text-[12.5px] leading-snug text-ink-2"><span className="font-mono text-muted">{dx.icd10}</span> {dx.title.split(' (')[0]}
+          {dx.known === false && <span className="block text-[11.5px] text-muted">Mã chưa có trong danh mục ICD-10 của kho tri thức</span>}</p>}
+        {head?.dischargedAt && <p className="m-0 mt-1 text-[12px] font-medium text-ink-2">Đã ra viện</p>}
         {head && head.allergies.length > 0 && (
           <p className="m-0 mt-1.5 flex items-center gap-1 text-[12.5px] font-medium text-danger"><AlertCircle className="size-3.5" aria-hidden />Dị ứng: {head.allergies.join(', ')}</p>
         )}
         {cases && cases.length > 1 && (
           <select className="sb-select mt-2" value={cid} onChange={(e) => onSwitch(e.target.value)} aria-label="Chuyển sang người bệnh khác">
-            {cases.map((c) => <option key={c.id} value={c.id}>{c.label} · {c.room}</option>)}
+            {cases.map((c) => <option key={c.id} value={c.id}>{c.label} · {c.patientId}</option>)}
           </select>
         )}
       </div>

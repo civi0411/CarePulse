@@ -1,12 +1,10 @@
 import { AssistantRuntimeProvider } from '@assistant-ui/react'
-import { CircleHelp, FlaskConical, Moon, RotateCcw, SquarePen, Sun, UsersRound, WifiOff } from 'lucide-react'
+import { FlaskConical, Moon, RotateCcw, SquarePen, Sun, UsersRound, WifiOff } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Coach, HelpButton, HelpDialog } from './chat/Help'
 import { answerLabel } from './chat/renderers'
 import { SourceDrawer, type DrawerTarget } from './chat/SourceDrawer'
 import { ChatCtx, Thread } from './chat/Thread'
 import { useAssistantRuntime, type BotMsg } from './chat/useAssistantRuntime'
-import { useDemo } from './chat/useDemo'
 import { Duck } from './components/Decor'
 import { Button } from './components/ui/button'
 import { clearSession, logSession } from './lib/activity'
@@ -91,7 +89,6 @@ export function App() {
   const health = useHealth()
   const [drawer, setDrawer] = useState<DrawerTarget>(null)
   const [toast, setToast] = useState<string | null>(null)
-  const [help, setHelp] = useState(false)
   const [reloadKey, setReloadKey] = useState(0) // khôi phục dữ liệu minh họa → dựng lại trang hồ sơ
   const roleRef = useRef(role)
   roleRef.current = role
@@ -118,10 +115,8 @@ export function App() {
       return { ...all, [cid]: next.sort((a, b) => b.at - a.at) }
     })
   }, [])
-  const { runtime, ask, reset, resetAll, empty, running } = useAssistantRuntime(role, caseId, onAnswer, convKey, onSend)
+  const { runtime, ask, reset, resetAll, empty } = useAssistantRuntime(role, caseId, onAnswer, convKey, onSend)
   const newSession = useCallback(() => { if (caseId) setActiveSid((a) => ({ ...a, [caseId]: `s${sidSeq.current++}` })) }, [caseId])
-  const busy = useRef(running)
-  busy.current = running
 
   // ---- điều hướng ----
   const pushed = useRef(false)
@@ -140,31 +135,24 @@ export function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [refreshCases])
 
-  const closeOverlays = useCallback(() => { setHelp(false); setDrawer(null) }, [])
-  const demo = useDemo({
-    runtime, running: () => busy.current, reset, closeOverlays,
-    openGeneral: () => go({ page: 'general' }), openPicker: () => back(), openCase: (cid) => go({ page: 'case', cid }),
-  })
-
   const current = cases?.find((c) => c.id === caseId) ?? null
   const chatRole = useMemo(() => {
     const base = roleOf(role)
-    return current ? { ...base, examples: caseActions(role), placeholder: CASE_PLACEHOLDER, hello: `Hỏi về ${current.label}`, tools: { safety: false } } : base
+    return current ? { ...base, examples: caseActions(role), placeholder: CASE_PLACEHOLDER, hello: `Hỏi về ${current.label} · ${current.patientId}`, tools: { safety: false } } : base
   }, [role, current])
 
   const resetDemo = async () => {
-    if (!window.confirm('Khôi phục dữ liệu minh họa gốc? Mọi xác nhận, sửa, kế hoạch và hội thoại trong phiên thử sẽ mất. Lịch sử thao tác vẫn giữ (chỉ ghi thêm).')) return
+    if (!window.confirm('Nạp lại hồ sơ gốc từ data/patients? Mọi xác nhận, sửa, kế hoạch và hội thoại trong phiên sẽ mất. Lịch sử thao tác vẫn giữ (chỉ ghi thêm).')) return
     await ward.reset().catch(() => {})
     resetAll(); clearSession(); setSessions({}); setActiveSid({}); refreshCases(); setReloadKey((k) => k + 1)
-    setToast('Đã khôi phục dữ liệu minh họa')
+    setToast("Đã nạp lại dữ liệu gốc")
   }
 
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t) }, [toast])
   const closeDrawer = useCallback(() => setDrawer(null), [])
-  const ctx = useMemo(() => ({ ask: (q: string) => { void ask(q) }, onOpen: setDrawer, onToast: setToast, onHelp: () => setHelp(true) }), [ask])
-  const newChat = () => { demo.stop(); if (caseId) newSession(); else reset() }
+  const ctx = useMemo(() => ({ ask: (q: string) => { void ask(q) }, onOpen: setDrawer, onToast: setToast, fill: (q: string) => runtime.thread.composer.setText(q) }), [ask, runtime])
+  const newChat = () => { if (caseId) newSession(); else reset() }
 
-  const coach = demo.coach && <Coach c={demo.coach} onClose={demo.stop} />
   const chatPage = view.page !== 'pick'
 
   return (
@@ -186,9 +174,8 @@ export function App() {
               </select>
             </label>
             <SourcesMenu sources={health.sources} offline={health.offline} />
-            <Button variant="ghost" size="icon-sm" aria-label="Khôi phục dữ liệu minh họa" title="Khôi phục dữ liệu minh họa" onClick={resetDemo}><RotateCcw /></Button>
+            <Button variant="ghost" size="icon-sm" aria-label="Nạp lại dữ liệu gốc" title="Nạp lại dữ liệu gốc từ data/patients" onClick={resetDemo}><RotateCcw /></Button>
             <Button variant="ghost" size="icon-sm" aria-label={night ? 'Tắt chế độ ca đêm' : 'Bật chế độ ca đêm'} title="Ca đêm" onClick={() => setNight(!night)}>{night ? <Sun /> : <Moon />}</Button>
-            {view.page === 'case' && <Button variant="ghost" size="icon-sm" aria-label="Hướng dẫn sử dụng" title="Hướng dẫn sử dụng" onClick={() => setHelp(true)}><CircleHelp /></Button>}
             {chatPage && <Button variant="outline" size="sm" aria-label="Hỏi mới" onClick={newChat}><SquarePen /><span className="hidden sm:inline">Hỏi mới</span></Button>}
           </header>
 
@@ -204,15 +191,13 @@ export function App() {
           <main className="flex min-h-0 flex-1 flex-col">
             {view.page === 'pick' && (
               <>
-                {coach && <div className="mx-auto w-full max-w-[1080px] px-4 pt-3">{coach}</div>}
                 <div className="min-h-0 flex-1">
-                  <PatientPicker cases={cases} role={role} onOpen={(cid) => go({ page: 'case', cid })} onGeneral={() => go({ page: 'general' })} demoPick={demo.demoPick} />
+                  <PatientPicker cases={cases} role={role} onOpen={(cid) => go({ page: 'case', cid })} onGeneral={() => go({ page: 'general' })} />
                 </div>
               </>
             )}
             {view.page === 'general' && (
               <Thread empty={empty} role={chatRole} context={<>
-                {coach}
                 <div className="mb-2 flex flex-wrap items-center gap-2 text-[13px]">
                   <button type="button" onClick={back} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-line-2 bg-card px-3 py-1 text-muted transition-colors hover:border-ink hover:text-ink">
                     <UsersRound className="size-3.5" aria-hidden />Chọn người bệnh
@@ -225,12 +210,10 @@ export function App() {
               <PatientWorkspace key={reloadKey} cid={view.cid} cases={cases} role={role} tab={tab} setTab={setTab} onBack={back}
                 sessions={sessions[view.cid] ?? []} activeSession={sid} onSession={(id) => setActiveSid((a) => ({ ...a, [view.cid]: id }))} onNewSession={newSession}
                 onSwitch={(cid) => go({ page: 'case', cid })} onToast={setToast}
-                chat={<Thread compact empty={empty} role={chatRole} context={coach || undefined} />} />
+                chat={<Thread compact empty={empty} role={chatRole} />} />
             )}
           </main>
         </div>
-        {view.page !== 'case' && <HelpButton onClick={() => setHelp(true)} pulse={empty && !demo.coach} />}
-        <HelpDialog open={help} onClose={() => setHelp(false)} onDemo={(d) => { void demo.runDemo(d) }} onTour={(k) => { void demo.runTour(k) }} />
         <SourceDrawer target={drawer} onClose={closeDrawer} />
         {toast && <div role="status" className="fixed bottom-24 left-1/2 z-50 max-w-[calc(100%-32px)] -translate-x-1/2 rounded-xl bg-ink px-4 py-2.5 text-[14px] text-bg">{toast}</div>}
       </ChatCtx.Provider>

@@ -9,7 +9,7 @@ import { STATUS_LABEL, type CaseListItem } from '../lib/ward'
 import { cn } from '../lib/utils'
 import { Progress } from '../ward/bits'
 
-type Filter = 'all' | 'mine' | 'blocked' | 'allergy' | 'plan' | 'requests'
+type Filter = 'all' | 'mine' | 'blocked' | 'allergy' | 'plan' | 'requests' | 'discharged'
 const FILTERS: { key: Filter; label: string; test: (c: CaseListItem, r: RoleKey) => boolean }[] = [
   { key: 'all', label: 'Tất cả', test: () => true },
   { key: 'mine', label: 'Chờ vai tôi xác nhận', test: (c, r) => c.orders.lines > 0 && (c.orders.confirmed[r] ?? 0) < c.orders.lines },
@@ -17,10 +17,11 @@ const FILTERS: { key: Filter; label: string; test: (c: CaseListItem, r: RoleKey)
   { key: 'allergy', label: 'Có dị ứng', test: (c) => c.allergies.length > 0 },
   { key: 'plan', label: 'Chưa lập kế hoạch ĐD', test: (c) => c.plan === 'none' },
   { key: 'requests', label: 'Có đề nghị chờ', test: (c) => c.openRequests > 0 },
+  { key: 'discharged', label: 'Đã ra viện', test: (c) => !!c.dischargedAt },
 ]
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
-const haystack = (c: CaseListItem) => fold([c.label, c.room, c.bed, c.sex, `${c.age}`, `N${c.treatmentDay}`, ...c.allergies,
+const haystack = (c: CaseListItem) => fold([c.label, c.patientId, c.room, c.bed, c.sex, `${c.age}`, `N${c.treatmentDay}`, ...c.allergies,
   ...c.diagnoses.flatMap((d) => [d.icd10, d.title])].join(' '))
 
 function PatientCard({ c, role, onOpen, highlight }: { c: CaseListItem; role: RoleKey; onOpen: () => void; highlight?: boolean }) {
@@ -36,15 +37,18 @@ function PatientCard({ c, role, onOpen, highlight }: { c: CaseListItem; role: Ro
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <b className="font-display text-[17px] leading-tight">{c.label}</b>
+              <span className="code !text-[12.5px]">{c.patientId}</span>
               <span className="code !text-[12.5px]">{c.room} · {c.bed}</span>
             </div>
             <p className="m-0 text-[13px] text-muted">{c.sex}, {c.age} tuổi · ngày điều trị {c.treatmentDay}</p>
           </div>
           <ArrowRight className="pcard-go mt-1 size-4 shrink-0 text-muted" aria-hidden />
         </div>
-        <p className="m-0 mt-2 text-[14px] leading-snug"><span className="code mr-1 !text-ink-2">{dx.icd10}</span>{dx.title.split(' (')[0]}</p>
+        <p className="m-0 mt-2 text-[14px] leading-snug"><span className="code mr-1 !text-ink-2">{dx.icd10}</span>{dx.title.split(' (')[0]}
+          {dx.known === false && <span className="ml-1.5 rounded bg-soft px-1.5 text-[11.5px] text-muted">mã chưa có trong danh mục ICD-10</span>}</p>
         {others.length > 0 && <p className="m-0 text-[12.5px] text-muted">Kèm: {others.map((d) => `${d.icd10} ${d.title.split(' (')[0]}`).join('; ')}</p>}
         <div className="mt-2 mb-2.5 flex flex-wrap gap-1">
+          {c.dischargedAt && <span className="rounded-full bg-soft px-2 py-0.5 text-[12px] font-semibold text-ink-2">Đã ra viện {new Date(c.dischargedAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}</span>}
           {c.allergies.length > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-danger-soft px-2 py-0.5 text-[12px] font-semibold text-danger"><AlertOctagon className="size-3" aria-hidden />Dị ứng: {c.allergies.join(', ')}</span>}
           <span className={cn('rounded-full px-2 py-0.5 text-[12px] font-semibold', o.status === 'official' ? 'bg-ok-soft text-ok' : o.status === 'degraded' || c.mode === 'manual' ? 'bg-warn-soft text-warn' : 'bg-soft text-ink-2')}>
             Y lệnh: {c.mode === 'manual' && o.status !== 'official' ? 'Bác sĩ tự kê' : STATUS_LABEL[o.status]}
@@ -94,7 +98,7 @@ export function PatientPicker({ cases, role, onOpen, onGeneral, demoPick }: {
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" aria-hidden />
             <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" spellCheck={false}
               onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) onOpen(list[0].id) }}
-              placeholder="Tìm theo buồng, giường, mã ICD-10, chẩn đoán, dị ứng… (vd. P.312, J18, suy tim)"
+              placeholder="Tìm theo mã người bệnh, buồng, giường, mã ICD-10, chẩn đoán, dị ứng…"
               className="h-12 w-full rounded-2xl border-[1.5px] border-line-2 bg-card pr-4 pl-10 text-base shadow-[var(--shadow-1)] outline-none focus:border-sky" />
           </label>
           <div className="flex gap-1.5 overflow-x-auto pb-1" role="radiogroup" aria-label="Lọc danh sách">
@@ -110,7 +114,7 @@ export function PatientPicker({ cases, role, onOpen, onGeneral, demoPick }: {
 
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="m-0 font-display text-[16px] font-bold">Người bệnh nội trú · khoa Nội <span className="text-[13px] font-normal text-muted">({list.length}/{cases?.length ?? 0})</span></h2>
-          <span className="text-[12px] text-muted">Dữ liệu minh họa, không có họ tên, mã thật</span>
+          <span className="text-[12px] text-muted">Nguồn: data/patients · tên hiển thị viết tắt</span>
         </div>
 
         {!cases && <p className="note m-0">Đang tải danh sách…</p>}

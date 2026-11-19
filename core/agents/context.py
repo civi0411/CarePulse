@@ -9,10 +9,10 @@ from pydantic import BaseModel, Field
 
 class ClinicalContext(BaseModel):
     """Ngữ cảnh lâm sàng đồng nhất truyền vào các Agent."""
-    patient_id: str = "V2611-0042"
-    encounter_id: str = "enc-V2611-0042-01"
+    patient_id: str = Field(default="", description="Mã định danh bệnh nhân")
+    encounter_id: str = Field(default="", description="Mã đợt khám/điều trị")
     patient_name: str | None = None
-    age: int = 67
+    age: int = Field(default=0, description="Tuổi bệnh nhân")
     gender: str = "male"
     chief_complaint: str = ""
     symptoms: list[str] = Field(default_factory=list)

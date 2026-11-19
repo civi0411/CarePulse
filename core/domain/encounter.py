@@ -74,3 +74,6 @@ class Encounter(BaseModel):
     treatment_day: int = 1
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
+    def to_dict(self) -> Dict[str, Any]:
+        return self.model_dump()
+

@@ -26,7 +26,11 @@ from core.clinical_domains.nursing.rag import (
     classify_intervention_authority,
     reorder_lost_in_middle,
 )
-from core.clinical_domains.nursing.rag.text_utils import normalize_vi
+from core.clinical_domains.nursing.rag.text_utils import (
+    expand_medical_query,
+    load_clinical_dictionary,
+    normalize_vi,
+)
 
 
 class _DeterministicEmbedder:
@@ -253,6 +257,31 @@ def test_care_note_service_safe_mode_authority_and_iv_guard():
     assert any(f["authority"] == "ORDER_REQUIRED" for f in res["authority_flags"])
     assert classify_intervention_authority("Theo dõi mạch, nhiệt độ, huyết áp mỗi 4 giờ")["authority"] == "AUTONOMOUS"
     assert classify_intervention_authority("Truyền dịch NaCl 0.9% 500ml")["authority"] == "ORDER_REQUIRED"
+
+
+def test_clinical_dictionary_no_numeric_or_false_acronym_expansion():
+    """Đảm bảo từ điển RAG lâm sàng không chứa số thuần túy hoặc làm méo mó truy vấn tìm kiếm."""
+    dictionary = load_clinical_dictionary()
+    # 1. Tuyệt đối không chứa số thuần túy (như 65, 10, 2017)
+    numeric_keys = [k for k in dictionary.keys() if k.isdigit()]
+    assert numeric_keys == [], f"Phát hiện số thuần túy trong từ điển RAG: {numeric_keys}"
+
+    # 2. Không mở rộng sai tuổi người bệnh sang bệnh học
+    q_age = expand_medical_query("Người bệnh 65 tuổi khó thở")
+    assert "65" in q_age
+    assert "viem phoi mac phai cong dong" not in q_age
+
+    # 3. Không mở rộng sai liều lượng/đơn vị thuốc
+    q_dose = expand_medical_query("Tiêm 10 U insulin theo y lệnh")
+    assert "10" in q_dose
+    assert "ngo doc histamine" not in q_dose
+
+    # 4. Mở rộng chính xác các từ viết tắt y khoa thực thụ
+    q_copd = expand_medical_query("Người bệnh COPD vào viện")
+    assert "copd benh phoi tac nghen man tinh" in q_copd
+
+    q_icd = expand_medical_query("chẩn đoán j18.9")
+    assert "j18.9 viem phoi mac phai cong dong khong dac hieu" in q_icd
 
 
 def test_care_note_drafter_agent_through_default_pipeline():

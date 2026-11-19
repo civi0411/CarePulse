@@ -20,6 +20,7 @@ from core.clinical_domains.nursing.rag.faiss_store import FaissVectorStore
 from core.clinical_domains.nursing.rag.hybrid_retriever import (
     BaseNursingRetriever,
     HybridRRFStrategy,
+    NursingCarePlanRetriever,
     RetrievalConfig,
     RetrievedChunk,
 )
@@ -52,6 +53,7 @@ __all__ = [
     "CP03KnowledgeRepository",
     "FaissVectorStore",
     "HybridRRFStrategy",
+    "NursingCarePlanRetriever",
     "NursingCareService",
     "NursingLLMConfig",
     "NursingLLMGateway",

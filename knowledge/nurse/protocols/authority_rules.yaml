@@ -1,0 +1,28 @@
+# QUY TẮC PHÂN ĐỊNH THẨM QUYỀN ĐIỀU DƯỠNG (AUTONOMOUS VS ORDER_REQUIRED)
+# Tham chiếu: Thông tư 32/2023/TT-BYT & Thông tư 23/2011/TT-BYT Bộ Y tế
+# Đầu mục chứa các từ khóa này là ORDER_REQUIRED: cần chỉ định y khoa của Bác sĩ.
+
+order_required_patterns:
+  - label: "thuốc"
+    pattern: "\\bthuoc\\b"
+  - label: "kháng sinh"
+    pattern: "\\bkhang sinh\\b"
+  - label: "truyền dịch"
+    pattern: "\\btruyen\\b"
+  - label: "tiêm"
+    pattern: "\\btiem\\b"
+  - label: "liều"
+    pattern: "\\blieu\\b|\\d+\\s*(mg|mcg|ml|ui|iu|g)\\b"
+  - label: "xét nghiệm"
+    pattern: "\\bxet nghiem\\b|\\bcong thuc mau\\b|\\bcrp\\b|\\binr\\b"
+  - label: "chẩn đoán hình ảnh"
+    pattern: "\\bchup\\b|\\bx quang\\b|\\bsieu am\\b|\\bct\\b|\\bmri\\b"
+  - label: "chế độ ăn"
+    pattern: "\\bche do an\\b|\\ban kieng\\b|\\bnhin an\\b|\\bnuoi an\\b|\\bdinh duong qua\\b"
+  - label: "thở oxy"
+    pattern: "\\boxy\\b|\\bthoi may\\b|\\bth[oở] may\\b"
+  - label: "insulin"
+    pattern: "\\binsulin\\b"
+  - label: "đặt thông / ống"
+    pattern: "\\bdat (sonde|thong|ong)\\b"
+

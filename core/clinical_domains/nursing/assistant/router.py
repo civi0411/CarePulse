@@ -1,12 +1,28 @@
 """Phân loại yêu cầu vào đúng module. Chạy SAU bộ lọc định danh."""
 import re
+from pathlib import Path
 from typing import Literal
+import yaml
 
 from .careplan import extract, wants_plan
 from .retrieval import Retriever
 from .textnorm import fold
 
 Intent = Literal["greeting", "lookup", "care_plan", "med_order", "out_of_scope"]
+
+
+def _load_domain_keywords() -> list[str]:
+    """Tải từ khóa chuyên môn từ knowledge/nurse/protocols/routing_keywords.yaml."""
+    path = Path(__file__).resolve().parents[4] / "knowledge" / "nurse" / "protocols" / "routing_keywords.yaml"
+    if path.exists():
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+                return data.get("domain_keywords", [])
+        except Exception:
+            pass
+    return []
+
 
 _GREETING = re.compile(r"^\s*(xin\s+)?chào\b|^\s*(hello|hi)\b|bạn là ai|bạn làm được gì|bạn giúp được gì"
                        r"|bạn hỗ trợ (được )?gì|hướng dẫn sử dụng", re.IGNORECASE)
@@ -17,7 +33,7 @@ _ORDER_LINE = re.compile(r"\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|đơn vị|UI|IU|U|v
 _HOW_QUESTION = re.compile(r"thế nào|ra sao|cần làm gì|làm gì|khi nào|bao lâu|bao nhiêu|mấy|có được|quy trình|quy định"
                            r"|hướng dẫn|cách\s|là gì|nào\?", re.IGNORECASE)
 _SCORED = re.compile(r"(morse|braden|vas|nrs|spo2)\s*[:=]?\s*\d", re.IGNORECASE)
-DOMAIN = ["nguoi benh", "benh nhan", "dieu duong", "quy trinh", "quy dinh", "huong dan", "thuoc", "lieu", "y lenh",
+DOMAIN = _load_domain_keywords() or ["nguoi benh", "benh nhan", "dieu duong", "quy trinh", "quy dinh", "huong dan", "thuoc", "lieu", "y lenh",
           "cham soc", "cach ly", "tiem", "truyen", "nhiem khuan", "ve sinh tay", "rua tay", "nga", "loet", "catheter",
           "mau", "ppe", "khau trang", "sot", "dau", "benh", "kham", "dieu tri", "phong ngua", "nanda", "emr",
           "bac si", "xet nghiem", "ho hap", "sinh ton", "tre em", "phau thuat", "vet mo", "insulin", "suy tim", "copd"]

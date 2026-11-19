@@ -15,6 +15,10 @@ class DeterministicSafetyGrid:
     def __init__(self, knowledge_graph=None, base_path: str = "knowledge"):
         self.kg = knowledge_graph
         self.base_path = Path(base_path)
+        if not self.base_path.exists():
+            fallback = Path(__file__).resolve().parents[4] / "knowledge"
+            if fallback.exists():
+                self.base_path = fallback
         self.ddi_rules: List[Dict[str, Any]] = []
         self.renal_rules: List[Dict[str, Any]] = []
         self.allergy_classes: Dict[str, str] = {}  # drug -> class
@@ -82,23 +86,6 @@ class DeterministicSafetyGrid:
                     matched_rule = rule
                     break
 
-            # Fallback hardcoded matching nếu YAML chưa được nạp
-            if not matched_rule:
-                if ("warfarin" in proposed_clean and "levofloxacin" in med_clean) or \
-                   ("levofloxacin" in proposed_clean and "warfarin" in med_clean):
-                    matched_rule = {
-                        "severity": "CRITICAL",
-                        "mechanism": "Ức chế enzyme CYP2C9 và gắn kết protein, làm tăng nồng độ Warfarin tự do gây nguy cơ xuất huyết cao.",
-                        "management_advice": "Chống chỉ định phối hợp. Thay thế bằng Ceftriaxone hoặc khảo sát kháng sinh khác."
-                    }
-                elif ("warfarin" in proposed_clean and "azithromycin" in med_clean) or \
-                     ("azithromycin" in proposed_clean and "warfarin" in med_clean):
-                    matched_rule = {
-                        "severity": "MAJOR",
-                        "mechanism": "Thay đổi hệ vi khuẩn đường ruột tổng hợp Vitamin K, có thể làm tăng nhẹ INR.",
-                        "management_advice": "Cho phép dùng phối hợp nếu cần, nhưng BẮT BUỘC chỉ định kiểm tra INR sau 48 giờ."
-                    }
-
             if matched_rule:
                 sev = matched_rule.get("severity", "MAJOR")
                 if sev == "CRITICAL":
@@ -117,6 +104,24 @@ class DeterministicSafetyGrid:
                         "mechanism": matched_rule.get("mechanism", ""),
                         "management": matched_rule.get("management_advice", "Theo dõi sát tương tác thuốc.")
                     })
+            else:
+                # 1b. Đối chiếu bảng 633 cặp chống chỉ định QĐ 5948/QĐ-BYT (data/pharmacist/lookup/qd5948_ccd.json)
+                try:
+                    from core.clinical_domains.pharmacy.rag import contraindicated, drugs
+                    pair_text = f"{proposed_drug}\n{med}"
+                    contra = contraindicated.lookup(drugs.detect(pair_text), pair_text)
+                    if contra:
+                        for p in contra.get("pairs", []):
+                            hard_blocks.append({
+                                "type": "DDI_CRITICAL",
+                                "drug_pair": [proposed_drug, med],
+                                "severity": "CRITICAL",
+                                "source_id": contra.get("source_id", "S-BYT-5948-2021"),
+                                "mechanism": f"{p.get('mechanism', '')} {p.get('consequence', '')}".strip(),
+                                "management": p.get("management", "Chống chỉ định phối hợp theo QĐ 5948/QĐ-BYT.")
+                            })
+                except Exception:
+                    pass
 
         # 2. Kiểm tra hiệu chỉnh liều theo chức năng thận (eGFR)
         if egfr is not None:
@@ -128,15 +133,6 @@ class DeterministicSafetyGrid:
                     if egfr < thresh:
                         matched_renal = r
                         break
-
-            # Fallback nếu chưa nạp YAML
-            if not matched_renal and "levofloxacin" in proposed_clean and egfr < 50.0:
-                matched_renal = {
-                    "drug": proposed_drug,
-                    "threshold": 50.0,
-                    "action": "Giảm 50% liều duy trì.",
-                    "new_dose": "500mg ban đầu, sau đó 250mg mỗi 24 giờ."
-                }
 
             if matched_renal:
                 warnings.append({

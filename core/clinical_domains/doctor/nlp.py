@@ -8,6 +8,8 @@ Chuyển hóa văn bản ghi chú lâm sàng tự do của Bác sĩ thành các 
 """
 import re
 import logging
+from pathlib import Path
+import yaml
 from typing import Dict, Any, List, Set, Tuple, Optional
 from dataclasses import dataclass, field
 
@@ -31,8 +33,23 @@ class ClinicalNLPResult:
     entities: List[ExtractedEntity] = field(default_factory=list)
     raw_text: str = ""
 
+
+def _load_clinical_lexicon() -> Dict[str, Tuple[str, str, str]]:
+    """Tải từ điển triệu chứng từ knowledge/doctor/symptom_lexicon.yaml."""
+    lex_file = Path(__file__).resolve().parents[3] / "knowledge" / "doctor" / "symptom_lexicon.yaml"
+    if lex_file.exists():
+        try:
+            with open(lex_file, "r", encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+                raw_dict = data.get("lexicon", {})
+                return {k: tuple(v) for k, v in raw_dict.items()}
+        except Exception as e:
+            logger.warning("Không thể nạp symptom_lexicon.yaml: %s", e)
+    return {}
+
+
 # Từ điển đồng nghĩa lâm sàng cốt lõi tiếng Việt & tiếng Anh
-CLINICAL_LEXICON: Dict[str, Tuple[str, str, str]] = {
+CLINICAL_LEXICON: Dict[str, Tuple[str, str, str]] = _load_clinical_lexicon() or {
     # Thuật ngữ: (canonical_id, evidence_code, kind)
     # 1. Triệu chứng Sốt / Viêm
     "sốt cao": ("symp-fever", "E_91", "SYMPTOM"),

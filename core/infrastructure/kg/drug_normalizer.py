@@ -6,11 +6,32 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from pathlib import Path
 from typing import Dict, Optional, Tuple
+import yaml
+
+
+def _load_catalogue_brands() -> Dict[str, Dict[str, str]]:
+    """Tải bảng ánh xạ biệt dược từ knowledge/shared_standards/drug_catalogue.yaml."""
+    brands: Dict[str, Dict[str, str]] = {}
+    try:
+        cat_file = Path(__file__).resolve().parents[3] / "knowledge" / "shared_standards" / "drug_catalogue.yaml"
+        if cat_file.exists():
+            with open(cat_file, "r", encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+                for d in data.get("drugs", []):
+                    gen = d.get("generic_name") or d.get("key")
+                    atc = d.get("atc_code")
+                    cls_name = d.get("drug_class")
+                    for b in d.get("brand_names", []):
+                        brands[b.lower()] = {"generic": gen, "atc": atc, "class": cls_name}
+    except Exception:
+        pass
+    return brands
 
 
 # Bảng ánh xạ biệt dược thông dụng sang hoạt chất gốc (Generic) và mã ATC
-COMMON_BRAND_TO_GENERIC: Dict[str, Dict[str, str]] = {
+COMMON_BRAND_TO_GENERIC: Dict[str, Dict[str, str]] = _load_catalogue_brands() or {
     # Kháng sinh
     "augmentin": {"generic": "Amoxicillin/Clavulanate", "atc": "J01CR02", "class": "Kháng sinh nhóm Penicillin kết hợp"},
     "klamentin": {"generic": "Amoxicillin/Clavulanate", "atc": "J01CR02", "class": "Kháng sinh nhóm Penicillin kết hợp"},

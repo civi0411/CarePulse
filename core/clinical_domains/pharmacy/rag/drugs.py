@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -25,7 +26,7 @@ class Drug:
 _IV = ("INTRAVENOUS", "INTRAMUSCULAR")
 _PO = ("ORAL",)
 
-DRUGS: list[Drug] = [
+_DEFAULT_DRUGS: list[Drug] = [
     # Kháng sinh, kháng virus
     Drug("amoxicillin", "Amoxicilin", "amoxicillin", ("Amoxicillin",), ("amoxicilin", "amoxicillin")),
     Drug("amoxicillin-clavulanate", "Amoxicilin + acid clavulanic", "amoxicillin and clavulanate potassium",
@@ -95,6 +96,38 @@ DRUGS: list[Drug] = [
     Drug("ondansetron", "Ondansetron", "ondansetron", ("Ondansetron",), ("zofran",)),
     Drug("ibuprofen", "Ibuprofen", "ibuprofen", ("Ibuprofen",), ("brufen", "advil"), _PO),
 ]
+
+
+def load_drugs_from_catalogue(catalogue_path: Path | None = None) -> list[Drug]:
+    """Tải danh mục thuốc chuẩn hóa động từ knowledge/shared_standards/drug_catalogue.yaml (SSOT)."""
+    import yaml
+    cat_file = catalogue_path or (Path(__file__).resolve().parents[4] / "knowledge" / "shared_standards" / "drug_catalogue.yaml")
+    if cat_file.exists():
+        try:
+            with open(cat_file, "r", encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+                loaded: list[Drug] = []
+                for item in data.get("drugs", []):
+                    k = item.get("key", "")
+                    if not k:
+                        continue
+                    vi = item.get("vietnamese_name") or item.get("generic_name", k)
+                    fda = item.get("fda_name") or k
+                    parts = tuple(item.get("ddinter_parts") or [item.get("generic_name", k)])
+                    # Hợp nhất aliases và brand_names thành bộ từ đồng nghĩa nhận diện
+                    aliases_list = list(item.get("aliases", [])) + list(item.get("brand_names", []))
+                    aliases = tuple(dict.fromkeys(aliases_list))
+                    routes = tuple(item.get("routes", ()))
+                    titles = tuple(item.get("titles", ()))
+                    loaded.append(Drug(key=k, vi=vi, fda=fda, parts=parts, aliases=aliases, routes=routes, titles=titles))
+                if loaded:
+                    return loaded
+        except Exception:
+            pass
+    return _DEFAULT_DRUGS
+
+
+DRUGS: list[Drug] = load_drugs_from_catalogue()
 
 BY_KEY = {d.key: d for d in DRUGS}
 

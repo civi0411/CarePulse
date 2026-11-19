@@ -5,6 +5,8 @@ Luật nối dấu hiệu → mã NANDA-I là MẪU (giống gp1), cần Phòng 
 """
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
+import yaml
 
 from .knowledge import cached_library
 from .textnorm import fold
@@ -25,7 +27,21 @@ class Facts:
     chips: list[dict] = field(default_factory=list)
 
 
-_FLAGS = {
+def _load_nanda_rules():
+    """Tải cấu hình cờ dấu hiệu và bối cảnh quy trình từ knowledge/nurse/protocols/nanda_rules.yaml."""
+    path = Path(__file__).resolve().parents[4] / "knowledge" / "nurse" / "protocols" / "nanda_rules.yaml"
+    if path.exists():
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return yaml.safe_load(f) or {}
+        except Exception:
+            pass
+    return {}
+
+
+_NANDA_CFG = _load_nanda_rules()
+
+_FLAGS = _NANDA_CFG.get("flags") or {
     "cough": r"(?:^|[\s,])ho(?=[\s,.;]|$)|ho khạc|ho đờm|ho nhiều",
     "sputum": r"đờm|đàm|tăng tiết",
     "dyspnea": r"khó thở|thở nhanh|thở rít|co kéo",
@@ -40,13 +56,15 @@ _FLAGS = {
     "chest": r"đau ngực|tức ngực",
     "discomfort": r"khó chịu|không thoải mái|nằm bất động sau|tê chân",
 }
-_FLAG_LABEL = {"dyspnea": "Khó thở", "anxiety": "Lo lắng", "immobile": "Hạn chế vận động", "edema": "Phù",
-               "diabetes": "Đái tháo đường", "bleeding": "Dùng thuốc chống đông / băng ép", "contrast": "Dùng thuốc cản quang",
-               "knowledge": "Thiếu kiến thức về bệnh", "aspiration": "Nguy cơ sặc", "chest": "Đau ngực",
-               "discomfort": "Khó chịu"}
+_FLAG_LABEL = _NANDA_CFG.get("flag_labels") or {
+    "dyspnea": "Khó thở", "anxiety": "Lo lắng", "immobile": "Hạn chế vận động", "edema": "Phù",
+    "diabetes": "Đái tháo đường", "bleeding": "Dùng thuốc chống đông / băng ép", "contrast": "Dùng thuốc cản quang",
+    "knowledge": "Thiếu kiến thức về bệnh", "aspiration": "Nguy cơ sặc", "chest": "Đau ngực",
+    "discomfort": "Khó chịu"
+}
 
 # Bối cảnh quy trình (CP03 M2) theo từ khóa trong mô tả
-_CONTEXT = {
+_CONTEXT = _NANDA_CFG.get("contexts") or {
     "qt01": r"copd|bptnmt|phổi tắc nghẽn|đợt cấp",
     "qt03": r"suy tim|nhồi máu cơ tim|nmct",
     "qt04": r"\bpci\b|can thiệp mạch vành|can thiệp động mạch vành|đặt stent|chụp mạch vành|nong mạch",

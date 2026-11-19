@@ -41,21 +41,40 @@ class DischargeAgent(BaseClinicalAgent):
             f"Tình trạng lâm sàng ổn định, đủ tiêu chuẩn xuất viện."
         )
 
+        has_afib = (
+            "I48" in (context.confirmed_diagnosis or "").upper()
+            or any("warfarin" in m.lower() for m in context.active_medications)
+            or any("rung nhĩ" in (getattr(d, "title", "") or "").lower() or getattr(d, "icd10", "") == "I48" for d in context.diagnoses)
+            or "rung nhĩ" in (context.chief_complaint or "").lower()
+        )
+
+        admit_diag = f"{diag_label} / Rung nhĩ (I48)" if has_afib else diag_label
+        disch_diag = f"{diag_label} đã ổn định / Rung nhĩ (I48)" if has_afib else f"{diag_label} đã ổn định"
+
+        discharge_orders = [
+            {"thuoc": "Cefuroxime axetil 500mg", "lieu": "1 viên x 2 lần/ngày (sáng, tối sau ăn)", "so_luong": "8 viên (uống 4 ngày tiếp theo cho đủ liệu trình)"}
+        ]
+        follow_up_instructions = [
+            "Đến bệnh viện khám ngay nếu có dấu hiệu cờ đỏ: Sốt lại >= 38.5°C, khó thở tăng dần, hoặc mệt mỏi nhiều."
+        ]
+
+        source_ids = ["src-by-tt32-2023", "src-by-cap-2020"]
+        if has_afib:
+            discharge_orders.append(
+                {"thuoc": "Warfarin 2mg", "lieu": "1 viên uống 18:00 hàng ngày", "so_luong": "30 viên (đơn 1 tháng)"}
+            )
+            follow_up_instructions.insert(0, "Tái khám làm lại xét nghiệm đông máu INR tại Khoa Tim mạch sau 7 ngày.")
+            source_ids.append("src-vn-warfarin-guide")
+
         discharge_summary = {
             "form_standard": "Mẫu số 01/BV-BYT (Thông tư 32/2023/TT-BYT)",
             "patient_id": context.patient_id,
             "patient_age": context.age,
-            "admission_diagnosis": f"{diag_label} / Rung nhĩ (I48)",
-            "discharge_diagnosis": f"{diag_label} đã ổn định / Rung nhĩ (I48)",
+            "admission_diagnosis": admit_diag,
+            "discharge_diagnosis": disch_diag,
             "treatment_summary": treatment_summary,
-            "discharge_orders": [
-                {"thuoc": "Cefuroxime axetil 500mg", "lieu": "1 viên x 2 lần/ngày (sáng, tối sau ăn)", "so_luong": "8 viên (uống 4 ngày tiếp theo cho đủ liệu trình)"},
-                {"thuoc": "Warfarin 2mg", "lieu": "1 viên uống 18:00 hàng ngày", "so_luong": "30 viên (đơn 1 tháng)"}
-            ],
-            "follow_up_instructions": [
-                "Tái khám làm lại xét nghiệm đông máu INR tại Khoa Tim mạch sau 7 ngày.",
-                "Đến bệnh viện khám ngay nếu có dấu hiệu cờ đỏ: Sốt lại >= 38.5°C, khó thở tăng dần, hoặc chảy máu chân răng/bầm tím tự phát."
-            ],
+            "discharge_orders": discharge_orders,
+            "follow_up_instructions": follow_up_instructions,
             "requires_gate": "GATE_5"
         }
 
@@ -64,7 +83,7 @@ class DischargeAgent(BaseClinicalAgent):
             status="ok",
             data=discharge_summary,
             provenance={
-                "source_ids": ["src-by-tt32-2023", "src-by-cap-2020", "src-vn-warfarin-guide"],
+                "source_ids": source_ids,
                 "confidence": 0.98,
                 "model": self.spec.model
             },

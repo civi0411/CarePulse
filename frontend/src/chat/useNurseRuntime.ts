@@ -81,7 +81,7 @@ export function useNurseRuntime(role: RoleKey | null = null, caseId: string | nu
     const start = (key: string) => patch((b) => ({ steps: [...b.steps.map((s) => ({ ...s, done: true })), { key, label: STEP_LABEL[key] ?? key, done: false }] }))
     const finish = (key: string, ms?: number) => patch((b) => ({ steps: b.steps.map((s) => (s.key === key ? { ...s, done: true, ms } : s)) }))
     try {
-      if (roleRef.current === 'doctor_drug' && !ctxCase.current) {
+      if (roleRef.current !== 'nurse' && !ctxCase.current) {
         start('pharmacist_ask')
         const { question, order } = splitOrderAndQuestion(l1.text)
         // Tin chỉ có câu hỏi (vd hỏi tiếp về BHYT): dùng lại y lệnh của tin trước trong phiên

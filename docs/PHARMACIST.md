@@ -33,9 +33,7 @@ Nằm ngoài `core/clinical_domains/pharmacy/` sau khi chuyển:
 | `core/infrastructure/governance/pii_redactor.py` | `redact_clinical_text`: khử định danh trước khi gọi LLM (thay `privacy/redact` cũ) |
 | `backend/app/presentation/api_v1/routers/pharmacist_router.py` | router FastAPI |
 
-`safety_grid.py` và `bhyt.py`, `interactions.py`, `renal.py` ở gốc `core/clinical_domains/pharmacy/` là của nhóm:
-ba tệp sau chỉ re-export `rag/`. Luồng chung `POST /api/v1/chat` (vai `pharmacist`) hiện dùng `PharmacistConsultantAgent` với `safety_grid.py`,
-chưa gọi module này.
+`safety_grid.py` ở gốc `core/clinical_domains/pharmacy/` cung cấp phanh an toàn YAML/KG. Luồng chung `POST /api/v1/chat` (vai `pharmacist`) dùng `PharmacistConsultantAgent` kết hợp cả `safety_grid.py` và `PharmacistAssistant.review_tables()` (tra 4 bảng `rag/`).
 
 Danh mục nguồn được phép và bộ câu hỏi mẫu: `knowledge/pharmacist/chatbox/`.
 

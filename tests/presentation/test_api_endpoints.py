@@ -18,8 +18,12 @@ def test_list_agents_api():
     assert response.status_code == 200
     data = response.json()
     assert "agents" in data
+    assert len(data["agents"]) == 8
     assert "diagnostic.ddx" in data["agents"]
     assert "therapeutic.order_builder" in data["agents"]
+    assert "nurse.procedure_assistant" in data["agents"]
+    assert "pharmacist.safety_consultant" in data["agents"]
+    assert "nurse.care_note_drafter" in data["agents"]
 
 def test_run_agent_api():
     context_payload = {
@@ -35,6 +39,17 @@ def test_run_agent_api():
     res_data = response.json()
     assert res_data["agent_id"] == "diagnostic.ddx"
     assert "primary_diagnosis" in res_data["data"]
+
+    # Test chạy Pharmacist Consultant Agent qua generic run API
+    resp_pharm = client.post(
+        "/api/v1/agents/pharmacist.safety_consultant/run",
+        json={**context_payload, "active_medications": ["Warfarin"], "proposed_orders": [{"thuoc": "Levofloxacin"}]}
+    )
+    assert resp_pharm.status_code == 200
+    pharm_data = resp_pharm.json()
+    assert pharm_data["agent_id"] == "pharmacist.safety_consultant"
+    assert pharm_data["status"] == "blocked"  # Warfarin + Levofloxacin DDI critical block
+
 
 def test_workflow_step_api():
     payload = {

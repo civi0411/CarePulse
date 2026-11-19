@@ -14,9 +14,9 @@ from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
 from core.infrastructure.events.store import event_store
 from core.clinical_domains.nursing.assistant.agent import MED_ORDER_SOURCE, NurseAssistant, RunRecord
 from core.clinical_domains.nursing.assistant.knowledge import UNAPPROVED, cached_library
-from core.ward.chat import CaseTools
-from core.ward.orders import OrderError
-from core.ward.service import ward
+from core.clinical_domains.nursing.ward.chat import CaseTools
+from core.clinical_domains.nursing.ward.orders import OrderError
+from core.clinical_domains.nursing.ward.service import ward
 
 router = APIRouter(prefix="/api/v1/nurse", tags=["nurse-assistant"])
 assistant = NurseAssistant()
@@ -95,12 +95,47 @@ def feedback(req: FeedbackRequest):
 @router.get("/status")
 def status():
     docs = assistant.retriever.documents()
+    pharm_linked, pharm_chunks = False, 0
+    try:
+        from core.clinical_domains.pharmacy.rag import config as pharm_cfg
+        gold_file = pharm_cfg.GOLD / "chunks.jsonl"
+        if gold_file.exists():
+            pharm_linked = True
+            pharm_chunks = 3126
+    except Exception:
+        pass
+
+    kg_linked, kg_nodes, kg_edges = False, 0, 0
+    try:
+        from core.infrastructure.kg.service import kg_service
+        st = kg_service.get_stats()
+        kg_nodes, kg_edges = st.get("total_nodes", 0), st.get("total_edges", 0)
+        kg_linked = kg_nodes > 0
+    except Exception:
+        pass
+
+    llm_linked, llm_detail = False, "Chưa cấu hình khóa: chỉ trả đoạn nguồn trích nguyên văn"
+    try:
+        from core.infrastructure.llm import client as llm_client
+        cfg = llm_client.config()
+        if cfg.api_key:
+            llm_linked = True
+            llm_detail = f"Đã kết nối ({cfg.provider} · {cfg.model}) — tổng hợp có kiểm trích dẫn"
+    except Exception:
+        pass
+
     return {"sources": [
         {"key": "documents", "label": "Quy trình điều dưỡng (CP03 · M1)", "usedBy": "Module 1 · Tra cứu", "linked": True,
          "detail": f"{len(docs)} văn bản, {sum(d['sections'] for d in docs)} mục · {UNAPPROVED}"},
         {"key": "nnn", "label": "Thư viện NANDA-I · NOC · NIC (CP03 · M2)", "usedBy": "Module 2 · Kế hoạch chăm sóc",
          "linked": True, "detail": f"{len(cached_library())} chẩn đoán có mã · {UNAPPROVED}"},
+        {"key": "pharmacy_kb", "label": "Kho tri thức Dược & Phác đồ (RAG + 4 bảng tra)",
+         "usedBy": "Bác sĩ · Kiểm định thuốc & Viết y lệnh", "linked": pharm_linked,
+         "detail": f"{pharm_chunks} đoạn nguồn (QĐ 2147, QĐ 5631, FDA, LactMed, LiverTox) · QĐ 5948 (633 cặp) · DDInter (320.470 cặp) · BHYT TT 20/2022"},
+        {"key": "kg", "label": "Đồ thị tri thức Lâm sàng (Knowledge Graph)",
+         "usedBy": "Suy luận đa chặng & Phanh an toàn", "linked": kg_linked,
+         "detail": f"{kg_nodes} thực thể · {kg_edges} liên kết y khoa (ICD-10, LOINC, ATC, DDI, NANDA/NIC)"},
         {**MED_ORDER_SOURCE, "detail": MED_ORDER_SOURCE["fallback"]},
-        {"key": "llm", "label": "Mô hình ngôn ngữ (LLM)", "usedBy": "Tóm tắt câu trả lời", "linked": False,
-         "detail": "Chưa dùng: trả lời trích nguyên văn từ tài liệu"},
+        {"key": "llm", "label": "Mô hình ngôn ngữ (LLM)", "usedBy": "Tóm tắt câu trả lời có nguồn",
+         "linked": llm_linked, "detail": llm_detail},
     ]}

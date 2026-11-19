@@ -10,6 +10,8 @@ import logging
 from typing import Any, Dict, List, Optional, Set
 import networkx as nx
 
+from core.domain.ports import BaseKnowledgeRetriever, RetrievedChunk
+
 logger = logging.getLogger("ClinicalKnowledgeGraphService")
 
 # Bảng màu hiển thị trực quan đồ thị tri thức
@@ -38,12 +40,52 @@ EDGE_RELATION_CONFIG = {
     "SCHEDULES": {"color": "#a78bfa", "width": 1.5, "dashed": False, "label_vi": "Lên lịch can thiệp theo giờ"}
 }
 
-class ClinicalKnowledgeGraphService:
-    """Service singleton quản lý truy vấn và trích xuất đồ thị tri thức."""
+class ClinicalKnowledgeGraphService(BaseKnowledgeRetriever):
+    """
+    Service singleton quản lý truy vấn và trích xuất đồ thị tri thức (GraphRAG).
+    Kế thừa chuẩn OOP từ `BaseKnowledgeRetriever` (Hexagonal Port/Adapter & Strategy Pattern).
+    """
+
+    retriever_id = "kg.clinical_graph"
+    domain_scope = "all"
 
     def __init__(self, kg: Optional[nx.MultiDiGraph] = None):
         self._kg = kg
         self._ensure_loaded()
+
+    def _do_retrieve(self, clean_query: str, top_k: int = 5, **filters: Any) -> List[RetrievedChunk]:
+        """Hiện thực hợp đồng `BaseKnowledgeRetriever`: Truy xuất đỉnh và dữ kiện đa chặng từ Knowledge Graph."""
+        chunks: List[RetrievedChunk] = []
+        drugs = filters.get("drugs") or ([clean_query] if clean_query else [])
+        allergies = filters.get("allergies")
+        for idx, fact in enumerate(self.retrieve_drug_graph_facts(drugs, allergies=allergies), 1):
+            chunks.append(
+                RetrievedChunk(
+                    chunk_id=f"kg-fact-{idx}-{fact.get('drug', 'node')}",
+                    source_id=fact.get("source_id", "src-pharmacist-safety-grid"),
+                    title="Đồ thị Tri thức Lâm sàng (Clinical Knowledge Graph)",
+                    section=f"{fact.get('relation', 'EDGE')}: {fact.get('drug', '')}",
+                    text=fact.get("text", ""),
+                    score=1.0,
+                    strategy="graph",
+                    metadata=fact,
+                )
+            )
+        if clean_query and len(chunks) < top_k:
+            for node in self.search_nodes(query=clean_query, node_type=filters.get("node_type"), limit=top_k):
+                chunks.append(
+                    RetrievedChunk(
+                        chunk_id=f"kg-node-{node['id']}",
+                        source_id="src-clinical-kg",
+                        title=f"KG Node · {node['type_label_vi']}",
+                        section=node["id"],
+                        text=f"{node['label']} ({node['node_type']})",
+                        score=0.85,
+                        strategy="graph",
+                        metadata=node.get("attributes", {}),
+                    )
+                )
+        return chunks[:top_k]
 
     def _ensure_loaded(self) -> None:
         if self._kg is None:
@@ -382,6 +424,59 @@ class ClinicalKnowledgeGraphService:
             "nodes": viz_nodes,
             "edges": viz_edges
         }
+
+    def retrieve_drug_graph_facts(
+        self,
+        drug_keys: List[str],
+        allergies: Optional[List[str]] = None
+    ) -> List[Dict[str, Any]]:
+        """
+        GraphRAG Retrieval cho Phân hệ Dược:
+        Truy xuất đa chặng từ Knowledge Graph (Drug -> DrugClass -> Cross-Allergy / DDI / OrganFunction).
+        """
+        G = self.graph
+        facts: List[Dict[str, Any]] = []
+        clean_keys = [k.lower().strip() for k in drug_keys if k]
+        allergy_set = {a.lower().strip() for a in (allergies or []) if a}
+
+        for k in clean_keys:
+            if not G.has_node(k):
+                continue
+            node_data = G.nodes[k]
+            # 1. Duyệt nhóm dược lý (BELONGS_TO -> DrugClass) & Dị ứng chéo (CROSS_REACTS_WITH)
+            for _, target_cls, edge_data in G.out_edges(k, data=True):
+                if edge_data.get("relation") == "BELONGS_TO":
+                    facts.append({
+                        "source_id": "src-pharmacist-safety-grid",
+                        "relation": "BELONGS_TO",
+                        "drug": k,
+                        "drug_class": target_cls,
+                        "atc_code": node_data.get("atc_code"),
+                        "text": f"Hoạt chất {node_data.get('name_vi', k)} thuộc nhóm dược lý {target_cls}."
+                    })
+                    for _, cross_cls, cr_data in G.out_edges(target_cls, data=True):
+                        if cr_data.get("relation") == "CROSS_REACTS_WITH" and cross_cls != target_cls:
+                            if not allergy_set or cross_cls in allergy_set:
+                                facts.append({
+                                    "source_id": "src-pharmacist-safety-grid",
+                                    "relation": "CROSS_REACTS_WITH",
+                                    "drug": k,
+                                    "source_class": target_cls,
+                                    "target_class": cross_cls,
+                                    "risk_percentage": cr_data.get("risk_percentage", 0.0),
+                                    "severity": cr_data.get("severity", "WARNING"),
+                                    "text": f"Dị ứng chéo đồ thị ({target_cls} ↔ {cross_cls}, nguy cơ {int(float(cr_data.get('risk_percentage', 0)) * 100)}%): {cr_data.get('advice', '')}"
+                                })
+                elif edge_data.get("relation") == "DOSE_ADJUSTED_FOR":
+                    facts.append({
+                        "source_id": "src-pharmacist-safety-grid",
+                        "relation": "DOSE_ADJUSTED_FOR",
+                        "drug": k,
+                        "organ_metric": target_cls,
+                        "threshold": edge_data.get("threshold"),
+                        "text": f"Chỉnh liều đồ thị ({k} theo {target_cls} < {edge_data.get('threshold')}): {edge_data.get('action')} -> {edge_data.get('new_dose')}"
+                    })
+        return facts
 
 
 # Singleton instance

@@ -1,59 +1,7 @@
 """
-Gate Configurations for Clinical State Machine.
+Gate Configurations for Clinical State Machine Adapter.
+Re-exports canonical domain models from core.domain.gates.
 """
-from typing import List, Dict, Optional
-from pydantic import BaseModel
+from core.domain.gates import GateConfig, GATES
 
-class GateConfig(BaseModel):
-    name: str
-    approvers: List[str]
-    timeout_hours: Optional[int] = None
-    auto_approve: bool = False
-    on_timeout: str = "escalate"
-    required_actions: List[str] = ["accept", "edit", "reject"]
-    audit_fields: List[str] = []
-    approval_mode: str = "single"  # "single" or "all_required"
-    reset_on_edit: bool = False
-
-GATES: Dict[str, GateConfig] = {
-    "GATE_3": GateConfig(
-        name="diagnosis_accept",
-        approvers=["attending_physician"],
-        timeout_hours=24,
-        auto_approve=False,
-        on_timeout="escalate",
-        required_actions=["accept", "edit", "reject"],
-        audit_fields=["approved_condition_id", "override_reason"],
-        approval_mode="single"
-    ),
-    "GATE_4": GateConfig(
-        name="treatment_approval",
-        approvers=["attending_physician", "charge_nurse"],
-        timeout_hours=4,
-        auto_approve=False,
-        on_timeout="escalate_to_head",
-        required_actions=["accept", "edit", "reject"],
-        reset_on_edit=True,
-        audit_fields=["approved_care_plan_id", "each_approver", "edit_history"],
-        approval_mode="all_required"
-    ),
-    "GATE_6": GateConfig(
-        name="morning_round",
-        approvers=["charge_nurse"],
-        timeout_hours=2,
-        auto_approve=False,
-        on_timeout="continue_routine",
-        required_actions=["accept", "adjust"],
-        audit_fields=["nurse_notes", "adjustments_accepted"],
-        approval_mode="single"
-    ),
-    "GATE_5": GateConfig(
-        name="discharge_sign",
-        approvers=["attending_physician"],
-        timeout_hours=None,
-        auto_approve=False,
-        required_actions=["sign"],
-        audit_fields=["signed_composition_id", "digital_signature"],
-        approval_mode="single"
-    )
-}
+__all__ = ["GateConfig", "GATES"]

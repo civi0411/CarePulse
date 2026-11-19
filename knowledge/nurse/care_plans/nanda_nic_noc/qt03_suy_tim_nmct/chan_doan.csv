@@ -1,0 +1,12 @@
+﻿id,quy_trinh,stt,chan_doan,ten_chan_doan,lien_quan,ma_nanda,ten_nanda_en,trang,ghi_chu,tai_lieu
+qt03.cd1,qt03,1,Suy giảm trao đổi khí liên quan đến mất cân bằng thông khí - tưới máu,Suy giảm trao đổi khí,mất cân bằng thông khí - tưới máu,00030,Impaired gas exchange,64,,sach_nanda_nic_noc
+qt03.cd2,qt03,2.1,Những vấn đề liên quan đến suy tim: phù phổi cấp,phù phổi cấp,,,,65,Những vấn đề liên quan đến suy tim; Sách không ghi mã NANDA cho chẩn đoán này,sach_nanda_nic_noc
+qt03.cd3,qt03,2.2,Những vấn đề liên quan đến suy tim: giảm cung lượng tim,giảm cung lượng tim,,00029,Decreased cardiac output,67,Những vấn đề liên quan đến suy tim,sach_nanda_nic_noc
+qt03.cd4,qt03,2.3,Những vấn đề liên quan đến suy tim: rối loạn nhịp tim,rối loạn nhịp tim,,,,68,Những vấn đề liên quan đến suy tim; Sách không ghi mã NANDA cho chẩn đoán này,sach_nanda_nic_noc
+qt03.cd5,qt03,3,Giảm sức chịu đựng vận động liên quan đến mất cân bằng giữa cung/cầu oxy,Giảm sức chịu đựng vận động,mất cân bằng giữa cung/cầu oxy,00298,Decreased activity tolerance,69,,sach_nanda_nic_noc
+qt03.cd6,qt03,4,Nguy cơ giảm tưới máu mô tim liên quan đến giảm tưới máu vành,Nguy cơ giảm tưới máu mô tim,giảm tưới máu vành,00200,Risk for decreased cardiac tissue perfusion,71,,sach_nanda_nic_noc
+qt03.cd7,qt03,5,"Nguy cơ suy giảm tính toàn vẹn của da liên quan đến giảm vận động thể chất, phù",Nguy cơ suy giảm tính toàn vẹn của da,"giảm vận động thể chất, phù",00047,Risk for impaired skin integrity,72,,sach_nanda_nic_noc
+qt03.cd8,qt03,6,"Khó ngủ liên quan đến vấn đề khó thở, ho về đêm",Khó ngủ,"vấn đề khó thở, ho về đêm",,,73,Sách không ghi mã NANDA cho chẩn đoán này,sach_nanda_nic_noc
+qt03.cd9,qt03,7,Nguy cơ chảy máu liên quan đến dùng thuốc chống đông/ kháng kết tập tiểu cầu,Nguy cơ chảy máu,dùng thuốc chống đông/ kháng kết tập tiểu cầu,00206,Risk for bleeding,74,,sach_nanda_nic_noc
+qt03.cd10,qt03,8,"Tự quản lý sức khỏe không hiệu quả liên quan đến thiếu hiểu biết về sức khỏe, thiếu kiến thức về phác đồ điều trị",Tự quản lý sức khỏe không hiệu quả,"thiếu hiểu biết về sức khỏe, thiếu kiến thức về phác đồ điều trị",00276,Ineffective health self-management,76,,sach_nanda_nic_noc
+qt03.cd11,qt03,9,Lo âu liên quan thiếu kiến thức,Lo âu,thiếu kiến thức,00146,Anxiety,77,Yếu tố liên quan có mã NANDA: Deficient knowledge 00126,sach_nanda_nic_noc

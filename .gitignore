@@ -34,16 +34,21 @@ CLAUDE.local.md
 .pytest_cache/
 .DS_Store
 
-# Dữ liệu ngoại vi kích thước lớn (>10MB)
-knowledge/external_datasets/icd10_codes/*.csv
-knowledge/external_datasets/patient_cases/
+# Dữ liệu ngoại vi & benchmarks kích thước lớn (>10MB)
+data/benchmarks/
+data/external_datasets/
+knowledge/external_datasets/
 
-# Dữ liệu module dược sĩ (core/pharmacist): tệp nguồn tải về, chunk, bảng tra, Qdrant cục bộ.
-# Có nguồn giấy phép phi thương mại (DDInter) và văn bản quét: không commit.
-data/pharmacist/
-
-# Chỉ mục FAISS cục bộ cho module điều dưỡng (CP03): xây dựng lại bằng scripts/build_nurse_faiss_index.py
-data/nurse/
+# Dữ liệu vận hành module dược & điều dưỡng (runtime / bronze / vector stores)
+data/pharmacist/*
+!data/pharmacist/formulary_schema.sql
+data/nursing/
+data/nurse
 *.faiss
+*.sqlite
+*.db
+!data/patients/schema.sql
+!data/patients/seeds/clinical_cases.json
+
 
 

@@ -284,3 +284,65 @@
   .print-demo { border: 2px solid #000; padding: 4px 8px; font-weight: 700; text-align: center; font-size: 10pt; }
   .print-sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; text-align: center; }
 }
+
+/* ============================================================================
+   Trang 1 · Chọn người bệnh
+   ========================================================================== */
+.picker-hero { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 22px; border: 1px solid var(--line);
+  background: linear-gradient(120deg, var(--card) 0%, var(--card) 50%, var(--sky-soft) 100%); box-shadow: var(--shadow-1); animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+.picker-duck { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-2); rotate: -6deg; }
+@media (max-width: 520px) { .picker-hero { padding: 14px; gap: 12px; } .picker-duck { width: 48px; height: 48px; border-radius: 16px; } }
+.pcard { position: relative; display: flex; flex-direction: column; justify-content: flex-start; width: 100%; height: 100%; text-align: left; cursor: pointer; padding: 14px 16px 12px 18px; border-radius: 18px;
+  border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow-1); overflow: hidden;
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s, border-color .18s; animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+.pcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--sky); }
+.pcard.is-blocked::before { background: var(--danger); }
+.pcard:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: var(--line-2); }
+.pcard:hover .pcard-go { color: var(--ink); transform: translateX(3px); }
+.pcard-go { transition: transform .18s, color .18s; }
+.general-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 18px; cursor: pointer; text-align: left;
+  border: 1px dashed var(--line-2); background: linear-gradient(120deg, var(--card) 55%, var(--c-soft)); transition: border-color .15s, transform .15s; }
+.general-card:hover { border-color: var(--c); transform: translateY(-1px); }
+
+/* ============================================================================
+   Trang 2 · Làm việc với người bệnh: thanh trái · trợ lý giữa · hồ sơ phải.
+   Phong cách trung tính kiểu shadcn/ui: nền phẳng, viền mảnh, chữ hệ thống, không gradient, không trang trí.
+   ========================================================================== */
+.wsx { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; min-height: 0; background: var(--bg); }
+@media (min-width: 1024px) { .wsx { grid-template-columns: 272px minmax(0, 1fr); } }
+.wsx-side { flex-direction: column; min-height: 0; background: var(--paper); border-right: 1px solid var(--line); }
+.wsx-chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+.wsx-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+.sb { display: flex; flex-direction: column; min-height: 0; height: 100%; width: 100%; font-size: 13.5px; }
+.sb-h { margin: 16px 0 4px; padding: 0 12px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.sb-link { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px; margin-left: -6px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+.sb-link:hover { color: var(--ink); background: var(--soft); }
+.sb-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 10px; border: 0; border-radius: 6px; background: none; color: var(--ink-2); text-align: left; cursor: pointer; font-size: 13.5px; line-height: 1.35; }
+.sb-item:hover { background: var(--soft); color: var(--ink); }
+.sb-item[aria-current="page"] { background: var(--soft-2); color: var(--ink); font-weight: 500; }
+.sb-item svg { color: var(--muted); }
+.sb-item[aria-current="page"] svg { color: var(--ink); }
+.sb-hint { flex: none; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sb-icon { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.sb-icon:hover { background: var(--soft); color: var(--ink); }
+.sb-select { width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font-size: 12.5px; }
+.starter { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); text-align: left; cursor: pointer; transition: background .15s, border-color .15s; }
+.starter:hover { background: var(--paper); border-color: var(--line-2); }
+/* Trong trang người bệnh: câu trả lời phẳng, bỏ sọc màu và đổ bóng */
+.wsx-chat .answer { box-shadow: none; border-radius: 10px; padding: 14px 16px; animation: none; }
+.wsx-chat .answer::before { display: none; }
+.wsx-chat .thinking { max-width: none; border-radius: 10px; }
+.wsx-chat .dock { background: var(--bg); }
+.wsx-chat .dock .pulse { display: none; }
+.wsx-panel .rounded-2xl { border-radius: 10px; }
+.wsx-panel .shadow-\[var\(--shadow-1\)\] { box-shadow: none; }
+
+/* Lịch sử thao tác: dòng thời gian */
+.activity > li { position: relative; }
+.activity-day { margin: 10px 0 4px; font: 600 11.5px/1 var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.activity > li:first-child .activity-day { margin-top: 0; }
+.activity-row { position: relative; display: flex; gap: 10px; padding: 6px 0; }
+.activity-row::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: -6px; width: 1.5px; background: var(--line); }
+.activity > li:last-child .activity-row::before { display: none; }
+.activity-dot { flex: none; position: relative; z-index: 1; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 9px;
+  background: var(--c-soft, var(--soft)); color: var(--c-ink, var(--ink-2)); border: 1px solid color-mix(in srgb, var(--c, var(--line-2)) 25%, var(--line)); }

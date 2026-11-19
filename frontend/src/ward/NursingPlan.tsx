@@ -7,6 +7,7 @@ import type { Diagnosis } from '../lib/api'
 import type { RoleKey } from '../lib/roles'
 import { ward, type Authority, type CarePlanState, type Plan, type PlanPayload } from '../lib/ward'
 import { cn } from '../lib/utils'
+import { pingActivity } from '../lib/activity'
 import { ErrorNote, fmtTime, roleShort } from './bits'
 
 const TIMEFRAMES = ['24 giờ', '48 giờ', '72 giờ', 'thời gian nằm viện']
@@ -104,7 +105,7 @@ export function NursingPlan({ cid, role, version, onToast, onChanged }: { cid: s
     try { setSt(await ward.request(cid, role, text)); onToast('Đã gửi đề nghị cho bác sĩ viết y lệnh'); onChanged() } catch (e) { setErr(e instanceof Error ? e.message : 'Không gửi được') }
   }
   const sendComment = async () => {
-    try { setSt(await ward.commentPlan(cid, role, comment)); setComment(''); onToast('Đã gửi góp ý cho điều dưỡng') } catch (e) { setErr(e instanceof Error ? e.message : 'Không gửi được') }
+    try { setSt(await ward.commentPlan(cid, role, comment)); setComment(''); pingActivity(cid); onToast('Đã gửi góp ý cho điều dưỡng') } catch (e) { setErr(e instanceof Error ? e.message : 'Không gửi được') }
   }
 
   return (

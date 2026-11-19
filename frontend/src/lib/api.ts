@@ -30,7 +30,7 @@ export type CaseView = 'orders' | 'safety' | 'plan' | 'note' | 'summary'
 export type CaseAnswer = {
   kind: 'case'; view: CaseView; caseId: string; headline: string
   case: { id: string; label: string; room: string; bed: string; sex: string; age: number; treatmentDay: number; allergies: string[]
-    diagnoses: { icd10: string; primary?: boolean; title: string }[] }
+    diagnoses: { icd10: string; primary?: boolean; title: string; known?: boolean }[] }
   findings?: (Finding & { lineId: string; order: string })[]; homeMedsOutside?: string[]; sources?: Record<string, SourceBrief>
   egfr?: number | null; allergies?: string[]
   note?: CareNote; text?: string
@@ -43,8 +43,11 @@ export type CareNote = {
 }
 export type AgEvent = { type: string; [k: string]: unknown }
 
+// Minh chứng của văn bản (PRD F9): link, bản quyền, ghi chú kiểm tra link. Trường trống là null, không tự điền.
+export type DocReference = { id: string; known: boolean; title: string; license: string | null; url: string | null; checked: string | null; year: string | null }
 export type DocDetail = {
   code: string; title: string; version: string; effectiveFrom: string; owner: string; approval: string
+  provenance?: { link: string | null; scope: string | null; note: string | null; references: DocReference[] }
   sections: { chunkId: string; sourceId: string; heading: string; page: number; text: string }[]
 }
 

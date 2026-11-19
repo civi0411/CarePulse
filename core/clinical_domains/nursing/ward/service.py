@@ -14,7 +14,7 @@ from core.clinical_domains.nursing.assistant.knowledge import UNAPPROVED
 
 from . import knowledge as kb
 from . import nursing, orders
-from .cases import DEMO_CASES, VITALS, VITALS_SOURCE
+from .cases import VITALS, VITALS_SOURCE, load_cases
 from .orders import ROLES, OrderError, now
 
 ACTOR_ROLE = {"doctor_order": "attending_physician", "doctor_drug": "drug_reviewing_physician", "nurse": "charge_nurse"}
@@ -26,12 +26,15 @@ def clean(text: str, limit: int = 1000) -> str:
 
 class WardService:
     def __init__(self, cases: list[dict] | None = None):
-        self._seed = cases or DEMO_CASES
+        self._seed = cases if cases is not None else list(load_cases())
         self._lock = threading.RLock()
         self.reset()
 
-    def reset(self) -> None:
+    def reset(self, log: bool = False) -> None:
         with self._lock:
+            if log:  # Event Store chỉ ghi thêm: đánh dấu mốc khôi phục để lịch sử từng ca không bị hiểu nhầm
+                for cid in getattr(self, "cases", {}):
+                    self._audit("case.demo_reset", cid, "system", {}, aggregate="CaseRecord")
             self.cases = {c["id"]: copy.deepcopy(c) for c in self._seed}
             self.sheets = {cid: orders.build_draft(c) for cid, c in self.cases.items()}
             self.plans: dict[str, dict | None] = {cid: None for cid in self.cases}
@@ -56,9 +59,13 @@ class WardService:
 
     def _head(self, c: dict) -> dict:
         icd = kb.icd10()
-        return {"id": c["id"], "label": c["label"], "room": c["room"], "bed": c["bed"], "sex": c["sex"], "age": c["age"],
-                "treatmentDay": c["treatmentDay"], "admittedAt": c["admittedAt"], "allergies": c["allergies"],
-                "diagnoses": [{**d, "title": icd.get(d["icd10"], {}).get("title", "Chưa có trong danh mục")} for d in c["diagnoses"]]}
+        # Chẩn đoán ngoài danh mục ICD-10 của kho tri thức: hiện tên trong hồ sơ, gắn known=False để giao diện báo rõ
+        dx = [{"icd10": d["icd10"], "primary": d.get("primary", False),
+               "title": icd[d["icd10"]]["title"] if d["icd10"] in icd else (d.get("dataTitle") or d["icd10"]), "known": d["icd10"] in icd}
+              for d in c["diagnoses"]]
+        return {"id": c["id"], "patientId": c.get("patientId", ""), "label": c["label"], "room": c["room"], "bed": c["bed"],
+                "sex": c["sex"], "age": c["age"], "treatmentDay": c["treatmentDay"], "admittedAt": c["admittedAt"],
+                "dischargedAt": c.get("dischargedAt"), "allergies": c["allergies"], "diagnoses": dx}
 
     def record(self, cid: str) -> dict:
         c = self.case(cid)
@@ -66,10 +73,11 @@ class WardService:
         labs = []
         for loinc, value in c["labs"].items():
             r = ranges.get(loinc, {})
+            meta = (c.get("labMeta") or {}).get(loinc, {})
             lo, hi = r.get("normal_min"), r.get("normal_max")
             prev = (c.get("previousLabs") or {}).get(loinc)
             flag = "high" if hi is not None and value > hi else "low" if lo is not None and value < lo else "normal"
-            labs.append({"loinc": loinc, "name": r.get("display", loinc), "value": value, "unit": r.get("unit", ""),
+            labs.append({"loinc": loinc, "name": r.get("display") or meta.get("name", loinc), "value": value, "unit": r.get("unit") or meta.get("unit", ""),
                          "min": lo, "max": hi, "flag": flag, "previous": prev, "note": r.get("clinical_interpretation", "")})
         vitals = [{"key": v["key"], "label": v["label"], "value": c["vitals"][v["key"]], "unit": v["unit"], "ref": v["ref"],
                    "flag": "abnormal" if v["bad"](c["vitals"][v["key"]]) else "normal"} for v in VITALS if v["key"] in c["vitals"]]
@@ -79,6 +87,23 @@ class WardService:
                 "nursing": {k: v for k, v in (c.get("nursing") or {}).items() if k != "notes"},
                 "vitals": vitals, "vitalsSource": VITALS_SOURCE, "labs": labs, "labsSource": "lab_reference_ranges.yaml (LOINC)",
                 "assessment": sheet["assessment"]}
+
+    # ------------------------------------------------------------ lịch sử thao tác (PRD F10)
+    AGGREGATES = ("CaseRecord", "OrderSheet", "CarePlan")
+
+    def viewed(self, cid: str, role: str) -> None:
+        """Ghi nhận một lượt mở hồ sơ (ai, lúc nào). Không ghi nội dung đã xem."""
+        self.case(cid)
+        self._audit("case_record.viewed", cid, role, {}, aggregate="CaseRecord")
+
+    def activity(self, cid: str, limit: int = 200) -> list[dict]:
+        """Chuỗi sự kiện của một ca, mới nhất trước. Payload sự kiện chỉ có mã, số đếm, trạng thái (không có văn bản tự do)."""
+        self.case(cid)
+        evs = [e for a in self.AGGREGATES for e in event_store.get_by_aggregate(f"{a.lower()}-{cid}")]
+        evs.sort(key=lambda e: e.occurred_at, reverse=True)
+        return [{"id": e.event_id, "at": e.occurred_at.isoformat(), "type": e.event_type, "aggregate": e.aggregate_type,
+                 "actorRole": e.actor.role, "payload": {k: v for k, v in e.payload.items() if k != "caseId"}}
+                for e in evs[:limit]]
 
     def sheet(self, cid: str) -> dict:
         self.case(cid)

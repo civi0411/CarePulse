@@ -1,7 +1,8 @@
-// Nối assistant-ui (ExternalStoreRuntime) với luồng AG-UI của backend. Trạng thái chat giữ trong bộ nhớ,
-// assistant-ui lo hiển thị, cuộn, ô nhập, dừng, thử lại, sao chép.
+// Nối assistant-ui (ExternalStoreRuntime) với các trợ lý ở backend: trợ lý điều dưỡng (luồng AG-UI) và trợ lý dược sĩ.
+// Mỗi hồ sơ có một hội thoại riêng (khóa = mã ca, hoặc "general" khi hỏi kiến thức chung): đổi người bệnh rồi quay lại
+// vẫn thấy hội thoại cũ. Tất cả chỉ nằm trong RAM của tab: không ghi localStorage/sessionStorage, tải lại trang là mất.
 import { useExternalStoreRuntime, type AppendMessage, type ThreadMessageLike } from '@assistant-ui/react'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, streamChat, type Answer } from '../lib/api'
 import { askPharmacist, splitOrderAndQuestion, type PharmReply } from '../lib/pharmacist'
 import { scrubPHI } from '../lib/phi'
@@ -12,6 +13,7 @@ export type UserMsg = { id: string; role: 'user'; text: string; redacted: string
 // reusedOrder: số dòng y lệnh lấy lại từ tin trước (tin này chỉ có câu hỏi), xem lastOrder bên dưới
 export type BotMsg = { id: string; role: 'assistant'; steps: Step[]; answer?: Answer; pharm?: PharmReply; reusedOrder?: number; error?: string; running: boolean }
 export type Msg = UserMsg | BotMsg
+type Conv = { msgs: Msg[]; thread: string | null; lastOrder: string }
 
 const STEP_LABEL: Record<string, string> = {
   redact_identifiers: 'Ẩn thông tin định danh (lớp 2, máy chủ)',
@@ -50,45 +52,75 @@ function convert(m: Msg): ThreadMessageLike {
   }
 }
 
-// caseId: ngữ cảnh ca đang gắn (đổi ca → nên bắt đầu hội thoại mới để không lẫn ngữ cảnh).
-// Vai "Bác sĩ · kiểm định thuốc" khi chưa gắn ca hỏi trợ lý dược sĩ (core/pharmacist); còn lại hỏi trợ lý chatbox
+// Tin đang chạy dở khi rời hội thoại: đánh dấu đã dừng để quay lại không thấy vòng chờ mãi
+const settle = (msgs: Msg[]): Msg[] => msgs.map((x) => (x.role === 'assistant' && x.running
+  ? { ...x, running: false, error: x.answer || x.pharm ? undefined : 'Đã dừng khi chuyển hồ sơ.', steps: x.steps.map((s) => ({ ...s, done: true })) } : x))
+
+// Vai "Bác sĩ · kiểm định thuốc" khi hỏi kiến thức chung → trợ lý dược sĩ; còn lại → trợ lý chatbox
 // (đã gắn ca thì chatbox định tuyến tới công cụ theo ca: y lệnh, soát thuốc, kế hoạch, phiếu chăm sóc).
-export function useNurseRuntime(role: RoleKey | null = null, caseId: string | null = null) {
+// onAnswer: báo khi có câu trả lời xong (để ghi lịch sử thao tác trong phiên, không kèm câu hỏi).
+// convKey: khóa phiên trò chuyện (mỗi người bệnh có nhiều phiên). onSend: báo câu hỏi đã lọc định danh để đặt tên phiên (chỉ RAM).
+export function useAssistantRuntime(role: RoleKey, caseId: string | null, onAnswer?: (m: BotMsg, caseId: string | null) => void,
+  convKey?: string, onSend?: (text: string, key: string) => void) {
+  const key = convKey ?? caseId ?? 'general'
+  const sendRef = useRef(onSend)
+  sendRef.current = onSend
   const ctxCase = useRef(caseId)
   ctxCase.current = caseId
-  const [msgs, setMsgs] = useState<Msg[]>([])
-  const [running, setRunning] = useState(false)
-  const thread = useRef<string | null>(null)
-  const abort = useRef<AbortController | null>(null)
-  const seq = useRef(0)
   const roleRef = useRef(role)
   roleRef.current = role
-  // Y lệnh gần nhất đã gửi trợ lý dược sĩ (đã qua lớp ẩn định danh 1). Chỉ nằm trong RAM của tab: không ghi
-  // localStorage, máy chủ không lưu; mất khi tải lại trang hay bắt đầu hội thoại mới (reset).
+  const answerRef = useRef(onAnswer)
+  answerRef.current = onAnswer
+
+  const convs = useRef(new Map<string, Conv>())
+  const [msgs, setMsgs] = useState<Msg[]>([])
+  const msgsRef = useRef(msgs)
+  msgsRef.current = msgs
+  const [running, setRunning] = useState(false)
+  const thread = useRef<string | null>(null)
+  // Y lệnh gần nhất đã gửi trợ lý dược sĩ (đã qua lớp ẩn định danh 1), chỉ trong RAM; mất khi tải lại hay hỏi mới
   const lastOrder = useRef('')
+  const abort = useRef<AbortController | null>(null)
+  const seq = useRef(0)
+  const curKey = useRef(key)
+
+  // Đổi hồ sơ: cất hội thoại hiện tại, mở hội thoại của hồ sơ mới (nếu đã có trong phiên)
+  useEffect(() => {
+    if (curKey.current === key) return
+    abort.current?.abort()
+    convs.current.set(curKey.current, { msgs: settle(msgsRef.current), thread: thread.current, lastOrder: lastOrder.current })
+    const next = convs.current.get(key)
+    curKey.current = key
+    setMsgs(next?.msgs ?? [])
+    thread.current = next?.thread ?? null
+    lastOrder.current = next?.lastOrder ?? ''
+  }, [key])
 
   const ask = useCallback(async (raw: string) => {
     if (!raw.trim() || abort.current) return
     const l1 = scrubPHI(raw.trim()) // Lớp 1: ẩn định danh ngay trên trình duyệt, bản gốc không gửi đi
     const uid = `u${++seq.current}`, bid = `b${seq.current}`
+    const askedFor = ctxCase.current
+    sendRef.current?.(l1.text, curKey.current)
     const ctrl = new AbortController()
     abort.current = ctrl
     setRunning(true)
-    setMsgs((m) => [...m, { id: uid, role: 'user', text: l1.text, redacted: l1.found },
-      { id: bid, role: 'assistant', steps: [], running: true }])
+    setMsgs((m) => [...m, { id: uid, role: 'user', text: l1.text, redacted: l1.found }, { id: bid, role: 'assistant', steps: [], running: true }])
     const patch = (f: (b: BotMsg) => Partial<BotMsg>) =>
       setMsgs((m) => m.map((x) => (x.id === bid && x.role === 'assistant' ? { ...x, ...f(x) } : x)))
-    const start = (key: string) => patch((b) => ({ steps: [...b.steps.map((s) => ({ ...s, done: true })), { key, label: STEP_LABEL[key] ?? key, done: false }] }))
-    const finish = (key: string, ms?: number) => patch((b) => ({ steps: b.steps.map((s) => (s.key === key ? { ...s, done: true, ms } : s)) }))
+    const start = (k: string) => patch((b) => ({ steps: [...b.steps.map((s) => ({ ...s, done: true })), { key: k, label: STEP_LABEL[k] ?? k, done: false }] }))
+    const finish = (k: string, ms?: number) => patch((b) => ({ steps: b.steps.map((s) => (s.key === k ? { ...s, done: true, ms } : s)) }))
+    let result: BotMsg | null = null
     try {
-      if (roleRef.current !== 'nurse' && !ctxCase.current) {
+      if (roleRef.current !== 'nurse' && !askedFor) {
         start('pharmacist_ask')
         const { question, order } = splitOrderAndQuestion(l1.text)
-        // Tin chỉ có câu hỏi (vd hỏi tiếp về BHYT): dùng lại y lệnh của tin trước trong phiên
-        const reused = order ? '' : lastOrder.current
+        const reused = order ? '' : lastOrder.current // tin chỉ có câu hỏi: dùng lại y lệnh của tin trước trong phiên
         if (order) lastOrder.current = order
         const pharm = await askPharmacist(question, order || reused, ctrl.signal)
-        patch(() => ({ pharm, reusedOrder: reused ? reused.split('\n').length : undefined }))
+        const reusedOrder = reused ? reused.split('\n').length : undefined
+        patch(() => ({ pharm, reusedOrder }))
+        result = { id: bid, role: 'assistant', steps: [], running: false, pharm, reusedOrder }
         return
       }
       await streamChat(l1.text, thread.current, (ev) => {
@@ -103,11 +135,14 @@ export function useNurseRuntime(role: RoleKey | null = null, caseId: string | nu
           case 'CUSTOM':
             if (e.name === 'user_message') {
               const v = e.value as { text: string; redacted: string[] }
-              setMsgs((m) => m.map((x) => (x.id === uid && x.role === 'user'
-                ? { ...x, text: v.text, redacted: [...new Set([...x.redacted, ...v.redacted])] } : x)))
-            } else if (e.name === 'answer') patch(() => ({ answer: e.value as Answer }))
+              setMsgs((m) => m.map((x) => (x.id === uid && x.role === 'user' ? { ...x, text: v.text, redacted: [...new Set([...x.redacted, ...v.redacted])] } : x)))
+            } else if (e.name === 'answer') {
+              const answer = e.value as Answer
+              patch(() => ({ answer }))
+              result = { id: bid, role: 'assistant', steps: [], running: false, answer }
+            }
         }
-      }, ctrl.signal, ctxCase.current)
+      }, ctrl.signal, askedFor)
     } catch (err) {
       patch(() => ({
         error: ctrl.signal.aborted ? 'Đã dừng theo yêu cầu.'
@@ -115,20 +150,20 @@ export function useNurseRuntime(role: RoleKey | null = null, caseId: string | nu
       }))
     } finally {
       patch((b) => ({ running: false, steps: b.steps.map((s) => ({ ...s, done: true })) }))
-      abort.current = null
-      setRunning(false)
+      if (abort.current === ctrl) { abort.current = null; setRunning(false) }
+      if (result) answerRef.current?.(result, askedFor)
     }
   }, [])
 
+  // Hỏi mới: xóa hội thoại của hồ sơ đang mở. resetAll: xóa mọi hội thoại trong phiên (khôi phục dữ liệu minh họa).
   const reset = useCallback(() => { abort.current?.abort(); setMsgs([]); thread.current = null; lastOrder.current = '' }, [])
+  const resetAll = useCallback(() => { convs.current.clear(); reset() }, [reset])
 
   const runtime = useExternalStoreRuntime<Msg>({
     messages: msgs,
     isRunning: running,
     convertMessage: convert,
-    onNew: async (m: AppendMessage) => {
-      await ask(m.content.map((p) => (p.type === 'text' ? p.text : '')).join('\n'))
-    },
+    onNew: async (m: AppendMessage) => { await ask(m.content.map((p) => (p.type === 'text' ? p.text : '')).join('\n')) },
     onCancel: async () => { abort.current?.abort() },
     onReload: async (parentId) => {
       const u = [...msgs].reverse().find((x): x is UserMsg => x.role === 'user' && (parentId === null || x.id === parentId))
@@ -136,5 +171,5 @@ export function useNurseRuntime(role: RoleKey | null = null, caseId: string | nu
     },
   })
 
-  return { runtime, ask, reset, empty: msgs.length === 0, running }
+  return { runtime, ask, reset, resetAll, empty: msgs.length === 0, running }
 }

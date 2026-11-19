@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
 from core.infrastructure.events.store import event_store
 from core.clinical_domains.nursing.assistant.agent import MED_ORDER_SOURCE, NurseAssistant, RunRecord
-from core.clinical_domains.nursing.assistant.knowledge import UNAPPROVED, cached_library
+from core.clinical_domains.nursing.assistant.knowledge import UNAPPROVED, cached_library, document_provenance
 from core.clinical_domains.nursing.ward.chat import CaseTools
 from core.clinical_domains.nursing.ward.orders import OrderError
 from core.clinical_domains.nursing.ward.service import ward
@@ -75,7 +75,7 @@ def document(code: str):
     c0 = chunks[0]
     return {
         "code": c0.doc_code, "title": c0.doc_title, "version": c0.version, "effectiveFrom": c0.effective_from,
-        "owner": c0.owner, "approval": UNAPPROVED,
+        "owner": c0.owner, "approval": UNAPPROVED, "provenance": document_provenance(c0.doc_code),
         "sections": [{"chunkId": c.id, "sourceId": c.source_id, "heading": c.section, "page": c.page, "text": c.text}
                      for c in chunks]
     }

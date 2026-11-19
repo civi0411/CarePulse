@@ -131,6 +131,8 @@ def build_draft(case: dict) -> dict:
         sheet["assessment"]["curb65"] = curb65(case)
         if case["treatmentDay"] >= 3:
             sheet["assessment"]["stepDown"] = step_down(case)
+    if case.get("orders"):
+        return _from_record(sheet, case)
     if not pw:
         return _degraded(sheet, f"Kho tri thức chưa có phác đồ cho {icd} · {dx.get('title', 'chẩn đoán này')}. "
                                 "AI không soạn nháp; bác sĩ tự kê, hệ thống vẫn soát an toàn từng dòng.")
@@ -168,6 +170,31 @@ def build_draft(case: dict) -> dict:
                                     reason="Phát hiện sớm diễn biến xấu", sources=SRC_PATHWAY,
                                     notes=[{"text": "Báo bác sĩ ngay khi: " + "; ".join(mon.get("red_flags", [])), "sources": SRC_PATHWAY}]
                                     if mon.get("red_flags") else []))
+    sheet["homeMedsOutside"] = [m for m in case["homeMeds"] if m not in covered]
+    recheck(sheet, case, initial=True)
+    return sheet
+
+
+_KIND = {"medication": "drug", "lab": "lab", "laboratory": "lab", "monitoring": "monitor", "nursing": "monitor"}
+
+
+def _from_record(sheet: dict, case: dict) -> dict:
+    """Ca đã có y lệnh bác sĩ trong hồ sơ: nạp đúng các dòng đó (AI không soạn thêm), vẫn soát an toàn bằng luật.
+    Dòng hồ sơ ghi đã duyệt (is_verified) tính là bác sĩ viết y lệnh đã xác nhận; hai vai còn lại xác nhận trên phiếu.
+    Không mang tên người kê sang phiếu."""
+    sheet.update(mode="manual", degradedReason=f"Phiếu nạp {len(case['orders'])} y lệnh bác sĩ đã kê trong hồ sơ; AI không soạn nháp thêm.")
+    covered: set[str] = set()
+    for o in case["orders"]:
+        kind = _KIND.get(str(o.get("order_type", "")).lower(), "other")
+        name = o.get("item_name", "")
+        ln = _line(_next_id(sheet), kind, "doctor",
+                   drug=name if kind == "drug" else "", text="" if kind == "drug" else name,
+                   dose=o.get("dose", "") or "", route=o.get("route", "") or "", frequency=o.get("frequency", "") or "",
+                   duration=o.get("duration", "") or "", reason=o.get("instructions", "") or "",
+                   dataRead=_data_read(case, name) if kind == "drug" else [])
+        ln["confirm"]["doctor_order"] = bool(o.get("is_verified"))
+        sheet["lines"].append(ln)
+        covered.update(m for m in case["homeMeds"] if name and mentions(m, name.split()[0]))
     sheet["homeMedsOutside"] = [m for m in case["homeMeds"] if m not in covered]
     recheck(sheet, case, initial=True)
     return sheet

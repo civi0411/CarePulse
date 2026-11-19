@@ -28,6 +28,7 @@ Hệ thống CarePulse đã chuẩn hóa theo **4 Trụ cột Clean Architecture
 | `backend/app/presentation/api_v1/routers/` | Routers REST API bóc tách: `nurse_router.py`, `pharmacist_router.py`, `encounters_router.py`, `workflow_router.py`, `ward_router.py` |
 | `backend/app/presentation/api_v1/routers/ward_router.py` | API `/api/v1/ward/*` (chức năng theo ca từ chatbox) |
 | `frontend/` | Vite + React 19 + Tailwind + assistant-ui (Giao diện Hợp nhất: Bác sĩ, Dược sĩ, Điều dưỡng) |
+| `frontend/src/pages/` | 2 trang: `PatientPicker` (chọn người bệnh / kiến thức chung) → `PatientWorkspace` (thanh trái: mục hồ sơ + phiên gần đây; giữa: trợ lý gắn ngữ cảnh ca, mục hồ sơ thay chỗ khung chat khi mở). Hiển thị câu trả lời theo `kind` ở `chat/renderers.tsx` |
 | `tests/` | 7 bộ kiểm thử chuyên biệt: `architecture/`, `domain/`, `agents/`, `clinical/`, `infrastructure/`, `presentation/`, `e2e/` |
 
 ## Lệnh vận hành

@@ -42,4 +42,8 @@ knowledge/external_datasets/patient_cases/
 # Có nguồn giấy phép phi thương mại (DDInter) và văn bản quét: không commit.
 data/pharmacist/
 
+# Chỉ mục FAISS cục bộ cho module điều dưỡng (CP03): xây dựng lại bằng scripts/build_nurse_faiss_index.py
+data/nurse/
+*.faiss
+
 

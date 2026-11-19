@@ -10,8 +10,8 @@ last_updated: "2026-11-19"
 #   4. nurse            : Tri thức Thực hành & Chăm sóc Bệnh phòng của Điều dưỡng (MS: 09/BV-01, Quy trình KSNK/VIP, NANDA-NIC-NOC)
 # Trụ cột 2: DATA (Cơ sở Dữ liệu Vận hành, Dược viện & Tài nguyên Runtime - data/ [gitignored])
 #   - data/patients/    : EMR Relational DB, vitals, labs, orders, care_notes
-#   - data/pharmacy/    : Hospital formulary, DDInter interactions, TT 20/2022
-#   - data/nursing/     : Vector FAISS index, bronze OCR dumps
+#   - data/pharmacist/  : Hospital formulary, DDInter interactions, TT 20/2022
+#   - data/nurse/       : Vector FAISS index, bronze OCR dumps
 #   - data/benchmarks/  : Research datasets (DDXPlus, WHO ICD-10 full)
 
 domains:

@@ -149,8 +149,8 @@ Hệ thống phân tách triệt để và minh bạch thành 2 trụ cột đ�
 2. **TRỤ CỘT 2: DATA (Cơ sở Dữ liệu Vận hành, Dược viện & Tài nguyên Runtime — `data/`):**
    - Quản lý trong `data/` (được đưa vào `.gitignore`, ngoại trừ các tệp schema DDL và seed mẫu):
      - `data/patients/`: Cơ sở dữ liệu quan hệ hồ sơ bệnh nhân, đợt khám (`encounters`), sinh hiệu (`vitals`), xét nghiệm (`labs`), y lệnh (`orders`), phiếu chăm sóc (`care_notes`) và dữ liệu hạt giống demo (`seeds/clinical_cases.json`).
-     - `data/pharmacy/`: Cơ sở dữ liệu Dược viện & Quản lý thuốc (`hospital_formulary`), bảng tra cứu tương tác sâu (`ddinter.sqlite`), quy định thanh toán BHYT Thông tư 20/2022/TT-BYT, và tài liệu văn bản Dược gốc (`bronze/`).
-     - `data/nursing/`: Tài nguyên vận hành điều dưỡng gồm vector store FAISS (`faiss_index/`) và tài liệu quét thô OCR NANDA-NIC-NOC (`bronze/`).
+     - `data/pharmacist/`: Cơ sở dữ liệu Dược viện & Quản lý thuốc (`hospital_formulary`), bảng tra cứu tương tác sâu (`ddinter.sqlite`), quy định thanh toán BHYT Thông tư 20/2022/TT-BYT, và tài liệu văn bản Dược gốc (`bronze/`).
+     - `data/nurse/`: Tài nguyên vận hành điều dưỡng gồm vector store FAISS (`faiss_index/`) và tài liệu quét thô OCR NANDA-NIC-NOC (`bronze/`).
      - `data/benchmarks/`: Bộ dữ liệu nghiên cứu ngoại tuyến (DDXPlus 107 MB synthetic patients) và danh bạ toàn văn WHO ICD-10 (14.6 MB CSV / 13 MB JSON). Tuyệt đối không nạp trực tiếp vào đồ thị an toàn vận hành bệnh viện.
 
 ---

@@ -1,8 +1,1 @@
-﻿id,ten_a,ten_b,loai,luu_y,nguon_van_ban,nguon_id,trang_thai
-dn001,hydralazin,hydroxyzin,doc_giong,"Đối chiếu tên, hàm lượng trên nhãn với y lệnh",ISMP List of Confused Drug Names (công khai),ismp_confused_names,nhap_chua_duyet
-dn002,dopamin,dobutamin,doc_giong,"Đối chiếu tên, hàm lượng trên nhãn với y lệnh",ISMP List of Confused Drug Names (công khai),ismp_confused_names,nhap_chua_duyet
-dn003,vinblastin,vincristin,doc_giong,"Đối chiếu tên, hàm lượng trên nhãn với y lệnh",ISMP List of Confused Drug Names (công khai),ismp_confused_names,nhap_chua_duyet
-dn004,morphin,hydromorphon,doc_giong,"Đối chiếu tên, hàm lượng trên nhãn với y lệnh",ISMP List of Confused Drug Names (công khai),ismp_confused_names,nhap_chua_duyet
-dn005,clonidin,clonazepam,doc_giong,"Đối chiếu tên, hàm lượng trên nhãn với y lệnh",ISMP List of Confused Drug Names (công khai),ismp_confused_names,nhap_chua_duyet
-dn006,cefazolin,ceftriaxon,doc_giong,"Đối chiếu tên, hàm lượng trên nhãn với y lệnh",ISMP List of Confused Drug Names (công khai),ismp_confused_names,nhap_chua_duyet
-dn007,metformin,metronidazol,doc_giong,"Đối chiếu tên, hàm lượng trên nhãn với y lệnh",ISMP List of Confused Drug Names (công khai),ismp_confused_names,nhap_chua_duyet
+../../pharmacist/thuoc_de_nham.csv

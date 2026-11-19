@@ -40,15 +40,14 @@ data/external_datasets/
 knowledge/external_datasets/
 
 # Dữ liệu vận hành module dược & điều dưỡng (runtime / bronze / vector stores)
-data/pharmacist/
+data/pharmacist/*
+!data/pharmacist/formulary_schema.sql
 data/nursing/
-data/nurse/
+data/nurse
 *.faiss
 *.sqlite
 *.db
 !data/patients/schema.sql
-!data/pharmacy/formulary_schema.sql
-!data/seeds/clinical_cases.json
 !data/patients/seeds/clinical_cases.json
 
 

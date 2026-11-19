@@ -1,5 +1,10 @@
 {
   "_ghi_chu": "CA GIẢ để minh hoạ định dạng. Không phải người bệnh thật. Trường PII để [MASKED].",
+  "_nguon_id": [
+    "gia_lap_cp03",
+    "mau_phieu_09bv01",
+    "sach_nanda_nic_noc"
+  ],
   "phieu": {
     "ten_phieu": "PHIẾU CHĂM SÓC",
     "nguoi_ghi": "Y tá (điều dưỡng) ghi",

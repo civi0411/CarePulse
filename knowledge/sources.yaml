@@ -264,3 +264,73 @@ sources:
     scope: "Danh mục thuốc cảnh giác cao cần bảo quản và sử dụng thận trọng"
     access: "open"
 
+  # 6. Dược lâm sàng & Cơ sở dữ liệu Thuốc Quốc tế (Pharmacology & Drug Databases)
+  - id: "S-FDA-*"
+    title: "Nhãn thuốc FDA (openFDA, DailyMed)"
+    issuing_body: "US Food and Drug Administration (FDA)"
+    scope: "Nhãn thông tin kê đơn, chỉ định và cảnh báo an toàn thuốc"
+    access: "open"
+
+  - id: "S-LIVERTOX-*"
+    title: "LiverTox - Độc tính trên gan do thuốc"
+    issuing_body: "National Institutes of Health (NIH)"
+    scope: "Dữ liệu tổn thương gan do thuốc và cơ chế nhiễm độc"
+    access: "open"
+
+  - id: "S-LACTMED-*"
+    title: "LactMed - Thuốc và Phụ nữ cho con bú"
+    issuing_body: "National Institutes of Health (NIH)"
+    scope: "An toàn sử dụng thuốc trong thời kỳ tiết sữa"
+    access: "open"
+
+  - id: "S-BYT-2147-2026"
+    title: "Hướng dẫn viêm phổi mắc phải cộng đồng ở người lớn (QĐ 2147/QĐ-BYT 2026)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 2147/QĐ-BYT"
+    year: 2026
+    scope: "Phác đồ kháng sinh và chỉnh liều suy thận"
+    access: "open"
+
+  - id: "S-BYT-5631-2020"
+    title: "Hướng dẫn thực hiện quản lý sử dụng kháng sinh trong bệnh viện (QĐ 5631/QĐ-BYT 2020)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 5631/QĐ-BYT"
+    year: 2020
+    scope: "Chiến lược quản lý kháng sinh AMS"
+    access: "open"
+
+  - id: "S-BYT-5948-2021"
+    title: "Danh mục tương tác thuốc chống chỉ định trong thực hành lâm sàng (QĐ 5948/QĐ-BYT 2021)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 5948/QĐ-BYT"
+    year: 2021
+    scope: "Bảng 633 cặp tương tác thuốc chống chỉ định"
+    access: "open"
+
+  - id: "S-DDINTER"
+    title: "DDInter 2.0 - Drug-Drug Interaction Database"
+    issuing_body: "DDInter Consortium"
+    scope: "Tra cứu tương tác thuốc và cơ chế DDI lâm sàng"
+    access: "open"
+
+  - id: "S-IDSA"
+    title: "IDSA/ATS Community-Acquired Pneumonia Guidelines 2019"
+    issuing_body: "Infectious Diseases Society of America / American Thoracic Society"
+    access: "reference-only"
+
+  - id: "S-BHYT"
+    title: "Danh mục thuốc thanh toán Bảo hiểm Y tế (Thông tư 20/2022/TT-BYT)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Thông tư 20/2022/TT-BYT"
+    access: "open"
+
+  - id: "S-UTD-CAP"
+    title: "UpToDate - Community-acquired pneumonia in adults"
+    issuing_body: "Wolters Kluwer"
+    access: "reference-only"
+
+  - id: "S-UTD-INT"
+    title: "UpToDate - Drug Interactions Lexicomp"
+    issuing_body: "Wolters Kluwer"
+    access: "reference-only"
+

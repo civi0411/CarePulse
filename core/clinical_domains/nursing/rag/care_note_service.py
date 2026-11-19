@@ -29,7 +29,7 @@ from core.clinical_domains.nursing.rag.llm_adapter import NursingLLMGateway
 from core.clinical_domains.nursing.rag.prompt_builder import NursingPromptBuilder
 from core.clinical_domains.nursing.rag.repository import CP03KnowledgeRepository
 from core.clinical_domains.nursing.rag.text_utils import normalize_vi
-from core.ward.nursing import authority as ward_authority
+from core.clinical_domains.nursing.ward.nursing import authority as ward_authority
 
 
 def classify_intervention_authority(text: str) -> dict[str, Any]:

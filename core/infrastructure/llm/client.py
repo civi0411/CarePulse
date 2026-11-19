@@ -53,7 +53,7 @@ def config() -> LLMConfig:
     """Đọc cấu hình mỗi lần gọi để đổi .env không cần khởi động lại tiến trình kiểm thử."""
     import os
     if "PYTEST_CURRENT_TEST" not in os.environ:
-        env.load_dotenv()
+        env.load_dotenv(override=True)
     nim_key = next((env.get(k) for k in _NIM_KEYS if env.get(k)), "")
     anthropic_key = env.get("ANTHROPIC_API_KEY")
     openrouter_key = env.get("OPENROUTER_API_KEY")
@@ -76,7 +76,7 @@ def config() -> LLMConfig:
             provider = "anthropic"
 
     if provider == "openrouter":
-        model = env.get("OPENROUTER_MODEL") or env.get("LLM_MODEL") or "inclusionai/ling-3.2-flash:free"
+        model = env.get("OPENROUTER_MODEL") or env.get("LLM_MODEL") or "cohere/north-mini-code:free"
         return LLMConfig("openrouter", model, generic_key or openrouter_key or any_key,
                          env.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"))
     if provider == "nim":
@@ -119,13 +119,24 @@ def _anthropic(cfg: LLMConfig, system: str, prompt: str, max_tokens: int) -> LLM
 def _nim(cfg: LLMConfig, system: str, prompt: str, max_tokens: int) -> LLMResult:
     import requests
 
-    resp = requests.post(
-        f"{cfg.base_url.rstrip('/')}/chat/completions",
-        headers={"Authorization": f"Bearer {cfg.api_key}", "Accept": "application/json"},
-        json={"model": cfg.model, "temperature": 0.2, "max_tokens": min(max_tokens, 8192), "stream": False,
-              "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]},
-        timeout=300,
-    )
+    models_to_try = [cfg.model]
+    if cfg.provider == "openrouter":
+        for fb in ("cohere/north-mini-code:free", "baidu/ernie-5.5-flash-preview:free", "inclusionai/ling-3.2-flash:free"):
+            if fb not in models_to_try:
+                models_to_try.append(fb)
+
+    resp = None
+    for idx, m_name in enumerate(models_to_try):
+        resp = requests.post(
+            f"{cfg.base_url.rstrip('/')}/chat/completions",
+            headers={"Authorization": f"Bearer {cfg.api_key}", "Accept": "application/json"},
+            json={"model": m_name, "temperature": 0.2, "max_tokens": min(max_tokens, 8192), "stream": False,
+                  "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]},
+            timeout=300,
+        )
+        if getattr(resp, "status_code", 200) == 429 and idx + 1 < len(models_to_try):
+            continue
+        break
     resp.raise_for_status()
     choice = resp.json()["choices"][0]
     text = _THINK.sub("", choice["message"].get("content") or "").strip()

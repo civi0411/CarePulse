@@ -34,14 +34,14 @@ def get(name: str, default: str = "") -> str:
     return default
 
 
-def load_dotenv(path: Path = ROOT / ".env") -> None:
-    """Nạp file .env vào os.environ. Biến đã có giá trị thì giữ nguyên."""
+def load_dotenv(path: Path = ROOT / ".env", override: bool = False) -> None:
+    """Nạp file .env vào os.environ. Biến đã có giá trị thì giữ nguyên trừ khi override=True."""
     if not path.exists():
         return
     for line in path.read_text(encoding="utf-8-sig").splitlines():
         if "=" in line and not line.lstrip().startswith("#"):
             k, v = line.split("=", 1)
-            if unquote(v) and not get(clean_name(k)):
+            if unquote(v) and (override or not get(clean_name(k))):
                 os.environ[clean_name(k)] = unquote(v)
 
 

@@ -21,5 +21,6 @@ export function scrubPHI(text: string): { text: string; found: string[] } {
       return groupOnly ? m.replace(g1, MARK) : ' ' + MARK
     })
   }
-  return { text: t.replaceAll(MARK, PLACEHOLDER).replace(/\s{2,}/g, ' ').trim(), found: [...new Set(found)] }
+  // Gộp dấu cách thừa nhưng giữ xuống dòng: trợ lý dược sĩ tách y lệnh và câu hỏi theo dòng
+  return { text: t.replaceAll(MARK, PLACEHOLDER).replace(/[^\S\n]{2,}/g, ' ').trim(), found: [...new Set(found)] }
 }

@@ -110,13 +110,13 @@ function useRotating(list: string[], ms = 4000) {
   return list.length ? list[i % list.length] : ''
 }
 
-function Composer({ placeholder, compact, suggestions }: { placeholder: string; compact?: boolean; suggestions: string[] }) {
+function Composer({ placeholder, maxLength, compact, suggestions }: { placeholder: string; maxLength: number; compact?: boolean; suggestions: string[] }) {
   const { fill } = useContext(ChatCtx)
   const hint = useRotating(suggestions)
   return (
     <ComposerPrimitive.Root className={cn('flex items-end gap-2 border-[1.5px] border-line-2 bg-card shadow-[var(--shadow-2)] transition-colors focus-within:border-sky', compact ? 'rounded-2xl p-1.5 pl-3' : 'rounded-[20px] p-2 pl-4')}>
       <ComposerPrimitive.Input
-        rows={1} maxLength={4000} autoComplete="off" spellCheck={false} aria-label="Tin nhắn" submitOnEnter
+        rows={1} maxLength={maxLength} autoComplete="off" spellCheck={false} aria-label="Tin nhắn" submitOnEnter
         // Chỉ tự focus trên màn rộng: điện thoại sẽ bật bàn phím và cuộn mất màn chào
         autoFocus={window.matchMedia('(min-width: 640px)').matches}
         placeholder={hint ? `${hint}   ⇥ Tab` : placeholder}
@@ -169,7 +169,10 @@ export function Thread({ empty, role, context, compact }: { empty: boolean; role
               </ThreadPrimitive.ScrollToBottom>
             )}
             {context}
-            <Composer placeholder={role.placeholder} compact={compact} suggestions={role.examples.map((e) => e.example)} />
+            {/* Kiểm định thuốc chưa gắn ca (tools.safety, xem chatRole ở App.tsx) gửi module dược sĩ: y lệnh 8.000 + câu hỏi
+                2.000 ký tự (pharmacist_router.py). Các vai khác đi /nurse/chat, giới hạn 4.000. */}
+            <Composer placeholder={role.placeholder} maxLength={role.key === 'doctor_drug' && role.tools.safety ? 10_000 : 4000}
+              compact={compact} suggestions={role.examples.map((e) => e.example)} />
             <p className={cn('flex items-center justify-center gap-1.5 text-center text-muted', compact ? 'mt-1 text-[11.5px]' : 'mt-1.5 text-[12px]')}>
               <ShieldCheck className="size-3.5 shrink-0 text-mint" aria-hidden />{compact ? 'Không nhập họ tên, mã, SĐT: hệ thống tự ẩn. AI chỉ đề xuất.' : 'Không nhập họ tên, mã người bệnh, SĐT: hệ thống tự ẩn hai lớp. Công cụ hỗ trợ, không thay thế y lệnh.'}
             </p>

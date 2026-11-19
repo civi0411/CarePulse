@@ -58,12 +58,34 @@ export type PharmReply = {
 }
 
 // Dòng cuối là câu hỏi, các dòng trước là y lệnh dán vào (Shift+Enter để xuống dòng).
+// Bản chép từ HIS gần như không xuống dòng (các thuốc nối bằng dấu cách, mỗi thuốc kết thúc bằng giờ dùng "08:00" hoặc
+// ngày ngưng "19/11/2026"), nên câu hỏi gõ tiếp ở cuối dính vào y lệnh. Dòng cuối dài hơn một câu hỏi thì lấy phần sau
+// mốc giờ/ngày cuối cùng làm câu hỏi.
+const QUESTION_GUESS_MAX = 500
+const AFTER_LAST_TIME = /^(.*(?:\b\d{1,2}:\d{2}|\b\d{1,2}\/\d{1,2}\/\d{4}))\s+(\S.*)$/s
+
 export function splitOrderAndQuestion(text: string): { question: string; order: string } {
   const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
-  return { question: lines.at(-1) ?? '', order: lines.slice(0, -1).join('\n') }
+  const last = lines.at(-1) ?? ''
+  const m = last.length > QUESTION_GUESS_MAX ? AFTER_LAST_TIME.exec(last) : null
+  if (m && m[2].length <= QUESTION_GUESS_MAX && /\p{L}/u.test(m[2])) {
+    return { question: m[2], order: [...lines.slice(0, -1), m[1]].join('\n') }
+  }
+  return { question: last, order: lines.slice(0, -1).join('\n') }
 }
 
+// Giới hạn của pharmacist_router.py. Kiểm trước khi gửi: lỗi 422 của FastAPI chỉ hiện được "HTTP 422".
+const MAX_QUESTION = 2000, MAX_ORDER = 8000
+const n = (x: number) => x.toLocaleString('vi-VN')
+
 export async function askPharmacist(question: string, order: string, signal?: AbortSignal): Promise<PharmReply> {
+  if (question.length > MAX_QUESTION) {
+    throw new ApiError(422, `Dòng cuối được hiểu là câu hỏi nhưng dài ${n(question.length)} ký tự (tối đa ${n(MAX_QUESTION)}). `
+      + 'Dán y lệnh xong, bấm Shift+Enter xuống dòng rồi mới gõ câu hỏi.')
+  }
+  if (order.length > MAX_ORDER) {
+    throw new ApiError(422, `Y lệnh dài ${n(order.length)} ký tự (tối đa ${n(MAX_ORDER)}). Bỏ bớt dòng không cần soát rồi gửi lại.`)
+  }
   const res = await fetch(`${BASE}/chat/ask`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, order }),
     cache: 'no-store', credentials: 'omit', signal,

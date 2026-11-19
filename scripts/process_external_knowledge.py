@@ -18,7 +18,9 @@ from scripts.loinc_catalogue_vi import CORE_CLINICAL_PANELS
 from scripts.icd10_catalogue_vi import ICD10_CATALOGUE_VI
 
 BASE_DIR = Path(__file__).resolve().parents[1]
-EXT_DIR = BASE_DIR / "knowledge" / "external_datasets"
+EXT_DIR = BASE_DIR / "data" / "benchmarks" / "external_datasets"
+if not EXT_DIR.exists():
+    EXT_DIR = BASE_DIR / "knowledge" / "external_datasets"
 KNOWLEDGE_DIR = BASE_DIR / "knowledge"
 
 def process_symptom_evidence_bridge():

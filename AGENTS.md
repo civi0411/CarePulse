@@ -139,11 +139,19 @@ flowchart TD
   - `ward/`: Ngăn kéo hồ sơ bệnh phòng (Ward Drawer) hiển thị ca lâm sàng đính kèm, diễn tiến 5 giai đoạn, các thẻ y lệnh nháp, lịch trình tiêm truyền và hộp thoại ký số Human Gates (`GATE_3`, `GATE_4`, `GATE_6`, `GATE_5`).
   - `components/` & `features/`: Các thành phần trực quan hóa đồ thị Knowledge Graph, thẻ chỉ số sinh hiệu và theo dõi biến thiên cận lâm sàng.
 
-### 2.4. Phân tầng Dữ liệu & Tri thức (`knowledge/`)
-Hệ thống phân tách triệt để 3 vùng dữ liệu để tránh lẫn lộn:
-1. **Dữ liệu Ca bệnh Vận hành (Operational Patient Data):** Lưu trong `core/domain/encounter.py` và EMR sandbox. Gắn liền với `patient_id` / `encounter_id`. **Bắt buộc phải đi qua `pii_redactor.py` khử định danh trước khi nạp vào AI.**
-2. **Tri thức Lâm sàng Chuẩn hóa (Curated Clinical Standards):** Nằm tại `knowledge/shared_standards/`, `doctor/`, `pharmacist/`, `nurse/`. Đã qua thẩm định bởi Bộ Y tế và Dược thư quốc gia. **Đây là nguồn DUY NHẤT để dựng Knowledge Graph và Lưới an toàn Deterministic.**
-3. **Bộ Dữ liệu Nghiên cứu Mở (External Research Datasets):** Nằm tại `knowledge/external_datasets/` (như DDXPlus, MIT HealthKG). Chỉ dùng cho việc nghiên cứu ngoại tuyến, đo lường độ chính xác (accuracy/recall benchmark) và đối sánh thuật toán. Tuyệt đối không nạp trực tiếp vào đồ thị an toàn vận hành bệnh viện.
+### 2.4. Phân tầng Hai Trụ Cột: Tri thức (KG) và Dữ liệu (DATA)
+Hệ thống phân tách triệt để và minh bạch thành 2 trụ cột đối ngẫu:
+1. **TRỤ CỘT 1: KG (Tri thức Y khoa Chuẩn hóa & Đồ thị Suy luận — `knowledge/`):**
+   - Dung lượng tinh gọn (< 5 MB), 100% human-readable (YAML, CSV cấu trúc), 100% kiểm soát phiên bản trong Git.
+   - Nằm tại `knowledge/shared_standards/`, `doctor/`, `pharmacist/`, `nurse/`.
+   - Độc lập với bệnh nhân cụ thể. Chứa quy tắc chẩn đoán, ontology quốc tế (LOINC, ICD-10 core), ma trận tương tác thuốc DDI, quy định BHYT, ngưỡng suy thận eGFR và giao thức chăm sóc NANDA/NIC/NOC.
+   - **Đây là nguồn DUY NHẤT để dựng Clinical Knowledge Graph trong bộ nhớ và lưới an toàn Deterministic.**
+2. **TRỤ CỘT 2: DATA (Cơ sở Dữ liệu Vận hành, Dược viện & Tài nguyên Runtime — `data/`):**
+   - Quản lý trong `data/` (được đưa vào `.gitignore`, ngoại trừ các tệp schema DDL và seed mẫu):
+     - `data/patients/`: Cơ sở dữ liệu quan hệ hồ sơ bệnh nhân, đợt khám (`encounters`), sinh hiệu (`vitals`), xét nghiệm (`labs`), y lệnh (`orders`), phiếu chăm sóc (`care_notes`) và dữ liệu hạt giống demo (`seeds/clinical_cases.json`).
+     - `data/pharmacy/`: Cơ sở dữ liệu Dược viện & Quản lý thuốc (`hospital_formulary`), bảng tra cứu tương tác sâu (`ddinter.sqlite`), quy định thanh toán BHYT Thông tư 20/2022/TT-BYT, và tài liệu văn bản Dược gốc (`bronze/`).
+     - `data/nursing/`: Tài nguyên vận hành điều dưỡng gồm vector store FAISS (`faiss_index/`) và tài liệu quét thô OCR NANDA-NIC-NOC (`bronze/`).
+     - `data/benchmarks/`: Bộ dữ liệu nghiên cứu ngoại tuyến (DDXPlus 107 MB synthetic patients) và danh bạ toàn văn WHO ICD-10 (14.6 MB CSV / 13 MB JSON). Tuyệt đối không nạp trực tiếp vào đồ thị an toàn vận hành bệnh viện.
 
 ---
 

@@ -18,11 +18,12 @@ def test_list_agents_api():
     assert response.status_code == 200
     data = response.json()
     assert "agents" in data
-    assert len(data["agents"]) == 7
+    assert len(data["agents"]) == 8
     assert "diagnostic.ddx" in data["agents"]
     assert "therapeutic.order_builder" in data["agents"]
     assert "nurse.procedure_assistant" in data["agents"]
     assert "pharmacist.safety_consultant" in data["agents"]
+    assert "nurse.care_note_drafter" in data["agents"]
 
 def test_run_agent_api():
     context_payload = {

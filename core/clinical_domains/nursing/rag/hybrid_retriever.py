@@ -28,6 +28,7 @@ from core.clinical_domains.nursing.rag.embedder import BgeM3Embedder
 from core.clinical_domains.nursing.rag.faiss_store import FaissVectorStore
 from core.clinical_domains.nursing.rag.repository import CP03KnowledgeRepository, REPO_ROOT
 from core.clinical_domains.nursing.rag.text_utils import expand_medical_query, normalize_vi
+from core.domain.ports import BaseKnowledgeRetriever, RetrievedChunk as DomainRetrievedChunk
 
 logger = logging.getLogger("NursingHybridRetriever")
 
@@ -386,3 +387,35 @@ class HybridRRFStrategy(BaseNursingRetriever):
             "include_ocr_draft_default": self.config.include_ocr_draft,
             "repo_stats": self.repo.stats(),
         }
+
+
+class NursingCarePlanRetriever(BaseKnowledgeRetriever):
+    """
+    Adapter kết nối HybridRRFStrategy với cổng chuẩn BaseKnowledgeRetriever (Hexagonal Architecture).
+    Cho phép CompositeHybridRetriever gọi chung với KG và Pharma RAG.
+    """
+
+    retriever_id = "nursing.cp03_hybrid_rag"
+    domain_scope = "nurse"
+
+    def __init__(self, strategy: HybridRRFStrategy | None = None):
+        self.strategy = strategy or HybridRRFStrategy(CP03KnowledgeRepository())
+
+    def _do_retrieve(self, clean_query: str, top_k: int = 5, **filters: Any) -> list[DomainRetrievedChunk]:
+        res = self.strategy.retrieve(clean_query, top_k=top_k, **filters)
+        out: list[DomainRetrievedChunk] = []
+        for d in res.get("llm_ordered", []):
+            out.append(
+                DomainRetrievedChunk(
+                    chunk_id=str(d.get("id", "")),
+                    source_id=d.get("carepulse_source_id") or "src-nurse-cp03",
+                    title=d.get("tieu_de") or "Quy trình chăm sóc CP03",
+                    section=d.get("quy_trinh") or "",
+                    text=d.get("text") or d.get("noi_dung") or "",
+                    score=float(d.get("rrf_score", 1.0)),
+                    strategy="vector_hybrid",
+                    metadata=d,
+                )
+            )
+        return out
+

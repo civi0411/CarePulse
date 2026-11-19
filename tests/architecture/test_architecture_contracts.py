@@ -49,6 +49,7 @@ def test_agent_classes_inherit_from_clinical_agent():
     """Kiểm tra tất cả Agent nghiệp vụ đều kế thừa từ ClinicalAgent hoặc BaseClinicalAgent."""
     from core.agents.base import BaseClinicalAgent, ClinicalAgent
     from core.agents.implementations import (
+        CareNoteDrafterAgent,
         DeltaMonitoringAgent,
         DiagnosticAgent,
         DischargeAgent,
@@ -65,6 +66,7 @@ def test_agent_classes_inherit_from_clinical_agent():
         DischargeAgent,
         NurseAssistantAgent,
         PharmacistConsultantAgent,
+        CareNoteDrafterAgent,
     ]
 
     for agent_cls in agents:
@@ -76,6 +78,7 @@ def test_agent_classes_inherit_from_clinical_agent():
 def test_knowledge_retrievers_inherit_from_base_port():
     """Kiểm tra toàn bộ động cơ truy xuất tri thức (KG GraphRAG, Pharma Hybrid RAG, Nurse SOP RAG) đều kế thừa từ BaseKnowledgeRetriever."""
     from core.clinical_domains.nursing.assistant.retrieval import NurseProcedureRetriever
+    from core.clinical_domains.nursing.rag.hybrid_retriever import NursingCarePlanRetriever
     from core.clinical_domains.pharmacy.rag.retriever import PharmacistHybridRetriever
     from core.domain.ports import BaseKnowledgeRetriever, CompositeHybridRetriever
     from core.infrastructure.kg.service import ClinicalKnowledgeGraphService
@@ -84,6 +87,7 @@ def test_knowledge_retrievers_inherit_from_base_port():
         ClinicalKnowledgeGraphService,
         PharmacistHybridRetriever,
         NurseProcedureRetriever,
+        NursingCarePlanRetriever,
         CompositeHybridRetriever,
     ]
     for ret_cls in retrievers:

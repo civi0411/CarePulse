@@ -81,5 +81,14 @@ agent_registry.register(AgentSpec(
     version="1.0.0",
     risk_tier="high"
 ))
+agent_registry.register(AgentSpec(
+    agent_id="nurse.care_note_drafter",
+    display_name="Nursing Care Note Drafter Agent",
+    owner="nurse_lead",
+    version="1.0.0",
+    risk_tier="medium",
+    description="Soạn thảo Phiếu chăm sóc điều dưỡng Mẫu số 09/BV-01 qua CP03 Hybrid RAG"
+))
+
 
 

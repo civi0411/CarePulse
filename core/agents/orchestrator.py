@@ -16,6 +16,7 @@ from core.agents.implementations import (
     NursingPlannerAgent,
     OrderBuilderAgent,
 )
+from core.agents.clinical.care_note_drafter import CareNoteDrafterAgent
 from core.agents.wrappers import NurseAssistantAgent, PharmacistConsultantAgent
 from core.contracts import GATE_MAPPING, GATE_ORDER, GateStatus
 from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
@@ -38,6 +39,7 @@ class ClinicalOrchestrator:
             "discharge.summary_synthesizer": DischargeAgent(),
             "nurse.procedure_assistant": NurseAssistantAgent(),
             "pharmacist.safety_consultant": PharmacistConsultantAgent(),
+            "nurse.care_note_drafter": CareNoteDrafterAgent(),
         }
         self.default_encounter_id = "enc-V2611-0042-01"
         # Trạng thái Human Gates cách ly theo từng Encounter ID

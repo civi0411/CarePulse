@@ -239,10 +239,21 @@ class CP03KnowledgeRepository:
         # 1. Anh xa ma nguon CP03 -> CarePulse source_id (Bat bien 3)
         map_csv = self.db_root / "anh_xa_nguon_carepulse.csv"
         for row in _read_csv(map_csv):
-            cp03_id = (row.get("cp03_id") or row.get("nguon_cp03") or "").strip()
-            cp_id = (row.get("carepulse_source_id") or row.get("source_id") or "").strip()
+            cp03_id = (
+                row.get("nguon_id_cp03")
+                or row.get("cp03_id")
+                or row.get("nguon_cp03")
+                or ""
+            ).strip()
+            cp_id = (
+                row.get("source_id_carepulse")
+                or row.get("carepulse_source_id")
+                or row.get("source_id")
+                or ""
+            ).strip()
             if cp03_id and cp_id:
-                self.source_id_map[cp03_id] = cp_id
+                # Lay ma dau tien neu co nhieu ma phan tach bang dau cham phay
+                self.source_id_map[cp03_id] = cp_id.split(";")[0].strip()
 
         # 2. Nap toan bo chunk tang 03_embedding (m1 + m2) voi Hash Map O(1)
         seen_ids: set[str] = set()

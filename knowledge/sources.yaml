@@ -134,3 +134,20 @@ sources:
     year: 2020
     scope: "Thang điểm viêm tĩnh mạch VIP score 0-5, quy trình rút kim và đổi vị trí đặt đường truyền tĩnh mạch"
     access: "open"
+
+  - id: "src-who-handhygiene-2009"
+    title: "WHO Guidelines on Hand Hygiene in Health Care"
+    issuing_body: "World Health Organization (WHO)"
+    reference_code: "WHO Guidelines 2009"
+    year: 2009
+    scope: "5 thời điểm vệ sinh tay, kỹ thuật rửa tay xà phòng và sát khuẩn cồn trong chăm sóc người bệnh"
+    access: "open"
+
+  - id: "src-cdc-isolation-2007"
+    title: "Guideline for Isolation Precautions: Preventing Transmission of Infectious Agents in Healthcare Settings"
+    issuing_body: "Centers for Disease Control and Prevention (CDC)"
+    reference_code: "CDC Guidelines 2007"
+    year: 2007
+    scope: "Phòng ngừa lây truyền qua đường không khí, giọt bắn và tiếp xúc trong cơ sở điều trị nội trú"
+    access: "open"
+

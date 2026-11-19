@@ -1,0 +1,51 @@
+# CẤU HÌNH CÁC CỔNG KIỂM SOÁT CON NGƯỜI (HUMAN-IN-THE-LOOP GATES)
+# Tuân thủ Bất biến số 2: Zero Auto-Approve. Mọi khuyến cáo AI đều ở dạng nháp.
+
+gates:
+  GATE_3:
+    name: "diagnosis_accept"
+    description: "Chốt chẩn đoán xác định và phân tầng nguy cơ lâm sàng"
+    approvers: ["attending_physician"]
+    timeout_hours: 24
+    auto_approve: false
+    on_timeout: "escalate"
+    required_actions: ["accept", "edit", "reject"]
+    audit_fields: ["approved_condition_id", "override_reason"]
+    approval_mode: "single"
+    reset_on_edit: false
+
+  GATE_4:
+    name: "treatment_approval"
+    description: "Đồng thuận 3 bên duyệt y lệnh dùng thuốc nội trú"
+    approvers: ["attending_physician", "charge_nurse"]
+    timeout_hours: 4
+    auto_approve: false
+    on_timeout: "escalate_to_head"
+    required_actions: ["accept", "edit", "reject"]
+    audit_fields: ["approved_care_plan_id", "each_approver", "edit_history"]
+    approval_mode: "all_required"
+    reset_on_edit: true
+
+  GATE_6:
+    name: "morning_round"
+    description: "Duyệt kế hoạch chăm sóc và tiêu chí xuống thang kháng sinh (IV-to-PO)"
+    approvers: ["charge_nurse"]
+    timeout_hours: 2
+    auto_approve: false
+    on_timeout: "continue_routine"
+    required_actions: ["accept", "adjust"]
+    audit_fields: ["nurse_notes", "adjustments_accepted"]
+    approval_mode: "single"
+    reset_on_edit: false
+
+  GATE_5:
+    name: "discharge_sign"
+    description: "Ký số phê duyệt Tổng kết Bệnh án và Đơn thuốc Xuất viện"
+    approvers: ["attending_physician"]
+    timeout_hours: null
+    auto_approve: false
+    on_timeout: "escalate"
+    required_actions: ["sign"]
+    audit_fields: ["signed_composition_id", "digital_signature"]
+    approval_mode: "single"
+    reset_on_edit: false

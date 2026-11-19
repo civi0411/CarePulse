@@ -34,6 +34,11 @@ class NursingLLMConfig:
 
     @classmethod
     def from_env(cls) -> NursingLLMConfig:
+        try:
+            from core.clinical_domains.pharmacy.common import env
+            env.load_dotenv(override=False)
+        except Exception:
+            pass
         base_url = (
             os.getenv("NURSE_LLM_BASE_URL")
             or os.getenv("OPENROUTER_BASE_URL")

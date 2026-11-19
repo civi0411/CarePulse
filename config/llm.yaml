@@ -1,0 +1,37 @@
+# CẤU HÌNH CỔNG KẾT NỐI MÔ HÌNH NGÔN NGỮ LỚN (LLM AIRLOCK GATEWAY CONFIGURATION)
+# Tuân thủ Bất biến số 4: Zero-PHI Airlock & Khử định danh PII trước khi gửi ra ngoài.
+
+gateway:
+  default_provider: "openrouter"
+  temperature: 0.2
+  top_p: 0.9
+  max_output_tokens: 2048
+  timeout_seconds: 90.0
+  max_retries: 2
+  disable_reasoning: true
+
+providers:
+  openrouter:
+    base_url: "https://openrouter.ai/api/v1"
+    default_model: "google/gemma-3-27b-it:free"
+    api_key_env: "OPENROUTER_API_KEY"
+
+  nim:
+    base_url: "https://integrate.api.nvidia.com/v1"
+    default_model: "deepseek-ai/deepseek-v4.1-flash"
+    api_key_env: "NVIDIA_API_KEY"
+
+  anthropic:
+    base_url: "https://api.anthropic.com/v1"
+    default_model: "claude-sonnet-5-5"
+    api_key_env: "ANTHROPIC_API_KEY"
+
+  gemini:
+    base_url: "https://generativelanguage.googleapis.com/v1beta"
+    default_model: "gemini-1.5-flash"
+    api_key_env: "GEMINI_API_KEY"
+
+privacy:
+  strict_airlock_scrub: true
+  allowed_identifiers: ["age", "gender", "vital_signs", "lab_values"]
+  forbidden_identifiers: ["full_name", "national_id", "phone_number", "address", "dob_day_month"]

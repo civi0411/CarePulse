@@ -9,7 +9,9 @@ Tuân thủ Bất biến số 2: Zero Auto-Approve.
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Dict, List, Optional
+import yaml
 from pydantic import BaseModel
 
 from core.contracts import GATE_MAPPING, GATE_ORDER, GateStatus
@@ -27,7 +29,20 @@ class GateConfig(BaseModel):
     reset_on_edit: bool = False
 
 
-GATES: Dict[str, GateConfig] = {
+def _load_gate_configs() -> Dict[str, GateConfig]:
+    """Tải cấu hình Human Gates từ config/gates.yaml."""
+    config_file = Path(__file__).resolve().parents[2] / "config" / "gates.yaml"
+    if config_file.exists():
+        try:
+            with open(config_file, "r", encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+                return {gid: GateConfig(**cfg) for gid, cfg in data.get("gates", {}).items()}
+        except Exception:
+            pass
+    return {}
+
+
+GATES: Dict[str, GateConfig] = _load_gate_configs() or {
     "GATE_3": GateConfig(
         name="diagnosis_accept",
         approvers=["attending_physician"],

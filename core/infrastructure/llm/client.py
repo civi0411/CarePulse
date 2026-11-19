@@ -51,15 +51,22 @@ class LLMResult:
 
 def config() -> LLMConfig:
     """Đọc cấu hình mỗi lần gọi để đổi .env không cần khởi động lại tiến trình kiểm thử."""
+    import os
+    if "PYTEST_CURRENT_TEST" not in os.environ:
+        env.load_dotenv()
     nim_key = next((env.get(k) for k in _NIM_KEYS if env.get(k)), "")
     anthropic_key = env.get("ANTHROPIC_API_KEY")
+    openrouter_key = env.get("OPENROUTER_API_KEY")
     gemini_key = env.get("GEMINI_API_KEY") or env.get("GOOGLE_API_KEY")
     openai_key = env.get("OPENAI_API_KEY")
     generic_key = env.get("LLM_API_KEY")
 
+    any_key = generic_key or openrouter_key or nim_key or openai_key or gemini_key or anthropic_key
     provider = env.get("LLM_PROVIDER").lower()
     if not provider:
-        if nim_key and not anthropic_key:
+        if openrouter_key or (any_key and any_key.startswith("sk-or-") and not anthropic_key):
+            provider = "openrouter"
+        elif nim_key and not anthropic_key:
             provider = "nim"
         elif gemini_key and not anthropic_key:
             provider = "gemini"
@@ -68,6 +75,10 @@ def config() -> LLMConfig:
         else:
             provider = "anthropic"
 
+    if provider == "openrouter":
+        model = env.get("OPENROUTER_MODEL") or env.get("LLM_MODEL") or "inclusionai/ling-3.2-flash:free"
+        return LLMConfig("openrouter", model, generic_key or openrouter_key or any_key,
+                         env.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"))
     if provider == "nim":
         model = env.get("NIM_MODEL") or env.get("LLM_MODEL") or "deepseek-ai/deepseek-v4.1-flash"
         return LLMConfig("nim", model, generic_key or nim_key,

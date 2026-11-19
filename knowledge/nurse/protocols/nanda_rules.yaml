@@ -33,3 +33,4 @@ contexts:
   qt01: "copd|bptnmt|phổi tắc nghẽn|đợt cấp"
   qt03: "suy tim|nhồi máu cơ tim|nmct"
   qt04: "\\bpci\\b|can thiệp mạch vành|can thiệp động mạch vành|đặt stent|chụp mạch vành|nong mạch"
+

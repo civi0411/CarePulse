@@ -73,3 +73,4 @@ agents:
     model: "gemini-1.5-flash"
     prompt_version: "v1"
     description: "Soạn thảo Phiếu chăm sóc điều dưỡng Mẫu số 09/BV-01 qua CP03 Hybrid RAG (BM25 + FAISS + RRF)"
+

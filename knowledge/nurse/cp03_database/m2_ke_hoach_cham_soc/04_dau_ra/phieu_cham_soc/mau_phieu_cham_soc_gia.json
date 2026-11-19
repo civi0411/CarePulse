@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "CA GIẢ để minh hoạ định dạng. Không phải người bệnh thật. Trường PII để [ĐÃ CHE].",
+  "_ghi_chu": "CA GIẢ để minh hoạ định dạng. Không phải người bệnh thật. Trường PII để [MASKED].",
   "_nguon_id": [
     "gia_lap_cp03",
     "mau_phieu_09bv01",
@@ -9,15 +9,15 @@
     "ten_phieu": "PHIẾU CHĂM SÓC",
     "nguoi_ghi": "Y tá (điều dưỡng) ghi",
     "mau_so": "MS: 09/BV-01",
-    "phieu_so": "[ĐÃ CHE]",
-    "so_vao_vien": "[ĐÃ CHE]"
+    "phieu_so": "[MASKED]",
+    "so_vao_vien": "[MASKED]"
   },
   "nguoi_benh": {
-    "ho_ten": "[ĐÃ CHE]",
-    "tuoi": "[ĐÃ CHE]",
+    "ho_ten": "[MASKED]",
+    "tuoi": "[MASKED]",
     "gioi": "Nam",
-    "so_giuong": "[ĐÃ CHE]",
-    "buong": "[ĐÃ CHE]",
+    "so_giuong": "[MASKED]",
+    "buong": "[MASKED]",
     "chan_doan": "Đợt cấp bệnh phổi tắc nghẽn mạn tính (ca giả)"
   },
   "quy_trinh_tham_chieu": "qt01_copd",
@@ -47,7 +47,7 @@
         "- Đã báo BS thăm khám sau đánh giá ban đầu",
         "- Theo dõi tiếp"
       ],
-      "ky_ten": "[ĐÃ CHE]",
+      "ky_ten": "[MASKED]",
       "lien_ket": {
         "chan_doan": [
           "qt01.cd1",
@@ -81,7 +81,7 @@
         "- Giữ đầu giường cao 30–45 phút sau ăn",
         "- Tiếp tục theo dõi"
       ],
-      "ky_ten": "[ĐÃ CHE]",
+      "ky_ten": "[MASKED]",
       "lien_ket": {
         "chan_doan": [
           "qt01.cd8"
@@ -105,7 +105,7 @@
       "thuc_hien_y_lenh_cham_soc": [
         "Tiếp tục theo dõi"
       ],
-      "ky_ten": "[ĐÃ CHE]",
+      "ky_ten": "[MASKED]",
       "lien_ket": {}
     },
     {
@@ -131,7 +131,7 @@
         "+ Các xét nghiệm chưa có kết quả: không",
         "+ Cận lâm sàng chưa thực hiện: không"
       ],
-      "ky_ten": "[ĐÃ CHE]",
+      "ky_ten": "[MASKED]",
       "lien_ket": {
         "chan_doan": [
           "qt01.cd2",
@@ -158,7 +158,7 @@
         "- Theo dõi đáp ứng của NB (mạch, nhịp thở) khi vận động",
         "- Theo dõi tiếp"
       ],
-      "ky_ten": "[ĐÃ CHE]",
+      "ky_ten": "[MASKED]",
       "lien_ket": {
         "chan_doan": [
           "qt01.cd7"
@@ -180,7 +180,7 @@
       "thuc_hien_y_lenh_cham_soc": [
         "Tiếp tục theo dõi"
       ],
-      "ky_ten": "[ĐÃ CHE]",
+      "ky_ten": "[MASKED]",
       "lien_ket": {}
     }
   ]

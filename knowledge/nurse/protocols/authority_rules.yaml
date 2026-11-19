@@ -25,3 +25,4 @@ order_required_patterns:
     pattern: "\\binsulin\\b"
   - label: "đặt thông / ống"
     pattern: "\\bdat (sonde|thong|ong)\\b"
+

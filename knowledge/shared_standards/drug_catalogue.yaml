@@ -640,3 +640,4 @@ drugs:
     ddinter_parts: ["Diclofenac"]
     fda_name: "diclofenac"
     routes: ["ORAL", "INTRAVENOUS"]
+

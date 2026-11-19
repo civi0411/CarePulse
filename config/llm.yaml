@@ -35,3 +35,4 @@ privacy:
   strict_airlock_scrub: true
   allowed_identifiers: ["age", "gender", "vital_signs", "lab_values"]
   forbidden_identifiers: ["full_name", "national_id", "phone_number", "address", "dob_day_month"]
+

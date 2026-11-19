@@ -118,3 +118,4 @@ lexicon:
   "tiền sử suy tim": ["ant-heart-failure", "E_118", "ANTECEDENT_RISK"]
   "suy tim": ["ant-heart-failure", "E_118", "ANTECEDENT_RISK"]
   "heart failure": ["ant-heart-failure", "E_118", "ANTECEDENT_RISK"]
+

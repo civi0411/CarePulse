@@ -49,3 +49,4 @@ gates:
     audit_fields: ["signed_composition_id", "digital_signature"]
     approval_mode: "single"
     reset_on_edit: false
+

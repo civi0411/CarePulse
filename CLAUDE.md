@@ -34,7 +34,7 @@ Hệ thống CarePulse đã chuẩn hóa theo **4 Trụ cột Clean Architecture
 ```bash
 make api        # backend FastAPI cổng 8000
 make fe-dev     # frontend http://localhost:5173 (proxy /api → 8000)
-make test       # pytest (chạy toàn bộ 146 tests)
+make test       # pytest (chạy toàn bộ 218 tests)
 make hooks      # bật pre-commit quét bí mật + PHI (một lần mỗi máy)
 python scripts/security/scan_repo.py   # quét toàn repo
 ```

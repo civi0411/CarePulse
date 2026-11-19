@@ -117,6 +117,24 @@ class DeterministicSafetyGrid:
                         "mechanism": matched_rule.get("mechanism", ""),
                         "management": matched_rule.get("management_advice", "Theo dõi sát tương tác thuốc.")
                     })
+            else:
+                # 1b. Đối chiếu bảng 633 cặp chống chỉ định QĐ 5948/QĐ-BYT (data/pharmacist/lookup/qd5948_ccd.json)
+                try:
+                    from core.clinical_domains.pharmacy.rag import contraindicated, drugs
+                    pair_text = f"{proposed_drug}\n{med}"
+                    contra = contraindicated.lookup(drugs.detect(pair_text), pair_text)
+                    if contra:
+                        for p in contra.get("pairs", []):
+                            hard_blocks.append({
+                                "type": "DDI_CRITICAL",
+                                "drug_pair": [proposed_drug, med],
+                                "severity": "CRITICAL",
+                                "source_id": contra.get("source_id", "S-BYT-5948-2021"),
+                                "mechanism": f"{p.get('mechanism', '')} {p.get('consequence', '')}".strip(),
+                                "management": p.get("management", "Chống chỉ định phối hợp theo QĐ 5948/QĐ-BYT.")
+                            })
+                except Exception:
+                    pass
 
         # 2. Kiểm tra hiệu chỉnh liều theo chức năng thận (eGFR)
         if egfr is not None:

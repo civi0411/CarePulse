@@ -221,7 +221,7 @@ Khi được giao nhiệm vụ bổ sung hoặc nâng cấp một tính năng, b
 Trước khi hoàn tất bất kỳ thay đổi nào, hãy thực hiện quy trình kiểm tra 3 bước tinh gọn:
 
 ```bash
-# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (145 passed, 1 skipped + 9 kiến trúc hợp đồng AST)
+# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (218 passed, gồm 64+ test dược sĩ & 13 test kiến trúc hợp đồng AST)
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 uv run pytest -q
 

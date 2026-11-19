@@ -182,6 +182,9 @@ make fe-dev
 Truy cập giao diện lâm sàng tại: **`http://localhost:5173`**  
 Truy cập tài liệu Swagger API tại: **`http://localhost:8000/docs`**
 
+Luồng kiểm định y lệnh (vai "Bác sĩ · kiểm định thuốc") cần thêm dữ liệu dược sĩ, khoá LLM và image Docker riêng:
+làm theo [`docs/PHARMACIST.md`](docs/PHARMACIST.md#cài-đặt-và-chạy-luồng-kiểm-định-y-lệnh).
+
 ---
 
 ### 6.3. Test

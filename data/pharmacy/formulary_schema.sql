@@ -60,3 +60,4 @@ CREATE INDEX IF NOT EXISTS idx_formulary_atc ON hospital_formulary(atc_code);
 CREATE INDEX IF NOT EXISTS idx_formulary_generic ON hospital_formulary(generic_name);
 CREATE INDEX IF NOT EXISTS idx_bhyt_atc ON bhyt_reimbursement(atc_code);
 CREATE INDEX IF NOT EXISTS idx_ddinter_pair ON ddinter_interactions(drug_a, drug_b);
+

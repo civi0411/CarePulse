@@ -9,3 +9,4 @@ Thư mục này quản lý toàn bộ cơ sở dữ liệu Dược viện, Danh 
   - `bhyt_tt20_2022.json`: Danh mục thanh toán BHYT Thông tư 20/2022/TT-BYT.
   - `qd5948_ccd.json`: 633 cặp chống chỉ định theo Quyết định 5948/QĐ-BYT.
   - `renal_dosing.json`: Bảng tra cứu ngưỡng chỉnh liều suy thận theo eGFR.
+

@@ -124,3 +124,4 @@ CREATE INDEX IF NOT EXISTS idx_vitals_encounter ON patient_vitals(encounter_id);
 CREATE INDEX IF NOT EXISTS idx_labs_encounter ON patient_labs(encounter_id);
 CREATE INDEX IF NOT EXISTS idx_orders_encounter ON clinical_orders(encounter_id);
 CREATE INDEX IF NOT EXISTS idx_care_notes_encounter ON nursing_care_notes(encounter_id);
+

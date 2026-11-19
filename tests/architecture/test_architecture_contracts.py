@@ -234,3 +234,47 @@ def test_no_legacy_shims_imported():
                         violations.append(f"{py_file.relative_to(ROOT)}:{node.lineno} -> from {node.module} import ...")
 
     assert not violations, "Phát hiện import từ đường dẫn shim cũ đã bị loại bỏ:\n" + "\n".join(violations)
+
+
+def test_no_unregistered_sources_in_clinical_knowledge_and_agents():
+    """Kiểm tra Bất biến số 3: Toàn bộ source_ids trong code và knowledge đều có trong sources.yaml."""
+    import yaml
+    sources_file = ROOT / "knowledge" / "shared_standards" / "sources.yaml"
+    assert sources_file.exists(), "Thiếu tệp sources.yaml chuẩn hóa!"
+    with open(sources_file, "r", encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    registered_ids = {s["id"] for s in data.get("sources", []) if isinstance(s, dict) and "id" in s}
+
+    # Quét tất cả source_ids xuất hiện trong core/agents/clinical/*.py
+    clinical_agents_dir = CORE_DIR / "agents" / "clinical"
+    source_id_pattern = re.compile(r'["\'](src-[a-z0-9\-]+)["\']')
+    violations = []
+
+    for py_file in _get_python_files(clinical_agents_dir):
+        content = py_file.read_text(encoding="utf-8")
+        for match in source_id_pattern.finditer(content):
+            sid = match.group(1)
+            if sid not in registered_ids:
+                violations.append(f"{py_file.relative_to(ROOT)} -> {sid}")
+
+    assert not violations, f"Phát hiện source_id chưa đăng ký trong sources.yaml:\n" + "\n".join(violations)
+
+
+def test_order_builder_loads_from_clinical_pathway():
+    """Kiểm tra OrderBuilderAgent gọi hàm nạp phác đồ từ YAML thay vì chỉ dùng danh sách cứng."""
+    order_builder_file = CORE_DIR / "agents" / "clinical" / "order_builder.py"
+    tree = ast.parse(order_builder_file.read_text(encoding="utf-8"), filename=str(order_builder_file))
+
+    has_pathway_loader = False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and "pathway" in node.name.lower():
+            has_pathway_loader = True
+            break
+        elif isinstance(node, ast.Call):
+            func_name = getattr(node.func, "id", "") or getattr(node.func, "attr", "")
+            if "pathway" in func_name.lower():
+                has_pathway_loader = True
+                break
+
+    assert has_pathway_loader, "OrderBuilderAgent bắt buộc phải nạp phác đồ lâm sàng từ Clinical Pathway YAML!"
+

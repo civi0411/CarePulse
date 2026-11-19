@@ -9,16 +9,21 @@ Dieu phoi tron luong nghiep vu Dieu duong cho ca 3 che do:
      - Airlock PII qua NursingLLMGateway(LLMGateway) (Bat bien 4)
      - Kiem tra Schema JSON + xac thuc ID trong cp03_database
      - Phan loai tham quyen AUTONOMOUS vs ORDER_REQUIRED dong bo voi core.ward.nursing (Bat bien 6)
-     - Kiem tra nhat quan duong truyen xam lan qua InvasiveDeviceConsistencyGuard
+     - Kiem tra nhat quan duong truyen xam lan qua ClinicalDeviceConsistencyGuard (nap dong tu knowledge/)
      - Safe Mode Fallback xac dinh khi LLM offline/degraded (Bat bien 7)
 """
 from __future__ import annotations
 
+import functools
 import json
+import logging
+import os
 import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+import yaml
 
 from core.clinical_domains.nursing.rag.hybrid_retriever import (
     BaseNursingRetriever,
@@ -27,9 +32,13 @@ from core.clinical_domains.nursing.rag.hybrid_retriever import (
 )
 from core.clinical_domains.nursing.rag.llm_adapter import NursingLLMGateway
 from core.clinical_domains.nursing.rag.prompt_builder import NursingPromptBuilder
-from core.clinical_domains.nursing.rag.repository import CP03KnowledgeRepository
+from core.clinical_domains.nursing.rag.repository import CP03KnowledgeRepository, REPO_ROOT
 from core.clinical_domains.nursing.rag.text_utils import normalize_vi
 from core.ward.nursing import authority as ward_authority
+
+logger = logging.getLogger("NursingCareService")
+
+DEFAULT_KNOWLEDGE_ROOT = Path(os.getenv("KNOWLEDGE_BASE_PATH", str(REPO_ROOT / "knowledge")))
 
 
 def classify_intervention_authority(text: str) -> dict[str, Any]:
@@ -40,23 +49,32 @@ def classify_intervention_authority(text: str) -> dict[str, Any]:
     return ward_authority(text)
 
 
-class InvasiveDeviceConsistencyGuard:
-    """Kiem tra tinh nhat quan cua duong truyen va dung cu xam lan trong ho so dieu duong."""
+@functools.lru_cache(maxsize=1)
+def load_device_safety_rules(knowledge_root_str: str = "") -> dict[str, Any]:
+    """Nap dong bo tieu chi kiem tra nhat quan duong truyen tu kho tri thuc (khong hardcode)."""
+    base = Path(knowledge_root_str) if knowledge_root_str else DEFAULT_KNOWLEDGE_ROOT
+    if not base.is_absolute():
+        base = (REPO_ROOT / base).resolve()
 
-    DISCONTINUED_PATTERNS = (
-        r"r[uú]t\s+(?:kim|catheter|sonde|ong)",
-        r"ng[uư]ng\s+(?:truy[eề]n|d[iị]ch)",
-        r"kh[oô]ng\s+c[oò]n\s+(?:d[uư][oờ]ng\s+truy[eề]n|kim)",
-    )
-    REINSERTION_PATTERNS = (
-        r"[đd][aặ]t\s+(?:l[aạ]i|m[oớ]i)\s+(?:kim|catheter|sonde)",
-        r"y\s+l[eệ]nh\s+truy[eề]n\s+m[oớ]i",
-    )
-    ACTIVE_MAINTENANCE_PATTERNS = (
-        r"ch[aă]m\s+s[oó]c\s+(?:kim\s+lu[oồ]n|catheter)",
-        r"duy\s+tr[iì]\s+(?:d[uư][oờ]ng\s+truy[eề]n|t[oố]c\s+[đd][oộ]\s+truy[eề]n)",
-        r"kim\s+lu[oồ]n\s+[đd]ang\s+l[uư]u",
-    )
+    rule_path = base / "nurse" / "order_verification" / "invasive_device_safety.yaml"
+    if rule_path.is_file():
+        try:
+            data = yaml.safe_load(rule_path.read_text(encoding="utf-8")) or {}
+            if isinstance(data, dict):
+                return data
+        except Exception as exc:
+            logger.debug("Khong doc duoc invasive_device_safety.yaml: %s", exc)
+
+    return {
+        "discontinuation_indicators": [],
+        "device_indicators": [],
+        "reinsertion_indicators": [],
+        "warning_template": "Cảnh báo nhất quán đường truyền: Lịch sử ghi nhận đường truyền đã ngưng hoặc rút nhưng có đề xuất can thiệp liên quan.",
+    }
+
+
+class ClinicalDeviceConsistencyGuard:
+    """Kiem tra tinh nhat quan cua duong truyen va dung cu xam lan dua tren tri thuc dong."""
 
     @classmethod
     def check_warnings(
@@ -64,25 +82,49 @@ class InvasiveDeviceConsistencyGuard:
         history_entries: list[dict[str, Any]],
         current_note: str,
         actions: list[str],
+        knowledge_root: Path | None = None,
     ) -> list[str]:
+        if not history_entries or not actions:
+            return []
+
+        rules = load_device_safety_rules(str(knowledge_root) if knowledge_root else "")
+        discontinued_words = [normalize_vi(w) for w in rules.get("discontinuation_indicators", []) if w]
+        device_words = [normalize_vi(w) for w in rules.get("device_indicators", []) if w]
+        reinsert_words = [normalize_vi(w) for w in rules.get("reinsertion_indicators", []) if w]
+        warning_msg = rules.get(
+            "warning_template",
+            "Cảnh báo nhất quán đường truyền: Lịch sử ghi nhận đường truyền đã ngưng hoặc rút nhưng có đề xuất can thiệp liên quan.",
+        )
+
         hist_text = normalize_vi(" ".join(json.dumps(e, ensure_ascii=False) for e in history_entries))
         curr_text = normalize_vi(current_note)
 
-        is_discontinued = any(re.search(p, hist_text) for p in cls.DISCONTINUED_PATTERNS)
+        # 1. Kiem tra xem lich su co ghi nhan rut/ngung duong truyen/dung cu khong
+        is_discontinued = False
+        if discontinued_words and device_words:
+            has_disc_word = any(dw in hist_text for dw in discontinued_words)
+            has_dev_word = any(dev in hist_text for dev in device_words)
+            is_discontinued = has_disc_word and has_dev_word
+
         if not is_discontinued:
             return []
 
-        has_reinsertion = any(re.search(p, curr_text) for p in cls.REINSERTION_PATTERNS)
-        if has_reinsertion:
+        # 2. Kiem tra xem hien tai co y lenh dat lai/truyen moi khong
+        if reinsert_words and any(rw in curr_text for rw in reinsert_words):
             return []
 
+        # 3. Kiem tra cac hanh dong de xuat co cham soc kim/duong truyen hoac can thiep phu thuoc duong truyen khong
         warnings: list[str] = []
         for act in actions:
             act_norm = normalize_vi(act)
-            if any(re.search(p, act_norm) for p in cls.ACTIVE_MAINTENANCE_PATTERNS):
-                warnings.append(
-                    f"Cảnh báo nhất quán đường truyền (duong truyen): Lịch sử ghi nhận đã ngưng hoặc rút, nhưng có đề xuất '{act[:80]}'."
-                )
+            matches_device = any(dev in act_norm for dev in device_words) if device_words else False
+            auth = classify_intervention_authority(act)
+            is_order_required = auth.get("authority") == "ORDER_REQUIRED"
+
+            if matches_device or (is_order_required and any(m in ("truyền dịch", "tiêm") for m in auth.get("matched", []))):
+                warnings.append(warning_msg)
+                break
+
         return warnings
 
 
@@ -106,6 +148,22 @@ def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
         return parsed if isinstance(parsed, dict) else None
     except Exception:
         return None
+
+
+@functools.lru_cache(maxsize=1)
+def _load_sample_phieu_data(knowledge_root_str: str = "") -> dict[str, Any]:
+    """Nap ban ghi mau tu knowledge/nurse/care_plans/mau_phieu_cham_soc_gia.json de dung cho Safe Mode."""
+    base = Path(knowledge_root_str) if knowledge_root_str else DEFAULT_KNOWLEDGE_ROOT
+    if not base.is_absolute():
+        base = (REPO_ROOT / base).resolve()
+
+    sample_path = base / "nurse" / "care_plans" / "mau_phieu_cham_soc_gia.json"
+    if sample_path.is_file():
+        try:
+            return json.loads(sample_path.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {}
 
 
 class NursingCareService:
@@ -193,11 +251,13 @@ class NursingCareService:
         can_thiep: list[str] = []
         lien_ket: dict[str, list[str]] = {"chan_doan": [], "hanh_dong": [], "luong_gia": []}
 
-        if safe_loai == "ban_giao_tua":
-            can_thiep = [
-                "Bàn giao tình trạng người bệnh và dấu hiệu sinh tồn hiện tại cho ca tiếp theo.",
-                "Rà soát và bàn giao các y lệnh đang thực hiện hoặc tồn đọng (nếu có).",
-            ]
+        # Lay hanh dong mau tu kho mau_phieu_cham_soc_gia.json neu co, dam bao tinh nhat quan tri thuc
+        sample_doc = _load_sample_phieu_data(str(self.repo.knowledge_root))
+        sample_rows = sample_doc.get("dong") or []
+        matched_sample = next((r for r in sample_rows if r.get("loai") == safe_loai), None)
+
+        if matched_sample and matched_sample.get("thuc_hien_y_lenh_cham_soc"):
+            can_thiep = [str(a).lstrip("-+ ").strip() for a in matched_sample["thuc_hien_y_lenh_cham_soc"][:4]]
         else:
             can_thiep = [
                 "Theo dõi dấu hiệu sinh tồn, tình trạng toàn thân và diễn biến triệu chứng của người bệnh.",
@@ -224,15 +284,15 @@ class NursingCareService:
                 "ten_phieu": "PHIẾU CHĂM SÓC",
                 "nguoi_ghi": "Điều dưỡng",
                 "mau_so": "MS: 09/BV-01",
-                "phieu_so": "[ĐÃ CHE]",
-                "so_vao_vien": "[ĐÃ CHE]",
+                "phieu_so": "[MASKED]",
+                "so_vao_vien": "[MASKED]",
             },
             "nguoi_benh": {
-                "ho_ten": "[ĐÃ CHE]",
-                "tuoi": "[ĐÃ CHE]",
+                "ho_ten": "[MASKED]",
+                "tuoi": "[MASKED]",
                 "gioi": gioi,
-                "so_giuong": "[ĐÃ CHE]",
-                "buong": "[ĐÃ CHE]",
+                "so_giuong": "[MASKED]",
+                "buong": "[MASKED]",
                 "chan_doan": chan_doan_ykhoa,
             },
             "quy_trinh_tham_chieu": qt,
@@ -243,10 +303,11 @@ class NursingCareService:
                     "loai": safe_loai,
                     "theo_doi_dien_bien": [ln[:500] for ln in dien_bien_lines[:5]],
                     "thuc_hien_y_lenh_cham_soc": can_thiep,
-                    "ky_ten": "[ĐÃ CHE]",
+                    "ky_ten": "[MASKED]",
                     "lien_ket": lien_ket,
                 }
             ],
+            "canh_bao": [],
         }
 
     def draft_care_note(
@@ -319,7 +380,7 @@ class NursingCareService:
             if use_llm:
                 warnings.append("Chua cau hinh API key LLM; da tra ve ban nhap Safe Mode xac dinh.")
 
-        # Che do phieu_cham_soc (Tang 2): parse + validate JSON Schema + Authority + IV consistency
+        # Che do phieu_cham_soc (Tang 2): parse + validate JSON Schema + Authority + Consistency
         phieu_payload: dict[str, Any] | None = None
         schema_errors: list[str] = []
         authority_flags: list[dict[str, Any]] = []
@@ -354,7 +415,14 @@ class NursingCareService:
             if schema_errors:
                 warnings.append(f"Phat hien {len(schema_errors)} loi schema/ID MS 09/BV-01; can dieu duong ra soat.")
 
-            # Kiem tra tham quyen AUTONOMOUS vs ORDER_REQUIRED + nhat quan dung cu xam lan
+            # 1. Trich xuat cac canh bao lam sang duoc LLM sinh truc tiep (Goi y 1: Few-shot prompt)
+            llm_warnings = phieu_payload.get("canh_bao")
+            if isinstance(llm_warnings, list):
+                for w in llm_warnings:
+                    if isinstance(w, str) and w.strip() and w not in warnings:
+                        warnings.append(w.strip())
+
+            # 2. Phan loai tham quyen AUTONOMOUS vs ORDER_REQUIRED (Bat bien 6)
             all_actions: list[str] = []
             for d in phieu_payload.get("dong") or []:
                 if isinstance(d, dict):
@@ -364,7 +432,18 @@ class NursingCareService:
             for act in all_actions:
                 auth = classify_intervention_authority(act)
                 authority_flags.append({"action": act, **auth})
-            warnings.extend(InvasiveDeviceConsistencyGuard.check_warnings(hist, current_note, all_actions))
+
+            # 3. Kiem tra tinh nhat quan cua duong truyen xam lan qua ClinicalDeviceConsistencyGuard
+            # Dua tren tap luat dong nap tu knowledge/ (khong hardcode tu khoa trong code)
+            device_warnings = ClinicalDeviceConsistencyGuard.check_warnings(
+                hist,
+                current_note,
+                all_actions,
+                knowledge_root=self.repo.knowledge_root,
+            )
+            for dw in device_warnings:
+                if dw not in warnings:
+                    warnings.append(dw)
 
         elif not raw_text:
             # Safe Mode cho qa / care_plan

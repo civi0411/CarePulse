@@ -51,7 +51,7 @@ Chẩn đoán NANDA → Mục tiêu → NIC + Lý do → NOC  ──►  Ngày |
   - Họ tên người bệnh, Tuổi, ☐ Nam ☐ Nữ;
   - Số giường, Buồng, Chẩn đoán.
 
-  Tất cả là **PII**: app **không nhận, không sinh** các trường này. Giao diện để trống hoặc ghi `[ĐÃ CHE]`.
+  Tất cả là **PII**: app **không nhận, không sinh** các trường này. Giao diện để trống hoặc ghi `[MASKED]`.
 
 **Bảng chính, 5 cột:** `Ngày` · `Giờ, phút` · `Theo dõi diễn biến` · `Thực hiện y lệnh/ chăm sóc` · `Ký tên`.
 
@@ -130,7 +130,7 @@ Dòng `theo_doi` và `nhan_ca` chỉ ghi những mục **đổi so với lần t
 | `ngay` | `dd/mm/yyyy` |
 | `gio` | `HH:MM`, 24 giờ |
 | `theo_doi_dien_bien`, `thuc_hien_y_lenh_cham_soc` | Mảng chuỗi, mỗi phần tử là 1 dòng in. Bắt đầu bằng `- ` (ý chính) hoặc `+ ` (ý con). Dòng tiêu đề như "Sửa hồ sơ:", "Nhận trực 7h30" không có gạch đầu dòng |
-| `ky_ten` | App để trống hoặc `[ĐÃ CHE]`; điều dưỡng ký |
+| `ky_ten` | App để trống hoặc `[MASKED]`; điều dưỡng ký |
 | `lien_ket` | Id của `database/m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/…` (`qt01.cd1`, `qt01.cd1.mt1.nh4.hd01`, `qt01.cd1.mt1.lg1`). Không in |
 
 **Nguyên tắc an toàn khi sinh nội dung:**

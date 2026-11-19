@@ -1,0 +1,35 @@
+# BỘ TIÊU CHÍ VÀ TỪ ĐIỂN AN TOÀN ĐƯỜNG TRUYỀN & THIẾT BỊ XÂM LẤN
+# Dùng để đối soát nhất quán hồ sơ điều dưỡng theo Thông tư 32/2023/TT-BYT và ISMP
+# Được quản lý tại kho tri thức lâm sàng knowledge/nurse/order_verification/
+
+discontinuation_indicators:
+  - "rút"
+  - "ngưng"
+  - "ngung"
+  - "khong con"
+  - "không còn"
+  - "thao bo"
+  - "tháo bỏ"
+
+device_indicators:
+  - "kim luồn"
+  - "kim luon"
+  - "kim"
+  - "đường truyền"
+  - "duong truyen"
+  - "catheter"
+  - "sonde"
+  - "ong thong"
+  - "ống thông"
+  - "truyền dịch"
+  - "truyen dich"
+
+reinsertion_indicators:
+  - "đặt lại"
+  - "dat lai"
+  - "đặt mới"
+  - "dat moi"
+  - "y lệnh truyền mới"
+  - "y lenh truyen moi"
+
+warning_template: "Cảnh báo nhất quán đường truyền (duong truyen): Lịch sử ghi nhận đường truyền đã ngưng hoặc rút nhưng có đề xuất can thiệp liên quan."

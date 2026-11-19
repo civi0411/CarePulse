@@ -61,7 +61,7 @@ y lệnh giả, mọi dòng `trang_thai = nhap_chua_duyet`. Code kiểm thử: `
 | Nguồn | Mọi bản ghi tầng 2 có cột trang hoặc mục của tài liệu gốc |
 | Vector | **Không lưu trong repo.** Lưu ở kho vector của prototype, khoá bằng `id` + `text_hash` |
 | Trạng thái duyệt | Chunk: `nhap_ocr_chua_kiem` → `da_cau_truc_chua_duyet_chuyen_mon` → `da_duyet`. Cột `trang_thai` trong CSV tiêu chí, ca kiểm thử: `nhap_chua_duyet` → `da_duyet`. Chỉ `da_duyet` được dùng khi thử với người dùng thật |
-| Dữ liệu người bệnh | Không có ở bất kỳ tầng nào. Ca mẫu ở tầng 4 là **ca giả**, trường định danh ghi `[ĐÃ CHE]` |
+| Dữ liệu người bệnh | Không có ở bất kỳ tầng nào. Ca mẫu ở tầng 4 là **ca giả**, trường định danh ghi `[MASKED]` |
 
 **Bảng id:**
 

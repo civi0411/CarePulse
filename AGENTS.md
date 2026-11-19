@@ -98,7 +98,7 @@ flowchart TD
   - `orchestrator.py`: `ClinicalOrchestrator` dẫn dắt ca bệnh qua 5 giai đoạn lâm sàng.
   - `blackboard.py`: `EncounterBlackboard` lưu trữ bộ nhớ làm việc chia sẻ theo từng ca bệnh.
   - `pipeline.py`: `AgentPipeline` và các `PipelineInterceptor` kiểm tra an toàn trước/sau khi agent thực thi.
-  - `clinical/`: 7 Clinical Agents độc lập thực hiện các nhiệm vụ chuyên biệt:
+  - `clinical/`: 8 Clinical Agents độc lập thực hiện các nhiệm vụ chuyên biệt:
     - `DiagnosticAgent`: Trích xuất thực thể, tính điểm CURB-65/PSI, gợi ý ICD-10.
     - `OrderBuilderAgent`: Soạn nháp phác đồ điều trị, kích hoạt kiểm tra an toàn thuốc.
     - `NursingPlannerAgent`: Phân rã y lệnh thành lịch tiêm truyền 24h và kế hoạch chăm sóc NIC/NOC.
@@ -106,6 +106,7 @@ flowchart TD
     - `DischargeAgent`: Soạn thảo Tổng kết bệnh án (Mẫu số 01/BV-BYT) và đơn thuốc xuất viện kèm dặn dò dấu hiệu cảnh báo.
     - `NurseAssistantAgent`: Trợ lý điều dưỡng tra cứu quy trình kỹ thuật SOP (CP03) và chuẩn hóa y lệnh.
     - `PharmacistConsultantAgent`: Trợ lý dược lâm sàng tra cứu quyền lợi BHYT và cơ chế tương tác thuốc.
+    - `CareNoteDrafterAgent`: Soạn thảo Phiếu chăm sóc điều dưỡng (Mẫu số 09/BV-01) qua CP03 Hybrid RAG (BM25 + FAISS + RRF) và Lost-in-the-Middle.
 - **`core/clinical_domains/` (Quy chuẩn Chuyên môn Lâm sàng):**
   - `doctor/`: Công cụ tính điểm lâm sàng (`scoring.py`), NLP y khoa nhận diện phủ định NegEx (`nlp.py`), bộ lọc phân biệt chẩn đoán 8 bước (`hybrid_pipeline.py`).
   - `pharmacy/`: Phanh an toàn thuốc tiền định (`safety_grid.py`), ma trận tương tác DDI (`interactions.py`), bảng chỉnh liều theo chức năng thận eGFR (`renal.py`), quy định thanh toán BHYT Thông tư 20/2022/TT-BYT (`bhyt.py`).
@@ -221,7 +222,7 @@ Khi được giao nhiệm vụ bổ sung hoặc nâng cấp một tính năng, b
 Trước khi hoàn tất bất kỳ thay đổi nào, hãy thực hiện quy trình kiểm tra 3 bước tinh gọn:
 
 ```bash
-# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (218 passed, gồm 64+ test dược sĩ & 13 test kiến trúc hợp đồng AST)
+# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (228 passed, gồm 64+ test dược sĩ & 10 test kiến trúc hợp đồng AST)
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 uv run pytest -q
 

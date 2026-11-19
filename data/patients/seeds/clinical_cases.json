@@ -4,7 +4,8 @@
   "description": "Bộ dữ liệu ca bệnh lâm sàng chuẩn hóa cho CarePulse (Inpatient & Longitudinal Outpatient Tracking).",
   "patients": [
     {
-      "patient_id": "P-VN-0042",
+      "patient_id": "V2611-0042",
+      "legacy_patient_id": "P-VN-0042",
       "national_id_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "full_name": "Nguyễn Văn An",
       "dob_year": 1959,
@@ -15,11 +16,12 @@
         {"icd10": "I10", "title": "Tăng huyết áp vô căn"}
       ],
       "known_allergies": ["Penicillin"],
-      "home_medications": ["Warfarin 2mg", "Amlodipine 5mg"],
+      "home_medications": ["Warfarin 3mg", "Amlodipine 5mg"],
       "encounters": [
         {
           "encounter_id": "enc-V2611-0042-01",
           "ward_case_id": "ca-01",
+          "active_medications": ["Warfarin 3mg", "Amlodipine 5mg"],
           "encounter_type": "inpatient",
           "admitted_at": "2026-11-18T07:40:00+07:00",
           "discharged_at": null,
@@ -163,7 +165,8 @@
       ]
     },
     {
-      "patient_id": "P-VN-0088",
+      "patient_id": "V2611-0088",
+      "legacy_patient_id": "P-VN-0088",
       "national_id_hash": "fb4c8996fb92427ae41e4649b934ca495991b7852b855e3b0c44298fc1c149af",
       "full_name": "Trần Thị Mai",
       "dob_year": 1968,
@@ -233,7 +236,8 @@
       ]
     },
     {
-      "patient_id": "P-VN-0105",
+      "patient_id": "V2611-0105",
+      "legacy_patient_id": "P-VN-0105",
       "national_id_hash": "9afbf4c8996fb92427ae41e4649b934ca495991b7852b855e3b0c44298fc1c14",
       "full_name": "Lê Hoàng Nam",
       "dob_year": 1954,
@@ -294,6 +298,138 @@
             "braden_score": 15,
             "morse_score": 50,
             "notes": "Thở co kéo cơ hô hấp phụ, cần hỗ trợ oxy kính 3L/phút."
+          }
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0142",
+      "legacy_patient_id": "P-VN-0142",
+      "national_id_hash": "c1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855e3b0c44298f",
+      "full_name": "Phạm Thị Lan",
+      "dob_year": 1964,
+      "gender": "female",
+      "blood_type": "AB+",
+      "chronic_conditions": [
+        {"icd10": "M16.1", "title": "Thoái hóa khớp háng nguyên phát"}
+      ],
+      "known_allergies": ["Tramadol"],
+      "home_medications": ["Paracetamol 1g IV", "Enoxaparin 40mg SC"],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0142-01",
+          "ward_case_id": "ca-04",
+          "encounter_type": "inpatient",
+          "admitted_at": "2026-11-17T06:00:00+07:00",
+          "discharged_at": null,
+          "department": "Khoa Chấn thương Chỉnh hình",
+          "room": "P.402",
+          "bed": "G.01",
+          "treatment_day": 2,
+          "stage": "monitoring",
+          "chief_complaint": "Hậu phẫu ngày 2, đau vết mổ vừa, cần tập phục hồi chức năng",
+          "history": "Hậu phẫu thay khớp háng toàn phần ngày thứ 2.",
+          "symptoms": ["Đau vết mổ", "Hạn chế vận động"],
+          "confused": false,
+          "vitals": {
+            "temp": 37.0,
+            "hr": 78,
+            "sbp": 125,
+            "dbp": 75,
+            "rr": 18,
+            "spo2": 98
+          },
+          "labs": {
+            "718-7": {"name": "Hemoglobin", "value": 105.0, "unit": "g/L", "flag": "low"},
+            "777-3": {"name": "Platelets", "value": 210.0, "unit": "G/L", "flag": "normal"}
+          },
+          "lab_results_flat": {
+            "hemoglobin": 105.0,
+            "platelets": 210.0
+          },
+          "diagnoses": [
+            {
+              "icd10": "Z96.6",
+              "title": "Tình trạng có khớp háng nhân tạo",
+              "is_primary": true,
+              "probability": 0.99,
+              "source_id": "src-vn-ortho-guide"
+            }
+          ],
+          "orders": [],
+          "nursing_assessment": {
+            "braden_score": 18,
+            "morse_score": 45,
+            "notes": "Vết mổ khô, không chảy dịch, đau VAS 4/10."
+          }
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0199",
+      "legacy_patient_id": "P-VN-0199",
+      "national_id_hash": "495991b7852b855e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca",
+      "full_name": "Vũ Đình Toàn",
+      "dob_year": 1957,
+      "gender": "male",
+      "blood_type": "O+",
+      "chronic_conditions": [
+        {"icd10": "I48", "title": "Rung nhĩ"}
+      ],
+      "known_allergies": [],
+      "home_medications": ["Cefuroxime 500mg PO", "Warfarin 2mg"],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0199-01",
+          "ward_case_id": "ca-05",
+          "encounter_type": "inpatient",
+          "admitted_at": "2026-11-14T08:00:00+07:00",
+          "discharged_at": "2026-11-19T11:00:00+07:00",
+          "department": "Khoa Nội tổng hợp",
+          "room": "P.310",
+          "bed": "G.03",
+          "treatment_day": 5,
+          "stage": "discharge",
+          "chief_complaint": "Hết sốt 3 ngày, ăn uống tốt, chuẩn bị làm thủ tục xuất viện",
+          "history": "Điều trị CAP ổn định sau 5 ngày.",
+          "symptoms": [],
+          "confused": false,
+          "vitals": {
+            "temp": 36.6,
+            "hr": 74,
+            "sbp": 120,
+            "dbp": 78,
+            "rr": 18,
+            "spo2": 98
+          },
+          "labs": {
+            "1988-5": {"name": "CRP", "value": 12.0, "unit": "mg/L", "flag": "normal"},
+            "6690-2": {"name": "WBC", "value": 7.2, "unit": "G/L", "flag": "normal"},
+            "6301-6": {"name": "INR", "value": 2.2, "unit": "ratio", "flag": "normal"}
+          },
+          "lab_results_flat": {
+            "crp": 12.0,
+            "wbc": 7.2,
+            "inr": 2.2
+          },
+          "previous_labs": {
+            "crp": 78.0,
+            "wbc": 15.6
+          },
+          "diagnoses": [
+            {
+              "icd10": "J18.9",
+              "title": "Viêm phổi mắc phải cộng đồng đã ổn định",
+              "is_primary": true,
+              "probability": 0.99,
+              "source_id": "src-by-cap-2020"
+            }
+          ],
+          "orders": [],
+          "nursing_assessment": {
+            "braden_score": 23,
+            "morse_score": 10,
+            "notes": "Người bệnh sinh hiệu ổn định, đủ điều kiện xuất viện."
           }
         }
       ]

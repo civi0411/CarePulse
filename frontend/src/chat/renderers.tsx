@@ -1,0 +1,47 @@
+// Một chỗ duy nhất chọn cách hiển thị câu trả lời theo loại (kind). Thêm loại thẻ mới: thêm một dòng vào RENDERERS.
+// Trợ lý điều dưỡng trả Answer (AG-UI), trợ lý dược sĩ trả PharmReply: cả hai quy về AnswerKind ở đây.
+import { lazy, Suspense, type ReactNode } from 'react'
+import type { Answer } from '../lib/api'
+import { CaseAnswer } from '../ward/CaseAnswer'
+import { AnswerView } from './AnswerView'
+import type { DrawerTarget } from './SourceDrawer'
+import type { BotMsg } from './useAssistantRuntime'
+
+const PharmacistAnswer = lazy(() => import('./PharmacistAnswer').then((m) => ({ default: m.PharmacistAnswer })))
+
+export type AnswerKind = Answer['kind'] | 'pharmacist'
+export type RenderProps = { m: BotMsg; ask: (q: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (msg: string) => void }
+
+export const answerKind = (m: BotMsg): AnswerKind | null => (m.pharm ? 'pharmacist' : m.answer?.kind ?? null)
+
+const general = ({ m, ask, onOpen, onToast }: RenderProps) => <AnswerView a={m.answer!} onAsk={ask} onOpen={onOpen} onToast={onToast} />
+
+const RENDERERS: Record<AnswerKind, (p: RenderProps) => ReactNode> = {
+  lookup: general, care_plan: general, not_linked: general, intro: general, out_of_scope: general,
+  case: ({ m, ask, onToast }) => m.answer?.kind === 'case' ? <CaseAnswer a={m.answer} onAsk={ask} onToast={onToast} /> : null,
+  pharmacist: ({ m }) => (
+    <Suspense fallback={<p className="note m-0">Đang hiển thị…</p>}>
+      <PharmacistAnswer r={m.pharm!} msgId={m.id} reusedOrder={m.reusedOrder} />
+    </Suspense>
+  ),
+}
+
+export function RenderAnswer(p: RenderProps) {
+  const k = answerKind(p.m)
+  return k ? <>{RENDERERS[k](p)}</> : null
+}
+
+// Nhãn ngắn của một câu trả lời cho lịch sử thao tác (không chứa câu hỏi, chỉ loại công cụ và kết quả)
+export function answerLabel(m: BotMsg): string | null {
+  if (m.pharm) return 'Hỏi trợ lý dược sĩ (tra bảng an toàn thuốc)'
+  const a = m.answer
+  if (!a) return null
+  switch (a.kind) {
+    case 'case': return `Trợ lý: ${(a as { moduleName?: string }).moduleName ?? a.view}`
+    case 'lookup': return a.found ? `Tra cứu quy trình · ${a.citations.length} nguồn` : 'Tra cứu quy trình · không tìm thấy nguồn'
+    case 'care_plan': return `Gợi ý kế hoạch chăm sóc · ${a.diagnoses.length} chẩn đoán`
+    case 'not_linked': return 'Hỏi chức năng chưa liên kết nguồn'
+    case 'out_of_scope': return 'Yêu cầu ngoài phạm vi'
+    default: return null
+  }
+}

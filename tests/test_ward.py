@@ -231,7 +231,7 @@ def test_api_roundtrip():
     c = TestClient(app)
     assert c.post("/api/v1/ward/reset").status_code == 200
     ids = [p["id"] for p in c.get("/api/v1/ward/patients").json()]
-    assert ids == ["ca-01", "ca-02", "ca-03"]
+    assert ids == ["ca-01", "ca-02", "ca-03", "ca-04", "ca-05"]
     lid = c.get("/api/v1/ward/patients/ca-01/orders").json()["lines"][0]["id"]
     r = c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/edit", json={"role": "nurse", "changes": {"dose": "1g"}, "reason": "x"})
     assert r.status_code == 403
@@ -290,3 +290,41 @@ def test_care_note_lists_official_orders_only(w):
     confirm_all(w, "ca-01")
     done = care_note(w.case("ca-01"), w.sheets["ca-01"], None)
     assert any(x.startswith("+ Ceftriaxone") for x in done["rows"][0]["do"])
+
+
+# ------------------------------------------------------------------ lịch sử thao tác theo ca (F10) + nguồn (F9)
+def test_activity_per_case_codes_only():
+    c = TestClient(app)
+    c.post("/api/v1/ward/reset")
+    assert c.post("/api/v1/ward/patients/ca-02/viewed", json={"role": "nurse"}).status_code == 200
+    lid = c.get("/api/v1/ward/patients/ca-02/orders").json()["lines"][0]["id"]
+    c.post(f"/api/v1/ward/patients/ca-02/orders/lines/{lid}/comment", json={"role": "nurse", "text": "GOPY-RIENG-TU truyền chậm"})
+    evs = c.get("/api/v1/ward/patients/ca-02/activity").json()
+    types = [e["type"] for e in evs]
+    assert types.index("order_line.commented") < types.index("case_record.viewed"), "mới nhất trước"
+    assert all("caseId" not in e["payload"] for e in evs)
+    assert "GOPY-RIENG-TU" not in json.dumps(evs, ensure_ascii=False)
+    other = c.get("/api/v1/ward/patients/ca-01/activity").json()
+    assert all(e["id"] not in {x["id"] for x in evs} for e in other), "lịch sử tách theo ca"
+    assert c.get("/api/v1/ward/patients/khong-co/activity").status_code == 404
+    c.post("/api/v1/ward/reset")
+    assert c.get("/api/v1/ward/patients/ca-02/activity").json()[0]["type"] == "case.demo_reset"
+
+
+def test_note_endpoint_and_safe_mode_cases():
+    c = TestClient(app)
+    c.post("/api/v1/ward/reset")
+    r = c.get("/api/v1/ward/patients/ca-01/note").json()
+    assert r["note"]["form"]["code"] and r["note"]["rows"]
+    s5 = c.get("/api/v1/ward/patients/ca-05/orders").json()
+    assert s5["mode"] == "manual" and not s5["lines"], "chưa có phác đồ suy tim → AI không soạn nháp"
+    s4 = c.get("/api/v1/ward/patients/ca-04/orders").json()
+    assert s4["mode"] == "pathway" and s4["lines"]
+
+
+def test_document_has_provenance_fields():
+    c = TestClient(app)
+    d = c.get("/api/v1/nurse/documents/GL-KSNK-01").json()
+    refs = d["provenance"]["references"]
+    assert refs and all({"license", "url", "checked"} <= set(r) for r in refs)
+    assert any(r["url"] for r in refs), "nguồn công khai có link"

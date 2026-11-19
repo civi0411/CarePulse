@@ -35,7 +35,8 @@ def icd10() -> dict[str, dict]:
     out: dict[str, dict] = {}
     for cat in _yaml(K / "shared_standards" / "icd10_catalogue.yaml").get("categories", []):
         for c in cat.get("codes", []):
-            out[c["icd10"]] = {**c, "category": cat.get("category", "")}
+            # Danh mục mới dùng title_vi/title_en; giữ khóa "title" cho mọi chỗ đọc cũ
+            out[c["icd10"]] = {**c, "title": c.get("title") or c.get("title_vi") or c.get("title_en", ""), "category": cat.get("category", "")}
     return out
 
 
@@ -83,4 +84,4 @@ def source_brief(source_id: str) -> dict:
     if not s:
         return {"id": source_id, "title": source_id, "known": False}
     return {"id": source_id, "title": s.get("title", ""), "ref": s.get("reference_code", ""), "issuer": s.get("issuing_body", ""),
-            "year": s.get("year"), "scope": s.get("scope", ""), "known": True}
+            "year": s.get("year"), "scope": s.get("scope", ""), "access": s.get("access"), "known": True}

@@ -7,6 +7,7 @@ import { Button } from '../components/ui/button'
 import type { RoleKey } from '../lib/roles'
 import { KIND_LABEL, ward, type CaseRecord, type LineFields, type OrderLine, type Sheet, type SourceBrief } from '../lib/ward'
 import { cn } from '../lib/utils'
+import { pingActivity } from '../lib/activity'
 import { ConfirmPills, ErrorNote, FindingRow, Progress, SafetyBadge, SheetBadge, Sources, fmtTime, roleShort } from './bits'
 
 type Act = (fn: () => Promise<Sheet>, ok?: string) => Promise<boolean>
@@ -271,6 +272,7 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
       const a = Object.assign(document.createElement('a'), { href: url, download: `y-lenh-${cid}-ban-${sheet.version}.fhir.json` })
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
+      pingActivity(cid)
       onToast('Đã tải bundle FHIR (MedicationRequest, ServiceRequest, Provenance)')
     } catch (e) { setErr(e instanceof Error ? e.message : 'Không xuất được') }
   }
@@ -282,7 +284,7 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
     return () => clearTimeout(t)
   }, [printing])
   const print = async () => {
-    try { await ward.printed(cid, role); setPrinting(true) } catch (e) { setErr(e instanceof Error ? e.message : 'Không in được') }
+    try { await ward.printed(cid, role); pingActivity(cid); setPrinting(true) } catch (e) { setErr(e instanceof Error ? e.message : 'Không in được') }
   }
 
   return (

@@ -4,6 +4,8 @@ Mỗi ca là một lần nằm viện. Mã ICD-10 và LOINC phải có trong kno
 - ca-01: viêm phổi cộng đồng ngày 1, rung nhĩ đang dùng warfarin, dị ứng Penicillin, eGFR 48.
 - ca-02: viêm phổi cộng đồng ngày 3, đủ tiêu chuẩn chuyển kháng sinh uống, đang dùng metformin.
 - ca-03: đợt cấp COPD: kho tri thức chưa có phác đồ → AI không soạn nháp (Safe Mode), bác sĩ tự kê.
+- ca-04: viêm phổi cộng đồng ngày 2 trên nền bệnh thận mạn giai đoạn 3 (eGFR 32), 81 tuổi, nguy cơ té ngã.
+- ca-05: suy tim mất bù + rung nhĩ, dị ứng Sulfonamide: chưa có phác đồ → Safe Mode, bác sĩ tự kê.
 """
 
 DEMO_CASES: list[dict] = [
@@ -48,6 +50,33 @@ DEMO_CASES: list[dict] = [
         "allergies": [],
         "homeMeds": ["Theophylline 100mg uống 2 lần/ngày", "Salbutamol xịt khi khó thở"],
         "nursing": {"braden": 15, "morse": 50, "notes": "COPD đợt cấp, ho khạc đờm nhiều, khó thở, hạn chế vận động, lo lắng"},
+    },
+    {
+        "id": "ca-04", "label": "Ca minh họa 04", "room": "P.318", "bed": "G.03", "sex": "nữ", "age": 81,
+        "treatmentDay": 2, "admittedAt": "2026-11-17T21:05:00+07:00",
+        "chiefComplaint": "Viêm phổi cộng đồng ngày điều trị thứ 2, còn sốt nhẹ, ăn kém",
+        "history": "Bệnh thận mạn giai đoạn 3, tăng huyết áp. Đi lại cần người hỗ trợ.",
+        "diagnoses": [{"icd10": "J18.9", "primary": True}, {"icd10": "N18.3"}, {"icd10": "I10"}],
+        "vitals": {"temp": 38.1, "hr": 96, "sbp": 132, "dbp": 74, "rr": 22, "spo2": 94},
+        "labs": {"1988-5": 64.0, "6690-2": 12.9, "33914-3": 32.0, "2160-0": 148.0, "3094-0": 9.1, "2823-3": 5.2, "2951-2": 134.0},
+        "previousLabs": {"1988-5": 88.0, "2160-0": 139.0},
+        "confused": False,
+        "allergies": [],
+        "homeMeds": ["Amlodipine 5mg uống sáng"],
+        "nursing": {"braden": 14, "morse": 55, "notes": "ăn kém, mệt, nguy cơ té ngã, ho khạc đờm, lo lắng"},
+    },
+    {
+        "id": "ca-05", "label": "Ca minh họa 05", "room": "P.320", "bed": "G.01", "sex": "nam", "age": 76,
+        "treatmentDay": 1, "admittedAt": "2026-11-18T14:30:00+07:00",
+        "chiefComplaint": "Khó thở khi nằm, phù hai chân tăng 5 ngày",
+        "history": "Suy tim, rung nhĩ. Tự ý bỏ thuốc lợi tiểu 1 tuần.",
+        "diagnoses": [{"icd10": "I50.9", "primary": True}, {"icd10": "I48"}],
+        "vitals": {"temp": 36.8, "hr": 112, "sbp": 148, "dbp": 88, "rr": 26, "spo2": 91},
+        "labs": {"33914-3": 44.0, "2160-0": 136.0, "2823-3": 3.3, "2951-2": 131.0, "6301-6": 1.4},
+        "confused": False,
+        "allergies": ["Sulfonamide"],
+        "homeMeds": ["Furosemide 40mg uống sáng", "Bisoprolol 2.5mg uống sáng", "Apixaban 5mg uống 2 lần/ngày"],
+        "nursing": {"braden": 16, "morse": 45, "notes": "suy tim, khó thở, phù, hạn chế vận động, lo lắng, thiếu kiến thức về bệnh"},
     },
 ]
 

@@ -31,7 +31,8 @@ export function Sources({ ids, all }: { ids: string[]; all: Record<string, Sourc
         <div className="mt-1.5 rounded-lg border border-line bg-paper px-3 py-2 text-[13px]">
           <b className="text-ink">{cur.title}</b>
           {cur.known ? (
-            <span className="block text-muted">{[cur.issuer, cur.ref, cur.year].filter(Boolean).join(' · ')}{cur.scope && <><br />Phạm vi: {cur.scope}</>}</span>
+            <span className="block text-muted">{[cur.issuer, cur.ref, cur.year].filter(Boolean).join(' · ')}{cur.scope && <><br />Phạm vi: {cur.scope}</>}
+              <br />Quyền truy cập: {cur.access === 'open' ? 'công khai' : cur.access || 'chưa ghi trong danh mục'} · Link, ngày lấy: chưa có trong danh mục nguồn</span>
           ) : <span className="block text-danger">Mã nguồn không có trong danh mục nguồn (knowledge/sources.yaml)</span>}
           <span className="code block">{cur.id}</span>
         </div>

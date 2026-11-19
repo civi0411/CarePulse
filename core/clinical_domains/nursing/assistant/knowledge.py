@@ -209,3 +209,31 @@ def cached_chunks() -> tuple[Chunk, ...]:
 @lru_cache(maxsize=1)
 def cached_library() -> tuple[dict, ...]:
     return tuple(load_library())
+
+
+@lru_cache(maxsize=1)
+def _source_catalogue() -> dict[str, dict]:
+    path = CP03_DIR / "_chung" / "nguon_tai_lieu.csv"
+    return {r["id"]: r for r in _rows(path)} if path.exists() else {}
+
+
+@lru_cache(maxsize=64)
+def document_provenance(code: str) -> dict:
+    """Thông tin minh chứng của một văn bản M1 cho ngăn xem nguồn (PRD F9): link văn bản, các nguồn gốc kèm
+    bản quyền, link, ghi chú kiểm tra link. Chỉ đọc đúng giá trị trong CP03; trường trống trả None, không tự điền."""
+    base = CP03_DIR / "m1_tra_cuu_quy_trinh" / "02_cau_truc"
+    rows = [v for v in _rows(base / "van_ban.csv") if v["ma_van_ban"] == code]
+    if not rows:
+        return {"link": None, "scope": None, "note": None, "references": []}
+    v = max(rows, key=lambda r: (r["trang_thai"] == "hieu_luc", _iso(r["ngay_hieu_luc"])))
+    cat = _source_catalogue()
+    refs = []
+    for sid in _split(v.get("nguon_id")):
+        s = cat.get(sid)
+        refs.append({"id": sid, "known": bool(s), "title": (s or {}).get("ten") or sid,
+                     "license": ((s or {}).get("ban_quyen") or "").strip() or None,
+                     "url": ((s or {}).get("url") or "").strip() or None,
+                     "checked": ((s or {}).get("kiem_tra_link") or "").strip() or None,
+                     "year": ((s or {}).get("nam") or "").strip() or None})
+    return {"link": (v.get("duong_dan") or "").strip() or None, "scope": (v.get("pham_vi") or "").strip() or None,
+            "note": (v.get("ghi_chu") or "").strip() or None, "references": refs}

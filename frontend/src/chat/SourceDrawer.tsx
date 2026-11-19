@@ -1,10 +1,39 @@
-import { X } from 'lucide-react'
+import { ExternalLink, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/ui/button'
 import { api, type DocDetail } from '../lib/api'
 import { vnDate } from '../lib/utils'
 
 export type DrawerTarget = { docCode: string; chunkId?: string } | null
+
+// Minh chứng (PRD F9): link, bản quyền/giấy phép, ngày kiểm tra link. Thiếu thì ghi rõ "chưa có", không tự điền.
+const Missing = () => <span className="font-normal text-muted">chưa có trong danh mục</span>
+function Provenance({ doc }: { doc: DocDetail }) {
+  const p = doc.provenance
+  if (!p) return null
+  return (
+    <section className="mb-3 rounded-xl border border-line bg-paper p-3 text-[13.5px]" aria-label="Minh chứng nguồn">
+      <h4 className="m-0 mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold"><ShieldCheck className="size-4 text-mint" aria-hidden />Minh chứng nguồn</h4>
+      <p className="m-0"><span className="text-muted">Link văn bản:</span> {p.link ? <a className="text-link underline" href={p.link} target="_blank" rel="noreferrer noopener">{p.link}</a> : <Missing />}</p>
+      {p.scope && <p className="m-0"><span className="text-muted">Phạm vi:</span> {p.scope === 'gia_lap' ? 'Giả lập (CP03), không phải văn bản bệnh viện' : p.scope}</p>}
+      {p.note && <p className="m-0 mt-0.5 text-ink-2">{p.note}</p>}
+      {p.references.length > 0 && (
+        <ul className="m-0 mt-2 grid list-none gap-1.5 p-0">
+          {p.references.map((r) => (
+            <li key={r.id} className="rounded-lg border border-line bg-card px-2.5 py-1.5">
+              <b className="block text-ink">{r.title}{r.year && <span className="font-normal text-muted"> · {r.year}</span>}</b>
+              <span className="block"><span className="text-muted">Giấy phép:</span> {r.license ?? <Missing />}</span>
+              <span className="block [overflow-wrap:anywhere]"><span className="text-muted">Link:</span> {r.url
+                ? <a className="inline-flex items-center gap-1 text-link underline" href={r.url} target="_blank" rel="noreferrer noopener">{r.url}<ExternalLink className="size-3 shrink-0" aria-hidden /></a> : <Missing />}</span>
+              <span className="block"><span className="text-muted">Ngày lấy / kiểm tra link:</span> {r.checked ?? <Missing />}</span>
+              <span className="code block">{r.id}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
 
 // Máy tính: ngăn bên phải. Điện thoại: ngăn kéo từ dưới lên. Mở đúng đoạn được trích và tô sáng.
 export function SourceDrawer({ target, onClose }: { target: DrawerTarget; onClose: () => void }) {
@@ -52,6 +81,7 @@ export function SourceDrawer({ target, onClose }: { target: DrawerTarget; onClos
                 <div><dt className="text-[12px] text-muted">Hiệu lực từ</dt><dd className="m-0 font-semibold">{vnDate(doc.effectiveFrom)}</dd></div>
                 <div><dt className="text-[12px] text-muted">Đơn vị</dt><dd className="m-0 font-semibold">{doc.owner}</dd></div>
               </dl>
+              <Provenance doc={doc} />
               {doc.sections.map((s) => {
                 const hit = s.chunkId === target.chunkId
                 return (

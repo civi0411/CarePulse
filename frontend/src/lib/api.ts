@@ -43,8 +43,11 @@ export type CareNote = {
 }
 export type AgEvent = { type: string; [k: string]: unknown }
 
+// Minh chứng của văn bản (PRD F9): link, bản quyền, ghi chú kiểm tra link. Trường trống là null, không tự điền.
+export type DocReference = { id: string; known: boolean; title: string; license: string | null; url: string | null; checked: string | null; year: string | null }
 export type DocDetail = {
   code: string; title: string; version: string; effectiveFrom: string; owner: string; approval: string
+  provenance?: { link: string | null; scope: string | null; note: string | null; references: DocReference[] }
   sections: { chunkId: string; sourceId: string; heading: string; page: number; text: string }[]
 }
 

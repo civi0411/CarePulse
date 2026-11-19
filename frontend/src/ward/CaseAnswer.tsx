@@ -1,79 +1,60 @@
-// Thẻ chức năng trong chat khi đã gắn ngữ cảnh ca: tóm tắt · phiếu y lệnh · soát thuốc · kế hoạch · phiếu chăm sóc.
-// Thẻ y lệnh / kế hoạch là bản sống (đọc trạng thái hiện tại của ca), thao tác ngay trong thẻ.
-import { Check, ClipboardCopy, FileText } from 'lucide-react'
-import { createContext, useContext, useMemo, useState } from 'react'
+// Thẻ chức năng trong chat khi đang làm việc trên một hồ sơ: tóm tắt · phiếu y lệnh · soát thuốc · kế hoạch · phiếu chăm sóc.
+// Trong trang hồ sơ (khung chat nhỏ), thẻ y lệnh / kế hoạch / phiếu / tóm tắt chỉ hiện ý chính và mở đúng tab bên trái,
+// nơi thao tác đầy đủ. Kết quả soát thuốc hiện ngay trong chat. Ngoài trang hồ sơ thì hiện đầy đủ như trước.
+import { ArrowUpLeft, Check, FileText } from 'lucide-react'
+import { createContext, lazy, Suspense, useContext } from 'react'
 import { Button } from '../components/ui/button'
-import type { CaseAnswer as CaseAnswerT, CareNote } from '../lib/api'
+import type { CaseAnswer as CaseAnswerT } from '../lib/api'
 import type { RoleKey } from '../lib/roles'
 import { FindingRow, ErrorNote } from './bits'
+import type { WorkTab } from './tabs'
 import { useCase } from './live'
-import { NursingPlan } from './NursingPlan'
-import { Orders } from './Orders'
+import { NoteSheet } from './NoteSheet'
 import { Overview } from './Overview'
 
+const Orders = lazy(() => import('./Orders').then((m) => ({ default: m.Orders })))
+const NursingPlan = lazy(() => import('./NursingPlan').then((m) => ({ default: m.NursingPlan })))
+
 export const RoleCtx = createContext<RoleKey>('nurse')
+// Trang hồ sơ cung cấp openTab: thẻ trong chat mở tab tương ứng thay vì vẽ lại cả phiếu trong khung chat hẹp
+export const WorkspaceCtx = createContext<{ openTab?: (t: WorkTab) => void }>({})
+
+const VIEW_TAB: Partial<Record<CaseAnswerT['view'], { tab: WorkTab; label: string }>> = {
+  orders: { tab: 'orders', label: 'Mở phiếu y lệnh' }, plan: { tab: 'plan', label: 'Mở kế hoạch điều dưỡng' },
+  note: { tab: 'note', label: 'Mở phiếu chăm sóc' }, summary: { tab: 'overview', label: 'Xem hồ sơ' },
+}
+const modOf = (v: CaseAnswerT['view']) => (v === 'summary' ? 1 : v === 'plan' || v === 'note' ? 2 : 3)
 
 function Live({ cid, children }: { cid: string; children: (x: ReturnType<typeof useCase> & { rec: NonNullable<ReturnType<typeof useCase>['rec']>; sheet: NonNullable<ReturnType<typeof useCase>['sheet']> }) => React.ReactNode }) {
   const live = useCase(cid)
   if (live.err) return <ErrorNote msg={live.err} onClose={() => {}} />
   if (!live.rec || !live.sheet) return <p className="note m-0">Đang tải hồ sơ ca…</p>
-  return <>{children({ ...live, rec: live.rec, sheet: live.sheet })}</>
-}
-
-function NoteCard({ note, onToast }: { note: CareNote; onToast: (m: string) => void }) {
-  const r = note.rows[0]
-  const [follow, setFollow] = useState(() => r.follow.map((x) => `- ${x}`).join('\n'))
-  const [doing, setDoing] = useState(() => r.do.join('\n'))
-  const [reviewed, setReviewed] = useState(false)
-  const text = useMemo(() => [
-    `${note.form.title} (${note.form.code})`, `Ngày ${r.date} · ${r.time}`, '', 'THEO DÕI DIỄN BIẾN:', follow, '', 'THỰC HIỆN Y LỆNH/ CHĂM SÓC:', doing,
-  ].join('\n'), [note, r, follow, doing])
-  const copy = () => navigator.clipboard.writeText(text).then(
-    () => onToast('Đã sao chép. Dán vào phiếu chăm sóc trên EMR'), () => onToast('Trình duyệt chặn sao chép, hãy bôi đen để sao chép'))
-  return (
-    <div className="grid gap-2">
-      <div className="overflow-x-auto rounded-xl border border-line-2">
-        <table className="w-full min-w-[620px] border-collapse text-[13.5px]">
-          <caption className="border-b border-line-2 bg-paper px-3 py-2 text-left">
-            <b className="font-display text-[15px]">{note.form.title}</b> <span className="text-muted">· {note.form.writer} · {note.form.code}</span>
-            <span className="block text-[12.5px] text-muted">Họ tên: [ĐÃ CHE] · Giới: {note.patient.gender} · Giường, buồng: [ĐÃ CHE] · Chẩn đoán: {note.patient.diagnosis}</span>
-          </caption>
-          <thead><tr className="bg-soft text-left text-[12px]">
-            <th className="w-[96px] border-r border-line px-2 py-1.5 font-semibold">Ngày</th><th className="w-[60px] border-r border-line px-2 py-1.5 font-semibold">Giờ, phút</th>
-            <th className="border-r border-line px-2 py-1.5 font-semibold">Theo dõi diễn biến</th><th className="border-r border-line px-2 py-1.5 font-semibold">Thực hiện y lệnh/ chăm sóc</th>
-            <th className="w-[64px] px-2 py-1.5 font-semibold">Ký tên</th>
-          </tr></thead>
-          <tbody><tr className="align-top">
-            <td className="border-r border-line px-2 py-1.5 whitespace-nowrap">{r.date}</td><td className="border-r border-line px-2 py-1.5">{r.time}</td>
-            <td className="border-r border-line p-1"><textarea aria-label="Theo dõi diễn biến" className="field h-56 w-full resize-y text-[13px] leading-snug" value={follow} onChange={(e) => { setFollow(e.target.value); setReviewed(false) }} /></td>
-            <td className="border-r border-line p-1"><textarea aria-label="Thực hiện y lệnh/ chăm sóc" className="field h-56 w-full resize-y text-[13px] leading-snug" value={doing} onChange={(e) => { setDoing(e.target.value); setReviewed(false) }} /></td>
-            <td className="px-2 py-1.5 text-muted">(ĐD ký)</td>
-          </tr></tbody>
-        </table>
-      </div>
-      {note.links.length > 0 && <p className="note m-0">Liên kết NANDA-I (không in trên phiếu): {note.links.map((l) => `${l.nanda} ${l.name}`).join('; ')}</p>}
-      <label className="review flex cursor-pointer items-start gap-2 text-[14px] font-semibold">
-        <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} />Tôi đã rà soát, chỉ ghi điều đã quan sát và thực hiện thật
-      </label>
-      <div><Button size="sm" disabled={!reviewed} onClick={copy}><ClipboardCopy />Sao chép vào phiếu chăm sóc</Button></div>
-      <p className="note m-0">Bản nháp dựng từ hồ sơ, y lệnh chính thức và kế hoạch đã lưu; bố cục theo mẫu {note.form.code}. Điều dưỡng sửa, bổ sung giờ thực hiện và ký trước khi ghi.</p>
-    </div>
-  )
+  return <Suspense fallback={<p className="note m-0">Đang tải…</p>}>{children({ ...live, rec: live.rec, sheet: live.sheet })}</Suspense>
 }
 
 export function CaseAnswer({ a, onAsk, onToast }: { a: CaseAnswerT; onAsk: (q: string) => void; onToast: (m: string) => void }) {
   const role = useContext(RoleCtx)
+  const { openTab } = useContext(WorkspaceCtx)
   const c = a.case
+  const mod = modOf(a.view)
+  const jump = openTab ? VIEW_TAB[a.view] : undefined
   return (
-    <div className="answer" data-mod={a.view === 'summary' ? 1 : a.view === 'plan' || a.view === 'note' ? 2 : 3}>
-      <div className="mod"><b>{a.view === 'summary' ? 1 : a.view === 'plan' || a.view === 'note' ? 2 : 3}</b>{(a as { moduleName?: string }).moduleName}</div>
-      <p className="m-0 mb-1 text-[13px] text-muted"><FileText className="mr-1 inline size-3.5" aria-hidden />Ngữ cảnh: {c.label} · {c.room} {c.bed} · {c.sex}, {c.age} tuổi · N{c.treatmentDay}</p>
-      <p className="m-0 mb-3 font-medium">{a.headline}</p>
+    <div className="answer" data-mod={mod}>
+      <div className="mod"><b>{mod}</b>{(a as { moduleName?: string }).moduleName}</div>
+      {!openTab && <p className="m-0 mb-1 text-[13px] text-muted"><FileText className="mr-1 inline size-3.5" aria-hidden />Ngữ cảnh: {c.label} · {c.room} {c.bed} · {c.sex}, {c.age} tuổi · N{c.treatmentDay}</p>}
+      <p className="m-0 mb-2 font-medium">{a.headline}</p>
 
-      {a.view === 'summary' && <Live cid={a.caseId}>{({ rec }) => <Overview rec={rec} />}</Live>}
-      {a.view === 'orders' && <Live cid={a.caseId}>{({ rec, sheet, update }) => <Orders cid={a.caseId} role={role} sheet={sheet} rec={rec} onSheet={update} onToast={onToast} />}</Live>}
-      {a.view === 'plan' && <Live cid={a.caseId}>{({ sheet, reload }) => <NursingPlan cid={a.caseId} role={role} version={sheet.version} onToast={onToast} onChanged={reload} />}</Live>}
-      {a.view === 'note' && a.note && <NoteCard note={a.note} onToast={onToast} />}
+      {jump && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={() => openTab!(jump.tab)}><ArrowUpLeft />{jump.label}</Button>
+          <span className="text-[12.5px] text-muted">Mở để xem và thao tác đầy đủ.</span>
+        </div>
+      )}
+
+      {!openTab && a.view === 'summary' && <Live cid={a.caseId}>{({ rec }) => <Overview rec={rec} />}</Live>}
+      {!openTab && a.view === 'orders' && <Live cid={a.caseId}>{({ rec, sheet, update }) => <Orders cid={a.caseId} role={role} sheet={sheet} rec={rec} onSheet={update} onToast={onToast} />}</Live>}
+      {!openTab && a.view === 'plan' && <Live cid={a.caseId}>{({ sheet, reload }) => <NursingPlan cid={a.caseId} role={role} version={sheet.version} onToast={onToast} onChanged={reload} />}</Live>}
+      {!openTab && a.view === 'note' && a.note && <NoteSheet note={a.note} onToast={onToast} />}
       {a.view === 'safety' && (
         <div className="grid gap-2">
           {a.findings?.length ? (
@@ -86,7 +67,11 @@ export function CaseAnswer({ a, onAsk, onToast }: { a: CaseAnswerT; onAsk: (q: s
           ) : <p className="m-0 flex items-center gap-1.5 text-ok"><Check className="size-4" aria-hidden />Không phát hiện vấn đề theo các bảng luật hiện có.</p>}
           {!!a.homeMedsOutside?.length && <p className="m-0 rounded-lg bg-paper px-3 py-2 text-[13.5px]"><b>Thuốc đang dùng chưa có trong phiếu:</b> {a.homeMedsOutside.join('; ')}. Bác sĩ quyết định tiếp tục hay tạm ngưng.</p>}
           <p className="note m-0">Soát bằng luật cố định từ bảng tương tác, chỉnh liều theo eGFR{a.egfr != null ? ` (eGFR ${a.egfr})` : ''}, phả hệ dị ứng, thuốc nguy cơ cao, thuốc dễ nhầm. Không dùng mô hình ngôn ngữ để quyết định.</p>
-          <div className="chips"><button type="button" className="chip" data-mod={3} onClick={() => onAsk('Mở phiếu y lệnh')}>Mở phiếu y lệnh để sửa, xác nhận</button></div>
+          <div className="chips">
+            {openTab
+              ? <button type="button" className="chip" data-mod={3} onClick={() => openTab('orders')}>Mở phiếu y lệnh để sửa, xác nhận</button>
+              : <button type="button" className="chip" data-mod={3} onClick={() => onAsk('Mở phiếu y lệnh')}>Mở phiếu y lệnh để sửa, xác nhận</button>}
+          </div>
         </div>
       )}
     </div>

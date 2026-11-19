@@ -15,11 +15,11 @@ function Card({ title, children, className }: { title: string; children: React.R
   )
 }
 
-export function Overview({ rec }: { rec: CaseRecord }) {
+export function Overview({ rec, single }: { rec: CaseRecord; single?: boolean }) {
   const { curb65, stepDown } = rec.assessment
   const sources = rec.sources
   return (
-    <div className="grid gap-3 lg:grid-cols-2">
+    <div className={cn("grid gap-3", single ? "grid-cols-1 [&>*]:!col-span-1" : "lg:grid-cols-2")}>
       <Card title="Lý do vào viện">
         <p className="m-0">{rec.chiefComplaint}</p>
         <p className="note mt-1 mb-0">{rec.history}</p>

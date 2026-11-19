@@ -78,6 +78,32 @@ def patient(cid: str):
     return _run(ward.record, cid)
 
 
+@router.post("/patients/{cid}/viewed")
+def viewed(cid: str, body: RoleBody):
+    """Ghi nhật ký một lượt mở hồ sơ (vai, thời điểm). Không ghi nội dung."""
+    def run():
+        ward.viewed(cid, body.role)
+        return {"ok": True}
+    return _run(run)
+
+
+@router.get("/patients/{cid}/activity")
+def activity(cid: str, limit: int = 200):
+    """Lịch sử thao tác trên hồ sơ (PRD F10) từ Event Store chỉ ghi thêm: mã sự kiện, vai, thời điểm, số đếm."""
+    return _run(ward.activity, cid, max(1, min(limit, 500)))
+
+
+@router.get("/patients/{cid}/note")
+def care_note_draft(cid: str):
+    """Nháp phiếu chăm sóc 09/BV-01 từ hồ sơ, y lệnh chính thức và kế hoạch đã lưu (chỉ đọc, không ghi phiếu)."""
+    from core.ward.chat import CaseTools
+
+    def run():
+        a = CaseTools(ward, cid).answer("note")
+        return {"note": a["note"], "headline": a["headline"]}
+    return _run(run)
+
+
 @router.get("/patients/{cid}/orders")
 def get_orders(cid: str):
     return _run(ward.sheet, cid)
@@ -160,5 +186,5 @@ def classify(body: ClassifyBody):
 @router.post("/reset")
 def reset():
     """Khôi phục dữ liệu minh họa gốc (chỉ trạng thái trong bộ nhớ; Event Store vẫn giữ nguyên)."""
-    ward.reset()
+    ward.reset(log=True)
     return {"ok": True}

@@ -17,15 +17,15 @@ export const DEMOS: Demo[] = [
   { key: 'plan', mod: 2, icon: ClipboardList, title: 'Gợi ý kế hoạch chăm sóc', desc: 'Mô tả tình trạng, nhận đầu mục NANDA-I · NOC · NIC.',
     question: 'Lập kế hoạch chăm sóc: nữ 70 tuổi, COPD đợt cấp, ho khạc đờm nhiều, khó thở, SpO2 89, lo lắng',
     after: 'Bỏ tích chẩn đoán không phù hợp rồi bấm "Tạo kế hoạch chăm sóc".' },
-  { key: 'case', mod: 3, icon: FileText, title: 'Làm việc theo ca bệnh', caseId: 'ca-01', desc: 'Soát thuốc, phiếu y lệnh, phiếu chăm sóc theo ca.',
+  { key: 'case', mod: 3, icon: FileText, title: 'Làm việc theo người bệnh', caseId: 'ca-01', desc: 'Chọn người bệnh, soát thuốc, mở phiếu y lệnh trong hồ sơ.',
     question: 'Soát an toàn thuốc',
-    after: 'Bấm "Mở phiếu y lệnh" để góp ý, xác nhận từng dòng.' },
+    after: 'Bấm "Mở phiếu y lệnh" để góp ý, xác nhận từng dòng ở khung hồ sơ.' },
 ]
 
 export const TOUR: { key: TourKey; icon: typeof FileText; t: string; d: string }[] = [
   { key: 'ask', icon: Keyboard, t: 'Gõ câu hỏi', d: 'Lời thường, Enter để gửi' },
   { key: 'source', icon: Link2, t: 'Mở nguồn', d: 'Bấm số [1] xem tài liệu' },
-  { key: 'case', icon: UserRoundPlus, t: 'Gắn ca', d: 'Làm việc theo người bệnh' },
+  { key: 'case', icon: UserRoundPlus, t: 'Chọn người bệnh', d: 'Hồ sơ + trợ lý theo ca' },
 ]
 
 export function HelpButton({ onClick, pulse }: { onClick: () => void; pulse?: boolean }) {

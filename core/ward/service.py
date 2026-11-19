@@ -30,8 +30,11 @@ class WardService:
         self._lock = threading.RLock()
         self.reset()
 
-    def reset(self) -> None:
+    def reset(self, log: bool = False) -> None:
         with self._lock:
+            if log:  # Event Store chỉ ghi thêm: đánh dấu mốc khôi phục để lịch sử từng ca không bị hiểu nhầm
+                for cid in getattr(self, "cases", {}):
+                    self._audit("case.demo_reset", cid, "system", {}, aggregate="CaseRecord")
             self.cases = {c["id"]: copy.deepcopy(c) for c in self._seed}
             self.sheets = {cid: orders.build_draft(c) for cid, c in self.cases.items()}
             self.plans: dict[str, dict | None] = {cid: None for cid in self.cases}
@@ -79,6 +82,23 @@ class WardService:
                 "nursing": {k: v for k, v in (c.get("nursing") or {}).items() if k != "notes"},
                 "vitals": vitals, "vitalsSource": VITALS_SOURCE, "labs": labs, "labsSource": "lab_reference_ranges.yaml (LOINC)",
                 "assessment": sheet["assessment"]}
+
+    # ------------------------------------------------------------ lịch sử thao tác (PRD F10)
+    AGGREGATES = ("CaseRecord", "OrderSheet", "CarePlan")
+
+    def viewed(self, cid: str, role: str) -> None:
+        """Ghi nhận một lượt mở hồ sơ (ai, lúc nào). Không ghi nội dung đã xem."""
+        self.case(cid)
+        self._audit("case_record.viewed", cid, role, {}, aggregate="CaseRecord")
+
+    def activity(self, cid: str, limit: int = 200) -> list[dict]:
+        """Chuỗi sự kiện của một ca, mới nhất trước. Payload sự kiện chỉ có mã, số đếm, trạng thái (không có văn bản tự do)."""
+        self.case(cid)
+        evs = [e for a in self.AGGREGATES for e in event_store.get_by_aggregate(f"{a.lower()}-{cid}")]
+        evs.sort(key=lambda e: e.occurred_at, reverse=True)
+        return [{"id": e.event_id, "at": e.occurred_at.isoformat(), "type": e.event_type, "aggregate": e.aggregate_type,
+                 "actorRole": e.actor.role, "payload": {k: v for k, v in e.payload.items() if k != "caseId"}}
+                for e in evs[:limit]]
 
     def sheet(self, cid: str) -> dict:
         self.case(cid)

@@ -1,6 +1,6 @@
 // Client cho backend/app/presentation/ward_api.py: hồ sơ ca minh họa, phiếu y lệnh, kế hoạch điều dưỡng.
 // Không lưu gì xuống trình duyệt: mọi trạng thái nằm ở backend (bộ nhớ, dữ liệu minh họa).
-import { ApiError, type Diagnosis } from './api'
+import { ApiError, type CareNote, type Diagnosis } from './api'
 import type { RoleKey } from './roles'
 
 const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1/ward'
@@ -41,7 +41,7 @@ export type OrderLine = {
   history: { rev: number; at: string; reason: string; changes: Record<string, { from: string; to: string }> }[]
   comments: Comment[]; removed: boolean; removeReason: string; safetyChanged: boolean
 }
-export type SourceBrief = { id: string; title: string; ref?: string; issuer?: string; year?: number; scope?: string; known: boolean }
+export type SourceBrief = { id: string; title: string; ref?: string; issuer?: string; year?: number; scope?: string; access?: string; known: boolean }
 export type NurseRequest = { id: string; text: string; status: 'open' | 'accepted' | 'dismissed'; at: string; lineId: string | null; authority: Authority }
 export type Sheet = {
   caseId: string; version: number; status: SheetStatus; mode: 'pathway' | 'manual'; degradedReason: string
@@ -65,6 +65,19 @@ export type CarePlanState = {
   requests: NurseRequest[]; comments: { role: RoleKey; text: string; at: string; planVersion: number | null }[]
   moved?: string[]
 }
+// Lịch sử thao tác (PRD F10): sự kiện từ Event Store chỉ ghi thêm. Payload chỉ có mã, số đếm, trạng thái.
+export type ActivityEvent = { id: string; at: string; type: string; aggregate: string; actorRole: string; payload: Record<string, unknown> }
+
+// Cây kế hoạch chăm sóc CP03 (/api/v1/care-plans): tham khảo, chưa đối chiếu với sách
+export type Cp03Procedure = { id: string; ten: string; chuyen_khoa: string; so_hoa: string; thu_muc: string; trang_tu: string; trang_den: string; tai_lieu: string }
+export type Cp03Tree = {
+  quy_trinh: Cp03Procedure; chan_doan_count: number
+  chan_doan: { id: string; ten_chan_doan: string; lien_quan: string; ma_nanda: string; ten_nanda_en: string; trang: string
+    muc_tieu: { id: string; muc_tieu: string; trang: string
+      nhom_can_thiep: { id: string; ten_nhom: string; ma_nic: string; hanh_dong: { id: string; hanh_dong: string; ly_do: string; trang: string }[] }[]
+      luong_gia: { id: string; ket_qua: string; ma_noc: string; trang: string }[] }[] }[]
+}
+
 export type PlanPayload = {
   diagnoses: { id: string; evidence?: string; noc: { code: string; target: number; time: string }[]; nic: { code: string; acts: string[] }[] }[]
   custom: string[]; reviewed: boolean
@@ -101,9 +114,26 @@ export const ward = {
   request: (cid: string, role: RoleKey, text: string) => post<CarePlanState>(`${p(cid)}/requests`, { role, text }),
   resolve: (cid: string, rid: string, role: RoleKey, accept: boolean) => post<Sheet>(`${p(cid)}/requests/${rid}/resolve`, { role, accept }),
   classify: (text: string) => post<Authority>('/classify', { text }),
+  viewed: (cid: string, role: RoleKey) => post<{ ok: boolean }>(`${p(cid)}/viewed`, { role }),
+  activity: (cid: string) => call<ActivityEvent[]>(`${p(cid)}/activity`),
+  note: (cid: string) => call<{ note: CareNote; headline: string }>(`${p(cid)}/note`),
   reset: () => post<{ ok: boolean }>('/reset', {}),
 }
 
 export const ROLE_ORDER: RoleKey[] = ['doctor_order', 'doctor_drug', 'nurse']
 export const STATUS_LABEL: Record<SheetStatus, string> = { draft: 'Bản nháp', official: 'Chính thức', degraded: 'Bác sĩ tự kê' }
 export const KIND_LABEL: Record<LineKind, string> = { drug: 'Thuốc', lab: 'Xét nghiệm', monitor: 'Theo dõi', other: 'Khác' }
+
+// Cây NANDA-I · NOC · NIC của CP03 (backend/app/presentation/api_v1/routers/care_plans_router.py)
+const CP_BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1/care-plans'
+async function cp<T>(path: string): Promise<T> {
+  const res = await fetch(`${CP_BASE}${path}`, { cache: 'no-store', credentials: 'omit' })
+  if (!res.ok) throw new ApiError(res.status, 'Không tải được quy trình CP03')
+  return res.json() as Promise<T>
+}
+export const cp03 = {
+  list: () => cp<{ procedures: Cp03Procedure[] }>('').then((r) => r.procedures.filter((x) => x.so_hoa !== 'chua' && x.thu_muc)),
+  tree: (id: string) => cp<Cp03Tree>(`/${encodeURIComponent(id)}`),
+}
+// Gợi ý quy trình CP03 gần nhất theo mã ICD-10 chính. Điều dưỡng tự chọn lại nếu không phù hợp.
+export const CP03_BY_ICD: Record<string, string> = { 'J44.1': 'qt01', 'I50.9': 'qt03', 'I21.9': 'qt03', 'I20.0': 'qt04' }

@@ -151,3 +151,116 @@ sources:
     scope: "Phòng ngừa lây truyền qua đường không khí, giọt bắn và tiếp xúc trong cơ sở điều trị nội trú"
     access: "open"
 
+  # 4. Hướng dẫn & Quy định Bổ sung (MOH & Specialised Guidelines)
+  - id: "src-moh-general"
+    title: "Hướng dẫn chẩn đoán và điều trị chung của Bộ Y tế Việt Nam"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quy định chuyên môn Khám bệnh, Chữa bệnh BYT"
+    year: 2020
+    scope: "Tiêu chuẩn chẩn đoán tổng quát, phân loại bệnh lý nội khoa, mã hóa ICD-10"
+    access: "open"
+
+  - id: "src-pharmacist-safety-grid"
+    title: "Lưới an toàn Dược lâm sàng Đa tầng CarePulse (CarePulse Medication Safety Grid)"
+    issuing_body: "Hội đồng Dược lâm sàng & Chuyên gia CarePulse"
+    reference_code: "CarePulse Clinical Safety Grid Standard v2.0"
+    year: 2026
+    scope: "Ma trận tương tác thuốc (DDI), bảng chỉnh liều theo chức năng thận eGFR, quy định thanh toán BHYT TT 20/2022/TT-BYT, chống chỉ định QĐ 5948/QĐ-BYT"
+    access: "open"
+
+  - id: "src-clinical-kg"
+    title: "Đồ thị Tri thức Lâm sàng Chuẩn hóa CarePulse (CarePulse Clinical Knowledge Graph)"
+    issuing_body: "CarePulse Knowledge Engineering Team"
+    reference_code: "CarePulse-CKG-2026"
+    year: 2026
+    scope: "Mạng liên kết triệu chứng - bệnh lý - cận lâm sàng - phác đồ điều trị đa chuyên khoa"
+    access: "open"
+
+  - id: "src-by-copd-2020"
+    title: "Hướng dẫn chẩn đoán và điều trị Bệnh phổi tắc nghẽn mạn tính (COPD)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 2874/QĐ-BYT (tiền thân QĐ 3975/QĐ-BYT)"
+    year: 2020
+    scope: "Chẩn đoán đợt cấp COPD (AECOPD), chỉ định kháng sinh, giãn phế quản"
+    access: "open"
+
+  - id: "src-surviving-sepsis-2021"
+    title: "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021"
+    issuing_body: "Society of Critical Care Medicine (SCCM) / European Society of Intensive Care Medicine (ESICM)"
+    reference_code: "Crit Care Med 2021; 49(11):e1063-e1143"
+    year: 2021
+    scope: "Tiêu chuẩn Sepsis-3, gói hồi sức 1 giờ (1-hour bundle), chỉ định cấy máu, kháng sinh phổ rộng và bù dịch"
+    access: "open"
+
+  - id: "src-vn-ortho-guide"
+    title: "Hướng dẫn chẩn đoán và điều trị một số bệnh lý cơ xương khớp"
+    issuing_body: "Hội Chấn thương Chỉnh hình Việt Nam / Bộ Y tế"
+    reference_code: "Quyết định số 361/QĐ-BYT"
+    year: 2014
+    scope: "Phác đồ điều trị chấn thương cơ xương khớp, dự phòng thuyên tắc huyết khối tĩnh mạch sau phẫu thuật"
+    access: "open"
+
+  - id: "src-vn-cardio-2022"
+    title: "Khuyến cáo của Hội Tim mạch học Quốc gia Việt Nam về chẩn đoán và điều trị suy tim và rung nhĩ"
+    issuing_body: "Hội Tim mạch học Quốc gia Việt Nam (VNHA)"
+    reference_code: "Khuyến cáo VNHA 2022"
+    year: 2022
+    scope: "Chỉ định thuốc chống đông, kiểm soát tần số, kiểm soát nhịp và điều trị suy tim theo phân suất tống máu"
+    access: "open"
+
+  - id: "src-ismp-error-prone-2024"
+    title: "ISMP List of Error-Prone Abbreviations, Symbols, and Dose Designations"
+    issuing_body: "Institute for Safe Medication Practices (ISMP)"
+    reference_code: "ISMP Error-Prone 2024"
+    year: 2024
+    scope: "Danh mục ký hiệu, viết tắt và cách ghi liều dễ gây nhầm lẫn trong y lệnh"
+    access: "open"
+
+  - id: "src-ismp-confused-names"
+    title: "ISMP List of Confused Drug Names (Look-Alike / Sound-Alike)"
+    issuing_body: "Institute for Safe Medication Practices (ISMP)"
+    reference_code: "ISMP LASA 2024"
+    year: 2024
+    scope: "Danh mục tên thuốc nhìn giống nhau, đọc giống nhau (LASA) và biện pháp phòng ngừa"
+    access: "open"
+
+  - id: "src-by-qd5948-2021"
+    title: "Danh mục tương tác thuốc chống chỉ định trong thực hành lâm sàng"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 5948/QĐ-BYT"
+    year: 2021
+    scope: "Bảng 3.1: 633 cặp tương tác thuốc chống chỉ định tuyệt đối tại Việt Nam"
+    access: "open"
+
+  - id: "src-by-tt20-2022"
+    title: "Danh mục và tỷ lệ, điều kiện thanh toán đối với thuốc hóa dược, sinh phẩm thuộc phạm vi được hưởng của người tham gia BHYT"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Thông tư số 20/2022/TT-BYT"
+    year: 2022
+    scope: "Danh mục thuốc BHYT thanh toán, điều kiện thanh toán theo hạng bệnh viện"
+    access: "open"
+
+  - id: "src-nurse-cp03"
+    title: "Cơ sở Dữ liệu Quy trình Kỹ thuật Điều dưỡng & Chăm sóc NANDA-NIC-NOC CarePulse CP03"
+    issuing_body: "Hội đồng Điều dưỡng CarePulse"
+    reference_code: "CP03-Nursing-DB-2026"
+    year: 2026
+    scope: "Quy trình kỹ thuật điều dưỡng QT01-QT04, phân loại chẩn đoán NANDA-I, can thiệp NIC và kết quả NOC"
+    access: "open"
+
+  - id: "sach_nanda_nic_noc"
+    title: "Áp dụng Chẩn đoán Điều dưỡng NANDA-I, Can thiệp NIC và Kết quả NOC trong Thực hành Lâm sàng"
+    issuing_body: "Bệnh viện Đại học Y Dược TP.HCM"
+    reference_code: "Sách ĐHYD TPHCM 2020"
+    year: 2020
+    scope: "Quy trình điều dưỡng, kế hoạch chăm sóc chuyên khoa, bảng kiểm can thiệp"
+    access: "open"
+
+  - id: "ismp_high_alert"
+    title: "ISMP High-Alert Medications List (Acute Care)"
+    issuing_body: "Institute for Safe Medication Practices (ISMP)"
+    reference_code: "ISMP Acute Care 2024 (Alias)"
+    year: 2024
+    scope: "Danh mục thuốc cảnh giác cao cần bảo quản và sử dụng thận trọng"
+    access: "open"
+

@@ -48,6 +48,7 @@ data/nurse/
 *.db
 !data/patients/schema.sql
 !data/patients/seeds/clinical_cases.json
+.planning/
 
 
 

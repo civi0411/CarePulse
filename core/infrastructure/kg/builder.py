@@ -253,6 +253,31 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
                 })
         logger.info(f"Enriched LabTest node attributes from {loinc_cat_path}")
 
+    # 10. Enrich Drug Nodes from Canonical Pharmacy Drug Registry & Brand-ATC Normalizer
+    try:
+        from core.clinical_domains.pharmacy.rag.drugs import DRUGS
+        from core.infrastructure.kg.drug_normalizer import COMMON_BRAND_TO_GENERIC
+
+        atc_by_generic = {
+            info["generic"].lower().replace("/", "-"): (brand, info["atc"], info["class"])
+            for brand, info in COMMON_BRAND_TO_GENERIC.items()
+        }
+        for d in DRUGS:
+            if d.key not in G:
+                G.add_node(d.key, node_type="Drug")
+            atc_info = atc_by_generic.get(d.key)
+            G.nodes[d.key].update({
+                "node_type": "Drug",
+                "name_vi": d.vi,
+                "name_en": d.fda,
+                "parts": list(d.parts),
+                "aliases": list(d.aliases),
+                "routes": list(d.routes),
+                **({"atc_code": atc_info[1], "therapeutic_class_vi": atc_info[2]} if atc_info else {}),
+            })
+    except Exception as e:
+        logger.warning(f"Could not enrich KG from pharmacy drug registry: {e}")
+
     validate_knowledge_graph(G)
     logger.info(f"Clinical Knowledge Graph Built Successfully: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges.")
     return G

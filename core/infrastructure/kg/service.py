@@ -383,6 +383,59 @@ class ClinicalKnowledgeGraphService:
             "edges": viz_edges
         }
 
+    def retrieve_drug_graph_facts(
+        self,
+        drug_keys: List[str],
+        allergies: Optional[List[str]] = None
+    ) -> List[Dict[str, Any]]:
+        """
+        GraphRAG Retrieval cho Phân hệ Dược:
+        Truy xuất đa chặng từ Knowledge Graph (Drug -> DrugClass -> Cross-Allergy / DDI / OrganFunction).
+        """
+        G = self.graph
+        facts: List[Dict[str, Any]] = []
+        clean_keys = [k.lower().strip() for k in drug_keys if k]
+        allergy_set = {a.lower().strip() for a in (allergies or []) if a}
+
+        for k in clean_keys:
+            if not G.has_node(k):
+                continue
+            node_data = G.nodes[k]
+            # 1. Duyệt nhóm dược lý (BELONGS_TO -> DrugClass) & Dị ứng chéo (CROSS_REACTS_WITH)
+            for _, target_cls, edge_data in G.out_edges(k, data=True):
+                if edge_data.get("relation") == "BELONGS_TO":
+                    facts.append({
+                        "source_id": "src-pharmacist-safety-grid",
+                        "relation": "BELONGS_TO",
+                        "drug": k,
+                        "drug_class": target_cls,
+                        "atc_code": node_data.get("atc_code"),
+                        "text": f"Hoạt chất {node_data.get('name_vi', k)} thuộc nhóm dược lý {target_cls}."
+                    })
+                    for _, cross_cls, cr_data in G.out_edges(target_cls, data=True):
+                        if cr_data.get("relation") == "CROSS_REACTS_WITH" and cross_cls != target_cls:
+                            if not allergy_set or cross_cls in allergy_set:
+                                facts.append({
+                                    "source_id": "src-pharmacist-safety-grid",
+                                    "relation": "CROSS_REACTS_WITH",
+                                    "drug": k,
+                                    "source_class": target_cls,
+                                    "target_class": cross_cls,
+                                    "risk_percentage": cr_data.get("risk_percentage", 0.0),
+                                    "severity": cr_data.get("severity", "WARNING"),
+                                    "text": f"Dị ứng chéo đồ thị ({target_cls} ↔ {cross_cls}, nguy cơ {int(float(cr_data.get('risk_percentage', 0)) * 100)}%): {cr_data.get('advice', '')}"
+                                })
+                elif edge_data.get("relation") == "DOSE_ADJUSTED_FOR":
+                    facts.append({
+                        "source_id": "src-pharmacist-safety-grid",
+                        "relation": "DOSE_ADJUSTED_FOR",
+                        "drug": k,
+                        "organ_metric": target_cls,
+                        "threshold": edge_data.get("threshold"),
+                        "text": f"Chỉnh liều đồ thị ({k} theo {target_cls} < {edge_data.get('threshold')}): {edge_data.get('action')} -> {edge_data.get('new_dose')}"
+                    })
+        return facts
+
 
 # Singleton instance
 kg_service = ClinicalKnowledgeGraphService()

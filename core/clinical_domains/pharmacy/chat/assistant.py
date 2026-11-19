@@ -58,12 +58,21 @@ class PharmacistAssistant:
             source_ids.append(dosing["source_id"])
         if insured and insured.get("source_id"):
             source_ids.append(insured["source_id"])
+        kg_facts: list[dict] = []
+        try:
+            from core.infrastructure.kg.service import kg_service
+            kg_facts = kg_service.retrieve_drug_graph_facts(found)
+            if kg_facts and "src-pharmacist-safety-grid" not in source_ids:
+                source_ids.append("src-pharmacist-safety-grid")
+        except Exception:
+            kg_facts = []
         return {
             "drugs": [{"key": k, "vi": BY_KEY[k].vi} for k in found],
             "contraindications": contra,
             "interactions": ddi,
             "renal": dosing,
             "bhyt": insured,
+            "kg_facts": kg_facts,
             "source_ids": source_ids,
         }
 

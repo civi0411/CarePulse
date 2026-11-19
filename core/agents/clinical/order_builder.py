@@ -12,6 +12,8 @@ import yaml
 from core.agents.base import BaseClinicalAgent
 from core.agents.context import AgentResult, ClinicalContext
 from core.agents.registry import AgentSpec, agent_registry
+from core.clinical_domains.doctor.disposition import load_disease_card
+from core.clinical_domains.doctor.initial_orders import InitialOrdersBuilder
 
 
 def _load_cap_orders_from_pathway(day: int) -> List[Dict[str, Any]]:
@@ -87,14 +89,35 @@ class OrderBuilderAgent(BaseClinicalAgent):
                         if has_afib:
                             orders.append({"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông"})
             else:
-                # Bất biến số 7: Safe Mode Fallback cho mã bệnh chưa có guideline được duyệt
-                return AgentResult(
-                    agent_id=self.agent_id,
-                    status="degraded",
-                    warnings=[f"Chưa có phác đồ điều trị được phê duyệt cho mã bệnh '{diag_code}'. Bác sĩ cần chỉ định y lệnh thủ công."],
-                    provenance={"source_ids": ["src-moh-general"], "model": self.spec.model},
-                    human_review_required=True
-                )
+                card = load_disease_card(diag_code)
+                if card:
+                    builder = InitialOrdersBuilder(safety_grid=self.safety_grid)
+                    disp = "INPATIENT_WARD" if (getattr(context, "encounter_type", "") or "").upper() == "INPATIENT" else "OUTPATIENT"
+                    initial_res = builder.build(
+                        condition_icd10=diag_code,
+                        disposition=disp,
+                        active_meds=context.active_medications,
+                        allergies=context.allergies,
+                        egfr=context.lab_results.get("egfr", 60.0),
+                    )
+                    orders = []
+                    for to in initial_res.treatment_orders:
+                        orders.append({
+                            "thuoc": to.get("drug_generic", ""),
+                            "lieu": to.get("dose", ""),
+                            "duong_dung": to.get("route", ""),
+                            "tan_suat": to.get("frequency", ""),
+                            "ly_do": to.get("reason", f"Phác đồ khởi đầu theo khuyến cáo cho {card.get('condition_name_vi', diag_code)}")
+                        })
+                else:
+                    # Bất biến số 7: Safe Mode Fallback cho mã bệnh chưa có guideline được duyệt
+                    return AgentResult(
+                        agent_id=self.agent_id,
+                        status="degraded",
+                        warnings=[f"Chưa có phác đồ điều trị được phê duyệt cho mã bệnh '{diag_code}'. Bác sĩ cần chỉ định y lệnh thủ công."],
+                        provenance={"source_ids": ["src-moh-general"], "model": self.spec.model},
+                        human_review_required=True
+                    )
 
         hard_blocks = []
         warnings = []

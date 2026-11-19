@@ -1,0 +1,101 @@
+schema_version: "1.0.0"
+condition_icd10: "I26.9"
+condition_name_vi: "Thuyên tắc động mạch phổi cấp (Pulmonary Embolism)"
+condition_name_en: "Pulmonary embolism without mention of acute cor pulmonale"
+must_not_miss: true # Cờ đỏ tối cấp - Nguy cơ suy sụp huyết động đột ngột
+
+population:
+  age_min: 16
+  sex: "ALL"
+  high_risk_comorbidities: ["Z92.1", "C80", "O80", "M35.9", "I80"]
+
+supporting_findings:
+  symptoms: ["symp-sudden-dyspnea", "symp-pleuritic-chest-pain", "symp-hemoptysis", "symp-syncope", "symp-unilateral-leg-swelling"]
+  physical_signs: ["sign-tachypnea", "sign-tachycardia", "sign-cyanosis", "sign-accentuated-second-heart-sound", "sign-elevated-jvp"]
+
+lab_patterns:
+  - loinc: "48065-7" # D-dimer định lượng
+    direction: "HIGH"
+    threshold_value: 500.0 # ng/mL FEU
+    unit: "ng/mL"
+    clinical_significance: "D-dimer < 500 ng/mL có giá trị dự đoán âm tính rất cao (> 95%) để loại trừ thuyên tắc phổi ở bệnh nhân nguy cơ thấp/trung bình"
+  - loinc: "6598-7" # hs-Troponin T
+    direction: "HIGH"
+    threshold_value: 14.0
+    unit: "ng/L"
+    clinical_significance: "Chỉ điểm tổn thương và căng giãn thất phải (Phân tầng nguy cơ tử vong)"
+  - loinc: "33762-6" # NT-proBNP
+    direction: "HIGH"
+    threshold_value: 600.0
+    unit: "pg/mL"
+
+disposition_criteria:
+  outpatient:
+    conditions: "Chỉ xem xét ở bệnh nhân thuyên tắc phổi nguy cơ rất thấp (PESI Class I hoặc sPESI = 0), huyết động ổn định, SpO2 khí trời tốt, không có bệnh nền nặng và có thể tiếp cận thuốc chống đông DOAC đường uống"
+  inpatient_ward:
+    conditions: "Nguy cơ trung bình (sPESI >= 1), huyết động ổn định, cần theo dõi nồng độ oxy và điều trị chống đông ban đầu bằng Enoxaparin hoặc DOAC"
+  icu_admission:
+    criteria:
+      - "Thuyên tắc phổi nguy cơ cao (Sốc hoặc tụt huyết áp kéo dài SBP < 90 mmHg hoặc giảm > 40 mmHg trong 15 phút)"
+      - "Rối loạn chức năng thất phải nặng trên siêu âm tim kèm tăng Troponin/NT-proBNP (Nguy cơ trung bình - cao)"
+      - "Suy hô hấp cấp nặng trơ với oxy liệu pháp thông thường"
+      - "Có chỉ định tiêu sợi huyết (Thrombolysis) hoặc can thiệp lấy huyết khối qua ống thông"
+
+prerequisite_workup:
+  stat_immediate:
+    - order_code: "ORD-IMG-CTPA-STAT"
+      name: "Chụp cắt lớp vi tính động mạch phổi có cản quang (CTPA) - Tiêu chuẩn vàng"
+      priority: "STAT"
+      rationale: "Xác định trực tiếp huyết khối gây tắc nhánh động mạch phổi"
+    - order_code: "ORD-LAB-STAT-DDIMER"
+      name: "Định lượng D-dimer máu"
+      loinc: "48065-7"
+      priority: "STAT"
+      rationale: "Loại trừ thuyên tắc mạch ở nhóm nguy cơ thấp/trung bình theo thang điểm Wells"
+  bedside_eval:
+    - order_code: "ORD-IMG-ECHO-RV"
+      name: "Siêu âm tim tại giường đánh giá chức năng thất phải (dấu hiệu McConnell, TAPSE, tỷ lệ RV/LV)"
+      priority: "STAT"
+      rationale: "Đánh giá căng giãn cấp thất phải để phân tầng nguy cơ tử vong"
+    - order_code: "ORD-IMG-DUS-LEGS"
+      name: "Siêu âm Doppler mạch máu 2 chi dưới (tìm huyết khối tĩnh mạch sâu - DVT)"
+      priority: "URGENT"
+      rationale: "Xác định ổ nguồn gốc huyết khối tĩnh mạch sâu"
+
+candidate_orders:
+  high_risk_thrombolysis: # Nếu có sốc hoặc tụt HA
+    line: "1st"
+    regimen:
+      - drug_generic: "alteplase"
+        dose: "100mg"
+        route: "IV"
+        frequency: "Truyền tĩnh mạch trong 2 giờ (hoặc 0.6 mg/kg trong 15 phút nếu ngừng tim hồi sức)"
+        contraindicated_if: ["recent_intracranial_hemorrhage", "active_bleeding", "recent_major_surgery"]
+  intermediate_anticoagulation: # Nguy cơ trung bình / thấp
+    line: "1st"
+    regimen:
+      - drug_generic: "enoxaparin"
+        dose: "1mg/kg"
+        route: "SC"
+        frequency: "Tiêm dưới da mỗi 12 giờ"
+        contraindicated_if: ["egfr < 15", "platelets < 50"]
+      - drug_generic: "heparin-unfractionated"
+        dose: "80 UI/kg bolus, sau đó 18 UI/kg/h duy trì"
+        route: "IV"
+        frequency: "Truyền tĩnh mạch liên tục chỉnh theo aPTT (ưu tiên khi suy thận nặng hoặc nguy cơ cao)"
+
+nursing_monitoring_orders:
+  vitals_schedule: "Đo SpO2, Huyết áp, Nhịp thở, Mạch mỗi 1-2 giờ ở nội trú, mỗi 15-30 phút ở ICU"
+  oxygen_therapy: "Thở oxy qua kính hoặc mặt nạ duy trì SpO2 >= 94%"
+  bleeding_checks: "Theo dõi sát các dấu hiệu xuất huyết (chảy máu chân răng, bầm máu dưới da, tiểu máu, phân đen)"
+  red_flags_alert:
+    - "Huyết áp tụt đột ngột SBP < 90 mmHg"
+    - "Nhịp tim nhanh > 120 bpm hoặc xuất hiện loạn nhịp thất"
+    - "SpO2 tụt nhanh dù tăng lưu lượng oxy"
+
+evidence:
+  - source_id: "SRC_ESC_PE_2019"
+    title: "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism"
+    quote: "Initiation of anticoagulation without delay is recommended while diagnostic workup is in progress in patients with high or intermediate clinical probability of PE."
+    status: "SOURCE_QUOTED"
+

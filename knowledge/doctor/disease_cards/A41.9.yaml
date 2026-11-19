@@ -1,0 +1,111 @@
+schema_version: "1.0.0"
+condition_icd10: "A41.9"
+condition_name_vi: "Nhiễm khuẩn huyết (Sepsis)"
+condition_name_en: "Sepsis, unspecified"
+must_not_miss: true # Cờ đỏ cấp cứu tối cấp - Tỷ lệ tử vong cao
+
+population:
+  age_min: 0
+  sex: "ALL"
+  high_risk_comorbidities: ["E11", "N18", "C80", "Z92.6", "I50"]
+
+supporting_findings:
+  symptoms: ["symp-fever-or-hypothermia", "symp-rigors", "symp-dyspnea", "symp-confusion", "symp-oliguria"]
+  physical_signs: ["sign-tachycardia", "sign-tachypnea", "sign-mottled-skin", "sign-prolonged-capillary-refill"]
+
+lab_patterns:
+  - loinc: "2571-8" # Lactate máu
+    direction: "HIGH"
+    threshold_value: 2.0 # mmol/L
+    unit: "mmol/L"
+    clinical_significance: "Lactate > 2.0 mmol/L là chỉ điểm giảm tưới máu mô; Lactate >= 4.0 mmol/L chỉ điểm sốc nhiễm khuẩn"
+  - loinc: "6690-2" # Bạch cầu (WBC)
+    direction: "HIGH"
+    threshold_value: 12.0
+    unit: "G/L"
+    clinical_significance: "Bạch cầu tăng > 12 G/L hoặc hạ nguy hiểm < 4.0 G/L"
+  - loinc: "33959-8" # Procalcitonin (PCT)
+    direction: "HIGH"
+    threshold_value: 2.0
+    unit: "ng/mL"
+    clinical_significance: "Chỉ điểm đặc hiệu nhiễm trùng vi khuẩn nặng và nguy cơ sốc nhiễm khuẩn"
+  - loinc: "777-3" # Tiểu cầu
+    direction: "LOW"
+    threshold_value: 100.0
+    unit: "G/L"
+
+disposition_criteria:
+  outpatient:
+    conditions: "Tuyệt đối không ngoại trú. Mọi nghi ngờ nhiễm khuẩn huyết đều phải nhập viện điều trị kháng sinh tĩnh mạch và hồi sức tích cực"
+  inpatient_ward:
+    conditions: "Nhiễm khuẩn huyết mức độ nhẹ đã đáp ứng bù dịch ban đầu, Lactate < 2 mmol/L, huyết động ổn định, không suy đa tạng"
+  icu_admission:
+    criteria:
+      - "Sốc nhiễm khuẩn (Septic Shock): Tụt huyết áp cần dùng thuốc vận mạch để duy trì MAP >= 65 mmHg và Lactate > 2 mmol/L dù đã bù đủ dịch"
+      - "qSOFA >= 2 hoặc SOFA tăng >= 2 điểm"
+      - "Suy hô hấp cấp tiến triển cần thở máy (PaO2/FiO2 <= 200)"
+      - "Suy thận cấp thiểu niệu nặng hoặc rối loạn đông máu tiêu thụ (DIC)"
+
+prerequisite_workup: # GÓI 1 GIỜ CẤP CỨU NHIỄM KHUẨN HUYẾT (HOUR-1 BUNDLE)
+  stat_immediate:
+    - order_code: "ORD-LAB-STAT-LACTATE"
+      name: "Định lượng Lactate máu khẩn cấp (STAT)"
+      loinc: "2571-8"
+      priority: "STAT"
+      rationale: "Đánh giá ngay tình trạng giảm tưới máu mô; đo lại sau 2-4 giờ để hướng dẫn hồi sức dịch"
+    - order_code: "ORD-LAB-BLOOD-CULTURE-X2"
+      name: "Cấy máu 2 vị trí khác nhau (mỗi vị trí 1 chai hiếu khí + 1 chai kỵ khí) TRƯỚC KHI DÙNG KHÁNG SINH"
+      loinc: "600-7"
+      priority: "STAT"
+      rationale: "Bắt buộc cấy máu trước kháng sinh nhưng không được trì hoãn kháng sinh quá 45 phút nếu khó lấy máu"
+    - order_code: "ORD-LAB-SEPTIC-PANEL"
+      name: "Bộ xét nghiệm đánh giá tổn thương tạng (CBC, PT/INR, aPTT, Fibrinogen, Bilirubin, Creatinine, Men gan)"
+      priority: "STAT"
+      rationale: "Tính điểm SOFA và phát hiện sớm rối loạn đông máu nội mạch rải rác (DIC)"
+
+candidate_orders:
+  empiric_broad_spectrum_abx: # Kháng sinh phổ rộng tĩnh mạch trong 1 giờ đầu
+    line: "1st"
+    regimen:
+      - drug_generic: "piperacillin-tazobactam"
+        dose: "4.5g"
+        route: "IV"
+        frequency: "Tiêm tĩnh mạch chậm hoặc truyền kéo dài mỗi 6 giờ"
+      - drug_generic: "meropenem"
+        dose: "1g - 2g"
+        route: "IV"
+        frequency: "Mỗi 8 giờ (ưu tiên nếu nghi ngờ vi khuẩn sinh ESBL hoặc sốc nhiễm khuẩn nặng)"
+  fluid_resuscitation: # Bù dịch tích cực nếu tụt HA hoặc Lactate >= 4 mmol/L
+    line: "1st"
+    regimen:
+      - drug_generic: "sodium-chloride-0.9"
+        dose: "30 ml/kg"
+        route: "IV"
+        frequency: "Truyền nhanh dung dịch tinh thể đẳng trương trong 3 giờ đầu tiên"
+  vasopressor: # Vận mạch nếu MAP < 65 mmHg sau bù dịch
+    line: "1st"
+    regimen:
+      - drug_generic: "norepinephrine"
+        dose: "Khởi đầu 0.05 - 0.1 mcg/kg/phút"
+        route: "IV"
+        frequency: "Truyền tĩnh mạch liên tục qua bơm tiêm điện, chuẩn độ liều duy trì Huyết áp trung bình MAP >= 65 mmHg"
+
+nursing_monitoring_orders:
+  hourly_urine_foley: "Đặt sonde tiểu lưu có chia vạch: Đo lượng nước tiểu MỖI 1 GIỜ (mục tiêu >= 0.5 ml/kg/h)"
+  map_monitoring: "Đo Huyết áp động mạch mỗi 15 phút (hoặc theo dõi liên tục qua catheter huyết áp động mạch xâm lấn A-line)"
+  iv_access: "Lập ngay 2 đường truyền ngoại vi cỡ lớn (kim 18G) hoặc hỗ trợ bác sĩ đặt catheter tĩnh mạch trung tâm (CVC)"
+  red_flags_alert:
+    - "Huyết áp trung bình MAP < 65 mmHg dù đang truyền dịch nhanh"
+    - "Lactate máu tăng dần sau 2-4 giờ (hồi sức dịch thất bại)"
+    - "Xuất hiện ban xuất huyết hoại tử trên da (dấu hiệu DIC)"
+
+evidence:
+  - source_id: "SRC_SSC_2021"
+    title: "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021"
+    quote: "For adults with suspected sepsis or septic shock, we suggest administering antimicrobials immediately, ideally within 1 h of recognition."
+    status: "SOURCE_QUOTED"
+  - source_id: "SRC_BYT_HOISUC_2015"
+    title: "Hướng dẫn chẩn đoán và xử trí Hồi sức tích cực - Bộ Y tế: Sốc nhiễm khuẩn"
+    quote: "Phải lấy bệnh phẩm cấy vi sinh trước khi dùng kháng sinh và bắt đầu kháng sinh phổ rộng đường tĩnh mạch trong vòng 1 giờ đầu."
+    status: "SOURCE_QUOTED"
+

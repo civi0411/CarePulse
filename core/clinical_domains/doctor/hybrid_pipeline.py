@@ -23,6 +23,8 @@ from core.clinical_domains.doctor.scoring import (
     calculate_qsofa,
     check_red_flags
 )
+from core.clinical_domains.doctor.disposition import DispositionEngine, DispositionDecision
+from core.clinical_domains.doctor.initial_orders import InitialOrdersBuilder, PrerequisiteOrdersResult
 from core.clinical_domains.pharmacy.safety_grid import DeterministicSafetyGrid
 
 logger = logging.getLogger("HybridRAGFilterPipeline")
@@ -32,6 +34,7 @@ class FilterContext:
     patient_id: str = "anon-patient"
     age: int = 65
     sex: str = "ALL"
+    is_pregnant: bool = False
     symptoms: List[str] = field(default_factory=list)
     vitals: Dict[str, Any] = field(default_factory=dict)
     lab_results: Dict[str, float] = field(default_factory=dict)
@@ -42,6 +45,8 @@ class HybridRAGFilterPipeline:
     def __init__(self, knowledge_graph: Optional[nx.MultiDiGraph] = None, safety_grid: Optional[DeterministicSafetyGrid] = None):
         self.kg = knowledge_graph
         self.safety_grid = safety_grid or DeterministicSafetyGrid(knowledge_graph=self.kg)
+        self.disposition_engine = DispositionEngine()
+        self.initial_orders_builder = InitialOrdersBuilder(safety_grid=self.safety_grid)
 
     # =========================================================================
     # F0: PII Redactor & Lab Sanity Bounds Gate
@@ -445,6 +450,27 @@ class HybridRAGFilterPipeline:
             curb65_score=curb_res.get("score", 1)
         )
 
+        # F5b: Triage & Inpatient vs Outpatient Disposition Engine
+        primary_icd = primary_cond.get("icd10", "J18.9")
+        disposition_res = self.disposition_engine.evaluate(
+            condition_icd10=primary_icd,
+            vitals=vitals,
+            labs=context.lab_results,
+            age=context.age,
+            is_pregnant=context.is_pregnant,
+            symptoms=context.symptoms,
+        )
+
+        # F5c: Prerequisite Initial Orders Builder (Workup, Treatment, Nursing)
+        orders_res = self.initial_orders_builder.build(
+            condition_icd10=primary_icd,
+            disposition=disposition_res.recommendation,
+            active_meds=context.active_meds,
+            allergies=context.allergies,
+            egfr=context.lab_results.get("egfr"),
+            is_pregnant=context.is_pregnant,
+        )
+
         candidate_result = {
             "curb65": curb_res,
             "psi": psi_res,
@@ -463,6 +489,8 @@ class HybridRAGFilterPipeline:
                     f4_res.get("workup_panel", {}).get("baseline_safety", [])
                 )
             ],
+            "disposition": disposition_res.to_dict(),
+            "prerequisite_orders": orders_res.to_dict(),
             "guideline": f5_res,
             "f0_anomalies": f0_res.get("lab_anomalies", [])
         }

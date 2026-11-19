@@ -1,0 +1,140 @@
+schema_version: "1.0.0"
+condition_icd10: "J18.9"
+condition_name_vi: "Viêm phổi mắc phải cộng đồng (CAP)"
+condition_name_en: "Community-Acquired Pneumonia"
+must_not_miss: false
+
+population:
+  age_min: 18
+  sex: "ALL"
+  pregnancy_safe: true
+  applicable_trimesters: [1, 2, 3]
+  high_risk_comorbidities: ["I48", "I50", "E11", "N18", "J44"]
+
+supporting_findings:
+  symptoms: ["symp-fever", "symp-cough", "symp-purulent-sputum", "symp-pleuritic-chest-pain", "symp-dyspnea"]
+  physical_signs: ["sign-crackles", "sign-bronchial-breath-sounds", "sign-tachypnea"]
+
+lab_patterns:
+  - loinc: "1988-5" # CRP
+    direction: "HIGH"
+    threshold_value: 50.0
+    unit: "mg/L"
+    clinical_significance: "Chỉ điểm phản ứng viêm cấp tính, hỗ trợ đánh giá độ nặng và theo dõi đáp ứng điều trị"
+  - loinc: "6690-2" # WBC
+    direction: "HIGH"
+    threshold_value: 10.0
+    unit: "G/L"
+  - loinc: "3094-0" # Urea máu
+    direction: "HIGH"
+    threshold_value: 7.0
+    unit: "mmol/L"
+    scoring_system: "CURB-65"
+
+disposition_criteria:
+  outpatient:
+    curb65_score_max: 1
+    psi_class_max: 2
+    spo2_min: 94
+    conditions: "Huyết động ổn định, không có bệnh nền mất bù, uống được thuốc, có người chăm sóc tại nhà"
+  inpatient_ward:
+    curb65_score: 2
+    psi_class: [3, 4]
+    spo2_range: [90, 93]
+    conditions: "Cần theo dõi sát, nguy cơ diễn tiến nặng, không dung nạp đường uống hoặc thất bại ngoại trú"
+  icu_admission:
+    curb65_score_min: 3
+    psi_class_min: 5
+    spo2_max: 89
+    major_criteria: ["Cần thở máy xâm nhập", "Sốc nhiễm khuẩn cần dùng vận mạch"]
+    minor_criteria_threshold: 3
+    minor_criteria: ["Thở >= 30 l/p", "PaO2/FiO2 <= 250", "Thâm nhiễm nhiều thùy", "Lú lẫn", "Urea >= 7 mmol/L", "Bạch cầu < 4 G/L", "Tiểu cầu < 100 G/L", "Hạ thân nhiệt < 36C", "Huyết áp tụt cần bù dịch tích cực"]
+
+prerequisite_workup:
+  stat_before_antibiotics:
+    - order_code: "ORD-LAB-BC"
+      name: "Cấy máu 2 vị trí (2 chai kỵ khí + hiếu khí)"
+      loinc: "600-7"
+      priority: "STAT"
+      rationale: "Bắt buộc cấy máu trước khi cho liều kháng sinh đầu tiên"
+    - order_code: "ORD-LAB-SPUTUM"
+      name: "Nhuộm soi Gram và Cấy đờm tìm vi khuẩn"
+      loinc: "6463-4"
+      priority: "STAT"
+      rationale: "Định danh vi khuẩn đường hô hấp dưới"
+  immediate_imaging:
+    - order_code: "ORD-IMG-CXR"
+      name: "X-quang ngực thẳng (tại giường nếu nặng)"
+      modality: "XRAY"
+      priority: "STAT"
+      rationale: "Xác định thâm nhiễm phế nang, tràn dịch màng phổi kèm theo"
+  baseline_organ_safety:
+    - loinc: "2160-0"
+      name: "Creatinine máu & eGFR"
+      priority: "URGENT"
+      rationale: "Đánh giá chức năng thận làm mốc nền chỉnh liều kháng sinh"
+    - loinc: "6301-6"
+      name: "INR & Đông máu cơ bản"
+      priority: "URGENT"
+      rationale: "Bắt buộc ở bệnh nhân có tiền sử dùng thuốc chống đông (Warfarin) hoặc sốc"
+
+candidate_orders:
+  outpatient_empiric:
+    line: "1st"
+    regimen:
+      - drug_generic: "amoxicillin-clavulanate"
+        dose: "1000mg/62.5mg (2 viên)"
+        route: "PO"
+        frequency: "2 lần/ngày (cách 12 giờ)"
+      - drug_generic: "azithromycin"
+        dose: "500mg ngày 1, sau đó 250mg/ngày"
+        route: "PO"
+        frequency: "1 lần/ngày"
+  inpatient_ward_empiric:
+    line: "1st"
+    regimen:
+      - drug_generic: "ceftriaxone"
+        dose: "2g"
+        route: "IV"
+        frequency: "1 lần/ngày (pha 100ml NaCl 0.9% truyền 30 phút)"
+        timing: "Trong vòng 4 giờ đầu kể từ khi nhập viện"
+      - drug_generic: "azithromycin"
+        dose: "500mg"
+        route: "IV"
+        frequency: "1 lần/ngày (pha 250ml NaCl 0.9% truyền 60 phút)"
+  icu_severe_empiric:
+    line: "1st"
+    regimen:
+      - drug_generic: "piperacillin-tazobactam"
+        dose: "4.5g"
+        route: "IV"
+        frequency: "Mỗi 6 giờ (truyền kéo dài 3-4 giờ)"
+      - drug_generic: "levofloxacin"
+        dose: "750mg"
+        route: "IV"
+        frequency: "1 lần/ngày"
+        contraindicated_if: ["current_med:warfarin", "allergy:quinolone", "pregnancy:true"]
+
+nursing_monitoring_orders:
+  vitals_schedule:
+    outpatient: "Đo tại phòng khám, hẹn tái khám sau 48-72h"
+    inpatient_ward: "Mỗi 4 giờ/lần (Mạch, HA, Nhiệt độ, Nhịp thở, SpO2)"
+    icu: "Theo dõi liên tục qua monitor, ghi nhận chỉ số mỗi 1 giờ"
+  oxygen_therapy_goal: "Duy trì SpO2 94% - 98% (khí trời hoặc oxy canun 2-4 l/p). Nếu COPD: mục tiêu 88% - 92%"
+  fluid_balance: "Theo dõi nước tiểu 24h, đảm bảo lượng dịch vào >= 1500ml/ngày nếu không suy tim"
+  red_flags_alert:
+    - "SpO2 tụt < 92% dù đang thở oxy"
+    - "Nhịp thở nhanh co kéo >= 30 lần/phút"
+    - "Huyết áp tâm thu < 90 mmHg hoặc mạch nhanh > 120 bpm"
+    - "Bệnh nhân lơ mơ, kích động hoặc thay đổi ý thức"
+
+evidence:
+  - source_id: "SRC_BYT_4815_2020"
+    title: "Hướng dẫn chẩn đoán và điều trị Viêm phổi mắc phải cộng đồng ở người lớn (QĐ 4815/QĐ-BYT)"
+    quote: "Kháng sinh tĩnh mạch nên được bắt đầu sớm trong vòng 4 giờ đầu sau khi nhập viện."
+    status: "SOURCE_QUOTED"
+  - source_id: "SRC_IDSA_ATS_2019"
+    title: "Diagnosis and Treatment of Adults with Community-acquired Pneumonia: IDSA/ATS Guideline"
+    quote: "Routine blood cultures are recommended for patients with severe CAP and all patients treated empirically for MRSA or P. aeruginosa."
+    status: "SOURCE_QUOTED"
+

@@ -1,0 +1,103 @@
+schema_version: "1.0.0"
+condition_icd10: "O24.4"
+condition_name_vi: "Đái tháo đường thai kỳ (GDM)"
+condition_name_en: "Gestational diabetes mellitus"
+must_not_miss: false
+
+population:
+  age_min: 16
+  age_max: 50
+  sex: "FEMALE"
+  pregnancy_only: true
+  applicable_trimesters: [2, 3]
+  gestational_age_weeks_min: 24
+
+supporting_findings:
+  symptoms: ["symp-polyuria", "symp-polydipsia", "symp-fatigue", "symp-rapid-weight-gain"]
+  physical_signs: ["sign-large-for-gestational-age-fetus", "sign-polyhydramnios"]
+
+lab_patterns:
+  - loinc: "1558-6" # Đường huyết đói (Fasting Glucose)
+    direction: "HIGH"
+    threshold_value: 5.1 # mmol/L (92 mg/dL)
+    unit: "mmol/L"
+    clinical_significance: "Chẩn đoán ĐTĐ thai kỳ nếu Glucose đói từ 5.1 - 6.9 mmol/L"
+  - loinc: "20436-2" # Glucose 1h sau uống 75g đường
+    direction: "HIGH"
+    threshold_value: 10.0 # mmol/L (180 mg/dL)
+    unit: "mmol/L"
+  - loinc: "20437-0" # Glucose 2h sau uống 75g đường
+    direction: "HIGH"
+    threshold_value: 8.5 # mmol/L (153 mg/dL)
+    unit: "mmol/L"
+  - loinc: "4548-4" # HbA1c
+    direction: "HIGH"
+    threshold_value: 6.5
+    unit: "%"
+
+disposition_criteria:
+  outpatient:
+    conditions: "Đa số thai phụ ĐTĐ thai kỳ được quản lý ngoại trú: tư vấn dinh dưỡng, tập thể dục nhẹ, tự theo dõi đường huyết mao mạch tại nhà"
+  inpatient_ward:
+    conditions:
+      - "Đường huyết dao động lớn không kiểm soát được dù đã chỉnh liều Insulin"
+      - "Có biến chứng thai kỳ đi kèm: đa ối nặng, dọa sinh non, tiền sản giật"
+      - "Nhiễm toan Ceton hoặc hạ đường huyết nghiêm trọng tái phát"
+  icu_admission:
+    conditions: "Nhiễm toan ceton đái tháo đường (DKA) nặng trong thai kỳ hoặc hôn mê tăng áp lực thẩm thấu"
+
+prerequisite_workup:
+  stat_before_treatment:
+    - order_code: "ORD-LAB-OGTT75"
+      name: "Nghiệm pháp dung nạp Glucose đường uống 75g (OGTT 3 thời điểm: 0h, 1h, 2h)"
+      loinc: "1558-6"
+      priority: "ROUTINE"
+      rationale: "Tiêu chuẩn vàng chẩn đoán ĐTĐ thai kỳ ở tuần 24-28"
+    - order_code: "ORD-LAB-HBA1C"
+      name: "Định lượng HbA1c máu"
+      loinc: "4548-4"
+      priority: "ROUTINE"
+      rationale: "Đánh giá mức độ tăng đường huyết mạn tính hoặc tầm soát ĐTĐ thực sự trước mang thai"
+    - order_code: "ORD-LAB-URINE-PANEL"
+      name: "Tổng phân tích nước tiểu 10 thông số (đặc biệt tìm Ceton niệu và Protein niệu)"
+      loinc: "24357-6"
+      priority: "URGENT"
+      rationale: "Loại trừ nhiễm toan ceton và tầm soát sớm tiền sản giật"
+  fetal_ultrasound:
+    - order_code: "ORD-IMG-US-FETAL-BIOMETRY"
+      name: "Siêu âm thai đo các chỉ số sinh trắc (BPD, FL, AC) và lượng nước ối (AFI)"
+      priority: "ROUTINE"
+      rationale: "Tầm soát thai to (chu vi bụng AC tăng) và đa ối"
+
+candidate_orders:
+  lifestyle_first:
+    line: "1st"
+    description: "Tiết chế dinh dưỡng (giảm tinh bột đơn, chia 3 bữa chính 3 bữa phụ) và vận động nhẹ sau ăn 30 phút trong 1-2 tuần"
+  insulin_therapy: # Khởi động khi dinh dưỡng thất bại (Glucose đói > 5.3 hoặc 2h sau ăn > 6.7)
+    line: "2nd"
+    regimen:
+      - drug_generic: "insulin-human"
+        dose: "0.7 - 1.0 UI/kg/ngày"
+        route: "SC"
+        frequency: "Tiêm dưới da chia liều (Insulin NPH nền trước ngủ + Insulin tác dụng nhanh trước bữa ăn)"
+    contraindicated_drugs:
+      - "sulfonylureas" # Chống chỉ định thai kỳ (qua rau thai gây hạ đường huyết sơ sinh kéo dài)
+      - "sglt2_inhibitors"
+      - "glp1_agonists"
+
+nursing_monitoring_orders:
+  blood_glucose_monitoring:
+    outpatient: "Đo đường huyết mao mạch 4 lần/ngày: Đói buổi sáng, sau ăn sáng 2h, sau ăn trưa 2h, sau ăn tối 2h"
+    target: "Glucose đói < 5.3 mmol/L (95 mg/dL), 2h sau ăn < 6.7 mmol/L (120 mg/dL)"
+  hypoglycemia_protocol: "Hướng dẫn bệnh nhân nhận biết triệu chứng hạ đường huyết (run tay, vã mồ hôi, đói cồn cào) và quy tắc 15g đường (uống 1/2 cốc nước hoa quả ngọt hoặc ngậm kẹo)"
+
+evidence:
+  - source_id: "SRC_BYT_DTD_THAIKY_2018"
+    title: "Hướng dẫn quốc gia về chẩn đoán và điều trị đái tháo đường thai kỳ - Bộ Y tế"
+    quote: "Insulin là thuốc được lựa chọn đầu tiên và an toàn nhất để điều trị đái tháo đường thai kỳ khi thay đổi lối sống không đạt mục tiêu kiểm soát glucose huyết."
+    status: "SOURCE_QUOTED"
+  - source_id: "SRC_ADA_2023"
+    title: "American Diabetes Association (ADA) Standards of Care in Diabetes: Management of Diabetes in Pregnancy"
+    quote: "Insulin is the preferred medication for treating hyperglycemia in gestational diabetes mellitus."
+    status: "SOURCE_QUOTED"
+

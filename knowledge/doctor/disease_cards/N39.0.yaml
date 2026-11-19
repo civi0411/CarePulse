@@ -1,0 +1,114 @@
+schema_version: "1.0.0"
+condition_icd10: "N39.0"
+condition_name_vi: "Nhiễm khuẩn đường tiết niệu / Viêm đài bể thận (UTI / Pyelonephritis)"
+condition_name_en: "Urinary tract infection, site not specified"
+must_not_miss: false
+
+population:
+  age_min: 0
+  sex: "ALL"
+  high_risk_comorbidities: ["E11", "N18", "O80", "N20", "N40"]
+
+supporting_findings:
+  symptoms: ["symp-dysuria", "symp-urinary-frequency", "symp-urinary-urgency", "symp-flank-pain", "symp-fever", "symp-chills"]
+  physical_signs: ["sign-costovertebral-angle-tenderness", "sign-suprapubic-tenderness", "sign-cloudy-urine"]
+
+lab_patterns:
+  - loinc: "5809-5" # Bạch cầu niệu (Leukocyte Esterase)
+    direction: "HIGH"
+    threshold_value: 1.0 # Dương tính
+    unit: "pos/neg"
+    clinical_significance: "Chỉ điểm phản ứng viêm và xâm nhập bạch cầu tại đường tiết niệu"
+  - loinc: "5802-0" # Nitrite niệu
+    direction: "HIGH"
+    threshold_value: 1.0 # Dương tính
+    unit: "pos/neg"
+    clinical_significance: "Chỉ điểm vi khuẩn Gram âm đường ruột (E. coli, Klebsiella, Proteus) khử nitrate thành nitrite"
+  - loinc: "630-4" # Cấy vi khuẩn nước tiểu
+    direction: "HIGH"
+    threshold_value: 100000.0 # >= 10^5 CFU/mL
+    unit: "CFU/mL"
+    clinical_significance: "Tiêu chuẩn vàng xác định vi khuẩn gây bệnh và kháng sinh đồ"
+  - loinc: "1988-5" # CRP
+    direction: "HIGH"
+    threshold_value: 30.0
+    unit: "mg/L"
+    clinical_significance: "CRP tăng cao hỗ trợ phân biệt Viêm đài bể thận (nhiễm khuẩn đường tiểu trên) với Viêm bàng quang (đường tiểu dưới)"
+
+disposition_criteria:
+  outpatient:
+    conditions: "Viêm bàng quang đơn thuần ở phụ nữ không mang thai: Không sốt, không đau hông lưng, sinh hiệu ổn định, dung nạp tốt thuốc uống"
+  inpatient_ward:
+    conditions:
+      - "Viêm đài bể thận cấp: Có sốt cao, rét run, đau hông lưng, buồn nôn hoặc nôn không uống được thuốc"
+      - "Nhiễm khuẩn tiết niệu ở phụ nữ có thai (bắt buộc điều trị nội trú để tránh nguy cơ sảy thai, sinh non)"
+      - "Nhiễm khuẩn tiết niệu phức tạp: Bệnh nhân nam giới, có sỏi tắc nghẽn, suy giảm miễn dịch, đặt sonde tiểu lưu"
+      - "Thất bại với kháng sinh đường uống ngoại trú sau 48-72 giờ"
+  icu_admission:
+    criteria:
+      - "Nhiễm khuẩn huyết từ đường tiết niệu (Urosepsis) có tụt huyết áp hoặc sốc nhiễm khuẩn"
+      - "Suy thận cấp tiến triển hoặc toan chuyển hóa nặng"
+
+prerequisite_workup:
+  stat_before_antibiotics:
+    - order_code: "ORD-LAB-URINE-STAT"
+      name: "Tổng phân tích nước tiểu 10 thông số (STAT)"
+      loinc: "24357-6"
+      priority: "STAT"
+      rationale: "Phát hiện ngay bạch cầu niệu, nitrite, hồng cầu niệu định hướng chẩn đoán trong 15 phút"
+    - order_code: "ORD-LAB-URINE-CULTURE"
+      name: "Cấy nước tiểu giữa dòng làm kháng sinh đồ (BẮT BUỘC TRƯỚC LIỀU KHÁNG SINH ĐẦU TIÊN)"
+      loinc: "630-4"
+      priority: "STAT"
+      rationale: "Xác định vi khuẩn và độ nhạy kháng sinh phục vụ điều trị xuống thang"
+  imaging:
+    - order_code: "ORD-IMG-US-RENAL"
+      name: "Siêu âm thận - bàng quang"
+      priority: "URGENT"
+      rationale: "Loại trừ biến chứng sỏi kẹt niệu quản gây ứ mủ thận hoặc áp xe quanh thận"
+
+candidate_orders:
+  outpatient_uncomplicated_cystitis: # Ngoại trú viêm bàng quang
+    line: "1st"
+    regimen:
+      - drug_generic: "nitrofurantoin"
+        dose: "100mg"
+        route: "PO"
+        frequency: "2 lần/ngày trong 5 ngày (uống cùng bữa ăn)"
+        contraindicated_if: ["egfr < 30", "pregnancy_term_38_weeks"]
+      - drug_generic: "cefuroxime"
+        dose: "500mg"
+        route: "PO"
+        frequency: "2 lần/ngày trong 5-7 ngày (an toàn cho thai kỳ)"
+  inpatient_pyelonephritis: # Nội trú viêm đài bể thận
+    line: "1st"
+    regimen:
+      - drug_generic: "ceftriaxone"
+        dose: "1g - 2g"
+        route: "IV"
+        frequency: "1 lần/ngày (tiêm tĩnh mạch chậm hoặc truyền tĩnh mạch trong 30 phút)"
+      - drug_generic: "ciprofloxacin"
+        dose: "400mg"
+        route: "IV"
+        frequency: "Mỗi 12 giờ"
+        contraindicated_if: ["pregnancy:true", "allergy:quinolone", "current_med:warfarin"]
+
+nursing_monitoring_orders:
+  fluid_intake: "Động viên bệnh nhân uống nhiều nước (2.0 - 2.5 lít/ngày nếu không suy tim/suy thận) để tăng đào thải vi khuẩn"
+  vitals_schedule: "Đo thân nhiệt và sinh hiệu mỗi 4 giờ trong giai đoạn sốt nội trú"
+  catheter_care: "Nếu có sonde tiểu lưu: Rút bỏ càng sớm càng tốt khi có chỉ định, chăm sóc hệ thống dẫn lưu kín một chiều"
+  red_flags_alert:
+    - "Sốt cao rét run liên tục không hạ sau 48 giờ dùng kháng sinh tĩnh mạch"
+    - "Đau hông lưng tăng dữ dội (nghi ngờ áp xe thận hoặc sỏi kẹt)"
+    - "Huyết áp tụt < 90/60 mmHg (nguy cơ sốc nhiễm khuẩn niệu)"
+
+evidence:
+  - source_id: "SRC_EAU_UTI_2024"
+    title: "EAU Guidelines on Urological Infections"
+    quote: "Urine culture should be performed prior to treatment in all patients with pyelonephritis, complicated UTI, and in pregnant women."
+    status: "SOURCE_QUOTED"
+  - source_id: "SRC_BYT_TIETNIEU_2015"
+    title: "Hướng dẫn chẩn đoán và điều trị bệnh Tiết niệu - Bộ Y tế"
+    quote: "Viêm thận bể thận cấp cần được điều trị kháng sinh đường tĩnh mạch ngay sau khi lấy mẫu nước tiểu và máu cấy vi sinh."
+    status: "SOURCE_QUOTED"
+

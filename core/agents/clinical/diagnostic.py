@@ -110,6 +110,8 @@ class DiagnosticAgent(BaseClinicalAgent):
                 "active_questions": pipeline_res.get("active_questions", []),
                 "workup_panel": pipeline_res.get("workup_panel", {}),
                 "suggested_workup": workup_orders,
+                "disposition": pipeline_res.get("disposition"),
+                "prerequisite_orders": pipeline_res.get("prerequisite_orders"),
                 "requires_gate": "GATE_3"
             },
             provenance={

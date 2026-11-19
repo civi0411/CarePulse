@@ -335,6 +335,69 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
     except Exception as e:
         logger.warning(f"Could not enrich KG from pharmacy drug registry: {e}")
 
+    # 11. Enrich KG from Disease Cards (knowledge/doctor/disease_cards/*.yaml)
+    dc_dir = base / "doctor" / "disease_cards"
+    if dc_dir.exists() and dc_dir.is_dir():
+        for card_path in sorted(dc_dir.glob("*.yaml")):
+            try:
+                with open(card_path, encoding="utf-8") as f:
+                    card = yaml.safe_load(f) or {}
+                code = str(card.get("condition_icd10") or "").strip().upper()
+                if not code:
+                    continue
+
+                if code not in G:
+                    G.add_node(code, node_type="Condition")
+                G.nodes[code].update({
+                    "name_vi": card.get("condition_name_vi", code),
+                    "name_en": card.get("condition_name_en", code),
+                    "must_not_miss": card.get("must_not_miss", False),
+                    "evidence_status": "SOURCE_QUOTED",
+                    "card_path": str(card_path),
+                })
+
+                # Cạnh: REQUIRES_PREREQUISITE_WORKUP (Condition -> LabTest)
+                p_workup = card.get("prerequisite_workup", {})
+                for sec_name, items in p_workup.items():
+                    if isinstance(items, list):
+                        for item in items:
+                            loinc = item.get("loinc")
+                            if loinc:
+                                if loinc not in G:
+                                    G.add_node(loinc, node_type="LabTest", name_vi=item.get("name", loinc))
+                                G.add_edge(
+                                    code, loinc,
+                                    key="REQUIRES_PREREQUISITE_WORKUP",
+                                    relation="REQUIRES_PREREQUISITE_WORKUP",
+                                    order_code=item.get("order_code"),
+                                    priority=item.get("priority", "STAT"),
+                                    rationale=item.get("rationale", ""),
+                                    pre_medication_mandatory=("stat" in sec_name or "before_anti" in sec_name),
+                                )
+
+                # Cạnh: RECOMMENDS_INITIAL_ORDER (Condition -> Drug)
+                c_orders = card.get("candidate_orders", {})
+                for group_key, grp_data in c_orders.items():
+                    if isinstance(grp_data, dict) and "regimen" in grp_data:
+                        for med in grp_data.get("regimen", []):
+                            drug_gen = str(med.get("drug_generic") or "").strip().lower()
+                            if drug_gen:
+                                if drug_gen not in G:
+                                    G.add_node(drug_gen, node_type="Drug", name_en=drug_gen, name_vi=drug_gen)
+                                G.add_edge(
+                                    code, drug_gen,
+                                    key="RECOMMENDS_INITIAL_ORDER",
+                                    relation="RECOMMENDS_INITIAL_ORDER",
+                                    group=group_key,
+                                    route=med.get("route", "IV"),
+                                    dose=med.get("dose", ""),
+                                    frequency=med.get("frequency", ""),
+                                    line=grp_data.get("line", "1st"),
+                                )
+            except Exception as e:
+                logger.warning(f"Error loading disease card {card_path} into KG: {e}")
+        logger.info(f"Enriched KG with Disease Cards from {dc_dir}")
+
     validate_knowledge_graph(G)
     logger.info(f"Clinical Knowledge Graph Built Successfully: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges.")
     return G

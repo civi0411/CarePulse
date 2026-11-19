@@ -5,6 +5,7 @@ trong knowledge/pharmacist/. Mức CRITICAL → chặn (Bất biến 1): dòng b
 bác sĩ phải sửa hoặc bỏ dòng.
 """
 from core.clinical_domains.nursing.assistant.textnorm import fold
+from core.infrastructure.kg.drug_normalizer import drug_normalizer
 
 from . import knowledge as kb
 
@@ -22,7 +23,16 @@ def _key(name: str) -> str:
 
 def mentions(text: str, drug: str) -> bool:
     k = _key(drug)
-    return bool(k) and f" {k}" in f" {fold(text)}"
+    if not k:
+        return False
+    if f" {k}" in f" {fold(text)}":
+        return True
+    # Chuẩn hóa biệt dược sang hoạt chất chuẩn nếu có
+    norm = drug_normalizer.normalize(text)
+    if norm.get("is_brand_mapped") and norm.get("generic_name"):
+        if f" {k}" in f" {fold(norm['generic_name'])}":
+            return True
+    return False
 
 
 def _drug_class(name: str) -> str | None:

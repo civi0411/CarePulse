@@ -25,6 +25,7 @@ from pydantic import BaseModel
 from . import config
 from .engine import get_engine
 from .retrieve import retrieve as _retrieve
+from core.domain.ports import BaseKnowledgeRetriever, RetrievedChunk
 
 
 RoleId = Literal["doctor", "pharmacist", "nurse"]
@@ -36,6 +37,57 @@ class SourceChunk(BaseModel):
     text: str
     title: str = ""
     url: str = ""
+
+
+class PharmacistHybridRetriever(BaseKnowledgeRetriever):
+    """
+    Bộ truy xuất lai Dược lâm sàng (Dense + Sparse Vector RRF + Cross-Encoder Rerank + Whitelist Sources).
+    Kế thừa chuẩn OOP từ `BaseKnowledgeRetriever`.
+    """
+
+    retriever_id = "pharmacy.hybrid_rag"
+    domain_scope = "pharmacist"
+
+    def __init__(self, engine_provider=None):
+        self._engine_provider = engine_provider or get_engine
+
+    def _do_retrieve(self, clean_query: str, top_k: int = 5, **filters) -> list[RetrievedChunk]:
+        eng = self._engine_provider()
+        with eng.lock:
+            hits = _retrieve(
+                eng.client,
+                eng.embedder,
+                clean_query,
+                eng.reranker,
+                top_k=top_k,
+                name=eng.collection,
+                drug_filter=filters.get("drug_filter"),
+                doc_types=filters.get("doc_types"),
+            )
+        out: list[RetrievedChunk] = []
+        for h in hits:
+            entry = _entry(h["source_id"])
+            if entry is None or entry["access"] not in ("open", "licensed"):
+                continue
+            page = h.get("page")
+            loc = f"{h['section_title']}, trang {page}" if page else h["section_title"]
+            out.append(
+                RetrievedChunk(
+                    chunk_id=str(h.get("chunk_id", h["source_id"])),
+                    source_id=h["source_id"],
+                    title=h["doc_title"],
+                    section=loc,
+                    text=h["text"],
+                    score=float(h.get("rerank_score", h.get("score", 1.0))),
+                    strategy="vector_hybrid",
+                    url=h.get("url", ""),
+                    page=page,
+                )
+            )
+        return out
+
+
+pharmacist_hybrid_retriever = PharmacistHybridRetriever()
 
 
 @lru_cache(maxsize=1)

@@ -73,6 +73,31 @@ def test_agent_classes_inherit_from_clinical_agent():
         )
 
 
+def test_knowledge_retrievers_inherit_from_base_port():
+    """Kiểm tra toàn bộ động cơ truy xuất tri thức (KG GraphRAG, Pharma Hybrid RAG, Nurse SOP RAG) đều kế thừa từ BaseKnowledgeRetriever."""
+    from core.clinical_domains.nursing.assistant.retrieval import NurseProcedureRetriever
+    from core.clinical_domains.pharmacy.rag.retriever import PharmacistHybridRetriever
+    from core.domain.ports import BaseKnowledgeRetriever, CompositeHybridRetriever
+    from core.infrastructure.kg.service import ClinicalKnowledgeGraphService
+
+    retrievers = [
+        ClinicalKnowledgeGraphService,
+        PharmacistHybridRetriever,
+        NurseProcedureRetriever,
+        CompositeHybridRetriever,
+    ]
+    for ret_cls in retrievers:
+        assert issubclass(ret_cls, BaseKnowledgeRetriever), (
+            f"Lớp {ret_cls.__name__} không kế thừa từ BaseKnowledgeRetriever!"
+        )
+
+    # Kiểm chứng thực thi đa hình qua CompositeHybridRetriever
+    composite = CompositeHybridRetriever([ClinicalKnowledgeGraphService(), NurseProcedureRetriever()])
+    chunks = composite.retrieve("vệ sinh tay", top_k=3)
+    assert len(chunks) >= 1
+    assert all(c.source_id for c in chunks)
+
+
 def test_no_sql_mutations_on_event_store():
     """Kiểm tra Bất biến số 5: Không có câu lệnh SQL UPDATE hoặc DELETE trên Event Store."""
     mutation_pattern = re.compile(

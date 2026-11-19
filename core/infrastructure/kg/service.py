@@ -10,6 +10,8 @@ import logging
 from typing import Any, Dict, List, Optional, Set
 import networkx as nx
 
+from core.domain.ports import BaseKnowledgeRetriever, RetrievedChunk
+
 logger = logging.getLogger("ClinicalKnowledgeGraphService")
 
 # Bảng màu hiển thị trực quan đồ thị tri thức
@@ -38,12 +40,52 @@ EDGE_RELATION_CONFIG = {
     "SCHEDULES": {"color": "#a78bfa", "width": 1.5, "dashed": False, "label_vi": "Lên lịch can thiệp theo giờ"}
 }
 
-class ClinicalKnowledgeGraphService:
-    """Service singleton quản lý truy vấn và trích xuất đồ thị tri thức."""
+class ClinicalKnowledgeGraphService(BaseKnowledgeRetriever):
+    """
+    Service singleton quản lý truy vấn và trích xuất đồ thị tri thức (GraphRAG).
+    Kế thừa chuẩn OOP từ `BaseKnowledgeRetriever` (Hexagonal Port/Adapter & Strategy Pattern).
+    """
+
+    retriever_id = "kg.clinical_graph"
+    domain_scope = "all"
 
     def __init__(self, kg: Optional[nx.MultiDiGraph] = None):
         self._kg = kg
         self._ensure_loaded()
+
+    def _do_retrieve(self, clean_query: str, top_k: int = 5, **filters: Any) -> List[RetrievedChunk]:
+        """Hiện thực hợp đồng `BaseKnowledgeRetriever`: Truy xuất đỉnh và dữ kiện đa chặng từ Knowledge Graph."""
+        chunks: List[RetrievedChunk] = []
+        drugs = filters.get("drugs") or ([clean_query] if clean_query else [])
+        allergies = filters.get("allergies")
+        for idx, fact in enumerate(self.retrieve_drug_graph_facts(drugs, allergies=allergies), 1):
+            chunks.append(
+                RetrievedChunk(
+                    chunk_id=f"kg-fact-{idx}-{fact.get('drug', 'node')}",
+                    source_id=fact.get("source_id", "src-pharmacist-safety-grid"),
+                    title="Đồ thị Tri thức Lâm sàng (Clinical Knowledge Graph)",
+                    section=f"{fact.get('relation', 'EDGE')}: {fact.get('drug', '')}",
+                    text=fact.get("text", ""),
+                    score=1.0,
+                    strategy="graph",
+                    metadata=fact,
+                )
+            )
+        if clean_query and len(chunks) < top_k:
+            for node in self.search_nodes(query=clean_query, node_type=filters.get("node_type"), limit=top_k):
+                chunks.append(
+                    RetrievedChunk(
+                        chunk_id=f"kg-node-{node['id']}",
+                        source_id="src-clinical-kg",
+                        title=f"KG Node · {node['type_label_vi']}",
+                        section=node["id"],
+                        text=f"{node['label']} ({node['node_type']})",
+                        score=0.85,
+                        strategy="graph",
+                        metadata=node.get("attributes", {}),
+                    )
+                )
+        return chunks[:top_k]
 
     def _ensure_loaded(self) -> None:
         if self._kg is None:

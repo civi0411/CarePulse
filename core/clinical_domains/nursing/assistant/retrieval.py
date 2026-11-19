@@ -3,7 +3,9 @@
 Giữ nguyên giao diện `search()` để sau này thay bằng tìm kiếm lai (vector + từ khóa) trong `core/rag/`.
 """
 from dataclasses import dataclass
+from typing import Any, List
 
+from core.domain.ports import BaseKnowledgeRetriever, RetrievedChunk
 from .knowledge import Chunk, cached_chunks
 from .textnorm import fold
 
@@ -35,10 +37,37 @@ def _expand(q: str) -> str:
     return padded
 
 
-class Retriever:
+class Retriever(BaseKnowledgeRetriever):
+    """
+    Bộ truy xuất quy trình kỹ thuật điều dưỡng (CP03 SOP).
+    Kế thừa chuẩn OOP từ `BaseKnowledgeRetriever`.
+    """
+
+    retriever_id = "nursing.cp03_retriever"
+    domain_scope = "nurse"
+
     def __init__(self, chunks: list[Chunk] | tuple[Chunk, ...] | None = None):
         self.chunks = list(chunks if chunks is not None else cached_chunks())
         self._text = {c.id: f" {fold(c.section + ' ' + c.text)} " for c in self.chunks}
+
+    def _do_retrieve(self, clean_query: str, top_k: int = 5, **filters: Any) -> List[RetrievedChunk]:
+        hits = self.search(clean_query, top_k=top_k)
+        if not self.confident(hits):
+            return []
+        return [
+            RetrievedChunk(
+                chunk_id=h.chunk.id,
+                source_id=h.chunk.source_id,
+                title=h.chunk.doc_title,
+                section=h.chunk.section,
+                text=h.chunk.text,
+                score=float(h.score),
+                strategy="lexical_sop",
+                page=h.chunk.page,
+                metadata={"doc_code": h.chunk.doc_code, "version": h.chunk.version},
+            )
+            for h in hits
+        ]
 
     def search(self, query: str, top_k: int = 5) -> list[Hit]:
         q = _expand(query)
@@ -76,3 +105,6 @@ class Retriever:
                                              "effectiveFrom": c.effective_from, "owner": c.owner, "sections": 0})
             d["sections"] += 1
         return list(seen.values())
+
+
+NurseProcedureRetriever = Retriever

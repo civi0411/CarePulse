@@ -6,6 +6,8 @@
   không nằm trong kế hoạch mà chuyển thành đề nghị gửi bác sĩ theo luồng y lệnh.
 """
 import re
+from pathlib import Path
+import yaml
 
 from core.clinical_domains.nursing.assistant.careplan import _RULES, suggest
 from core.clinical_domains.nursing.assistant.knowledge import cached_library
@@ -14,8 +16,22 @@ from core.clinical_domains.nursing.assistant.textnorm import fold
 from .orders import active
 from .safety import mentions
 
-# Từ khóa MẪU nhận ra đầu mục cần y lệnh bác sĩ; cần Phòng Điều dưỡng duyệt trước khi dùng thật.
-_ORDER_REQUIRED = [
+
+def _load_authority_patterns() -> list[tuple[str, str]]:
+    """Tải quy tắc phân định thẩm quyền từ knowledge/nurse/protocols/authority_rules.yaml."""
+    path = Path(__file__).resolve().parents[4] / "knowledge" / "nurse" / "protocols" / "authority_rules.yaml"
+    if path.exists():
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+                return [(item["label"], item["pattern"]) for item in data.get("order_required_patterns", [])]
+        except Exception:
+            pass
+    return []
+
+
+# Từ khóa nhận ra đầu mục cần y lệnh bác sĩ (ORDER_REQUIRED)
+_ORDER_REQUIRED = _load_authority_patterns() or [
     ("thuốc", r"\bthuoc\b"), ("kháng sinh", r"\bkhang sinh\b"), ("truyền dịch", r"\btruyen\b"), ("tiêm", r"\btiem\b"),
     ("liều", r"\blieu\b|\d+\s*(mg|mcg|ml|ui|iu|g)\b"), ("xét nghiệm", r"\bxet nghiem\b|\bcong thuc mau\b|\bcrp\b|\binr\b"),
     ("chẩn đoán hình ảnh", r"\bchup\b|\bx quang\b|\bsieu am\b|\bct\b|\bmri\b"),

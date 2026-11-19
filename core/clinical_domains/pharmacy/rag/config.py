@@ -13,7 +13,9 @@ from ..common.env import get as _get
 # Dữ liệu tải về, chunk, bảng tra, Qdrant cục bộ: không commit (có nguồn giấy phép phi thương mại, văn bản quét).
 DATA = Path(_get("PHARMACIST_DATA_DIR", str(ROOT / "data" / "pharmacist")))
 CHATBOX_KB = ROOT / "knowledge" / "pharmacist" / "chatbox"
-SOURCES = CHATBOX_KB / "sources.yaml"            # danh mục nguồn được phép (Bất biến 3, AGENTS.md)
+# Danh mục nguồn được phép (Bất biến 3, AGENTS.md): dùng chung knowledge/sources.yaml. Không đọc qua symlink
+# chatbox/sources.yaml: Windows checkout với core.symlinks=false biến nó thành tệp chữ "../../sources.yaml".
+SOURCES = ROOT / "knowledge" / "sources.yaml"
 GOLDEN_SET = CHATBOX_KB / "golden_set.jsonl"     # bộ câu hỏi mẫu đo Recall
 BRONZE = DATA / "bronze"   # file gốc tải về, không sửa
 GOLD = DATA / "gold"       # chunk đã cắt, sẵn sàng embed

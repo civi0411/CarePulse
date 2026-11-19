@@ -117,8 +117,8 @@ class CarePlanKnowledgeBase:
                 "id": nh_id,
                 "stt": nic.get("stt", ""),
                 "ten_nhom": nic.get("ten_nhom", ""),
-                "ma_nic": note.get("ma_chuan", ""),
-                "ten_nic_en": note.get("ten_tieng_anh", ""),
+                "ma_nic": note.get("ma") or note.get("ma_chuan", ""),
+                "ten_nic_en": note.get("ten_en") or note.get("ten_tieng_anh", ""),
                 "chu_thich": chu_thich_so,
                 "hanh_dong": actions_by_nhom.get(nh_id, []),
             })
@@ -134,8 +134,8 @@ class CarePlanKnowledgeBase:
                 "id": lg.get("id", ""),
                 "stt": lg.get("stt", ""),
                 "ket_qua": lg.get("ket_qua", ""),
-                "ma_noc": note.get("ma_chuan", ""),
-                "ten_noc_en": note.get("ten_tieng_anh", ""),
+                "ma_noc": note.get("ma") or note.get("ma_chuan", ""),
+                "ten_noc_en": note.get("ten_en") or note.get("ten_tieng_anh", ""),
                 "trang": lg.get("trang", ""),
             })
 
@@ -211,6 +211,29 @@ class CarePlanKnowledgeBase:
                     except Exception:
                         continue
         return results
+
+    def hybrid_search(
+        self,
+        query: str,
+        *,
+        quy_trinh: str = "",
+        limit: int = 5,
+        include_m1_support: bool = True,
+        include_ocr_draft: bool = False,
+    ) -> Dict[str, Any]:
+        """
+        Truy xuất Hybrid 3 tầng CP03 (RapidFuzz Top-50 -> BM25 + FAISS bge-m3 -> RRF k=40 -> 1->3->5->4->2).
+        Giữ nguyên `search_chunks()` để đảm bảo tương thích ngược tuyệt đối.
+        """
+        from core.clinical_domains.nursing.rag import get_nursing_care_service
+
+        return get_nursing_care_service().search(
+            query,
+            quy_trinh=quy_trinh,
+            top_k=limit,
+            include_m1_support=include_m1_support,
+            include_ocr_draft=include_ocr_draft,
+        )
 
 
 # Singleton instance

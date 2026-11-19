@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "phieu_cham_soc.schema.json",
   "title": "Phiếu chăm sóc (MS: 09/BV-01) – đầu ra của app gợi ý kế hoạch chăm sóc",
-  "description": "Mỗi phần tử của 'dong' là một dòng in trên phiếu. Trường PII để '[ĐÃ CHE]' hoặc null; app không nhận, không sinh PII.",
+  "description": "Mỗi phần tử của 'dong' là một dòng in trên phiếu. Trường PII để '[MASKED]' hoặc null; app không nhận, không sinh PII.",
   "type": "object",
   "required": ["phieu", "nguoi_benh", "dong"],
   "properties": {
@@ -13,13 +13,13 @@
         "ten_phieu": {"const": "PHIẾU CHĂM SÓC"},
         "nguoi_ghi": {"type": "string"},
         "mau_so": {"type": "string", "examples": ["MS: 09/BV-01"]},
-        "phieu_so": {"type": ["string", "null"], "description": "PII-liên quan hồ sơ: [ĐÃ CHE]"},
-        "so_vao_vien": {"type": ["string", "null"], "description": "PII: [ĐÃ CHE]"}
+        "phieu_so": {"type": ["string", "null"], "description": "PII-liên quan hồ sơ: [MASKED]"},
+        "so_vao_vien": {"type": ["string", "null"], "description": "PII: [MASKED]"}
       }
     },
     "nguoi_benh": {
       "type": "object",
-      "description": "Toàn bộ là PII trừ 'gioi'. App để [ĐÃ CHE].",
+      "description": "Toàn bộ là PII trừ 'gioi'. App để [MASKED].",
       "properties": {
         "ho_ten": {"type": ["string", "null"]},
         "tuoi": {"type": ["string", "null"]},

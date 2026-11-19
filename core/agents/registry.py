@@ -67,4 +67,19 @@ agent_registry.register(AgentSpec(
     version="1.0.0",
     risk_tier="medium"
 ))
+agent_registry.register(AgentSpec(
+    agent_id="nurse.procedure_assistant",
+    display_name="Nurse Procedure Assistant Agent",
+    owner="nurse_lead",
+    version="1.0.0",
+    risk_tier="low"
+))
+agent_registry.register(AgentSpec(
+    agent_id="pharmacist.safety_consultant",
+    display_name="Clinical Pharmacist Safety Consultant Agent",
+    owner="pharma_lead",
+    version="1.0.0",
+    risk_tier="high"
+))
+
 

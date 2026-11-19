@@ -5,8 +5,12 @@ mau_phieu_09bv01,src-by-tt32-2023,lien_quan,Phiếu chăm sóc MS 09/BV-01 thu�
 sach_nanda_nic_noc,src-nanda-i-2023;src-nic-noc-7th,lien_quan,"Sách Việt Nam (BV ĐH Y Dược TP.HCM) áp dụng NANDA-I/NIC/NOC cho từng quy trình; không phải bản gốc của các bộ phân loại → cần thêm source_id riêng"
 sotay_nic_t1,src-nic-noc-7th,lien_quan,Bản tiếng Việt của NIC (Tập 1) → cần thêm source_id riêng
 sotay_nic_t2,src-nic-noc-7th,lien_quan,Bản tiếng Việt của NIC (Tập 2) → cần thêm source_id riêng
-cdc_isolation_2007,,chua_co,Chưa có trong knowledge/sources.yaml
-who_hand_hygiene_2009,,chua_co,Chưa có trong knowledge/sources.yaml
-ismp_error_prone_2024,,chua_co,Chưa có trong knowledge/sources.yaml
-ismp_confused_names,,chua_co,Chưa có trong knowledge/sources.yaml
+cdc_isolation_2007,src-cdc-isolation-2007,lien_quan,Guideline phòng ngừa cách ly CDC 2007
+who_hand_hygiene_2009,src-who-handhygiene-2009,lien_quan,Guideline vệ sinh tay WHO 2009
+vb001,src-cdc-isolation-2007,lien_quan,Quy trình phòng ngừa lây truyền qua đường không khí
+vb002,src-cdc-isolation-2007,lien_quan,Quy trình phòng ngừa lây truyền qua đường không khí (bản 1.0)
+vb003,src-who-handhygiene-2009,lien_quan,Quy trình vệ sinh tay trong chăm sóc người bệnh
+vb004,src-cdc-isolation-2007,lien_quan,Quy trình phòng ngừa lây truyền qua giọt bắn và tiếp xúc
+ismp_error_prone_2024,src-ismp-error-prone-2024,trung,ISMP Error-Prone Abbreviations 2024
+ismp_confused_names,src-ismp-confused-names,trung,ISMP Confused Drug Names (LASA) 2024
 gia_lap_cp03,,khong_ap_dung,Dữ liệu giả lập để kiểm thử; không được dùng làm nguồn cho khuyến cáo hiển thị với người dùng

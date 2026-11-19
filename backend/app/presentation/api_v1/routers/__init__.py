@@ -10,6 +10,7 @@ from backend.app.presentation.api_v1.routers.nlp_router import router as nlp_rou
 from backend.app.presentation.api_v1.routers.nurse_router import router as nurse_router
 from backend.app.presentation.api_v1.routers.pharmacist_router import router as pharmacist_router
 from backend.app.presentation.api_v1.routers.safety_router import router as safety_router
+from backend.app.presentation.api_v1.routers.ward_router import router as ward_router
 from backend.app.presentation.api_v1.routers.workflow_router import router as workflow_router
 
 
@@ -25,6 +26,7 @@ def register_routers(app: FastAPI) -> None:
     app.include_router(nlp_router)
     app.include_router(nurse_router)
     app.include_router(pharmacist_router)
+    app.include_router(ward_router)
 
 
 __all__ = [
@@ -39,4 +41,5 @@ __all__ = [
     "nlp_router",
     "nurse_router",
     "pharmacist_router",
+    "ward_router",
 ]

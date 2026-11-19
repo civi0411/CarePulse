@@ -35,11 +35,16 @@ def get_engine() -> Engine:
         if _engine is None:
             fake = env.get("RAG_FAKE") == "1"
             if fake:
-                embedder, reranker = FakeEmbedder(), None
+                embedder, reranker, client = FakeEmbedder(), None, store.get_client()
             else:
-                from .retrieve import Reranker
-                embedder, reranker = BgeM3Embedder(config.EMBEDDING_MODEL), Reranker()
-            _engine = Engine(embedder, reranker, store.get_client(),
+                try:
+                    from .retrieve import Reranker
+                    embedder, reranker = BgeM3Embedder(config.EMBEDDING_MODEL), Reranker()
+                    client = store.get_client()
+                except ModuleNotFoundError:
+                    # Máy trạm dev không cài FlagEmbedding (GPU): tự động dùng GoldJsonlClient (3.126 chunks)
+                    embedder, reranker, client = FakeEmbedder(), None, store.GoldJsonlClient()
+            _engine = Engine(embedder, reranker, client,
                              config.COLLECTION + ("_fake" if fake else ""), renal.load(), bhyt.load(),
                              contraindicated.load())
         return _engine

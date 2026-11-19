@@ -61,14 +61,18 @@ def test_nurse_assistant_agent_wrapper(sample_blackboard):
 
 
 def test_pharmacist_consultant_agent_wrapper(sample_blackboard):
+    sample_blackboard.chief_complaint = "Kiểm tra liều thận và thanh toán BHYT cho Levofloxacin"
     agent = PharmacistConsultantAgent()
     result = default_pipeline.execute_agent(agent, sample_blackboard)
 
-    # Levofloxacin + Warfarin -> Hard Block
+    # Levofloxacin + Warfarin -> Hard Block + Lookup Tables (DDInter, Renal QĐ 2147, BHYT TT 20/2022)
     assert result.status == "blocked"
     assert result.agent_id == "pharmacist.safety_consultant"
     assert len(result.hard_blocks) > 0
     assert any("DDI" in b for b in result.hard_blocks)
+    assert "drugs" in result.data
+    assert {d["key"] for d in result.data["drugs"]} >= {"warfarin", "levofloxacin"}
+    assert "src-pharmacist-safety-grid" in result.provenance["source_ids"]
 
 
 def test_backward_compatibility_base_clinical_agent_run():

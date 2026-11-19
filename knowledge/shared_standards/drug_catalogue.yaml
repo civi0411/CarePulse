@@ -1,0 +1,643 @@
+# DANH MỤC THUỐC & BIỆT DƯỢC CHUẨN HÓA CAREPULSE (DRUG & BRAND CATALOGUE)
+# Nguồn: Dược thư Quốc gia Việt Nam, CSDL Dược viện Vinmec & ISMP 2024
+# Hợp nhất giữa DrugNormalizer (ATC, Brand-to-Generic) và Pharmacist RAG Catalog (DDInter, openFDA)
+
+drugs:
+  - key: "amoxicillin"
+    generic_name: "Amoxicillin"
+    vietnamese_name: "Amoxicilin"
+    atc_code: "J01CA04"
+    drug_class: "Kháng sinh nhóm Penicillin"
+    brand_names: ["amoxil", "clamoxyl"]
+    aliases: ["amoxicilin", "amoxicillin"]
+    ddinter_parts: ["Amoxicillin"]
+    fda_name: "amoxicillin"
+    routes: ["ORAL"]
+
+  - key: "amoxicillin-clavulanate"
+    generic_name: "Amoxicillin/Clavulanate"
+    vietnamese_name: "Amoxicilin + acid clavulanic"
+    atc_code: "J01CR02"
+    drug_class: "Kháng sinh nhóm Penicillin kết hợp"
+    brand_names: ["augmentin", "klamentin", "curam"]
+    aliases: ["augmentin", "klamentin", "curam", "amoxicillin and clavulanate"]
+    ddinter_parts: ["Amoxicillin", "Clavulanic acid"]
+    fda_name: "amoxicillin and clavulanate potassium"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "ampicillin-sulbactam"
+    generic_name: "Ampicillin/Sulbactam"
+    vietnamese_name: "Ampicilin + sulbactam"
+    atc_code: "J01CR01"
+    drug_class: "Kháng sinh nhóm Penicillin kết hợp"
+    brand_names: ["unasyn"]
+    aliases: ["unasyn", "ampicillin and sulbactam"]
+    ddinter_parts: ["Ampicillin", "Sulbactam"]
+    fda_name: "ampicillin sodium and sulbactam sodium"
+    routes: ["INTRAVENOUS", "INTRAMUSCULAR"]
+
+  - key: "cefuroxime"
+    generic_name: "Cefuroxime"
+    vietnamese_name: "Cefuroxim"
+    atc_code: "J01DC02"
+    drug_class: "Kháng sinh Cephalosporin thế hệ 2"
+    brand_names: ["zinnat", "zinacef"]
+    aliases: ["cefuroxim", "zinnat", "zinacef"]
+    ddinter_parts: ["Cefuroxime"]
+    fda_name: "cefuroxime"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "cefotaxime"
+    generic_name: "Cefotaxime"
+    vietnamese_name: "Cefotaxim"
+    atc_code: "J01DD01"
+    drug_class: "Kháng sinh Cephalosporin thế hệ 3"
+    brand_names: ["claforan"]
+    aliases: ["cefotaxim", "claforan"]
+    ddinter_parts: ["Cefotaxime"]
+    fda_name: "cefotaxime"
+    routes: ["INTRAVENOUS", "INTRAMUSCULAR"]
+
+  - key: "ceftriaxone"
+    generic_name: "Ceftriaxone"
+    vietnamese_name: "Ceftriaxon"
+    atc_code: "J01DD04"
+    drug_class: "Kháng sinh Cephalosporin thế hệ 3"
+    brand_names: ["rocephin"]
+    aliases: ["ceftriaxon", "rocephin"]
+    ddinter_parts: ["Ceftriaxone"]
+    fda_name: "ceftriaxone"
+    routes: ["INTRAVENOUS", "INTRAMUSCULAR"]
+
+  - key: "ceftaroline"
+    generic_name: "Ceftaroline fosamil"
+    vietnamese_name: "Ceftarolin"
+    atc_code: "J01DI02"
+    drug_class: "Kháng sinh Cephalosporin thế hệ 5"
+    brand_names: ["zinforo", "teflaro"]
+    aliases: ["ceftarolin", "zinforo", "teflaro"]
+    ddinter_parts: ["Ceftaroline fosamil"]
+    fda_name: "ceftaroline fosamil"
+    routes: ["INTRAVENOUS"]
+
+  - key: "cefepime"
+    generic_name: "Cefepime"
+    vietnamese_name: "Cefepim"
+    atc_code: "J01DE01"
+    drug_class: "Kháng sinh Cephalosporin thế hệ 4"
+    brand_names: ["maxipime"]
+    aliases: ["cefepim", "maxipime"]
+    ddinter_parts: ["Cefepime"]
+    fda_name: "cefepime"
+    routes: ["INTRAVENOUS"]
+
+  - key: "ceftazidime"
+    generic_name: "Ceftazidime"
+    vietnamese_name: "Ceftazidim"
+    atc_code: "J01DD02"
+    drug_class: "Kháng sinh Cephalosporin thế hệ 3"
+    brand_names: ["fortum"]
+    aliases: ["ceftazidim", "fortum"]
+    ddinter_parts: ["Ceftazidime"]
+    fda_name: "ceftazidime"
+    routes: ["INTRAVENOUS"]
+
+  - key: "piperacillin-tazobactam"
+    generic_name: "Piperacillin/Tazobactam"
+    vietnamese_name: "Piperacilin + tazobactam"
+    atc_code: "J01CR05"
+    drug_class: "Kháng sinh nhóm Penicillin kết hợp"
+    brand_names: ["tazocin", "zosyn"]
+    aliases: ["tazocin", "zosyn", "piperacillin and tazobactam"]
+    ddinter_parts: ["Piperacillin", "Tazobactam"]
+    fda_name: "piperacillin and tazobactam"
+    routes: ["INTRAVENOUS"]
+
+  - key: "meropenem"
+    generic_name: "Meropenem"
+    vietnamese_name: "Meropenem"
+    atc_code: "J01DH02"
+    drug_class: "Kháng sinh Carbapenem"
+    brand_names: ["meronem", "merrem"]
+    aliases: ["meronem", "merrem"]
+    ddinter_parts: ["Meropenem"]
+    fda_name: "meropenem"
+    routes: ["INTRAVENOUS"]
+
+  - key: "imipenem-cilastatin"
+    generic_name: "Imipenem/Cilastatin"
+    vietnamese_name: "Imipenem + cilastatin"
+    atc_code: "J01DH51"
+    drug_class: "Kháng sinh Carbapenem"
+    brand_names: ["tienam", "primaxin"]
+    aliases: ["tienam", "primaxin", "imipenem and cilastatin"]
+    ddinter_parts: ["Imipenem", "Cilastatin"]
+    fda_name: "imipenem and cilastatin"
+    routes: ["INTRAVENOUS"]
+
+  - key: "ertapenem"
+    generic_name: "Ertapenem"
+    vietnamese_name: "Ertapenem"
+    atc_code: "J01DH03"
+    drug_class: "Kháng sinh Carbapenem"
+    brand_names: ["invanz"]
+    aliases: ["invanz"]
+    ddinter_parts: ["Ertapenem"]
+    fda_name: "ertapenem"
+    routes: ["INTRAVENOUS"]
+
+  - key: "azithromycin"
+    generic_name: "Azithromycin"
+    vietnamese_name: "Azithromycin"
+    atc_code: "J01FA10"
+    drug_class: "Kháng sinh nhóm Macrolid"
+    brand_names: ["zithromax"]
+    aliases: ["zithromax"]
+    ddinter_parts: ["Azithromycin"]
+    fda_name: "azithromycin"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "clarithromycin"
+    generic_name: "Clarithromycin"
+    vietnamese_name: "Clarithromycin"
+    atc_code: "J01FA09"
+    drug_class: "Kháng sinh nhóm Macrolid"
+    brand_names: ["klacid", "biaxin"]
+    aliases: ["klacid", "biaxin"]
+    ddinter_parts: ["Clarithromycin"]
+    fda_name: "clarithromycin"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "doxycycline"
+    generic_name: "Doxycycline"
+    vietnamese_name: "Doxycyclin"
+    atc_code: "J01AA02"
+    drug_class: "Kháng sinh nhóm Tetracyclin"
+    brand_names: ["vibramycin"]
+    aliases: ["doxycyclin", "vibramycin"]
+    ddinter_parts: ["Doxycycline"]
+    fda_name: "doxycycline"
+    routes: ["ORAL"]
+
+  - key: "levofloxacin"
+    generic_name: "Levofloxacin"
+    vietnamese_name: "Levofloxacin"
+    atc_code: "J01MA12"
+    drug_class: "Kháng sinh nhóm Fluoroquinolone"
+    brand_names: ["tavanic", "cravit", "levaquin"]
+    aliases: ["tavanic", "cravit", "levaquin"]
+    ddinter_parts: ["Levofloxacin"]
+    fda_name: "levofloxacin"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "moxifloxacin"
+    generic_name: "Moxifloxacin"
+    vietnamese_name: "Moxifloxacin"
+    atc_code: "J01MA14"
+    drug_class: "Kháng sinh nhóm Fluoroquinolone"
+    brand_names: ["avelox"]
+    aliases: ["avelox"]
+    ddinter_parts: ["Moxifloxacin"]
+    fda_name: "moxifloxacin"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "ciprofloxacin"
+    generic_name: "Ciprofloxacin"
+    vietnamese_name: "Ciprofloxacin"
+    atc_code: "J01MA02"
+    drug_class: "Kháng sinh nhóm Fluoroquinolone"
+    brand_names: ["ciprobay", "cipro"]
+    aliases: ["ciprobay", "cipro"]
+    ddinter_parts: ["Ciprofloxacin"]
+    fda_name: "ciprofloxacin"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "vancomycin"
+    generic_name: "Vancomycin"
+    vietnamese_name: "Vancomycin"
+    atc_code: "J01XA01"
+    drug_class: "Kháng sinh Glycopeptide"
+    brand_names: ["vancocin"]
+    aliases: ["vancocin"]
+    ddinter_parts: ["Vancomycin"]
+    fda_name: "vancomycin"
+    routes: ["INTRAVENOUS"]
+
+  - key: "linezolid"
+    generic_name: "Linezolid"
+    vietnamese_name: "Linezolid"
+    atc_code: "J01XX08"
+    drug_class: "Kháng sinh Oxazolidinone"
+    brand_names: ["zyvox"]
+    aliases: ["zyvox"]
+    ddinter_parts: ["Linezolid"]
+    fda_name: "linezolid"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "gentamicin"
+    generic_name: "Gentamicin"
+    vietnamese_name: "Gentamicin"
+    atc_code: "J01GB03"
+    drug_class: "Kháng sinh Aminoglycoside"
+    brand_names: []
+    aliases: []
+    ddinter_parts: ["Gentamicin"]
+    fda_name: "gentamicin"
+    routes: ["INTRAVENOUS", "INTRAMUSCULAR"]
+
+  - key: "amikacin"
+    generic_name: "Amikacin"
+    vietnamese_name: "Amikacin"
+    atc_code: "J01GB06"
+    drug_class: "Kháng sinh Aminoglycoside"
+    brand_names: []
+    aliases: []
+    ddinter_parts: ["Amikacin"]
+    fda_name: "amikacin"
+    routes: ["INTRAVENOUS"]
+
+  - key: "clindamycin"
+    generic_name: "Clindamycin"
+    vietnamese_name: "Clindamycin"
+    atc_code: "J01FF01"
+    drug_class: "Kháng sinh Lincosamide"
+    brand_names: ["dalacin"]
+    aliases: ["dalacin"]
+    ddinter_parts: ["Clindamycin"]
+    fda_name: "clindamycin"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "metronidazole"
+    generic_name: "Metronidazole"
+    vietnamese_name: "Metronidazol"
+    atc_code: "J01XD01"
+    drug_class: "Kháng sinh Nitroimidazole"
+    brand_names: ["flagyl"]
+    aliases: ["metronidazol", "flagyl"]
+    ddinter_parts: ["Metronidazole"]
+    fda_name: "metronidazole"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "oseltamivir"
+    generic_name: "Oseltamivir"
+    vietnamese_name: "Oseltamivir"
+    atc_code: "J05AH02"
+    drug_class: "Thuốc kháng virus"
+    brand_names: ["tamiflu"]
+    aliases: ["tamiflu"]
+    ddinter_parts: ["Oseltamivir"]
+    fda_name: "oseltamivir"
+    routes: ["ORAL"]
+
+  - key: "sulfamethoxazole-trimethoprim"
+    generic_name: "Sulfamethoxazole/Trimethoprim"
+    vietnamese_name: "Sulfamethoxazol + trimethoprim"
+    atc_code: "J01EE01"
+    drug_class: "Kháng sinh Sulfonamide kết hợp"
+    brand_names: ["biseptol", "bactrim"]
+    aliases: ["cotrimoxazol", "co-trimoxazole", "biseptol", "bactrim"]
+    ddinter_parts: ["Sulfamethoxazole", "Trimethoprim"]
+    fda_name: "sulfamethoxazole and trimethoprim"
+    routes: ["ORAL"]
+
+  - key: "acetaminophen"
+    generic_name: "Paracetamol"
+    vietnamese_name: "Paracetamol"
+    atc_code: "N02BE01"
+    drug_class: "Thuốc giảm đau hạ sốt"
+    brand_names: ["panadol", "efferalgan", "hapacol", "tylenol"]
+    aliases: ["paracetamol", "efferalgan", "panadol", "hapacol", "tylenol"]
+    ddinter_parts: ["Acetaminophen"]
+    fda_name: "acetaminophen"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "warfarin"
+    generic_name: "Warfarin"
+    vietnamese_name: "Warfarin"
+    atc_code: "B01AA03"
+    drug_class: "Thuốc kháng vitamin K"
+    brand_names: ["coumadin"]
+    aliases: ["coumadin"]
+    ddinter_parts: ["Warfarin"]
+    fda_name: "warfarin"
+    routes: ["ORAL"]
+
+  - key: "acenocoumarol"
+    generic_name: "Acenocoumarol"
+    vietnamese_name: "Acenocoumarol"
+    atc_code: "B01AA07"
+    drug_class: "Thuốc kháng vitamin K"
+    brand_names: ["sintrom"]
+    aliases: ["sintrom"]
+    ddinter_parts: ["Acenocoumarol"]
+    fda_name: "acenocoumarol"
+    routes: ["ORAL"]
+
+  - key: "heparin"
+    generic_name: "Heparin"
+    vietnamese_name: "Heparin"
+    atc_code: "B01AB01"
+    drug_class: "Thuốc chống đông Heparin"
+    brand_names: []
+    aliases: []
+    ddinter_parts: ["Heparin"]
+    fda_name: "heparin sodium"
+    routes: ["INTRAVENOUS", "SUBCUTANEOUS"]
+
+  - key: "enoxaparin"
+    generic_name: "Enoxaparin"
+    vietnamese_name: "Enoxaparin"
+    atc_code: "B01AB05"
+    drug_class: "Thuốc chống đông Heparin trọng lượng phân tử thấp (LMWH)"
+    brand_names: ["lovenox"]
+    aliases: ["lovenox"]
+    ddinter_parts: ["Enoxaparin"]
+    fda_name: "enoxaparin"
+    routes: ["SUBCUTANEOUS"]
+
+  - key: "rivaroxaban"
+    generic_name: "Rivaroxaban"
+    vietnamese_name: "Rivaroxaban"
+    atc_code: "B01AF01"
+    drug_class: "Thuốc chống đông đường uống trực tiếp (DOAC)"
+    brand_names: ["xarelto"]
+    aliases: ["xarelto"]
+    ddinter_parts: ["Rivaroxaban"]
+    fda_name: "rivaroxaban"
+    routes: ["ORAL"]
+
+  - key: "apixaban"
+    generic_name: "Apixaban"
+    vietnamese_name: "Apixaban"
+    atc_code: "B01AF02"
+    drug_class: "Thuốc chống đông đường uống trực tiếp (DOAC)"
+    brand_names: ["eliquis"]
+    aliases: ["eliquis"]
+    ddinter_parts: ["Apixaban"]
+    fda_name: "apixaban"
+    routes: ["ORAL"]
+
+  - key: "aspirin"
+    generic_name: "Acetylsalicylic acid"
+    vietnamese_name: "Aspirin (acid acetylsalicylic)"
+    atc_code: "B01AC06"
+    drug_class: "Thuốc chống kết tập tiểu cầu / NSAID"
+    brand_names: ["aspegic"]
+    aliases: ["acid acetylsalicylic", "acetylsalicylic acid", "aspegic"]
+    ddinter_parts: ["Acetylsalicylic acid"]
+    fda_name: "aspirin"
+    routes: ["ORAL"]
+
+  - key: "clopidogrel"
+    generic_name: "Clopidogrel"
+    vietnamese_name: "Clopidogrel"
+    atc_code: "B01AC04"
+    drug_class: "Thuốc chống kết tập tiểu cầu"
+    brand_names: ["plavix"]
+    aliases: ["plavix"]
+    ddinter_parts: ["Clopidogrel"]
+    fda_name: "clopidogrel"
+    routes: ["ORAL"]
+
+  - key: "atorvastatin"
+    generic_name: "Atorvastatin"
+    vietnamese_name: "Atorvastatin"
+    atc_code: "C10AA05"
+    drug_class: "Thuốc hạ lipid máu nhóm Statin"
+    brand_names: ["lipitor"]
+    aliases: ["lipitor"]
+    ddinter_parts: ["Atorvastatin"]
+    fda_name: "atorvastatin"
+    routes: ["ORAL"]
+
+  - key: "rosuvastatin"
+    generic_name: "Rosuvastatin"
+    vietnamese_name: "Rosuvastatin"
+    atc_code: "C10AA07"
+    drug_class: "Thuốc hạ lipid máu nhóm Statin"
+    brand_names: ["crestor"]
+    aliases: ["crestor"]
+    ddinter_parts: ["Rosuvastatin"]
+    fda_name: "rosuvastatin"
+    routes: ["ORAL"]
+
+  - key: "perindopril"
+    generic_name: "Perindopril"
+    vietnamese_name: "Perindopril"
+    atc_code: "C09AA04"
+    drug_class: "Thuốc ức chế men chuyển (ACEi)"
+    brand_names: ["coversyl"]
+    aliases: ["coversyl"]
+    ddinter_parts: ["Perindopril"]
+    fda_name: "perindopril"
+    routes: ["ORAL"]
+
+  - key: "amlodipine"
+    generic_name: "Amlodipine"
+    vietnamese_name: "Amlodipin"
+    atc_code: "C08CA01"
+    drug_class: "Thuốc chẹn kênh calci (CCB)"
+    brand_names: ["norvasc", "amlor"]
+    aliases: ["amlodipin", "amlor", "norvasc"]
+    ddinter_parts: ["Amlodipine"]
+    fda_name: "amlodipine besylate"
+    routes: ["ORAL"]
+
+  - key: "losartan"
+    generic_name: "Losartan"
+    vietnamese_name: "Losartan"
+    atc_code: "C09CA01"
+    drug_class: "Thuốc đối kháng thụ thể angiotensin II (ARB)"
+    brand_names: ["cozaar"]
+    aliases: ["cozaar"]
+    ddinter_parts: ["Losartan"]
+    fda_name: "losartan"
+    routes: ["ORAL"]
+
+  - key: "bisoprolol"
+    generic_name: "Bisoprolol"
+    vietnamese_name: "Bisoprolol"
+    atc_code: "C07AB07"
+    drug_class: "Thuốc chẹn beta"
+    brand_names: ["concor"]
+    aliases: ["concor"]
+    ddinter_parts: ["Bisoprolol"]
+    fda_name: "bisoprolol fumarate"
+    routes: ["ORAL"]
+
+  - key: "metoprolol"
+    generic_name: "Metoprolol"
+    vietnamese_name: "Metoprolol"
+    atc_code: "C07AB02"
+    drug_class: "Thuốc chẹn beta"
+    brand_names: ["betaloc"]
+    aliases: ["betaloc"]
+    ddinter_parts: ["Metoprolol"]
+    fda_name: "metoprolol"
+    routes: ["ORAL"]
+
+  - key: "furosemide"
+    generic_name: "Furosemide"
+    vietnamese_name: "Furosemid"
+    atc_code: "C03CA01"
+    drug_class: "Thuốc lợi tiểu quai"
+    brand_names: ["lasix"]
+    aliases: ["furosemid", "lasix"]
+    ddinter_parts: ["Furosemide"]
+    fda_name: "furosemide"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "spironolactone"
+    generic_name: "Spironolactone"
+    vietnamese_name: "Spironolacton"
+    atc_code: "C03DA01"
+    drug_class: "Thuốc lợi tiểu kháng aldosterone"
+    brand_names: ["aldactone"]
+    aliases: ["spironolacton", "aldactone"]
+    ddinter_parts: ["Spironolactone"]
+    fda_name: "spironolactone"
+    routes: ["ORAL"]
+
+  - key: "digoxin"
+    generic_name: "Digoxin"
+    vietnamese_name: "Digoxin"
+    atc_code: "C01AA05"
+    drug_class: "Glycosid trợ tim"
+    brand_names: ["lanoxin"]
+    aliases: ["lanoxin"]
+    ddinter_parts: ["Digoxin"]
+    fda_name: "digoxin"
+    routes: ["ORAL"]
+
+  - key: "amiodarone"
+    generic_name: "Amiodarone"
+    vietnamese_name: "Amiodaron"
+    atc_code: "C01BD01"
+    drug_class: "Thuốc chống loạn nhịp nhóm III"
+    brand_names: ["cordarone"]
+    aliases: ["amiodaron", "cordarone"]
+    ddinter_parts: ["Amiodarone"]
+    fda_name: "amiodarone"
+    routes: ["ORAL"]
+
+  - key: "metformin"
+    generic_name: "Metformin"
+    vietnamese_name: "Metformin"
+    atc_code: "A10BA02"
+    drug_class: "Thuốc hạ đường huyết nhóm Biguanide"
+    brand_names: ["glucophage"]
+    aliases: ["glucophage"]
+    ddinter_parts: ["Metformin"]
+    fda_name: "metformin hydrochloride"
+    routes: ["ORAL"]
+
+  - key: "omeprazole"
+    generic_name: "Omeprazole"
+    vietnamese_name: "Omeprazol"
+    atc_code: "A02BC01"
+    drug_class: "Thuốc ức chế bơm proton (PPI)"
+    brand_names: ["losec"]
+    aliases: ["omeprazol", "losec"]
+    ddinter_parts: ["Omeprazole"]
+    fda_name: "omeprazole"
+    routes: ["ORAL"]
+
+  - key: "esomeprazole"
+    generic_name: "Esomeprazole"
+    vietnamese_name: "Esomeprazol"
+    atc_code: "A02BC05"
+    drug_class: "Thuốc ức chế bơm proton (PPI)"
+    brand_names: ["nexium"]
+    aliases: ["esomeprazol", "nexium"]
+    ddinter_parts: ["Esomeprazole"]
+    fda_name: "esomeprazole"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "pantoprazole"
+    generic_name: "Pantoprazole"
+    vietnamese_name: "Pantoprazol"
+    atc_code: "A02BC02"
+    drug_class: "Thuốc ức chế bơm proton (PPI)"
+    brand_names: ["pantoloc"]
+    aliases: ["pantoprazol", "pantoloc"]
+    ddinter_parts: ["Pantoprazole"]
+    fda_name: "pantoprazole"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "methylprednisolone"
+    generic_name: "Methylprednisolone"
+    vietnamese_name: "Methylprednisolon"
+    atc_code: "H02AB04"
+    drug_class: "Corticosteroid toàn thân"
+    brand_names: ["medrol", "solu-medrol"]
+    aliases: ["methylprednisolon", "methyl prednisolon", "solu-medrol", "medrol"]
+    ddinter_parts: ["Methylprednisolone"]
+    fda_name: "methylprednisolone sodium succinate"
+    routes: ["INTRAVENOUS"]
+
+  - key: "dexamethasone"
+    generic_name: "Dexamethasone"
+    vietnamese_name: "Dexamethason"
+    atc_code: "H02AB02"
+    drug_class: "Corticosteroid toàn thân"
+    brand_names: []
+    aliases: ["dexamethason"]
+    ddinter_parts: ["Dexamethasone"]
+    fda_name: "dexamethasone"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "albuterol"
+    generic_name: "Salbutamol"
+    vietnamese_name: "Salbutamol"
+    atc_code: "R03AC02"
+    drug_class: "Thuốc giãn phế quản beta-2 agonist"
+    brand_names: ["ventolin"]
+    aliases: ["salbutamol", "ventolin"]
+    ddinter_parts: ["Salbutamol"]
+    fda_name: "albuterol"
+    routes: ["RESPIRATORY (INHALATION)"]
+
+  - key: "potassium-chloride"
+    generic_name: "Potassium chloride"
+    vietnamese_name: "Kali clorid"
+    atc_code: "A12BA01"
+    drug_class: "Chế phẩm bổ sung Kali"
+    brand_names: ["kcl"]
+    aliases: ["kali clorid", "kali chlorid", "potassium chloride", "kcl"]
+    ddinter_parts: ["Potassium chloride"]
+    fda_name: "potassium chloride"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "ondansetron"
+    generic_name: "Ondansetron"
+    vietnamese_name: "Ondansetron"
+    atc_code: "A04AA01"
+    drug_class: "Thuốc chống nôn kháng thụ thể 5-HT3"
+    brand_names: ["zofran"]
+    aliases: ["zofran"]
+    ddinter_parts: ["Ondansetron"]
+    fda_name: "ondansetron"
+    routes: ["ORAL", "INTRAVENOUS"]
+
+  - key: "ibuprofen"
+    generic_name: "Ibuprofen"
+    vietnamese_name: "Ibuprofen"
+    atc_code: "M01AE01"
+    drug_class: "Thuốc kháng viêm không steroid (NSAID)"
+    brand_names: ["brufen", "advil"]
+    aliases: ["brufen", "advil"]
+    ddinter_parts: ["Ibuprofen"]
+    fda_name: "ibuprofen"
+    routes: ["ORAL"]
+
+  - key: "diclofenac"
+    generic_name: "Diclofenac"
+    vietnamese_name: "Diclofenac"
+    atc_code: "M01AB05"
+    drug_class: "Thuốc kháng viêm không steroid (NSAID)"
+    brand_names: ["voltaren"]
+    aliases: ["voltaren"]
+    ddinter_parts: ["Diclofenac"]
+    fda_name: "diclofenac"
+    routes: ["ORAL", "INTRAVENOUS"]
+

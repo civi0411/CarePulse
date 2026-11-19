@@ -60,9 +60,20 @@ class SqliteEncounterRepository(EncounterRepository):
             data = json.loads(row["data_json"])
             return self._dict_to_encounter(data)
 
+    def get_by_patient_id(self, patient_id: str) -> List[Encounter]:
+        """Truy xuất toàn bộ các đợt khám của bệnh nhân theo thứ tự thời gian."""
+        with self._get_connection() as conn:
+            cursor = conn.execute(
+                "SELECT data_json FROM encounters WHERE patient_id = ? ORDER BY updated_at ASC",
+                (patient_id,)
+            )
+            rows = cursor.fetchall()
+            return [self._dict_to_encounter(json.loads(r["data_json"])) for r in rows]
+
     def save(self, encounter: Encounter) -> None:
-        data = encounter.to_dict()
+        data = encounter.model_dump() if hasattr(encounter, "model_dump") else encounter.to_dict()
         data_json = json.dumps(data, ensure_ascii=False)
+        stage = getattr(encounter, "stage", None) or getattr(encounter, "current_stage", "intake")
         with self._get_connection() as conn:
             conn.execute("""
                 INSERT OR REPLACE INTO encounters (encounter_id, patient_id, patient_name, age, gender, current_stage, data_json, updated_at)
@@ -73,7 +84,7 @@ class SqliteEncounterRepository(EncounterRepository):
                 encounter.patient_name,
                 encounter.age,
                 encounter.gender,
-                encounter.current_stage,
+                stage,
                 data_json
             ))
             conn.commit()
@@ -90,22 +101,26 @@ class SqliteEncounterRepository(EncounterRepository):
     @staticmethod
     def _dict_to_encounter(d: Dict) -> Encounter:
         """Khôi phục đối tượng Encounter từ dictionary."""
+        gender = d.get("gender", "male")
+        if gender not in ("male", "female", "other"):
+            gender = "male"
+        stage = d.get("stage") or d.get("current_stage", "intake")
+
         enc = Encounter(
             encounter_id=d.get("encounter_id", ""),
             patient_id=d.get("patient_id", ""),
             patient_name=d.get("patient_name", ""),
             age=d.get("age", 0),
-            gender=d.get("gender", "unknown"),
+            gender=gender,
             chief_complaint=d.get("chief_complaint", ""),
             symptoms=d.get("symptoms", []),
             vitals=d.get("vitals", {}),
             active_medications=d.get("active_medications", []),
             allergies=d.get("allergies", []),
             lab_results=d.get("lab_results", {}),
-            previous_labs=d.get("previous_labs", {}),
-            current_stage=d.get("current_stage", "intake"),
+            stage=stage,
             treatment_day=d.get("treatment_day", 1),
-            gate_states=d.get("gate_states", {})
+            metadata=d.get("metadata") or d.get("gate_states", {})
         )
         # Restore primary diagnosis if present
         if d.get("primary_diagnosis"):
@@ -132,16 +147,15 @@ class SqliteEncounterRepository(EncounterRepository):
         for o in d.get("orders", []):
             enc.orders.append(
                 ClinicalOrder(
-                    order_id=o.get("order_id", ""),
-                    order_name=o.get("order_name", ""),
+                    id=o.get("id") or o.get("order_id"),
+                    item_name=o.get("item_name") or o.get("order_name", ""),
                     order_type=o.get("order_type", "medication"),
-                    dosage=o.get("dosage", ""),
-                    route=o.get("route", ""),
-                    frequency=o.get("frequency", ""),
-                    status=o.get("status", "draft"),
-                    safety_checks=o.get("safety_checks", []),
-                    is_high_alert=o.get("is_high_alert", False),
-                    source_id=o.get("source_id", "")
+                    dose=o.get("dose") or o.get("dosage"),
+                    route=o.get("route"),
+                    frequency=o.get("frequency"),
+                    instructions=o.get("instructions"),
+                    prescribed_by=o.get("prescribed_by"),
+                    is_verified=o.get("is_verified", False)
                 )
             )
         return enc

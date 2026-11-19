@@ -1,9 +1,9 @@
-﻿id,quy_trinh,stt,chan_doan,ten_chan_doan,lien_quan,ma_nanda,ten_nanda_en,trang,ghi_chu
-qt01.cd1,qt01,1,"Làm sạch đường thở không hiệu quả liên quan đến co thắt đường thở, tăng tiết nhầy",Làm sạch đường thở không hiệu quả,"co thắt đường thở, tăng tiết nhầy",00031,Ineffective airway clearance,2,
-qt01.cd2,qt01,2,"Kiểu thở không hiệu quả liên quan đến lo âu, tăng gắng sức thể chất",Kiểu thở không hiệu quả,"lo âu, tăng gắng sức thể chất",00032,Ineffective breathing pattern,4,
-qt01.cd3,qt01,3,Suy giảm thông khí tự nhiên liên quan đến yếu cơ hô hấp,Suy giảm thông khí tự nhiên,yếu cơ hô hấp,00033,Impaired spontaneous ventilation,8,
-qt01.cd4,qt01,4,Suy giảm trao đổi khí liên quan đến thay đổi màng phế nang mao mạch,Suy giảm trao đổi khí,thay đổi màng phế nang mao mạch,00030,Impaired gas exchange,12,
-qt01.cd5,qt01,5,"Đáp ứng cai máy thở không hiệu quả liên quan đến lo âu, giảm động lực cai máy thở",Đáp ứng cai máy thở không hiệu quả,"lo âu, giảm động lực cai máy thở",00034,Dysfunctional ventilatory weaning response,18,
-qt01.cd6,qt01,6,Dinh dưỡng thấp hơn nhu cầu cơ thể liên quan đến khó thở,Dinh dưỡng thấp hơn nhu cầu cơ thể,khó thở,,,20,"Sách không ghi mã NANDA cho chẩn đoán này; trích dẫn King et al., 2008 (trang 1)"
-qt01.cd7,qt01,7,Suy giảm vận động thể chất liên quan đến giảm sức chịu đựng hoạt động,Suy giảm vận động thể chất,giảm sức chịu đựng hoạt động,00085,Impaired physical mobility,23,
-qt01.cd8,qt01,8,Nguy cơ hít sặc,Nguy cơ hít sặc,,00039,Risk for aspiration,26,
+﻿id,quy_trinh,stt,chan_doan,ten_chan_doan,lien_quan,ma_nanda,ten_nanda_en,trang,ghi_chu,tai_lieu
+qt01.cd1,qt01,1,"Làm sạch đường thở không hiệu quả liên quan đến co thắt đường thở, tăng tiết nhầy",Làm sạch đường thở không hiệu quả,"co thắt đường thở, tăng tiết nhầy",00031,Ineffective airway clearance,2,,sach_nanda_nic_noc
+qt01.cd2,qt01,2,"Kiểu thở không hiệu quả liên quan đến lo âu, tăng gắng sức thể chất",Kiểu thở không hiệu quả,"lo âu, tăng gắng sức thể chất",00032,Ineffective breathing pattern,4,,sach_nanda_nic_noc
+qt01.cd3,qt01,3,Suy giảm thông khí tự nhiên liên quan đến yếu cơ hô hấp,Suy giảm thông khí tự nhiên,yếu cơ hô hấp,00033,Impaired spontaneous ventilation,8,,sach_nanda_nic_noc
+qt01.cd4,qt01,4,Suy giảm trao đổi khí liên quan đến thay đổi màng phế nang mao mạch,Suy giảm trao đổi khí,thay đổi màng phế nang mao mạch,00030,Impaired gas exchange,12,,sach_nanda_nic_noc
+qt01.cd5,qt01,5,"Đáp ứng cai máy thở không hiệu quả liên quan đến lo âu, giảm động lực cai máy thở",Đáp ứng cai máy thở không hiệu quả,"lo âu, giảm động lực cai máy thở",00034,Dysfunctional ventilatory weaning response,18,,sach_nanda_nic_noc
+qt01.cd6,qt01,6,Dinh dưỡng thấp hơn nhu cầu cơ thể liên quan đến khó thở,Dinh dưỡng thấp hơn nhu cầu cơ thể,khó thở,,,20,"Sách không ghi mã NANDA cho chẩn đoán này; trích dẫn King et al., 2008 (trang 1)",sach_nanda_nic_noc
+qt01.cd7,qt01,7,Suy giảm vận động thể chất liên quan đến giảm sức chịu đựng hoạt động,Suy giảm vận động thể chất,giảm sức chịu đựng hoạt động,00085,Impaired physical mobility,23,,sach_nanda_nic_noc
+qt01.cd8,qt01,8,Nguy cơ hít sặc,Nguy cơ hít sặc,,00039,Risk for aspiration,26,,sach_nanda_nic_noc

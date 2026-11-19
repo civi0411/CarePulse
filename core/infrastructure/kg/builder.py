@@ -184,6 +184,63 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
                     )
         logger.info(f"Loaded Symptom-Disease matching & DDx rules from {symp_disease_path}")
 
+    # 6b. Enrich & Expand Conditions from Canonical ICD-10 Catalogue (shared_standards/icd10_catalogue.yaml)
+    icd10_cat_path = base / "shared_standards" / "icd10_catalogue.yaml"
+    if icd10_cat_path.exists():
+        with open(icd10_cat_path, encoding="utf-8") as f:
+            cat_data = yaml.safe_load(f) or {}
+            for cat in cat_data.get("categories", []):
+                cat_name = cat.get("category", "")
+                for c in cat.get("codes", []):
+                    code = str(c.get("icd10") or "").strip().upper()
+                    if not code:
+                        continue
+                    if code not in G:
+                        G.add_node(code, node_type="Condition")
+                    G.nodes[code].update({
+                        "node_type": "Condition",
+                        "name_vi": c.get("title_vi"),
+                        "name_en": c.get("title_en"),
+                        "category": cat_name,
+                        "specialty": c.get("specialty"),
+                        "standard_stay_days": c.get("standard_stay_days"),
+                        "mandatory_diagnostic_criteria": c.get("mandatory_diagnostic_criteria"),
+                        "risk_scores": c.get("risk_scores", []),
+                        "must_not_miss": c.get("must_not_miss", False),
+                        "curb65_applicable": c.get("curb65_applicable", False),
+                    })
+                    # Add Condition -> LabTest edges for indicated labs
+                    for lab_code in c.get("indicated_labs", []):
+                        loinc_str = str(lab_code).strip()
+                        if loinc_str:
+                            if loinc_str not in G:
+                                G.add_node(loinc_str, node_type="LabTest")
+                            G.add_edge(
+                                code, loinc_str,
+                                key="INDICATES_WORKUP",
+                                relation="INDICATES_WORKUP",
+                                priority="high",
+                                role="DIAGNOSTIC_INDICATED",
+                                rationale=f"Chỉ định xét nghiệm thường quy cho {c.get('title_vi', code)}",
+                            )
+                    # Add Condition -> Drug edges for recommended antibiotics/medications
+                    for med in c.get("recommended_antibiotics", []):
+                        med_str = str(med).split("(")[0].strip()
+                        if "/" in med_str:
+                            med_key = med_str.replace("/", "-").lower()
+                        else:
+                            med_key = med_str.lower()
+                        if med_key:
+                            if med_key not in G:
+                                G.add_node(med_key, node_type="Drug", name_en=med_str, name_vi=med_str)
+                            G.add_edge(
+                                code, med_key,
+                                key="RECOMMENDED_TREATMENT",
+                                relation="RECOMMENDED_TREATMENT",
+                                rationale=f"Phác đồ khuyến cáo ban đầu cho {c.get('title_vi', code)}",
+                            )
+        logger.info(f"Enriched Clinical Conditions, Labs & Treatments from {icd10_cat_path}")
+
     # 7. Edge: INDICATES_WORKUP (Symptom -> LabTest)
     symp_lab_path = base / "doctor" / "symptom_lab_edges.yaml"
     if symp_lab_path.exists():
@@ -252,6 +309,31 @@ def build_knowledge_graph(knowledge_base_path: str = "knowledge") -> nx.MultiDiG
                     "critical_low": item.get("clinical_bounds", {}).get("critical_low")
                 })
         logger.info(f"Enriched LabTest node attributes from {loinc_cat_path}")
+
+    # 10. Enrich Drug Nodes from Canonical Pharmacy Drug Registry & Brand-ATC Normalizer
+    try:
+        from core.clinical_domains.pharmacy.rag.drugs import DRUGS
+        from core.infrastructure.kg.drug_normalizer import COMMON_BRAND_TO_GENERIC
+
+        atc_by_generic = {
+            info["generic"].lower().replace("/", "-"): (brand, info["atc"], info["class"])
+            for brand, info in COMMON_BRAND_TO_GENERIC.items()
+        }
+        for d in DRUGS:
+            if d.key not in G:
+                G.add_node(d.key, node_type="Drug")
+            atc_info = atc_by_generic.get(d.key)
+            G.nodes[d.key].update({
+                "node_type": "Drug",
+                "name_vi": d.vi,
+                "name_en": d.fda,
+                "parts": list(d.parts),
+                "aliases": list(d.aliases),
+                "routes": list(d.routes),
+                **({"atc_code": atc_info[1], "therapeutic_class_vi": atc_info[2]} if atc_info else {}),
+            })
+    except Exception as e:
+        logger.warning(f"Could not enrich KG from pharmacy drug registry: {e}")
 
     validate_knowledge_graph(G)
     logger.info(f"Clinical Knowledge Graph Built Successfully: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges.")

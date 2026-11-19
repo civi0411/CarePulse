@@ -1,0 +1,22 @@
+﻿id,muc_tieu_id,stt,ket_qua,chu_thich,chi_so_noc
+qt04.cd1.mt1.lg1,qt04.cd1.mt1,1,NB duy trì sinh hiệu trong giới hạn mục tiêu,2,01;02;08;03;04;10;05;06
+qt04.cd1.mt1.lg2,qt04.cd1.mt1,2,giảm mức độ nghiêm trọng của đau ngực qua quan sát/ báo cáo,3,01;04;17;06;11;20;12;14
+qt04.cd1.mt1.lg3,qt04.cd1.mt1,3,có các hành động cá nhân để loại bỏ/giảm đau ngực,4,02;16;03;05;21;22;07;11
+qt04.cd2.mt1.lg1,qt04.cd2.mt1,1,"NB được phòng ngừa, phát hiện và xử trí mức độ nghiêm trọng của các dấu hiệu và triệu chứng chảy máu vị trí băng ép",7,01;08;09;10;11;12;13;14;15;16;17
+qt04.cd2.mt1.lg2,qt04.cd2.mt1,2,duy trì mức độ hình thành cục máu đông trong khoảng thời gian bình thường,8,01;12;05;07;13;08;09;14;10;15;03
+qt04.cd3.mt1.lg1,qt04.cd3.mt1,1,"NB đạt được sự thoải mái, an toàn về thể chất",11,04;05;06;21;22
+qt04.cd3.mt1.lg2,qt04.cd3.mt1,2,môi trường xung quanh,12,02;06;09;10
+qt04.cd4.mt1.lg1,qt04.cd4.mt1,1,NB được đáp ứng nhu cầu tự chăm sóc và phòng ngừa các vấn đề liên quan đến tình trạng hạn chế/bất động chi,15,01;02;03;08;17
+qt04.cd4.mt1.lg2,qt04.cd4.mt1,2,có kiến thức về phòng ngừa té ngã,16,01;02;03;08;11;12;13;14;15;17;18;20;21
+qt04.cd4.mt1.lg3,qt04.cd4.mt1,3,duy trì hành động cá nhân để giảm thiểu các yếu tố nguy cơ dẫn đến té ngã,17,23;05;15;14;02;22;17
+qt04.cd5.mt1.lg1,qt04.cd5.mt1,1,"NB giảm mức độ nghiêm trọng của các biểu hiện lo âu, căng thẳng hoặc khó chịu",20,01;34;38;40;17;29
+qt04.cd5.mt1.lg2,qt04.cd5.mt1,2,"có các hành động cá nhân để loại bỏ/giảm cảm giác lo sợ, căng thẳng hoặc khó chịu",21,01;19;03;07;14;23;15;16
+qt04.cd6.mt1.lg1,qt04.cd6.mt1,1,"NB duy trì sự ổn định huyết động, thể hiện sự gia tăng khả năng chịu đựng hoạt động",23,01;19;02;03;04;06;10;20;22;25;09;12;13;14;15;16;17;23;26;24;27;28;29;30;31;32;33
+qt04.cd7.mt1.lg1,qt04.cd7.mt1,1,NB được đảm bảo lưu lượng máu qua mạch vành đủ duy trì chức năng tim,25,15;17;18;19;01;03;09;10;11;04;20;21;22;05;06;07
+qt04.cd7.mt1.lg2,qt04.cd7.mt1,2,"có kiến thức về dấu hiệu, điều trị và phòng ngừa sự tiến triển rối loạn nhịp tim",26,01;05;15;28;31;33
+qt04.cd8.mt1.lg1,qt04.cd8.mt1,1,"NB hiểu về bệnh, điều trị, và phòng ngừa sự tiến triển của bệnh và các biến chứng; có các hành động cá nhân quản lý các yếu tố nguy cơ",28,01;02;03;04;05;28;06;07;11;33;34;35;37
+qt04.cd9.mt1.lg1,qt04.cd9.mt1,1,"NB được phòng ngừa, phát hiện và xử trí mức độ nghiêm trọng của các phản ứng dị ứng",30,01;32;33;34;02;03;06;07;08;09;10;12;13;14;19;20;21;22;23;24;31
+qt04.cd9.mt2.lg1,qt04.cd9.mt2,1,"NB có kiến thức về bệnh thận, điều trị và phòng ngừa sự tiến triển của bệnh và các biến chứng",32,01;02;03;18;19
+qt04.cd9.mt2.lg2,qt04.cd9.mt2,2,duy trì sự ổn định mức độ lọc máu thông qua sự hình thành nước tiểu,33,24;02;06;09;10;11;27;28;19;32
+qt04.cd10.mt1.lg1,qt04.cd10.mt1,1,NB đạt và duy trì đường huyết trong giới hạn mục tiêu,36,01
+qt04.cd10.mt1.lg2,qt04.cd10.mt1,2,có các hành động cá nhân để nhận biết dấu hiệu hạ đường huyết,37,30;10;11

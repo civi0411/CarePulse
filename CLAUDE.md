@@ -23,19 +23,19 @@ Hệ thống CarePulse đã chuẩn hóa theo **4 Trụ cột Clean Architecture
 | Đường dẫn | Nội dung |
 |---|---|
 | `core/clinical_domains/nursing/assistant/` | Agent chatbox điều dưỡng: nạp CP03, tra cứu, kế hoạch chăm sóc, phân loại, chốt chặn đầu ra |
-| `core/ward/` | Chức năng theo ca (PRD F2–F7) gọi từ chatbox khi gắn ngữ cảnh ca (`chat.py`): y lệnh nháp từ phác đồ, soát an toàn bằng luật, duyệt ba vai, kế hoạch điều dưỡng, phiếu chăm sóc 09/BV-01 |
+| `core/clinical_domains/nursing/ward/` | Chức năng theo ca (PRD F2–F7) gọi từ chatbox khi gắn ngữ cảnh ca (`chat.py`): y lệnh nháp từ phác đồ, soát an toàn bằng luật, duyệt ba vai, kế hoạch điều dưỡng, phiếu chăm sóc 09/BV-01 |
 | `core/infrastructure/governance/pii_redactor.py` | Ẩn định danh Zero-PHI (máy chủ). `scrub()` dùng cho chatbox, `redact_clinical_text()` cho Gateway |
-| `backend/app/presentation/api_v1/routers/` | Routers REST API bóc tách: `nurse_router.py`, `pharmacist_router.py`, `encounters_router.py`, `workflow_router.py` |
-| `backend/app/presentation/ward_api.py` | API `/api/v1/ward/*` (chức năng theo ca từ chatbox) |
-| `frontend/` | Vite + React 19 + Tailwind + assistant-ui (3 Trạm: Bác sĩ, Dược sĩ, Điều dưỡng) |
-| `frontend/src/pages/` | 2 trang: `PatientPicker` (chọn người bệnh / kiến thức chung) → `PatientWorkspace` (hồ sơ theo tab + chat nhỏ gắn ngữ cảnh ca + lịch sử thao tác). Hiển thị câu trả lời theo `kind` ở `chat/renderers.tsx` |
+| `backend/app/presentation/api_v1/routers/` | Routers REST API bóc tách: `nurse_router.py`, `pharmacist_router.py`, `encounters_router.py`, `workflow_router.py`, `ward_router.py` |
+| `backend/app/presentation/api_v1/routers/ward_router.py` | API `/api/v1/ward/*` (chức năng theo ca từ chatbox) |
+| `frontend/` | Vite + React 19 + Tailwind + assistant-ui (Giao diện Hợp nhất: Bác sĩ, Dược sĩ, Điều dưỡng) |
+| `frontend/src/pages/` | 2 trang: `PatientPicker` (chọn người bệnh / kiến thức chung) → `PatientWorkspace` (thanh trái: mục hồ sơ + phiên gần đây; giữa: trợ lý gắn ngữ cảnh ca, mục hồ sơ thay chỗ khung chat khi mở). Hiển thị câu trả lời theo `kind` ở `chat/renderers.tsx` |
 | `tests/` | 7 bộ kiểm thử chuyên biệt: `architecture/`, `domain/`, `agents/`, `clinical/`, `infrastructure/`, `presentation/`, `e2e/` |
 
 ## Lệnh vận hành
 ```bash
 make api        # backend FastAPI cổng 8000
 make fe-dev     # frontend http://localhost:5173 (proxy /api → 8000)
-make test       # pytest (chạy toàn bộ 120 tests)
+make test       # pytest (chạy toàn bộ 218 tests)
 make hooks      # bật pre-commit quét bí mật + PHI (một lần mỗi máy)
 python scripts/security/scan_repo.py   # quét toàn repo
 ```

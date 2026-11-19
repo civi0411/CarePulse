@@ -112,7 +112,7 @@ export function useAssistantRuntime(role: RoleKey, caseId: string | null, onAnsw
     const finish = (k: string, ms?: number) => patch((b) => ({ steps: b.steps.map((s) => (s.key === k ? { ...s, done: true, ms } : s)) }))
     let result: BotMsg | null = null
     try {
-      if (roleRef.current === 'doctor_drug' && !askedFor) {
+      if (roleRef.current !== 'nurse' && !askedFor) {
         start('pharmacist_ask')
         const { question, order } = splitOrderAndQuestion(l1.text)
         const reused = order ? '' : lastOrder.current // tin chỉ có câu hỏi: dùng lại y lệnh của tin trước trong phiên

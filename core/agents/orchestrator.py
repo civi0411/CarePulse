@@ -7,7 +7,7 @@ import logging
 from datetime import UTC, datetime
 from typing import Any
 
-from core.agents.base import BaseClinicalAgent
+from core.agents.base import BaseClinicalAgent, ClinicalAgent
 from core.agents.context import AgentResult, ClinicalContext
 from core.agents.implementations import (
     DeltaMonitoringAgent,
@@ -16,6 +16,8 @@ from core.agents.implementations import (
     NursingPlannerAgent,
     OrderBuilderAgent,
 )
+from core.agents.clinical.care_note_drafter import CareNoteDrafterAgent
+from core.agents.wrappers import NurseAssistantAgent, PharmacistConsultantAgent
 from core.contracts import GATE_MAPPING, GATE_ORDER, GateStatus
 from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
 from core.infrastructure.fsm.gates import GATES
@@ -29,12 +31,15 @@ class ClinicalOrchestrator:
     """Bộ điều phối trung tâm quản lý Agent, Human Gates và Vòng đời Lâm sàng."""
 
     def __init__(self):
-        self.agents: dict[str, BaseClinicalAgent] = {
+        self.agents: dict[str, ClinicalAgent] = {
             "diagnostic.ddx": DiagnosticAgent(),
             "therapeutic.order_builder": OrderBuilderAgent(),
             "therapeutic.nursing_planner": NursingPlannerAgent(),
             "monitoring.delta_analyzer": DeltaMonitoringAgent(),
             "discharge.summary_synthesizer": DischargeAgent(),
+            "nurse.procedure_assistant": NurseAssistantAgent(),
+            "pharmacist.safety_consultant": PharmacistConsultantAgent(),
+            "nurse.care_note_drafter": CareNoteDrafterAgent(),
         }
         self.default_encounter_id = "enc-V2611-0042-01"
         # Trạng thái Human Gates cách ly theo từng Encounter ID
@@ -67,16 +72,21 @@ class ClinicalOrchestrator:
             return "clinical_pharmacist"
         return role
 
-    def get_agent(self, agent_id: str) -> BaseClinicalAgent | None:
+    def get_agent(self, agent_id: str) -> ClinicalAgent | None:
         """Lấy agent theo định danh."""
         return self.agents.get(agent_id)
 
     def run_agent(self, agent_id: str, context: ClinicalContext) -> AgentResult:
-        """Kích hoạt một agent cụ thể qua phương thức run() chuẩn hóa."""
+        """Kích hoạt một agent cụ thể qua phương thức run() hoặc pipeline."""
         agent = self.get_agent(agent_id)
         if not agent:
             raise KeyError(f"Agent '{agent_id}' không tồn tại trong hệ sinh thái.")
-        return agent.run(context)
+        if hasattr(agent, "run"):
+            return agent.run(context)
+        from core.agents.blackboard import EncounterBlackboard
+        from core.agents.pipeline import default_pipeline
+        bb = EncounterBlackboard.from_context(context)
+        return default_pipeline.execute_agent(agent, bb)
 
     def step_stage(self, stage: str, context: ClinicalContext) -> dict[str, Any]:
         """Điều phối chạy các Agent phù hợp theo từng Giai đoạn lâm sàng (1 -> 5)."""

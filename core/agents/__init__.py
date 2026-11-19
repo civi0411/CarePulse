@@ -6,6 +6,7 @@ from core.agents.base import BaseClinicalAgent, ClinicalAgent
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult, ClinicalContext
 from core.agents.implementations import (
+    CareNoteDrafterAgent,
     DeltaMonitoringAgent,
     DiagnosticAgent,
     DischargeAgent,
@@ -32,6 +33,7 @@ __all__ = [
     "AgentSpec",
     "AuditLogInterceptor",
     "BaseClinicalAgent",
+    "CareNoteDrafterAgent",
     "ClinicalAgent",
     "ClinicalContext",
     "ClinicalOrchestrator",

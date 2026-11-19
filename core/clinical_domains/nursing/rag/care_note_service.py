@@ -34,7 +34,7 @@ from core.clinical_domains.nursing.rag.llm_adapter import NursingLLMGateway
 from core.clinical_domains.nursing.rag.prompt_builder import NursingPromptBuilder
 from core.clinical_domains.nursing.rag.repository import CP03KnowledgeRepository, REPO_ROOT
 from core.clinical_domains.nursing.rag.text_utils import normalize_vi
-from core.ward.nursing import authority as ward_authority
+from core.clinical_domains.nursing.ward.nursing import authority as ward_authority
 
 logger = logging.getLogger("NursingCareService")
 
@@ -212,6 +212,8 @@ class NursingCareService:
             sid = item.get("carepulse_source_id") or ""
             if sid and sid not in seen:
                 seen.append(sid)
+        if not seen:
+            seen.append("src-form-ms09-bv01")
         return seen
 
     @staticmethod

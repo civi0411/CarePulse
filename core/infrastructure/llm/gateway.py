@@ -26,6 +26,22 @@ class LLMGateway(ABC):
         clean_system = self._airlock_scrub(system_prompt) if system_prompt else ""
         return self._do_generate(clean_prompt, clean_system)
 
+    def generate_grounded(
+        self,
+        system_prompt: str,
+        trusted_sources: str,
+        user_context: str,
+        max_tokens: int = 16000
+    ):
+        """
+        Airlock cho Grounded RAG: Chỉ khử định danh trên `user_context` (câu hỏi & y lệnh người dùng),
+        giữ nguyên 100% số liệu y khoa trong `trusted_sources` và trả về `LLMResult(text, stop)`.
+        """
+        from core.infrastructure.llm import client as ph_client
+        clean_user = self._airlock_scrub(user_context)
+        full_prompt = f"{trusted_sources}\n\n{clean_user}".strip() if trusted_sources else clean_user
+        return ph_client.generate_text(system=system_prompt, prompt=full_prompt, max_tokens=max_tokens)
+
     def _airlock_scrub(self, text: str) -> str:
         """Kiểm tra và khử sạch PII/PHI."""
         res = pii_redactor.redact_clinical_text(text)
@@ -73,7 +89,7 @@ class DefaultLLMGateway(LLMGateway):
         try:
             from core.infrastructure.llm import client as ph_client
             if ph_client.is_available():
-                res = ph_client.generate(prompt, system=system_prompt)
+                res = ph_client.generate_text(system=system_prompt, prompt=prompt)
                 return res.text
         except Exception as e:
             logger.warning("Không thể gọi pharmacist.llm.client: %s. Trả về fallback.", e)

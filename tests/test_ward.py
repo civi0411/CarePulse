@@ -6,10 +6,10 @@ from fastapi.testclient import TestClient
 
 from backend.app.presentation.main import app
 from core.infrastructure.events.store import event_store
-from core.ward import knowledge as kb
-from core.ward.cases import DEMO_CASES
-from core.ward.orders import ROLES, OrderError
-from core.ward.service import WardService
+from core.clinical_domains.nursing.ward import knowledge as kb
+from core.clinical_domains.nursing.ward.cases import DEMO_CASES
+from core.clinical_domains.nursing.ward.orders import ROLES, OrderError
+from core.clinical_domains.nursing.ward.service import WardService
 
 ALL = ROLES
 
@@ -253,7 +253,7 @@ def _chat(c, message, case_id=None):
 
 
 def test_case_routing():
-    from core.ward.chat import CaseTools
+    from core.clinical_domains.nursing.ward.chat import CaseTools
     assert CaseTools.route("Soát y lệnh giúp tôi") == "safety"  # không nhầm sang mở phiếu y lệnh
     assert CaseTools.route("Soạn y lệnh nháp") == "orders"
     assert CaseTools.route("Ghi phiếu chăm sóc nhận bệnh") == "note"
@@ -284,7 +284,7 @@ def test_chat_with_case_context_routes_to_ward_tools():
 
 
 def test_care_note_lists_official_orders_only(w):
-    from core.ward.note import care_note
+    from core.clinical_domains.nursing.ward.note import care_note
     draft = care_note(w.case("ca-01"), w.sheets["ca-01"], None)
     assert any("chưa chính thức" in x for x in draft["rows"][0]["do"])
     confirm_all(w, "ca-01")

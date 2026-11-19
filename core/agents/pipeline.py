@@ -8,7 +8,9 @@ from __future__ import annotations
 import logging
 import time
 from abc import ABC, abstractmethod
-from typing import Any, List, Optional
+from pathlib import Path
+from typing import Any, List, Optional, Set
+import yaml
 
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult, ClinicalContext
@@ -50,6 +52,29 @@ class SanitizationInterceptor(AgentInterceptor):
             blackboard.patient_name = "Bệnh nhân ẩn danh"
 
 
+_REGISTERED_SOURCES: Optional[Set[str]] = None
+
+
+def _get_registered_sources() -> Set[str]:
+    global _REGISTERED_SOURCES
+    if _REGISTERED_SOURCES is None:
+        try:
+            root = Path(__file__).resolve().parents[2]
+            sources_file = root / "knowledge" / "shared_standards" / "sources.yaml"
+            if not sources_file.exists():
+                sources_file = root / "knowledge" / "sources.yaml"
+            if sources_file.exists():
+                with open(sources_file, "r", encoding="utf-8") as f:
+                    data = yaml.safe_load(f) or {}
+                    _REGISTERED_SOURCES = {s["id"] for s in data.get("sources", []) if isinstance(s, dict) and "id" in s}
+            else:
+                _REGISTERED_SOURCES = set()
+        except Exception as e:
+            logger.warning("Không thể nạp sources.yaml: %s", e)
+            _REGISTERED_SOURCES = set()
+    return _REGISTERED_SOURCES
+
+
 class ProvenanceInterceptor(AgentInterceptor):
     """Hậu kiểm: Bắt buộc đính kèm source_id theo Bất biến số 3 (Strict Provenance)."""
 
@@ -61,6 +86,13 @@ class ProvenanceInterceptor(AgentInterceptor):
             if getattr(agent, "risk_tier", "medium") == "high":
                 result.status = "warning"
                 result.human_review_required = True
+        elif source_ids:
+            valid_sources = _get_registered_sources()
+            if valid_sources:
+                for sid in source_ids:
+                    if sid not in valid_sources and not any(sid.startswith(v.replace("*", "")) for v in valid_sources if "*" in v):
+                        logger.warning(f"Agent {agent.agent_id} sinh source_id chưa đăng ký trong sources.yaml: {sid}")
+                        result.warnings.append(f"Mã nguồn '{sid}' chưa được đăng ký trong sources.yaml.")
         return result
 
 

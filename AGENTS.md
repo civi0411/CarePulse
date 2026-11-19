@@ -37,10 +37,10 @@ Hệ thống được tổ chức mạch lạc theo 4 phân vùng chính, tuân 
 
 ```mermaid
 flowchart TD
-    subgraph UI ["Giao diện Người dùng (frontend/src/workstations/)"]
-        W1["DoctorWorkstation"]
-        W2["PharmacistConsole"]
-        W3["NurseStation"]
+    subgraph UI ["Giao diện Người dùng (frontend/src/)"]
+        W1["Unified Chatbox (chat/)"]
+        W2["Ward Context Drawer (ward/)"]
+        W3["Role Switcher (Doctor / Pharmacist / Nurse)"]
     end
 
     subgraph API ["Tầng Trình diễn (backend/app/presentation/)"]
@@ -98,7 +98,7 @@ flowchart TD
   - `orchestrator.py`: `ClinicalOrchestrator` dẫn dắt ca bệnh qua 5 giai đoạn lâm sàng.
   - `blackboard.py`: `EncounterBlackboard` lưu trữ bộ nhớ làm việc chia sẻ theo từng ca bệnh.
   - `pipeline.py`: `AgentPipeline` và các `PipelineInterceptor` kiểm tra an toàn trước/sau khi agent thực thi.
-  - `clinical/`: 7 Clinical Agents độc lập thực hiện các nhiệm vụ chuyên biệt:
+  - `clinical/`: 8 Clinical Agents độc lập thực hiện các nhiệm vụ chuyên biệt:
     - `DiagnosticAgent`: Trích xuất thực thể, tính điểm CURB-65/PSI, gợi ý ICD-10.
     - `OrderBuilderAgent`: Soạn nháp phác đồ điều trị, kích hoạt kiểm tra an toàn thuốc.
     - `NursingPlannerAgent`: Phân rã y lệnh thành lịch tiêm truyền 24h và kế hoạch chăm sóc NIC/NOC.
@@ -106,10 +106,11 @@ flowchart TD
     - `DischargeAgent`: Soạn thảo Tổng kết bệnh án (Mẫu số 01/BV-BYT) và đơn thuốc xuất viện kèm dặn dò dấu hiệu cảnh báo.
     - `NurseAssistantAgent`: Trợ lý điều dưỡng tra cứu quy trình kỹ thuật SOP (CP03) và chuẩn hóa y lệnh.
     - `PharmacistConsultantAgent`: Trợ lý dược lâm sàng tra cứu quyền lợi BHYT và cơ chế tương tác thuốc.
+    - `CareNoteDrafterAgent`: Soạn thảo Phiếu chăm sóc điều dưỡng (Mẫu số 09/BV-01) qua CP03 Hybrid RAG (BM25 + FAISS + RRF) và Lost-in-the-Middle.
 - **`core/clinical_domains/` (Quy chuẩn Chuyên môn Lâm sàng):**
   - `doctor/`: Công cụ tính điểm lâm sàng (`scoring.py`), NLP y khoa nhận diện phủ định NegEx (`nlp.py`), bộ lọc phân biệt chẩn đoán 8 bước (`hybrid_pipeline.py`).
   - `pharmacy/`: Phanh an toàn thuốc tiền định (`safety_grid.py`), ma trận tương tác DDI (`interactions.py`), bảng chỉnh liều theo chức năng thận eGFR (`renal.py`), quy định thanh toán BHYT Thông tư 20/2022/TT-BYT (`bhyt.py`).
-  - `nursing/`: Cơ sở tri thức NANDA-I / NIC / NOC (`care_plan_kb.py`), kiểm tra quy tắc 5 Đúng (`order_checker.py`), trợ lý kỹ thuật điều dưỡng (`assistant/`).
+  - `nursing/`: Cơ sở tri thức NANDA-I / NIC / NOC (`care_plan_kb.py`), kiểm tra quy tắc 5 Đúng (`order_checker.py`), trợ lý kỹ thuật điều dưỡng (`assistant/`), quy trình bệnh phòng nội trú (`ward/`).
 - **`core/infrastructure/` (Hạ tầng Kỹ thuật & Cầu nối):**
   - `events/`: Event Store bất biến dạng Append-Only (`SqliteEventStore`, `EventBus`).
   - `fhir/`: Tương thích chuẩn quốc tế HL7 FHIR R4 (`FHIRMapper`, `FHIRClient`).
@@ -132,17 +133,25 @@ flowchart TD
   - `pharmacist_router.py`: Router chuyên biệt cho dược lâm sàng.
 
 ### 2.3. Tầng Giao diện Người dùng (`frontend/`)
-- Xây dựng trên React 19, TypeScript và Tailwind CSS.
-- Tổ chức thành 3 trạm làm việc (Workstations) riêng biệt:
-  - `DoctorWorkstation`: Khám ban đầu, chẩn đoán phân biệt, duyệt chẩn đoán (`GATE_3`), kê đơn và duyệt đơn thuốc (`GATE_4`), duyệt xuất viện (`GATE_5`).
-  - `PharmacistConsole`: Bàn làm việc thẩm định tương tác DDI, cảnh báo eGFR, kiểm tra BHYT và ký đồng thuận duyệt y lệnh (`GATE_4`).
-  - `NurseStation`: Lịch trình dùng thuốc 24h, kiểm tra 5 Đúng trước khi tiêm truyền, theo dõi sinh hiệu và kế hoạch chăm sóc.
+- Xây dựng trên React 19, TypeScript, Tailwind CSS và Assistant-UI.
+- Giao diện Hợp nhất Đa vai trò (Unified Clinical Co-Pilot Interface):
+  - `chat/`: Chatbox trung tâm với khả năng chuyển đổi vai trò (Bác sĩ, Dược sĩ, Điều dưỡng), tích hợp streaming và kiểm tra an toàn Zero-PHI phía máy khách.
+  - `ward/`: Ngăn kéo hồ sơ bệnh phòng (Ward Drawer) hiển thị ca lâm sàng đính kèm, diễn tiến 5 giai đoạn, các thẻ y lệnh nháp, lịch trình tiêm truyền và hộp thoại ký số Human Gates (`GATE_3`, `GATE_4`, `GATE_6`, `GATE_5`).
+  - `components/` & `features/`: Các thành phần trực quan hóa đồ thị Knowledge Graph, thẻ chỉ số sinh hiệu và theo dõi biến thiên cận lâm sàng.
 
-### 2.4. Phân tầng Dữ liệu & Tri thức (`knowledge/`)
-Hệ thống phân tách triệt để 3 vùng dữ liệu để tránh lẫn lộn:
-1. **Dữ liệu Ca bệnh Vận hành (Operational Patient Data):** Lưu trong `core/domain/encounter.py` và EMR sandbox. Gắn liền với `patient_id` / `encounter_id`. **Bắt buộc phải đi qua `pii_redactor.py` khử định danh trước khi nạp vào AI.**
-2. **Tri thức Lâm sàng Chuẩn hóa (Curated Clinical Standards):** Nằm tại `knowledge/shared_standards/`, `doctor/`, `pharmacist/`, `nurse/`. Đã qua thẩm định bởi Bộ Y tế và Dược thư quốc gia. **Đây là nguồn DUY NHẤT để dựng Knowledge Graph và Lưới an toàn Deterministic.**
-3. **Bộ Dữ liệu Nghiên cứu Mở (External Research Datasets):** Nằm tại `knowledge/external_datasets/` (như DDXPlus, MIT HealthKG). Chỉ dùng cho việc nghiên cứu ngoại tuyến, đo lường độ chính xác (accuracy/recall benchmark) và đối sánh thuật toán. Tuyệt đối không nạp trực tiếp vào đồ thị an toàn vận hành bệnh viện.
+### 2.4. Phân tầng Hai Trụ Cột: Tri thức (KG) và Dữ liệu (DATA)
+Hệ thống phân tách triệt để và minh bạch thành 2 trụ cột đối ngẫu:
+1. **TRỤ CỘT 1: KG (Tri thức Y khoa Chuẩn hóa & Đồ thị Suy luận — `knowledge/`):**
+   - Dung lượng tinh gọn (< 5 MB), 100% human-readable (YAML, CSV cấu trúc), 100% kiểm soát phiên bản trong Git.
+   - Nằm tại `knowledge/shared_standards/`, `doctor/`, `pharmacist/`, `nurse/`.
+   - Độc lập với bệnh nhân cụ thể. Chứa quy tắc chẩn đoán, ontology quốc tế (LOINC, ICD-10 core), ma trận tương tác thuốc DDI, quy định BHYT, ngưỡng suy thận eGFR và giao thức chăm sóc NANDA/NIC/NOC.
+   - **Đây là nguồn DUY NHẤT để dựng Clinical Knowledge Graph trong bộ nhớ và lưới an toàn Deterministic.**
+2. **TRỤ CỘT 2: DATA (Cơ sở Dữ liệu Vận hành, Dược viện & Tài nguyên Runtime — `data/`):**
+   - Quản lý trong `data/` (được đưa vào `.gitignore`, ngoại trừ các tệp schema DDL và seed mẫu):
+     - `data/patients/`: Cơ sở dữ liệu quan hệ hồ sơ bệnh nhân, đợt khám (`encounters`), sinh hiệu (`vitals`), xét nghiệm (`labs`), y lệnh (`orders`), phiếu chăm sóc (`care_notes`) và dữ liệu hạt giống demo (`seeds/clinical_cases.json`).
+     - `data/pharmacist/`: Cơ sở dữ liệu Dược viện & Quản lý thuốc (`hospital_formulary`), bảng tra cứu tương tác sâu (`ddinter.sqlite`), quy định thanh toán BHYT Thông tư 20/2022/TT-BYT, và tài liệu văn bản Dược gốc (`bronze/`).
+     - `data/nurse/`: Tài nguyên vận hành điều dưỡng gồm vector store FAISS (`faiss_index/`) và tài liệu quét thô OCR NANDA-NIC-NOC (`bronze/`).
+     - `data/benchmarks/`: Bộ dữ liệu nghiên cứu ngoại tuyến (DDXPlus 107 MB synthetic patients) và danh bạ toàn văn WHO ICD-10 (14.6 MB CSV / 13 MB JSON). Tuyệt đối không nạp trực tiếp vào đồ thị an toàn vận hành bệnh viện.
 
 ---
 
@@ -211,7 +220,7 @@ Khi được giao nhiệm vụ bổ sung hoặc nâng cấp một tính năng, b
 | **Mở rộng theo dõi biến thiên $\Delta\text{Lab}$ hoặc xuất viện** | `core/agents/clinical/delta_monitoring.py`, `discharge.py` | `DeltaMonitoringAgent`, `DischargeAgent` |
 | **Tối ưu Knowledge Graph hoặc chuẩn hóa dược** | `core/infrastructure/kg/` | `KnowledgeGraphService`, `DrugNormalizer` |
 | **Thêm hoặc sửa REST API endpoint** | `backend/app/presentation/api_v1/routers/` | Các FastAPI APIRouter |
-| **Điều chỉnh giao diện người dùng** | `frontend/src/workstations/` | React Components, Assistant-UI |
+| **Điều chỉnh giao diện người dùng** | `frontend/src/` | React 19 Components (`chat/`, `ward/`, `components/`) |
 | **Cập nhật dữ liệu danh mục chuẩn** | `knowledge/shared_standards/` | LOINC, ICD-10, Evidence Bridge |
 
 ---
@@ -221,7 +230,7 @@ Khi được giao nhiệm vụ bổ sung hoặc nâng cấp một tính năng, b
 Trước khi hoàn tất bất kỳ thay đổi nào, hãy thực hiện quy trình kiểm tra 3 bước tinh gọn:
 
 ```bash
-# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (120 tests + 9 kiến trúc hợp đồng AST)
+# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (228 passed, gồm 64+ test dược sĩ & 10 test kiến trúc hợp đồng AST)
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 uv run pytest -q
 

@@ -5,9 +5,29 @@ Soạn thảo y lệnh thuốc điều trị theo phác đồ hướng dẫn và
 """
 from __future__ import annotations
 
+from pathlib import Path
+from typing import List, Dict, Any
+import yaml
+
 from core.agents.base import BaseClinicalAgent
 from core.agents.context import AgentResult, ClinicalContext
 from core.agents.registry import AgentSpec, agent_registry
+
+
+def _load_cap_orders_from_pathway(day: int) -> List[Dict[str, Any]]:
+    """Nạp y lệnh phác đồ chuẩn từ knowledge/doctor/cap_clinical_pathway.yaml."""
+    root = Path(__file__).resolve().parents[3]
+    pw_file = root / "knowledge" / "doctor" / "cap_clinical_pathway.yaml"
+    if pw_file.exists():
+        try:
+            with open(pw_file, "r", encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+                for d in data.get("days", []):
+                    if d.get("day") == day:
+                        return d.get("recommended_orders", [])
+        except Exception:
+            pass
+    return []
 
 
 class OrderBuilderAgent(BaseClinicalAgent):
@@ -30,19 +50,42 @@ class OrderBuilderAgent(BaseClinicalAgent):
         # Nếu chưa có y lệnh đề xuất, nạp phác đồ chuẩn theo chẩn đoán xác nhận
         if not orders:
             if "J18" in diag_code or "VIÊM PHỔI" in (context.diagnosis_title or "").upper() or not diag_code:
-                # Phác đồ chuẩn Viêm phổi mắc phải cộng đồng (CAP - Bộ Y Tế QĐ 4815)
-                if day == 1:
-                    orders = [
-                        {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh tĩnh mạch kinh nghiệm diệt phế cầu"},
-                        {"thuoc": "Azithromycin 500mg IV", "lieu": "500mg", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh Macrolide bao phủ vi khuẩn không điển hình"},
-                        {"thuoc": "Natri Clorid 0.9% 500ml", "lieu": "500ml", "duong_dung": "IV", "toc_do_truyen": "40 giọt/phút", "ly_do": "Bù dịch đẳng trương do sốt cao"},
-                        {"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông Rung nhĩ"}
-                    ]
+                raw_orders = _load_cap_orders_from_pathway(day)
+                has_afib = (
+                    "I48" in diag_code
+                    or any("warfarin" in m.lower() for m in context.active_medications)
+                    or any("rung nhĩ" in (getattr(d, "title", "") or "").lower() or getattr(d, "icd10", "") == "I48" for d in context.diagnoses)
+                    or "rung nhĩ" in (context.chief_complaint or "").lower()
+                )
+                if raw_orders:
+                    orders = []
+                    for ro in raw_orders:
+                        dname = ro.get("drug_name", "")
+                        if "warfarin" in dname.lower() and not has_afib:
+                            continue
+                        orders.append({
+                            "thuoc": dname,
+                            "lieu": ro.get("dosage", ""),
+                            "duong_dung": ro.get("route", ""),
+                            "tan_suat": ro.get("frequency", ""),
+                            "ly_do": ro.get("reason", "")
+                        })
                 else:
-                    orders = [
-                        {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Duy trì kháng sinh tĩnh mạch"},
-                        {"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông"}
-                    ]
+                    # Fallback an toàn nếu chưa nạp được YAML
+                    if day == 1:
+                        orders = [
+                            {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh tĩnh mạch kinh nghiệm diệt phế cầu"},
+                            {"thuoc": "Azithromycin 500mg IV", "lieu": "500mg", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh Macrolide bao phủ vi khuẩn không điển hình"},
+                            {"thuoc": "Natri Clorid 0.9% 500ml", "lieu": "500ml", "duong_dung": "IV", "toc_do_truyen": "40 giọt/phút", "ly_do": "Bù dịch đẳng trương do sốt cao"}
+                        ]
+                        if has_afib:
+                            orders.append({"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông Rung nhĩ"})
+                    else:
+                        orders = [
+                            {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Duy trì kháng sinh tĩnh mạch"}
+                        ]
+                        if has_afib:
+                            orders.append({"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông"})
             else:
                 # Bất biến số 7: Safe Mode Fallback cho mã bệnh chưa có guideline được duyệt
                 return AgentResult(

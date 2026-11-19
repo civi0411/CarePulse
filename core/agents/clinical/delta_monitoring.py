@@ -40,7 +40,7 @@ class DeltaMonitoringAgent(BaseClinicalAgent):
         # 4 Tiêu chí lâm sàng bắt buộc để chuyển kháng sinh IV -> PO
         step_down_criteria = [
             {"criterion": "Hết sốt >= 48 giờ (Nhiệt độ < 37.8°C)", "satisfied": temp < 37.8, "value": f"{temp}°C"},
-            {"criterion": "Huyết động ổn định (Huyết áp tâm thu >= 90 mmHg, SpO2 >= 95%)", "satisfied": sbp >= 90 and spo2 >= 95, "value": f"HA {sbp} mmHg, SpO2 {spo2}%"},
+            {"criterion": "Huyết động ổn định (Huyết áp tâm thu >= 90 mmHg, SpO2 >= 90%)", "satisfied": sbp >= 90 and spo2 >= 90, "value": f"HA {sbp} mmHg, SpO2 {spo2}%"},
             {"criterion": "Delta CRP giảm >= 50% so với mốc nhập viện", "satisfied": delta_crp_pct >= 50.0, "value": f"Giảm {delta_crp_pct}% ({crp_prev} -> {crp_curr} mg/L)"},
             {"criterion": "Bạch cầu WBC về mức bình thường (< 10 G/L)", "satisfied": wbc_curr < 10.0, "value": f"{wbc_curr} G/L"}
         ]

@@ -3,7 +3,26 @@ Emergency Red Flag Rules & Clinical Scoring Engine.
 Bao gồm: CURB-65, CRB-65, PSI (Fine Score 20 biến số), SMART-COP (8 biến số), qSOFA và Cờ đỏ cấp cứu.
 100% Deterministic — Không hallucination, chuẩn Bộ Y tế Việt Nam.
 """
+from pathlib import Path
 from typing import Dict, Any, List, Optional
+import yaml
+
+_CRITERIA_CACHE: Optional[Dict[str, Any]] = None
+
+
+def _get_criteria() -> Dict[str, Any]:
+    global _CRITERIA_CACHE
+    if _CRITERIA_CACHE is None:
+        try:
+            crit_file = Path(__file__).resolve().parents[3] / "knowledge" / "doctor" / "criteria" / "curb65_psi_criteria.yaml"
+            if crit_file.exists():
+                with open(crit_file, "r", encoding="utf-8") as f:
+                    _CRITERIA_CACHE = yaml.safe_load(f) or {}
+            else:
+                _CRITERIA_CACHE = {}
+        except Exception:
+            _CRITERIA_CACHE = {}
+    return _CRITERIA_CACHE
 
 def calculate_curb65(
     confusion: bool,
@@ -38,15 +57,24 @@ def calculate_curb65(
         score += 1
         factors.append("Tuổi >= 65 (65)")
 
+    crit = _get_criteria().get("curb65_definition", {})
+    action_plan = crit.get("action_plan", [])
+    action_details = ""
     if score <= 1:
         recommendation = "Ngoại trú"
         severity = "LOW"
+        if action_plan and len(action_plan) > 0:
+            action_details = action_plan[0].get("management", "")
     elif score == 2:
         recommendation = "Nội trú thông thường"
         severity = "MODERATE"
+        if action_plan and len(action_plan) > 1:
+            action_details = action_plan[1].get("management", "")
     else:
         recommendation = "Nội trú nặng / Cân nhắc ICU"
         severity = "HIGH"
+        if action_plan and len(action_plan) > 2:
+            action_details = action_plan[2].get("management", "")
 
     return {
         "score": score,

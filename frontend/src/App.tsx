@@ -11,7 +11,7 @@ import { clearSession, logSession } from './lib/activity'
 import { api, type SourceStatus } from './lib/api'
 import { ROLES, roleOf, type RoleKey } from './lib/roles'
 import { cn } from './lib/utils'
-import { ward, type CaseListItem } from './lib/ward'
+import { getActingRole, setActingRole, ward, type CaseListItem } from './lib/ward'
 import { PatientPicker } from './pages/PatientPicker'
 import { PatientWorkspace, type ChatSession } from './pages/PatientWorkspace'
 import { CASE_PLACEHOLDER, caseActions } from './ward/actions'
@@ -76,7 +76,7 @@ function SourcesMenu({ sources, offline }: { sources: SourceStatus[] | null; off
 type View = { page: 'pick' } | { page: 'general' } | { page: 'case'; cid: string }
 
 export function App() {
-  const [role, setRole] = useState<RoleKey>('nurse')
+  const [role, setRole] = useState<RoleKey>(getActingRole)
   const [view, setView] = useState<View>({ page: 'pick' })
   const [tab, setTab] = useState<WorkTab | null>(null)
   // Phiên trò chuyện theo người bệnh (chỉ RAM): danh sách "Gần đây" và phiên đang mở
@@ -150,7 +150,7 @@ export function App() {
 
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t) }, [toast])
   const closeDrawer = useCallback(() => setDrawer(null), [])
-  const ctx = useMemo(() => ({ ask: (q: string) => { void ask(q) }, onOpen: setDrawer, onToast: setToast, fill: (q: string) => runtime.thread.composer.setText(q) }), [ask, runtime])
+  const ctx = useMemo(() => ({ ask: (q: string, task?: string) => { void ask(q, task) }, onOpen: setDrawer, onToast: setToast, fill: (q: string) => runtime.thread.composer.setText(q) }), [ask, runtime])
   const newChat = () => { if (caseId) newSession(); else reset() }
 
   const chatPage = view.page !== 'pick'
@@ -169,7 +169,7 @@ export function App() {
             </button>
             <label className="flex items-center gap-1.5 text-[13px] text-muted">
               <span className="hidden md:inline">Vai</span>
-              <select className="field max-w-[160px] font-semibold text-ink sm:max-w-none" value={role} onChange={(e) => setRole(e.target.value as RoleKey)} aria-label="Vai đang dùng">
+              <select className="field max-w-[160px] font-semibold text-ink sm:max-w-none" value={role} onChange={(e) => { const r = e.target.value as RoleKey; setActingRole(r); setRole(r) }} aria-label="Vai đang dùng">
                 {ROLES.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
               </select>
             </label>

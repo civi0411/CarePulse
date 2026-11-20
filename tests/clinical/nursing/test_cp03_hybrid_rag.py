@@ -188,6 +188,32 @@ def test_nursing_llm_gateway_airlock_scrubs_pii():
     assert "Nguyễn Văn An" not in captured["prompt"]
 
 
+def test_care_note_clinical_context_keeps_only_schema_fields():
+    """Khóa định danh trong clinical_context (họ tên, SĐT, địa chỉ) không bao giờ vào prompt LLM."""
+    captured: dict[str, str] = {}
+
+    class _CapturingGateway(NursingLLMGateway):
+        def is_available(self) -> bool:
+            return True
+
+        def _call_chat_completion(self, *, clean_prompt, clean_system, json_mode, temperature=None, max_output_tokens=None):
+            captured["prompt"] = clean_prompt
+            return NursingLLMResponse(content="", model="mock", usage={}, degraded=True)
+
+    service = NursingCareService(llm_gateway=_CapturingGateway(NursingLLMConfig(api_key="dummy", model="mock")))
+    service.draft_care_note(
+        user_query="Theo dõi người bệnh viêm phổi",
+        mode="qa",
+        clinical_context={
+            "patient_name": "Tran Thi Lan", "phone": "0912 345 678", "address": "12 Duong So 1",
+            "age": 72, "gender": "female", "icd10": "J18.9", "vitals": {"spo2": 93, "ghi_chu": "Tran Thi Lan"},
+        },
+    )
+    prompt = captured["prompt"]
+    assert "Tran Thi Lan" not in prompt and "0912 345 678" not in prompt and "12 Duong So 1" not in prompt
+    assert "J18.9" in prompt and '"spo2": 93' in prompt
+
+
 def test_care_note_service_safe_mode_authority_and_iv_guard():
     class _StubGateway(NursingLLMGateway):
         def __init__(self, payload: dict):

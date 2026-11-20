@@ -11,7 +11,7 @@ import type { BotMsg, Step } from './useAssistantRuntime'
 
 const SafetyCheck = lazy(() => import('./SafetyCheck').then((m) => ({ default: m.SafetyCheck })))
 
-type Ctx = { ask: (q: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void; fill?: (q: string) => void }
+type Ctx = { ask: (q: string, task?: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void; fill?: (q: string) => void }
 export const ChatCtx = createContext<Ctx>({ ask: () => {}, onOpen: () => {}, onToast: () => {} })
 
 function Redacted({ text }: { text: string }) {

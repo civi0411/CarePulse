@@ -153,10 +153,10 @@ function LineCard({ l, role, sources, act, cid }: { l: OrderLine; role: RoleKey;
         <ConfirmPills confirm={l.confirm} me={role} />
         <div className="ml-auto flex flex-wrap gap-1.5">
           {mine ? (
-            <Button size="sm" variant="ghost" onClick={() => act(() => ward.confirm(cid, l.id, role, false), 'Đã bỏ xác nhận')}><Undo2 />Bỏ xác nhận</Button>
+            <Button size="sm" variant="ghost" onClick={() => act(() => ward.confirm(cid, l.id, false), 'Đã bỏ xác nhận')}><Undo2 />Bỏ xác nhận</Button>
           ) : (
             <Button size="sm" disabled={blocked} title={blocked ? 'Dòng bị chặn: không xác nhận được' : undefined}
-              onClick={() => act(() => ward.confirm(cid, l.id, role), 'Đã xác nhận dòng')}>Xác nhận</Button>
+              onClick={() => act(() => ward.confirm(cid, l.id), 'Đã xác nhận dòng')}>Xác nhận</Button>
           )}
           {isDoctor ? <>
             <Button size="sm" variant="outline" onClick={() => setMode(mode === 'edit' ? 'view' : 'edit')}><Pencil />Sửa</Button>
@@ -173,7 +173,7 @@ function LineCard({ l, role, sources, act, cid }: { l: OrderLine; role: RoleKey;
             onSubmit={(f, reason) => {
               const changes: Partial<LineFields> = {}
               for (const k of ['drug', 'dose', 'route', 'frequency', 'duration', 'text', 'reason'] as const) if (f[k] !== l[k]) changes[k] = f[k]
-              return act(() => ward.editLine(cid, l.id, role, changes, reason), 'Đã lưu sửa và soát lại. Hai vai kia cần xác nhận lại dòng này')
+              return act(() => ward.editLine(cid, l.id, changes, reason), 'Đã lưu sửa và soát lại. Hai vai kia cần xác nhận lại dòng này')
             }} />
         </div>
       )}
@@ -182,8 +182,8 @@ function LineCard({ l, role, sources, act, cid }: { l: OrderLine; role: RoleKey;
           e.preventDefault()
           if (!text.trim()) return
           const ok = mode === 'comment'
-            ? await act(() => ward.comment(cid, l.id, role, text), 'Đã gửi góp ý và xác nhận dòng')
-            : await act(() => ward.removeLine(cid, l.id, role, text), 'Đã bỏ dòng')
+            ? await act(() => ward.comment(cid, l.id, text), 'Đã gửi góp ý và xác nhận dòng')
+            : await act(() => ward.removeLine(cid, l.id, text), 'Đã bỏ dòng')
           if (ok) setMode('view')
         }}>
           <label className="grid gap-1 text-[13px] text-muted">
@@ -242,8 +242,8 @@ function Requests({ sheet, role, cid, act }: { sheet: Sheet; role: RoleKey; cid:
             <span className="code">{r.id}</span><span className="min-w-0 flex-1">{r.text}
               {r.authority.matched.length > 0 && <span className="block text-[12px] text-muted">Cần y lệnh vì có: {r.authority.matched.join(', ')}</span>}</span>
             {r.status === 'open' ? (role === 'doctor_order' ? <>
-              <Button size="sm" onClick={() => act(() => ward.resolve(cid, r.id, role, true), 'Đã thêm thành dòng y lệnh. Cần đủ ba xác nhận lại')}>Thêm vào y lệnh</Button>
-              <Button size="sm" variant="outline" onClick={() => act(() => ward.resolve(cid, r.id, role, false), 'Đã từ chối đề nghị')}>Không chỉ định</Button>
+              <Button size="sm" onClick={() => act(() => ward.resolve(cid, r.id, true), 'Đã thêm thành dòng y lệnh. Cần đủ ba xác nhận lại')}>Thêm vào y lệnh</Button>
+              <Button size="sm" variant="outline" onClick={() => act(() => ward.resolve(cid, r.id, false), 'Đã từ chối đề nghị')}>Không chỉ định</Button>
             </> : <span className="text-[12.5px] text-muted">Chờ bác sĩ</span>)
               : <span className="text-[12.5px] text-muted">{r.status === 'accepted' ? `Đã thành dòng ${r.lineId}` : 'Bác sĩ không chỉ định'}</span>}
           </li>
@@ -267,7 +267,7 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
 
   const downloadFhir = async () => {
     try {
-      const b = await ward.fhir(cid, role)
+      const b = await ward.fhir(cid)
       const url = URL.createObjectURL(new Blob([JSON.stringify(b, null, 2)], { type: 'application/fhir+json' }))
       const a = Object.assign(document.createElement('a'), { href: url, download: `y-lenh-${cid}-ban-${sheet.version}.fhir.json` })
       a.click()
@@ -284,7 +284,7 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
     return () => clearTimeout(t)
   }, [printing])
   const print = async () => {
-    try { await ward.printed(cid, role); pingActivity(cid); setPrinting(true) } catch (e) { setErr(e instanceof Error ? e.message : 'Không in được') }
+    try { await ward.printed(cid); pingActivity(cid); setPrinting(true) } catch (e) { setErr(e instanceof Error ? e.message : 'Không in được') }
   }
 
   return (
@@ -331,7 +331,7 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
       {role === 'doctor_order' && (adding ? (
         <LineForm initial={{ kind: 'drug', drug: '', dose: '', route: '', frequency: '', duration: '', text: '', reason: '' }} needReason={false}
           submitLabel="Thêm dòng (bác sĩ tự xác nhận)" onCancel={() => setAdding(false)}
-          onSubmit={(f) => act(() => ward.addLine(cid, role, f), 'Đã thêm dòng y lệnh')} />
+          onSubmit={(f) => act(() => ward.addLine(cid, f), 'Đã thêm dòng y lệnh')} />
       ) : (
         <div><Button variant="outline" onClick={() => setAdding(true)}><FilePlus2 />Thêm dòng y lệnh</Button></div>
       ))}

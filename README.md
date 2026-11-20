@@ -172,10 +172,12 @@ make setup
 # 3. Kích hoạt môi trường ảo
 source .venv/bin/activate
 
-# 4. Khởi chạy Backend API (Cổng 8000)
+# 4. Cấu hình .env và cấp token khoa phòng (xem mục 6.2.1)
+
+# 5. Khởi chạy Backend API (Cổng 8000)
 make api
 
-# 5. Khởi chạy Frontend Workstation (Cổng 5173 - mở terminal mới)
+# 6. Khởi chạy Frontend Workstation (Cổng 5173 - mở terminal mới)
 make fe-dev
 ```
 
@@ -184,13 +186,55 @@ Truy cập tài liệu Swagger API tại: **`http://localhost:8000/docs`**
 
 Luồng kiểm định y lệnh (vai "Bác sĩ · kiểm định thuốc") cần thêm dữ liệu dược sĩ, khoá LLM và image Docker riêng:
 làm theo [`docs/PHARMACIST.md`](docs/PHARMACIST.md#cài-đặt-và-chạy-luồng-kiểm-định-y-lệnh).
+#### 6.2.1. Cấu hình `.env` và token khoa phòng
+
+Mọi API `/api/v1/ward/*` (phiếu y lệnh, duyệt ba vai, kế hoạch điều dưỡng) yêu cầu token Bearer đã ký. Vai người thao tác lấy từ token, không lấy từ request. Thiếu `CAREPULSE_AUTH_SECRET` thì backend từ chối mọi token (401).
+
+**Bước 1: tạo khóa ký** (tối thiểu 32 byte) và ghi vào `.env` ở gốc repo:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+```dotenv
+# .env (không commit)
+CAREPULSE_AUTH_SECRET=<chuỗi vừa tạo>
+
+# Tùy chọn: LLM. Nhà cung cấp và model phải nằm trong danh sách duyệt config/llm.yaml; để trống = Safe Mode
+LLM_PROVIDER=
+LLM_MODEL=
+LLM_API_KEY=
+
+# Tùy chọn: định tuyến chatbox điều dưỡng bằng Jev (config/nurse_routing.yaml); thiếu khóa = chatbox hỏi lại người dùng chọn chức năng
+TYPESAFE_API_KEY=
+```
+
+**Bước 2: cấp token cho từng vai**, mỗi vai **một người dùng khác nhau**: một người không được xác nhận cùng một dòng y lệnh ở hai vai.
+
+```bash
+python scripts/security/issue_dev_token.py --user u-bs-ylenh  --role doctor_order --ttl-hours 8
+python scripts/security/issue_dev_token.py --user u-bs-thuoc  --role doctor_drug  --ttl-hours 8
+python scripts/security/issue_dev_token.py --user u-dieuduong --role nurse        --ttl-hours 8
+```
+
+**Bước 3: đặt token vào `frontend/.env.local`** (đã nằm trong `.gitignore`), rồi khởi động lại `make fe-dev`:
+
+```dotenv
+VITE_WARD_TOKEN_DOCTOR_ORDER=<token doctor_order>
+VITE_WARD_TOKEN_DOCTOR_DRUG=<token doctor_drug>
+VITE_WARD_TOKEN_NURSE=<token nurse>
+```
+
+Giao diện gửi token của vai đang chọn ở ô "Vai". Token hết hạn hoặc đổi `CAREPULSE_AUTH_SECRET` → cấp lại token (API trả 401).
+
+> **Chỉ dùng cho phát triển:** biến `VITE_*` được đóng gói vào mã frontend, ai tải trang cũng đọc được. Khi liên kết SSO, thay adapter `HmacTokenVerifier` bằng adapter đọc phiên SSO.
 
 ---
 
 ### 6.3. Test
 
 ```bash
-# Chạy toàn bộ 218 tests (218 passed, 0 failed)
+# Chạy toàn bộ test (test gọi Jev thật tự bỏ qua khi chưa có TYPESAFE_API_KEY)
 make test
 # hoặc
 uv run pytest -v

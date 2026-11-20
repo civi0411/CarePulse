@@ -23,6 +23,8 @@ export type Answer = Base & (
   | { kind: 'not_linked'; source: SourceStatus & { fallback: string } }
   | { kind: 'intro' }
   | { kind: 'out_of_scope' }
+  // Bộ định tuyến không chắc chắn: điều dưỡng tự chọn chức năng, câu hỏi (đã ẩn định danh) được gửi lại kèm lựa chọn
+  | { kind: 'clarify'; question: string; options: { task: string; label: string }[] }
   | CaseAnswer
 )
 // Câu trả lời khi đã gắn ngữ cảnh ca: thẻ chức năng (y lệnh, soát thuốc, kế hoạch, phiếu chăm sóc, tóm tắt).
@@ -74,8 +76,8 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
 const getJSON = async <T,>(path: string) => (await call(path)).json() as Promise<T>
 
 // caseId: ngữ cảnh ca đã gắn (chỉ mã ca, máy chủ tự tra hồ sơ). Không gửi dữ liệu hồ sơ từ trình duyệt.
-export async function streamChat(message: string, threadId: string | null, onEvent: (e: AgEvent) => void, signal?: AbortSignal, caseId?: string | null) {
-  const res = await call('/chat', { method: 'POST', body: JSON.stringify({ message, threadId, caseId: caseId ?? null }), signal })
+export async function streamChat(message: string, threadId: string | null, onEvent: (e: AgEvent) => void, signal?: AbortSignal, caseId?: string | null, task?: string) {
+  const res = await call('/chat', { method: 'POST', body: JSON.stringify({ message, threadId, caseId: caseId ?? null, task: task ?? null }), signal })
   if (!res.body) throw new ApiError(500, 'Không nhận được luồng trả lời')
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
   let buf = ''

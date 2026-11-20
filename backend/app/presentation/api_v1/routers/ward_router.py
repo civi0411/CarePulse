@@ -1,24 +1,21 @@
 """API khoa phòng theo người bệnh: /api/v1/ward/* (PRD F2–F7, dữ liệu minh họa).
 
-Vai gửi kèm trong body/query vì SSO chưa liên kết (tài khoản phát triển). Backend vẫn kiểm quyền theo vai
-cho từng thao tác; khi có đăng nhập thật thì lấy vai từ phiên thay cho tham số này.
+Mọi route cần token Bearer đã ký. Danh tính và vai người thao tác lấy từ token (current_principal),
+không lấy từ body/query; core kiểm quyền theo vai và tách bạch ba người xác nhận trên từng dòng.
 """
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from backend.app.presentation.api_v1.auth import current_principal
 from core.clinical_domains.nursing.ward.orders import OrderError
 from core.clinical_domains.nursing.ward.service import ward
+from core.domain.ports import Principal
 
-router = APIRouter(prefix="/api/v1/ward", tags=["ward"])
-Role = Literal["doctor_order", "doctor_drug", "nurse"]
+router = APIRouter(prefix="/api/v1/ward", tags=["ward"], dependencies=[Depends(current_principal)])
 NO_STORE = {"Cache-Control": "no-store"}
-
-
-class RoleBody(BaseModel):
-    role: Role
 
 
 class LineFields(BaseModel):
@@ -32,32 +29,32 @@ class LineFields(BaseModel):
     reason: str = Field("", max_length=300)
 
 
-class EditBody(RoleBody):
+class EditBody(BaseModel):
     changes: dict[str, str]
     reason: str = Field(max_length=500)
 
 
-class AddBody(RoleBody):
+class AddBody(BaseModel):
     line: LineFields
 
 
-class ReasonBody(RoleBody):
+class ReasonBody(BaseModel):
     reason: str = Field(max_length=500)
 
 
-class ConfirmBody(RoleBody):
+class ConfirmBody(BaseModel):
     value: bool = True
 
 
-class TextBody(RoleBody):
+class TextBody(BaseModel):
     text: str = Field(min_length=1, max_length=1000)
 
 
-class PlanBody(RoleBody):
+class PlanBody(BaseModel):
     plan: dict
 
 
-class ResolveBody(RoleBody):
+class ResolveBody(BaseModel):
     accept: bool
 
 
@@ -79,10 +76,10 @@ def patient(cid: str):
 
 
 @router.post("/patients/{cid}/viewed")
-def viewed(cid: str, body: RoleBody):
-    """Ghi nhật ký một lượt mở hồ sơ (vai, thời điểm). Không ghi nội dung."""
+def viewed(cid: str, who: Principal = Depends(current_principal)):
+    """Ghi nhật ký một lượt mở hồ sơ (người, vai, thời điểm). Không ghi nội dung."""
     def run():
-        ward.viewed(cid, body.role)
+        ward.viewed(cid, who)
         return {"ok": True}
     return _run(run)
 
@@ -110,40 +107,40 @@ def get_orders(cid: str):
 
 
 @router.post("/patients/{cid}/orders/lines")
-def add_line(cid: str, body: AddBody):
-    return _run(ward.act, cid, "add", body.role, fields=body.line.model_dump())
+def add_line(cid: str, body: AddBody, who: Principal = Depends(current_principal)):
+    return _run(ward.act, cid, "add", who, fields=body.line.model_dump())
 
 
 @router.post("/patients/{cid}/orders/lines/{lid}/edit")
-def edit_line(cid: str, lid: str, body: EditBody):
-    return _run(ward.act, cid, "edit", body.role, lid, changes=body.changes, reason=body.reason)
+def edit_line(cid: str, lid: str, body: EditBody, who: Principal = Depends(current_principal)):
+    return _run(ward.act, cid, "edit", who, lid, changes=body.changes, reason=body.reason)
 
 
 @router.post("/patients/{cid}/orders/lines/{lid}/remove")
-def remove_line(cid: str, lid: str, body: ReasonBody):
-    return _run(ward.act, cid, "remove", body.role, lid, reason=body.reason)
+def remove_line(cid: str, lid: str, body: ReasonBody, who: Principal = Depends(current_principal)):
+    return _run(ward.act, cid, "remove", who, lid, reason=body.reason)
 
 
 @router.post("/patients/{cid}/orders/lines/{lid}/confirm")
-def confirm_line(cid: str, lid: str, body: ConfirmBody):
-    return _run(ward.act, cid, "confirm", body.role, lid, value=body.value)
+def confirm_line(cid: str, lid: str, body: ConfirmBody, who: Principal = Depends(current_principal)):
+    return _run(ward.act, cid, "confirm", who, lid, value=body.value)
 
 
 @router.post("/patients/{cid}/orders/lines/{lid}/comment")
-def comment_line(cid: str, lid: str, body: TextBody):
-    return _run(ward.act, cid, "comment", body.role, lid, text=body.text)
+def comment_line(cid: str, lid: str, body: TextBody, who: Principal = Depends(current_principal)):
+    return _run(ward.act, cid, "comment", who, lid, text=body.text)
 
 
 @router.get("/patients/{cid}/orders/export/fhir")
-def export_fhir(cid: str, role: Role):
-    return _run(ward.export_fhir, cid, role)
+def export_fhir(cid: str, who: Principal = Depends(current_principal)):
+    return _run(ward.export_fhir, cid, who)
 
 
 @router.post("/patients/{cid}/orders/export/print")
-def mark_printed(cid: str, body: RoleBody):
+def mark_printed(cid: str, who: Principal = Depends(current_principal)):
     """Ghi nhật ký lượt in phiếu (phiếu do trình duyệt dựng và in)."""
     def run():
-        ward.mark_printed(cid, body.role)
+        ward.mark_printed(cid, who)
         return {"ok": True}
     return _run(run)
 
@@ -154,23 +151,23 @@ def careplan(cid: str):
 
 
 @router.post("/patients/{cid}/careplan")
-def save_plan(cid: str, body: PlanBody):
-    return _run(ward.save_plan, cid, body.role, body.plan)
+def save_plan(cid: str, body: PlanBody, who: Principal = Depends(current_principal)):
+    return _run(ward.save_plan, cid, who, body.plan)
 
 
 @router.post("/patients/{cid}/careplan/comment")
-def comment_plan(cid: str, body: TextBody):
-    return _run(ward.comment_plan, cid, body.role, body.text)
+def comment_plan(cid: str, body: TextBody, who: Principal = Depends(current_principal)):
+    return _run(ward.comment_plan, cid, who, body.text)
 
 
 @router.post("/patients/{cid}/requests")
-def add_request(cid: str, body: TextBody):
-    return _run(ward.add_request, cid, body.role, body.text)
+def add_request(cid: str, body: TextBody, who: Principal = Depends(current_principal)):
+    return _run(ward.add_request, cid, who, body.text)
 
 
 @router.post("/patients/{cid}/requests/{rid}/resolve")
-def resolve_request(cid: str, rid: str, body: ResolveBody):
-    return _run(ward.resolve_request, cid, rid, body.role, body.accept)
+def resolve_request(cid: str, rid: str, body: ResolveBody, who: Principal = Depends(current_principal)):
+    return _run(ward.resolve_request, cid, rid, who, body.accept)
 
 
 class ClassifyBody(BaseModel):
@@ -188,4 +185,3 @@ def reset():
     """Khôi phục dữ liệu minh họa gốc (chỉ trạng thái trong bộ nhớ; Event Store vẫn giữ nguyên)."""
     ward.reset(log=True)
     return {"ok": True}
-

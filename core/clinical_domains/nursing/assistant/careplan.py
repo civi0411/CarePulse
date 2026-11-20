@@ -159,16 +159,6 @@ def contexts(text: str) -> list[str]:
     return [qt for qt, rx in _CONTEXT.items() if re.search(rx, t)]
 
 
-def wants_plan(text: str, f: Facts | None = None) -> bool:
-    t = text.lower()
-    if re.search(r"kế hoạch chăm sóc|lập kế hoạch|chẩn đoán điều dưỡng|nanda|\bnic\b|\bnoc\b", t):
-        return True
-    f = f or extract(text)
-    if re.search(r"(morse|braden|vas|spo2)\s*[:=]?\s*\d", t) and len(f.chips) >= 2:
-        return True
-    return (bool(f.age) and len(f.chips) >= 2) or len(f.chips) >= 3
-
-
 def suggest(text: str, library: list[dict] | tuple[dict, ...] | None = None) -> dict:
     lib = list(library if library is not None else cached_library())
     f = extract(text)

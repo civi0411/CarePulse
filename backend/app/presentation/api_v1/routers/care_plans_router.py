@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from core.clinical_domains.nursing.care_plan_kb import care_plan_kb
 from core.clinical_domains.nursing.rag import get_nursing_care_service
+from core.domain.encounter import DeidentifiedClinicalContext
 
 router = APIRouter(prefix="/api/v1/care-plans", tags=["care-plans"])
 
@@ -15,7 +16,7 @@ class DraftCareNoteRequest(BaseModel):
     mode: Literal["qa", "care_plan", "phieu_cham_soc"] = "phieu_cham_soc"
     current_note: str = ""
     history_entries: list[dict[str, Any]] = Field(default_factory=list)
-    clinical_context: dict[str, Any] = Field(default_factory=dict)
+    clinical_context: DeidentifiedClinicalContext = Field(default_factory=DeidentifiedClinicalContext)
     quy_trinh: str = ""
     icd10: str = ""
     as_of: str = ""

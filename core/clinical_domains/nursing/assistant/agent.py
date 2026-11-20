@@ -1,4 +1,4 @@
-"""Trợ lý điều dưỡng: lọc định danh → phân loại → module → hậu kiểm → luồng sự kiện AG-UI (port từ gp1).
+"""Trợ lý điều dưỡng: lọc định danh → định tuyến (mô hình ra quyết định) → module → hậu kiểm → luồng sự kiện AG-UI.
 
 Agent CHỈ CÓ CÔNG CỤ ĐỌC: tìm tài liệu, đối chiếu thư viện. Không ghi y lệnh, không gọi EMR, không gọi LLM ngoài.
 Câu hỏi gốc chưa lọc KHÔNG xuất hiện trong sự kiện, nhật ký hay trạng thái dùng chung (Bất biến 4).
@@ -9,15 +9,16 @@ import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
+from core.clinical_domains.nursing.routing import CASE, GENERAL, TaskRouter
 from core.infrastructure.governance.pii_redactor import pii_redactor
 
 from . import careplan
 from .guards import grounded, sanitize_output
 from .retrieval import Retriever
-from .router import classify
 
 MODULES = {1: "Tra cứu quy trình", 2: "Kế hoạch chăm sóc", 3: "Kiểm tra y lệnh thuốc"}
 INTENT_MODULE = {"lookup": 1, "care_plan": 2, "med_order": 3}
+CLARIFY = "clarify"   # mô hình không chắc chắn hoặc không khả dụng: hỏi lại điều dưỡng chọn chức năng
 MED_ORDER_SOURCE = {
     "key": "drug_criteria", "label": "Bộ tiêu chí kiểm tra y lệnh do Khoa Dược duyệt",
     "usedBy": "Module 3 · Kiểm tra y lệnh", "linked": False,
@@ -36,6 +37,7 @@ class RunRecord:
     phi_labels: list[str] = field(default_factory=list)
     intent: str = ""
     module: int | None = None
+    route_confidence: float | None = None
     source_ids: list[str] = field(default_factory=list)
     found: bool | None = None
     latency_ms: int = 0
@@ -43,9 +45,11 @@ class RunRecord:
 
 
 class NurseAssistant:
-    def __init__(self, retriever: Retriever | None = None, library: list[dict] | None = None):
+    def __init__(self, retriever: Retriever | None = None, library: list[dict] | None = None,
+                 router: TaskRouter | None = None):
         self.retriever = retriever or Retriever()
         self.library = library
+        self.router = router or TaskRouter.from_config()
 
     def _citation(self, n: int, c) -> dict:
         return {"n": n, "chunkId": c.id, "sourceId": c.source_id, "docCode": c.doc_code, "docTitle": c.doc_title,
@@ -89,8 +93,10 @@ class NurseAssistant:
         related = [x for x in careplan.RELATED_LOOKUPS if self.retriever.confident(self.retriever.search(x))]
         return {"kind": "care_plan", "facts": s["facts"], "diagnoses": s["diagnoses"], "related": related if s["diagnoses"] else []}
 
-    def run(self, message: str, thread_id: str | None = None, record: RunRecord | None = None, case_tools=None) -> Iterator[dict]:
-        """case_tools: ngữ cảnh ca bệnh đã gắn (core.clinical_domains.nursing.ward.chat.CaseTools) hoặc None khi hỏi kiến thức chung."""
+    def run(self, message: str, thread_id: str | None = None, record: RunRecord | None = None, case_tools=None,
+            task: str | None = None) -> Iterator[dict]:
+        """case_tools: ngữ cảnh ca bệnh đã gắn (core.clinical_domains.nursing.ward.chat.CaseTools) hoặc None khi hỏi kiến thức chung.
+        task: chức năng điều dưỡng tự chọn sau khi được hỏi lại (bỏ qua mô hình nếu hợp lệ trong ngữ cảnh)."""
         rec = record if record is not None else RunRecord()
         t0 = time.perf_counter()
         thread_id = thread_id or uuid.uuid4().hex
@@ -107,21 +113,19 @@ class NurseAssistant:
 
             yield _ev("STEP_STARTED", stepName="classify")
             ts = time.perf_counter()
-            intent = classify(q, self.retriever) if q else "out_of_scope"
+            route = self.router.route(q, CASE if case_tools is not None else GENERAL, chosen=task)
+            intent = route.task.id if route.task else CLARIFY
+            view = route.task.view if route.task else None
             module = INTENT_MODULE.get(intent)
-            view = case_tools.route(q) if case_tools is not None and q else None
-            if case_tools is not None and not view and intent == "care_plan":
-                view = "plan"  # đã gắn ca: kế hoạch dựng từ hồ sơ ca, không cần mô tả lại bằng lời
-            if view:
-                intent = f"case_{view}"
-                module = None
-            rec.intent, rec.module = intent, module
-            yield _ev("STEP_FINISHED", stepName="classify", intent=intent, module=module,
+            rec.intent, rec.module, rec.route_confidence = intent, module, route.confidence
+            yield _ev("STEP_FINISHED", stepName="classify", intent=intent, module=module, confidence=route.confidence,
                       durationMs=int((time.perf_counter() - ts) * 1000))
             msg = uuid.uuid4().hex
             rec.message_id = msg
 
-            if view:
+            if route.task is None:
+                answer = {"kind": CLARIFY, "question": q, "options": [{"task": t.id, "label": t.label} for t in route.options]}
+            elif view:
                 tc = uuid.uuid4().hex[:12]
                 yield _ev("TOOL_CALL_START", toolCallId=tc, toolCallName=f"case.{view}")
                 answer = case_tools.answer(view)
@@ -147,8 +151,10 @@ class NurseAssistant:
                 answer = {"kind": "not_linked", "source": MED_ORDER_SOURCE}
             elif intent == "greeting":
                 answer = {"kind": "intro"}
-            else:
+            elif intent == "out_of_scope":
                 answer = {"kind": "out_of_scope"}
+            else:
+                raise ValueError(f"Chức năng '{intent}' trong config/nurse_routing.yaml chưa có xử lý")
 
             answer = sanitize_output({**answer, "module": module, "moduleName": answer.get("moduleName") or MODULES.get(module)})
             yield _ev("TEXT_MESSAGE_START", messageId=msg, role="assistant")

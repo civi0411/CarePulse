@@ -2,22 +2,24 @@
 
 Khong sua bat ky dong nao trong core/infrastructure/llm/gateway.py.
 Moi payload roi khoi he thong deu di qua _airlock_scrub() cua LLMGateway.
-Ho tro OpenAI / OpenRouter / NVIDIA NIM qua httpx dong bo, tu dong tat reasoning
-cho model OpenRouter (co fallback HTTP 400) va retry co gioi han khi gap 429/5xx.
+Nha cung cap, model, base_url va tham so lay tu chinh sach duyet config/llm.yaml (core.infrastructure.llm.policy);
+chi ho tro nha cung cap protocol openai_compatible qua httpx dong bo, retry co gioi han khi gap 429/5xx.
+Ngoai chinh sach hoac chua chon nha cung cap -> gateway khong kha dung, dich vu chuyen Safe Mode.
 """
 from __future__ import annotations
 
 import logging
-import os
 import time
 from dataclasses import dataclass
 from typing import Any
 
 import httpx
 
+from core.infrastructure.llm import policy
 from core.infrastructure.llm.gateway import LLMGateway
 
 logger = logging.getLogger("NursingLLMGateway")
+SUPPORTED_PROTOCOL = "openai_compatible"
 
 
 @dataclass
@@ -29,58 +31,31 @@ class NursingLLMConfig:
     top_p: float = 0.9
     max_output_tokens: int = 2048
     timeout_s: float = 90.0
-    disable_reasoning: bool = True
+    disable_reasoning: bool = False  # chi bat khi nha cung cap co reasoning_toggle trong chinh sach
     max_retries: int = 2
 
     @classmethod
-    def from_env(cls) -> NursingLLMConfig:
+    def from_policy(cls) -> NursingLLMConfig:
+        """Cau hinh tu chinh sach duyet; vi pham chinh sach -> cau hinh rong (gateway khong kha dung)."""
         try:
-            from core.clinical_domains.pharmacy.common import env
-            env.load_dotenv(override=False)
-        except Exception:
-            pass
-        api_key = (
-            os.getenv("NURSE_LLM_API_KEY")
-            or os.getenv("OPENROUTER_API_KEY")
-            or os.getenv("OPENAI_API_KEY")
-            or os.getenv("NVIDIA_API_KEY")
-            or os.getenv("GEMINI_API_KEY")
-            or os.getenv("LLM_API_KEY")
-            or ""
-        ).strip()
-
-        default_base_url = "https://openrouter.ai/api/v1"
-        default_model = "google/gemma-3-27b-it:free"
-
-        if not os.getenv("NURSE_LLM_BASE_URL") and not os.getenv("OPENROUTER_BASE_URL") and not os.getenv("OPENAI_BASE_URL"):
-            if os.getenv("GEMINI_API_KEY") and not os.getenv("OPENROUTER_API_KEY"):
-                default_base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
-                default_model = "gemini-1.5-flash"
-            elif os.getenv("NVIDIA_API_KEY") and not os.getenv("OPENROUTER_API_KEY"):
-                default_base_url = "https://integrate.api.nvidia.com/v1"
-                default_model = "deepseek-ai/deepseek-v4.1-flash"
-
-        base_url = (
-            os.getenv("NURSE_LLM_BASE_URL")
-            or os.getenv("OPENROUTER_BASE_URL")
-            or os.getenv("OPENAI_BASE_URL")
-            or default_base_url
-        ).rstrip("/")
-
-        model = (
-            os.getenv("NURSE_LLM_MODEL")
-            or os.getenv("OPENROUTER_MODEL")
-            or os.getenv("OPENAI_MODEL")
-            or default_model
-        ).strip()
+            resolved = policy.resolve()
+        except policy.LLMPolicyError as e:
+            logger.warning("NursingLLMGateway tat: %s", e)
+            return cls()
+        if resolved.provider.protocol != SUPPORTED_PROTOCOL:
+            logger.warning("NursingLLMGateway tat: nha cung cap '%s' khong dung %s", resolved.provider.name, SUPPORTED_PROTOCOL)
+            return cls()
+        gw = policy.load_policy().gateway
         return cls(
-            base_url=base_url,
-            api_key=api_key,
-            model=model,
-            temperature=float(os.getenv("NURSE_LLM_TEMPERATURE", "0.2")),
-            top_p=float(os.getenv("NURSE_LLM_TOP_P", "0.9")),
-            max_output_tokens=int(os.getenv("NURSE_LLM_MAX_TOKENS", "2048")),
-            timeout_s=float(os.getenv("NURSE_LLM_TIMEOUT_S", "90")),
+            base_url=resolved.provider.base_url,
+            api_key=resolved.api_key,
+            model=resolved.model,
+            temperature=gw.temperature,
+            top_p=gw.top_p,
+            max_output_tokens=gw.max_output_tokens,
+            timeout_s=gw.timeout_seconds,
+            disable_reasoning=gw.disable_reasoning and resolved.provider.reasoning_toggle,
+            max_retries=gw.max_retries,
         )
 
 
@@ -97,7 +72,7 @@ class NursingLLMGateway(LLMGateway):
     """Cong goi LLM rieng cho module Dieu duong, tuan thu Airlock PII cua CarePulse."""
 
     def __init__(self, config: NursingLLMConfig | None = None):
-        self.config = config or NursingLLMConfig.from_env()
+        self.config = config or NursingLLMConfig.from_policy()
 
     def is_available(self) -> bool:
         return bool(self.config.api_key and self.config.base_url and self.config.model)
@@ -162,7 +137,7 @@ class NursingLLMGateway(LLMGateway):
         }
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
-        if self.config.disable_reasoning and "openrouter.ai" in self.config.base_url:
+        if self.config.disable_reasoning:
             payload["reasoning"] = {"enabled": False}
 
         headers = {

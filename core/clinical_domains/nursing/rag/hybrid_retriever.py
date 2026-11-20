@@ -24,7 +24,7 @@ from typing import Any
 
 from core.clinical_domains.nursing.rag.bm25_index import BM25Index
 from core.clinical_domains.nursing.rag.context_order import reorder_lost_in_middle
-from core.clinical_domains.nursing.rag.embedder import BgeM3Embedder
+from core.clinical_domains.nursing.rag.embedder import NurseEmbedder
 from core.clinical_domains.nursing.rag.faiss_store import FaissVectorStore
 from core.clinical_domains.nursing.rag.repository import CP03KnowledgeRepository, REPO_ROOT
 from core.clinical_domains.nursing.rag.text_utils import expand_medical_query, normalize_vi
@@ -167,7 +167,7 @@ class HybridRRFStrategy(BaseNursingRetriever):
         repo: CP03KnowledgeRepository,
         *,
         index_dir: Path | None = None,
-        embedder: BgeM3Embedder | None = None,
+        embedder: NurseEmbedder | None = None,
         config: RetrievalConfig | None = None,
     ):
         self.repo = repo
@@ -196,12 +196,12 @@ class HybridRRFStrategy(BaseNursingRetriever):
         self.faiss_store = FaissVectorStore(self.index_dir)
         self.semantic_ready: bool = self.faiss_store.load()
 
-    def _get_embedder(self) -> BgeM3Embedder | None:
+    def _get_embedder(self) -> NurseEmbedder | None:
         if not self.semantic_ready or self._embedder_failed:
             return None
         if self._embedder is None:
             try:
-                self._embedder = BgeM3Embedder()
+                self._embedder = NurseEmbedder()
             except Exception as exc:  # pragma: no cover
                 logger.warning("Khong the khoi tao BgeM3Embedder: %s. Chuyen sang BM25+RapidFuzz.", exc)
                 self._embedder_failed = True

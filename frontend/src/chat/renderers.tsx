@@ -10,14 +10,14 @@ import type { BotMsg } from './useAssistantRuntime'
 const PharmacistAnswer = lazy(() => import('./PharmacistAnswer').then((m) => ({ default: m.PharmacistAnswer })))
 
 export type AnswerKind = Answer['kind'] | 'pharmacist'
-export type RenderProps = { m: BotMsg; ask: (q: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (msg: string) => void }
+export type RenderProps = { m: BotMsg; ask: (q: string, task?: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (msg: string) => void }
 
 export const answerKind = (m: BotMsg): AnswerKind | null => (m.pharm ? 'pharmacist' : m.answer?.kind ?? null)
 
 const general = ({ m, ask, onOpen, onToast }: RenderProps) => <AnswerView a={m.answer!} onAsk={ask} onOpen={onOpen} onToast={onToast} />
 
 const RENDERERS: Record<AnswerKind, (p: RenderProps) => ReactNode> = {
-  lookup: general, care_plan: general, not_linked: general, intro: general, out_of_scope: general,
+  lookup: general, care_plan: general, not_linked: general, intro: general, out_of_scope: general, clarify: general,
   case: ({ m, ask, onToast }) => m.answer?.kind === 'case' ? <CaseAnswer a={m.answer} onAsk={ask} onToast={onToast} /> : null,
   pharmacist: ({ m }) => (
     <Suspense fallback={<p className="note m-0">Đang hiển thị…</p>}>
@@ -42,6 +42,7 @@ export function answerLabel(m: BotMsg): string | null {
     case 'care_plan': return `Gợi ý kế hoạch chăm sóc · ${a.diagnoses.length} chẩn đoán`
     case 'not_linked': return 'Hỏi chức năng chưa liên kết nguồn'
     case 'out_of_scope': return 'Yêu cầu ngoài phạm vi'
+    case 'clarify': return 'Hỏi lại để chọn chức năng'
     default: return null
   }
 }

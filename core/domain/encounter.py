@@ -6,7 +6,7 @@ Xét nghiệm, Chẩn đoán và Y lệnh điều trị.
 from __future__ import annotations
 
 from typing import Any, Dict, List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class VitalSigns(BaseModel):
@@ -20,6 +20,28 @@ class VitalSigns(BaseModel):
 
     def to_dict(self) -> Dict[str, Any]:
         return {k: v for k, v in self.model_dump().items() if v is not None}
+
+
+class DeidentifiedClinicalContext(BaseModel):
+    """Ngữ cảnh lâm sàng được phép đưa vào prompt LLM (Bất biến 4).
+
+    Schema là danh sách cho phép: chỉ các trường khai báo dưới đây được giữ lại, mọi khóa khác
+    (họ tên, số điện thoại, địa chỉ, mã hồ sơ...) bị loại bỏ trước khi dựng prompt.
+    """
+    model_config = ConfigDict(extra="ignore")
+
+    age: Optional[int] = Field(default=None, ge=0, le=150)
+    gender: Optional[Literal["male", "female", "other"]] = None
+    icd10: str = ""
+    diagnosis_title: str = ""
+    treatment_day: Optional[int] = Field(default=None, ge=0)
+    vitals: VitalSigns = Field(default_factory=VitalSigns)
+    active_medications: List[str] = Field(default_factory=list)
+    allergies: List[str] = Field(default_factory=list)
+    symptoms: List[str] = Field(default_factory=list)
+
+    def to_prompt_dict(self) -> Dict[str, Any]:
+        return self.model_dump(exclude_none=True)
 
 
 class LabValue(BaseModel):

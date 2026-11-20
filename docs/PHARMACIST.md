@@ -113,7 +113,8 @@ Mở `.env`, điền **một** khoá LLM:
 - Hoặc OpenRouter (có model miễn phí): tạo khoá tại https://openrouter.ai/keys (dạng `sk-or-v1-...`), điền
   `OPENROUTER_API_KEY=...`.
 
-Để trống `LLM_PROVIDER` thì hệ thống tự chọn theo khoá đã điền. Các biến khác giữ nguyên, đặc biệt **để trống
+Điền `LLM_PROVIDER` khớp với khoá vừa điền (`nim` cho NVIDIA, `openrouter` cho OpenRouter): nhà cung cấp phải được chọn
+tường minh và nằm trong danh sách duyệt `config/llm.yaml`, để trống thì không gọi LLM. Các biến khác giữ nguyên, đặc biệt **để trống
 `QDRANT_URL`** (có giá trị là module đi tìm Qdrant server, bỏ qua `data/pharmacist/qdrant_local`).
 
 - Không viết chú thích sau giá trị (`KEY=abc # ghi chú`): bộ đọc `.env` (`common/env.py`) giữ cả phần ghi chú
@@ -201,11 +202,12 @@ Biến môi trường khác của module (giữ mặc định nếu không có l
 |---|---|
 | `QDRANT_PATH`, `QDRANT_COLLECTION` | thư mục vector cục bộ; tên collection (mặc định `knowledge_v1`) |
 | `PHARMACIST_DATA_DIR` | thư mục dữ liệu (mặc định `data/pharmacist`) |
-| `LLM_MODEL` | tên model; để trống thì dùng mặc định của từng nhà cung cấp (xem `.env.example`) |
+| `LLM_MODEL` | model trong danh sách `models` của nhà cung cấp trong `config/llm.yaml`; để trống thì dùng `default_model`, ngoài danh sách thì không gọi LLM |
 | `EMBEDDING_MODEL`, `RERANK_MODEL` | mặc định `BAAI/bge-m3`, `BAAI/bge-reranker-v2-m3`; đổi thì phải embed lại toàn bộ kho |
 | `RAG_FAKE=1` | embedding giả, không reranker: chỉ để kiểm thử, không bật khi chạy thật |
 
-Khoá LLM được đọc lại mỗi lần gọi, đổi khoá không cần khởi động lại backend. Không cài FlagEmbedding thì backend tự
+Biến môi trường thật luôn thắng file `.env`; sửa `.env` thì khởi động lại backend. Nhà cung cấp, model và base_url
+được duyệt chỉ nằm trong `config/llm.yaml` (dùng chung cho dược sĩ và điều dưỡng), không tự chuyển model khác khi lỗi. Không cài FlagEmbedding thì backend tự
 rơi về tìm theo từ khoá trên `gold/chunks.jsonl` (`store.GoldJsonlClient`, kém chính xác hơn).
 
 Chạy không dùng Docker (Linux, macOS có `uv`): `uv sync --all-extras` rồi `make api` (cổng 8000), giao diện chạy

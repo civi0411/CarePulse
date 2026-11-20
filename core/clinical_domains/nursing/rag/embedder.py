@@ -1,20 +1,25 @@
-"""Bo sinh vector embedding cuc bo dung BAAI/bge-m3 (lazy-load, CUDA/CPU auto, L2-norm)."""
+"""Bo sinh vector embedding cuc bo dung BGE-M3 (lazy-load, CUDA/CPU auto, L2-norm)."""
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import Sequence
 
 import numpy as np
 
 logger = logging.getLogger("NursingBgeM3Embedder")
 
+REPO_ROOT = Path(__file__).resolve().parents[4]
+MODELS_DIR = REPO_ROOT / "models"
+DEFAULT_MODEL_NAME = "doanbao/bge-m3-medical-vn-lora-v2"
 
-class BgeM3Embedder:
-    """Wrapper lazy-load cho SentenceTransformer('BAAI/bge-m3')."""
+
+class NurseEmbedder:
+    """Wrapper lazy-load cho SentenceTransformer."""
 
     def __init__(
         self,
-        model_name: str = "BAAI/bge-m3",
+        model_name: str = DEFAULT_MODEL_NAME,
         device: str = "auto",
         batch_size: int = 32,
         max_length: int = 1024,
@@ -35,8 +40,23 @@ class BgeM3Embedder:
                 self._device = self.requested_device
             else:
                 import torch
+
                 self._device = "cuda" if torch.cuda.is_available() else "cpu"
         return self._device
+
+    def _resolve_model_path(self) -> str:
+        target_path = Path(self.model_name)
+        if target_path.is_dir():
+            return str(target_path)
+
+        folder_name = self.model_name.split("/")[-1]
+        local_dir = MODELS_DIR / folder_name
+        if not (local_dir / "modules.json").exists() and not (local_dir / "config.json").exists():
+            from huggingface_hub import snapshot_download
+
+            local_dir.mkdir(parents=True, exist_ok=True)
+            snapshot_download(repo_id=self.model_name, local_dir=str(local_dir))
+        return str(local_dir)
 
     def _load(self):
         if self._model is not None:
@@ -46,8 +66,9 @@ class BgeM3Embedder:
 
         dev = self.device
         model_kwargs = {"dtype": torch.float16} if dev.startswith("cuda") else {}
+        model_path = self._resolve_model_path()
         logger.info("Dang nap embedding model %s tren %s", self.model_name, dev)
-        model = SentenceTransformer(self.model_name, device=dev, model_kwargs=model_kwargs)
+        model = SentenceTransformer(model_path, device=dev, model_kwargs=model_kwargs)
         model.max_seq_length = self.max_length
         self._model = model
         return self._model
@@ -73,3 +94,6 @@ class BgeM3Embedder:
 
     def encode_query(self, query: str) -> np.ndarray:
         return self.encode([query], show_progress=False)[0]
+
+
+BgeM3Embedder = NurseEmbedder

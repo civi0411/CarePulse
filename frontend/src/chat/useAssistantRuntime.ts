@@ -96,7 +96,7 @@ export function useAssistantRuntime(role: RoleKey, caseId: string | null, onAnsw
     lastOrder.current = next?.lastOrder ?? ''
   }, [key])
 
-  const ask = useCallback(async (raw: string) => {
+  const ask = useCallback(async (raw: string, task?: string) => {
     if (!raw.trim() || abort.current) return
     const l1 = scrubPHI(raw.trim()) // Lớp 1: ẩn định danh ngay trên trình duyệt, bản gốc không gửi đi
     const uid = `u${++seq.current}`, bid = `b${seq.current}`
@@ -142,7 +142,7 @@ export function useAssistantRuntime(role: RoleKey, caseId: string | null, onAnsw
               result = { id: bid, role: 'assistant', steps: [], running: false, answer }
             }
         }
-      }, ctrl.signal, askedFor)
+      }, ctrl.signal, askedFor, task)
     } catch (err) {
       patch(() => ({
         error: ctrl.signal.aborted ? 'Đã dừng theo yêu cầu.'

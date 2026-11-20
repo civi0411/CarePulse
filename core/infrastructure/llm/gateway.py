@@ -6,7 +6,6 @@ Tự động áp dụng Airlock: khử định danh dữ liệu người bệnh 
 from __future__ import annotations
 
 import logging
-import os
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
@@ -75,15 +74,9 @@ class MockLLMGateway(LLMGateway):
 class DefaultLLMGateway(LLMGateway):
     """Gateway tích hợp với core/pharmacist/llm hoặc API có sẵn."""
 
-    def __init__(self):
-        self._provider = os.getenv("LLM_PROVIDER", "").lower()
-
     def is_available(self) -> bool:
-        try:
-            from core.infrastructure.llm import client as ph_client
-            return ph_client.is_available()
-        except Exception:
-            return bool(os.getenv("OPENAI_API_KEY") or os.getenv("ANTHROPIC_API_KEY") or os.getenv("NVIDIA_API_KEY"))
+        from core.infrastructure.llm import client as ph_client
+        return ph_client.ready()
 
     def _do_generate(self, prompt: str, system_prompt: str) -> str:
         try:

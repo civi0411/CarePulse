@@ -15,7 +15,7 @@ from core.clinical_domains.nursing.rag.context_order import (
     TOP5_PERMUTATION,
     reorder_lost_in_middle,
 )
-from core.clinical_domains.nursing.rag.embedder import BgeM3Embedder
+from core.clinical_domains.nursing.rag.embedder import BgeM3Embedder, NurseEmbedder
 from core.clinical_domains.nursing.rag.faiss_store import FaissVectorStore
 from core.clinical_domains.nursing.rag.hybrid_retriever import (
     BaseNursingRetriever,
@@ -50,6 +50,7 @@ __all__ = [
     "BM25Index",
     "BaseNursingRetriever",
     "BgeM3Embedder",
+    "NurseEmbedder",
     "CP03KnowledgeRepository",
     "FaissVectorStore",
     "HybridRRFStrategy",

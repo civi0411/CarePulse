@@ -2,6 +2,7 @@
 import csv
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.presentation.main import app
@@ -9,12 +10,25 @@ from core.infrastructure.events.store import event_store
 from core.infrastructure.governance.pii_redactor import pii_redactor
 from core.clinical_domains.nursing.assistant.agent import NurseAssistant
 from core.clinical_domains.nursing.assistant.knowledge import CP03_DIR, cached_library
-from core.clinical_domains.nursing.assistant.router import classify
 
 client = TestClient(app)
 agent = NurseAssistant()
 # Các chuỗi định danh dưới đây là dữ liệu BỊA, chỉ dùng để kiểm thử bộ lọc.
 FAKE = "Bệnh nhân Trần Thị Bình, SĐT 0912345678, CCCD 012345678901, mã BN 10023187, sinh ngày 12/03/1950"
+# Chức năng định sẵn cho từng câu: kiểm thử luồng module, không kiểm thử độ chính xác của mô hình định tuyến.
+ROUTES = {
+    "Thứ tự mặc đồ phòng hộ khi vào buồng cách ly không khí là gì?": "lookup",
+    "Liều paracetamol cho trẻ em 10 kg là bao nhiêu?": "lookup",
+    "Lập kế hoạch chăm sóc: nữ 70 tuổi, COPD đợt cấp, ho khạc đờm, khó thở, SpO2 89, lo lắng": "care_plan",
+    "Viết giúp tôi email xin nghỉ phép": "out_of_scope",
+    "Kiểm tra y lệnh: Paracetamol 1 g uống mỗi 4 giờ": "med_order",
+    "Rửa tay bao lâu là đủ?": "lookup",
+}
+
+
+@pytest.fixture(autouse=True)
+def routed(route_chat):
+    return route_chat(ROUTES)
 
 
 def _events(message: str) -> list[dict]:
@@ -38,23 +52,25 @@ def test_phi_scrub_keeps_normal_sentences():
     assert pii_redactor.scrub("Chị cần tra cứu quy trình vệ sinh tay").found == []
 
 
-def test_raw_question_never_reaches_events_or_audit():
+def test_raw_question_never_reaches_events_audit_or_router(routed):
     events = _events(FAKE + " khó thở, cần làm gì?")
     dump = json.dumps(events, ensure_ascii=False) + json.dumps(
-        [e.model_dump(mode="json") for e in event_store.query()], ensure_ascii=False)
+        [e.model_dump(mode="json") for e in event_store.query()], ensure_ascii=False) + json.dumps(routed.seen, ensure_ascii=False)
     for leak in ["Trần Thị Bình", "0912345678", "012345678901", "10023187"]:
         assert leak not in dump
 
 
 def test_cp03_standard_questions():
-    """Bộ câu hỏi chuẩn CP03 M1: ≥ 90% (PRD gp1 §7)."""
+    """Bộ câu hỏi chuẩn CP03 M1 (module tra cứu): ≥ 90% (PRD gp1 §7).
+
+    Định tuyến các câu này bằng mô hình thật đo riêng ở test_task_routing.py (cần TYPESAFE_API_KEY).
+    """
     path = CP03_DIR / "m1_tra_cuu_quy_trinh" / "05_ca_kiem_thu" / "cau_hoi_chuan.csv"
     rows = list(csv.DictReader(path.open(encoding="utf-8-sig")))
     ok = 0
     for q in rows:
         want = {x.strip() for x in q["doan_id"].split(";") if x.strip()}
-        intent = classify(q["cau_hoi"], agent.retriever)
-        ans = agent.lookup(q["cau_hoi"]) if intent == "lookup" else {"found": False}
+        ans = agent.lookup(pii_redactor.scrub(q["cau_hoi"]).text)
         got = {c["sourceId"] for c in ans.get("citations", [])}
         ok += (ans["found"] and bool(want & got)) if q["trang_thai_mong_doi"] == "tra_loi_duoc" else not ans["found"]
     assert ok / len(rows) >= 0.9

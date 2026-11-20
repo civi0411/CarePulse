@@ -27,6 +27,7 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     threadId: str | None = Field(default=None, max_length=64)
     caseId: str | None = Field(default=None, max_length=32)  # ngữ cảnh ca đã gắn; không ghi vào nhật ký chat
+    task: str | None = Field(default=None, max_length=32)    # chức năng điều dưỡng tự chọn khi được hỏi lại
 
 
 class FeedbackRequest(BaseModel):
@@ -55,12 +56,13 @@ def chat(req: ChatRequest):
 
     def stream():
         thread = req.threadId
-        for ev in assistant.run(req.message, req.threadId, rec, case_tools=tools):
+        for ev in assistant.run(req.message, req.threadId, rec, case_tools=tools, task=req.task):
             if ev["type"] == "RUN_STARTED":
                 thread = ev["threadId"]
             yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
         _audit("nurse_assistant.query_answered", f"thread-{thread}", {
-            "messageId": rec.message_id, "intent": rec.intent, "module": rec.module, "found": rec.found,
+            "messageId": rec.message_id, "intent": rec.intent, "module": rec.module, "routeConfidence": rec.route_confidence,
+            "found": rec.found,
             "phiRedacted": rec.phi_labels, "latencyMs": rec.latency_ms, "error": rec.error, "withCaseContext": tools is not None,
         }, rec.source_ids)
 

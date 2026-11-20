@@ -94,7 +94,7 @@ export function NursingPlan({ cid, role, version, onToast, onChanged }: { cid: s
   const save = async () => {
     if (!items) return
     try {
-      const r = await ward.savePlan(cid, role, toPayload(items, custom, reviewed))
+      const r = await ward.savePlan(cid, toPayload(items, custom, reviewed))
       setSt(r); setItems(r.plan ? fromPlan(r.plan) : null); setCustom(r.plan?.custom.map((text) => ({ text, auth: { authority: 'AUTONOMOUS', matched: [] } })) ?? [])
       setReviewed(false); setErr(null)
       onToast(r.moved?.length ? `Đã lưu kế hoạch. ${r.moved.length} đầu mục cần y lệnh đã chuyển thành đề nghị gửi bác sĩ` : 'Đã lưu kế hoạch điều dưỡng')
@@ -102,10 +102,10 @@ export function NursingPlan({ cid, role, version, onToast, onChanged }: { cid: s
     } catch (e) { setErr(e instanceof Error ? e.message : 'Không lưu được') }
   }
   const sendRequest = async (text: string) => {
-    try { setSt(await ward.request(cid, role, text)); onToast('Đã gửi đề nghị cho bác sĩ viết y lệnh'); onChanged() } catch (e) { setErr(e instanceof Error ? e.message : 'Không gửi được') }
+    try { setSt(await ward.request(cid, text)); onToast('Đã gửi đề nghị cho bác sĩ viết y lệnh'); onChanged() } catch (e) { setErr(e instanceof Error ? e.message : 'Không gửi được') }
   }
   const sendComment = async () => {
-    try { setSt(await ward.commentPlan(cid, role, comment)); setComment(''); pingActivity(cid); onToast('Đã gửi góp ý cho điều dưỡng') } catch (e) { setErr(e instanceof Error ? e.message : 'Không gửi được') }
+    try { setSt(await ward.commentPlan(cid, comment)); setComment(''); pingActivity(cid); onToast('Đã gửi góp ý cho điều dưỡng') } catch (e) { setErr(e instanceof Error ? e.message : 'Không gửi được') }
   }
 
   return (

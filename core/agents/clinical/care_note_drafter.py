@@ -12,6 +12,7 @@ from typing import Any
 from core.agents.base import ClinicalAgent
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult
+from core.domain.encounter import DeidentifiedClinicalContext
 from core.clinical_domains.nursing.rag import (
     NursingCareService,
     get_nursing_care_service,
@@ -56,18 +57,18 @@ class CareNoteDrafterAgent(ClinicalAgent):
             or "Soạn ghi nhận chăm sóc điều dưỡng"
         ).strip()
 
-        # Xay dung ngu canh lam sang da khử truong dinh danh (khong truyen patient_name)
-        clinical_context = {
-            "age": blackboard.age,
-            "gender": blackboard.gender,
-            "icd10": blackboard.confirmed_diagnosis or "",
-            "diagnosis_title": blackboard.diagnosis_title or "",
-            "treatment_day": blackboard.treatment_day,
-            "vitals": blackboard.vitals,
-            "active_medications": blackboard.active_medications,
-            "allergies": blackboard.allergies,
-            "symptoms": blackboard.symptoms,
-        }
+        # Schema DeidentifiedClinicalContext chi giu cac truong lam sang duoc phep (khong co patient_name)
+        clinical_context = DeidentifiedClinicalContext(
+            age=blackboard.age,
+            gender=blackboard.gender,
+            icd10=blackboard.confirmed_diagnosis or "",
+            diagnosis_title=blackboard.diagnosis_title or "",
+            treatment_day=blackboard.treatment_day,
+            vitals=blackboard.vitals,
+            active_medications=blackboard.active_medications,
+            allergies=blackboard.allergies,
+            symptoms=blackboard.symptoms,
+        )
 
         result = self.service.draft_care_note(
             user_query=user_query,

@@ -5,6 +5,7 @@ Quy tắc (PRD CP04 mục 5, đã chốt):
   bác sĩ tự xác nhận, dòng gắn nhãn "Bác sĩ đã sửa" kèm lý do.
 - "Bác sĩ · kiểm định thuốc" và "Điều dưỡng" chỉ góp ý; gửi góp ý đồng thời là xác nhận. Mỗi góp ý là một phiên bản.
 - Y lệnh chính thức khi mọi dòng còn hiệu lực có đủ ba xác nhận và không dòng nào bị chặn.
+- Ba xác nhận phải của ba người khác nhau: mỗi ô xác nhận lưu mã người dùng đã xác thực, một người không giữ hai ô trên cùng dòng.
 - Không có tự động duyệt (Bất biến 2). Dòng bị chặn bởi luật an toàn không ai xác nhận được (Bất biến 1).
 - Không có phác đồ / ngoài phạm vi phác đồ → AI không soạn (Safe Mode, Bất biến 7); bác sĩ tự kê, vẫn soát an toàn.
 
@@ -13,6 +14,7 @@ Quy tắc (PRD CP04 mục 5, đã chốt):
 from datetime import UTC, datetime
 
 from core.clinical_domains.doctor.scoring import calculate_curb65
+from core.domain.ports import Principal
 
 from . import knowledge as kb
 from .safety import check_line, mentions
@@ -21,6 +23,7 @@ ROLES = ("doctor_order", "doctor_drug", "nurse")
 ROLE_LABEL = {"doctor_order": "Bác sĩ · viết y lệnh", "doctor_drug": "Bác sĩ · kiểm định thuốc", "nurse": "Điều dưỡng"}
 SRC_PATHWAY = ["src-by-cap-2020", "src-idsa-cap-2019"]
 SRC_WARFARIN = "src-vn-warfarin-guide"
+RECORD_CONFIRMER = "emr-record"  # ô xác nhận của dòng hồ sơ đã duyệt: không mang tên người kê
 EDITABLE = ("drug", "dose", "route", "frequency", "duration", "text", "reason")
 LOINC_UREA, LOINC_CRP, LOINC_EGFR, LOINC_INR = "3094-0", "1988-5", "33914-3", "6301-6"
 
@@ -115,7 +118,7 @@ def _line(id_: str, kind: str, origin: str, **f) -> dict:
         "reason": f.get("reason", ""), "highAlert": bool(f.get("highAlert")), "sources": f.get("sources", []),
         "dataRead": f.get("dataRead", []), "notes": f.get("notes", []),
         "safety": {"status": "ok", "findings": [], "nurseNotes": []},
-        "confirm": {r: False for r in ROLES}, "edited": False, "history": [], "comments": [],
+        "confirm": _unconfirmed(), "edited": False, "history": [], "comments": [],
         "removed": False, "removeReason": "", "safetyChanged": False,
     }
 
@@ -192,7 +195,7 @@ def _from_record(sheet: dict, case: dict) -> dict:
                    dose=o.get("dose", "") or "", route=o.get("route", "") or "", frequency=o.get("frequency", "") or "",
                    duration=o.get("duration", "") or "", reason=o.get("instructions", "") or "",
                    dataRead=_data_read(case, name) if kind == "drug" else [])
-        ln["confirm"]["doctor_order"] = bool(o.get("is_verified"))
+        ln["confirm"]["doctor_order"] = RECORD_CONFIRMER if o.get("is_verified") else None
         sheet["lines"].append(ln)
         covered.update(m for m in case["homeMeds"] if name and mentions(m, name.split()[0]))
     sheet["homeMedsOutside"] = [m for m in case["homeMeds"] if m not in covered]
@@ -235,10 +238,10 @@ def recheck(sheet: dict, case: dict, initial: bool = False) -> None:
                 res["status"] = "warning"
         if not initial and _sig(res) != _sig(ln["safety"]):
             ln["safetyChanged"] = True  # kết quả soát đổi → điều họ đã xác nhận không còn như cũ
-            ln["confirm"]["doctor_drug"] = ln["confirm"]["nurse"] = False
+            ln["confirm"]["doctor_drug"] = ln["confirm"]["nurse"] = None
         ln["safety"] = res
         if res["status"] == "blocked":
-            ln["confirm"] = {r: False for r in ROLES}
+            ln["confirm"] = _unconfirmed()
     refresh(sheet)
 
 
@@ -259,7 +262,7 @@ def summary(sheet: dict) -> dict:
         "status": sheet["status"], "lines": len(live),
         "blocked": sum(ln["safety"]["status"] == "blocked" for ln in live),
         "warnings": sum(ln["safety"]["status"] == "warning" for ln in live),
-        "confirmed": {r: sum(ln["confirm"][r] for ln in live) for r in ROLES},
+        "confirmed": {r: sum(bool(ln["confirm"][r]) for ln in live) for r in ROLES},
         "fullyConfirmed": sum(all(ln["confirm"].values()) for ln in live),
     }
 
@@ -281,12 +284,23 @@ def _need(role: str, *allowed: str) -> None:
         raise OrderError(f"{ROLE_LABEL[role]} không có quyền thao tác này", 403)
 
 
+def _unconfirmed() -> dict:
+    return {r: None for r in ROLES}
+
+
+def _record_confirmation(ln: dict, who: Principal) -> None:
+    """Ghi xác nhận của người đã xác thực vào ô vai của họ; một người không giữ hai vai trên cùng dòng."""
+    if any(uid == who.user_id for role, uid in ln["confirm"].items() if role != who.role):
+        raise OrderError("Một người không được xác nhận cùng một dòng ở hai vai", 403)
+    ln["confirm"][who.role] = who.user_id
+
+
 def _bump(sheet: dict) -> None:
     sheet["version"] += 1
 
 
-def edit_line(sheet: dict, case: dict, line_id: str, role: str, changes: dict, reason: str) -> dict:
-    _need(role, "doctor_order")
+def edit_line(sheet: dict, case: dict, line_id: str, who: Principal, changes: dict, reason: str) -> dict:
+    _need(who.role, "doctor_order")
     ln = _get(sheet, line_id)
     if not reason.strip():
         raise OrderError("Cần ghi lý do sửa")
@@ -300,20 +314,21 @@ def edit_line(sheet: dict, case: dict, line_id: str, role: str, changes: dict, r
     ln["rev"] += 1
     ln["history"].append({"rev": ln["rev"], "at": now(), "reason": reason.strip(), "changes": diff})
     ln.update(edited=True, safetyChanged=False)
-    ln["confirm"] = {"doctor_order": True, "doctor_drug": False, "nurse": False}
+    ln["confirm"] = _unconfirmed()
+    _record_confirmation(ln, who)
     if "drug" in diff:
         ln["dataRead"] = _data_read(case, ln["drug"])
     _bump(sheet)
     recheck(sheet, case)
     ln["safetyChanged"] = False  # nhãn "Bác sĩ đã sửa" đã đủ báo cho hai vai kia
     if ln["safety"]["status"] != "blocked":
-        ln["confirm"]["doctor_order"] = True
+        _record_confirmation(ln, who)
     refresh(sheet)
     return ln
 
 
-def add_line(sheet: dict, case: dict, role: str, fields: dict, origin: str = "doctor") -> dict:
-    _need(role, "doctor_order")
+def add_line(sheet: dict, case: dict, who: Principal, fields: dict, origin: str = "doctor") -> dict:
+    _need(who.role, "doctor_order")
     kind = fields.get("kind") if fields.get("kind") in ("drug", "lab", "monitor", "other") else "drug"
     if kind == "drug" and not str(fields.get("drug", "")).strip():
         raise OrderError("Cần tên thuốc")
@@ -321,7 +336,7 @@ def add_line(sheet: dict, case: dict, role: str, fields: dict, origin: str = "do
         raise OrderError("Cần nội dung y lệnh")
     clean = {k: str(fields.get(k, "")).strip() for k in EDITABLE}
     ln = _line(_next_id(sheet), kind, origin, **clean, dataRead=_data_read(case, clean["drug"]) if kind == "drug" else [])
-    ln["confirm"]["doctor_order"] = True  # bác sĩ tự kê = bác sĩ đã xác nhận
+    _record_confirmation(ln, who)  # bác sĩ tự kê = bác sĩ đã xác nhận
     sheet["lines"].append(ln)
     _bump(sheet)
     recheck(sheet, case)
@@ -329,8 +344,8 @@ def add_line(sheet: dict, case: dict, role: str, fields: dict, origin: str = "do
     return ln
 
 
-def remove_line(sheet: dict, case: dict, line_id: str, role: str, reason: str) -> dict:
-    _need(role, "doctor_order")
+def remove_line(sheet: dict, case: dict, line_id: str, who: Principal, reason: str) -> dict:
+    _need(who.role, "doctor_order")
     ln = _get(sheet, line_id)
     if not reason.strip():
         raise OrderError("Cần ghi lý do bỏ dòng")
@@ -340,12 +355,15 @@ def remove_line(sheet: dict, case: dict, line_id: str, role: str, reason: str) -
     return ln
 
 
-def confirm(sheet: dict, line_id: str, role: str, value: bool = True) -> dict:
-    _need(role, *ROLES)
+def confirm(sheet: dict, line_id: str, who: Principal, value: bool = True) -> dict:
+    _need(who.role, *ROLES)
     ln = _get(sheet, line_id)
     if value and ln["safety"]["status"] == "blocked":
         raise OrderError("Dòng bị chặn bởi luật an toàn: bác sĩ phải sửa hoặc bỏ dòng, không xác nhận được")
-    ln["confirm"][role] = value
+    if value:
+        _record_confirmation(ln, who)
+    else:
+        ln["confirm"][who.role] = None
     if value and all(ln["confirm"].values()):
         ln["safetyChanged"] = False
     _bump(sheet)
@@ -353,16 +371,16 @@ def confirm(sheet: dict, line_id: str, role: str, value: bool = True) -> dict:
     return ln
 
 
-def comment(sheet: dict, line_id: str, role: str, text: str) -> dict:
-    _need(role, "doctor_drug", "nurse")
+def comment(sheet: dict, line_id: str, who: Principal, text: str) -> dict:
+    _need(who.role, "doctor_drug", "nurse")
     ln = _get(sheet, line_id)
     if not text.strip():
         raise OrderError("Góp ý trống")
     if ln["safety"]["status"] == "blocked":
         raise OrderError("Dòng bị chặn: góp ý không thay cho việc bác sĩ sửa dòng")
-    n = sum(c["role"] == role for c in ln["comments"]) + 1
-    ln["comments"].append({"role": role, "text": text.strip()[:1000], "rev": ln["rev"], "n": n, "at": now()})
-    ln["confirm"][role] = True  # gửi góp ý đồng thời là xác nhận (PRD mục 5)
+    _record_confirmation(ln, who)  # gửi góp ý đồng thời là xác nhận (PRD mục 5)
+    n = sum(c["role"] == who.role for c in ln["comments"]) + 1
+    ln["comments"].append({"role": who.role, "text": text.strip()[:1000], "rev": ln["rev"], "n": n, "at": now()})
     _bump(sheet)
     refresh(sheet)
     return ln

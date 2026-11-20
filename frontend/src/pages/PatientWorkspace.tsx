@@ -142,7 +142,7 @@ export function PatientWorkspace({ cid, cases, role, tab, setTab, chat, sessions
     const k = `${cid}:${role}`
     if (logged.current === k) return
     logged.current = k
-    ward.viewed(cid, role).catch(() => {})
+    ward.viewed(cid).catch(() => {})
   }, [cid, role])
   useEffect(() => { setDrawer(false) }, [cid])
   useEffect(() => {

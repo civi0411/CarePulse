@@ -180,7 +180,7 @@ export function App() {
 
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t) }, [toast])
   const closeDrawer = useCallback(() => setDrawer(null), [])
-  const ctx = useMemo(() => ({ ask: (q: string) => { void ask(q) }, onOpen: setDrawer, onToast: setToast, onHelp: () => setHelp(true) }), [ask])
+  const ctx = useMemo(() => ({ ask: (q: string, task?: string) => { void ask(q, task) }, onOpen: setDrawer, onToast: setToast, onHelp: () => setHelp(true) }), [ask])
   const newChat = () => { stopDemo(); reset() }
 
   return (

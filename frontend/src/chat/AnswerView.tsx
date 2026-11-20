@@ -3,12 +3,13 @@ import { Copy, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useState } from 'react'
 import { api, FEEDBACK_REASONS, type Answer, type FeedbackReason } from '../lib/api'
 import { vnDate } from '../lib/utils'
+import { Button } from '../components/ui/button'
 import { CaseAnswer } from '../ward/CaseAnswer'
 import { CarePlan } from './CarePlan'
 import type { DrawerTarget } from './SourceDrawer'
 import { PRIMARY } from './examples'
 
-type Props = { a: Answer; onAsk: (q: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void }
+type Props = { a: Answer; onAsk: (q: string, task?: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void }
 type Found = Extract<Answer, { kind: 'lookup'; found: true }>
 
 function Suggest({ onAsk }: { onAsk: (q: string) => void }) {
@@ -99,6 +100,17 @@ export function AnswerView({ a, onAsk, onOpen, onToast }: Props) {
           <span className="badge no">Ngoài phạm vi hỗ trợ</span>
           <p className="mt-2 mb-0">Yêu cầu này nằm ngoài phạm vi của tôi. Để đảm bảo an toàn, tôi chỉ tra cứu quy trình và gợi ý kế hoạch chăm sóc.</p>
           <Suggest onAsk={onAsk} />
+        </div>
+      )
+    case 'clarify':
+      return (
+        <div className="answer">
+          <p className="m-0">Tôi chưa chắc chị cần chức năng nào. Chị chọn giúp:</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {a.options.map((o) => (
+              <Button key={o.task} size="sm" variant="outline" onClick={() => onAsk(a.question, o.task)}>{o.label}</Button>
+            ))}
+          </div>
         </div>
       )
     case 'not_linked':

@@ -10,7 +10,7 @@ import { SafetyCheck } from './SafetyCheck'
 import type { DrawerTarget } from './SourceDrawer'
 import type { BotMsg, Step } from './useNurseRuntime'
 
-type Ctx = { ask: (q: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void; onHelp?: () => void }
+type Ctx = { ask: (q: string, task?: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void; onHelp?: () => void }
 export const ChatCtx = createContext<Ctx>({ ask: () => {}, onOpen: () => {}, onToast: () => {} })
 
 function Redacted({ text }: { text: string }) {

@@ -67,7 +67,7 @@ export function useNurseRuntime(role: RoleKey | null = null, caseId: string | nu
   // localStorage, máy chủ không lưu; mất khi tải lại trang hay bắt đầu hội thoại mới (reset).
   const lastOrder = useRef('')
 
-  const ask = useCallback(async (raw: string) => {
+  const ask = useCallback(async (raw: string, task?: string) => {
     if (!raw.trim() || abort.current) return
     const l1 = scrubPHI(raw.trim()) // Lớp 1: ẩn định danh ngay trên trình duyệt, bản gốc không gửi đi
     const uid = `u${++seq.current}`, bid = `b${seq.current}`
@@ -107,7 +107,7 @@ export function useNurseRuntime(role: RoleKey | null = null, caseId: string | nu
                 ? { ...x, text: v.text, redacted: [...new Set([...x.redacted, ...v.redacted])] } : x)))
             } else if (e.name === 'answer') patch(() => ({ answer: e.value as Answer }))
         }
-      }, ctrl.signal, ctxCase.current)
+      }, ctrl.signal, ctxCase.current, task)
     } catch (err) {
       patch(() => ({
         error: ctrl.signal.aborted ? 'Đã dừng theo yêu cầu.'

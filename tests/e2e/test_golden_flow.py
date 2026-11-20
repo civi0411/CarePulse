@@ -12,7 +12,7 @@ from core.agents.orchestrator import ClinicalOrchestrator
 from core.infrastructure.governance.pii_redactor import pii_redactor
 from core.infrastructure.kg.service import kg_service
 from core.clinical_domains.nursing.assistant.agent import NurseAssistant
-from core.clinical_domains.nursing.assistant.router import classify
+from core.clinical_domains.nursing.routing import GENERAL, Prediction, TaskClassifier, TaskRouter, load_routing_config
 from core.clinical_domains.pharmacy.safety_grid import safety_grid
 
 client = TestClient(app)
@@ -89,9 +89,16 @@ def test_golden_nurse_lookup_and_phi_scrub_flow():
     assert len(redacted.found) >= 2
 
     # Tra cứu trợ lý điều dưỡng
-    nurse = NurseAssistant()
-    intent = classify(redacted.text, nurse.retriever)
-    assert intent == "lookup"
+    seen: list[str] = []
+
+    class _Capture(TaskClassifier):
+        def predict(self, text, tasks):
+            seen.append(text)
+            return Prediction("lookup", 1.0, {t.id: float(t.id == "lookup") for t in tasks}, 1.0)
+
+    nurse = NurseAssistant(router=TaskRouter(load_routing_config(), _Capture()))
+    assert nurse.router.route(redacted.text, GENERAL).task.id == "lookup"
+    assert seen and all("Lê Văn Nam" not in s and "0987654321" not in s for s in seen), "chỉ câu đã lọc tới bộ phân loại"
 
     lookup_res = nurse.lookup("Năm thời điểm vệ sinh tay là gì?")
     assert lookup_res["found"] is True

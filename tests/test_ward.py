@@ -314,18 +314,18 @@ def _chat(c, message, case_id=None):
     return next(e["value"] for e in evs if e["type"] == "CUSTOM" and e["name"] == "answer")
 
 
-def test_case_routing():
-    from core.clinical_domains.nursing.ward.chat import CaseTools
-    assert CaseTools.route("Soát y lệnh giúp tôi") == "safety"  # không nhầm sang mở phiếu y lệnh
-    assert CaseTools.route("Soạn y lệnh nháp") == "orders"
-    assert CaseTools.route("Ghi phiếu chăm sóc nhận bệnh") == "note"
-    assert CaseTools.route("Lập kế hoạch chăm sóc") == "plan"
-    assert CaseTools.route("Tóm tắt ca") == "summary"
-    assert CaseTools.route("Rửa tay bao lâu là đủ?") is None
+CASE_ROUTES = {
+    "Soạn y lệnh nháp": "case_orders",
+    "Soát an toàn thuốc": "case_safety",
+    "Lập kế hoạch chăm sóc": "case_plan",
+    "Ghi phiếu chăm sóc": "case_note",
+    "Rửa tay bao lâu là đủ?": "lookup",
+}
 
 
-def test_chat_with_case_context_routes_to_ward_tools(api):
+def test_chat_with_case_context_routes_to_ward_tools(api, route_chat):
     c = api
+    route_chat(CASE_ROUTES)
     n0 = len(event_store._memory_store)
     a = _chat(c, "Soạn y lệnh nháp", "ca-01")
     assert a["kind"] == "case" and a["view"] == "orders" and a["caseId"] == "ca-01" and a["module"] == 3
@@ -337,7 +337,7 @@ def test_chat_with_case_context_routes_to_ward_tools(api):
     assert "NB dị ứng Penicillin" in note["note"]["rows"][0]["follow"]
     # không gắn ca: vẫn là chatbox tra cứu như cũ
     assert _chat(c, "Rửa tay bao lâu là đủ?")["kind"] == "lookup"
-    assert _chat(c, "Soạn y lệnh nháp")["kind"] != "case"
+    assert _chat(c, "Soạn y lệnh nháp")["kind"] == "clarify", "chức năng theo ca không được chọn khi chưa gắn ca"
     # nhật ký chat không ghi mã ca
     chat_events = [e for e in event_store._memory_store[n0:] if e.event_type == "nurse_assistant.query_answered"]
     assert chat_events and all("ca-01" not in json.dumps(e.payload, ensure_ascii=False) for e in chat_events)

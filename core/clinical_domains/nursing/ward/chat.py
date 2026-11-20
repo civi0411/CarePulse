@@ -1,28 +1,15 @@
-"""Bơm ngữ cảnh ca bệnh vào chatbox: khi người dùng gắn một ca, câu hỏi về y lệnh / soát thuốc / kế hoạch /
-phiếu chăm sóc / tình trạng ca được định tuyến tới chức năng tương ứng của core/ward; câu khác vẫn đi tra cứu.
+"""Bơm ngữ cảnh ca bệnh vào chatbox: khi người dùng gắn một ca, bộ định tuyến (core.clinical_domains.nursing.routing)
+chọn chức năng đọc theo ca (y lệnh, soát thuốc, kế hoạch, phiếu chăm sóc, tóm tắt); câu khác vẫn đi tra cứu.
 
 Chatbox không giữ hồ sơ: chỉ nhận mã ca, tra trạng thái ở WardService, trả thẻ kết quả. Nhật ký chat không ghi mã ca.
 """
-import re
-
 from . import knowledge as kb
 from .note import care_note, note_text
 from .orders import active, summary
 from .service import WardService
 
-# Thứ tự quan trọng: "soát y lệnh" là soát an toàn, không phải mở phiếu y lệnh.
-_ROUTES = [
-    ("safety", r"soát (an toàn|thuốc|y lệnh)|an toàn thuốc|tương tác|chỉnh liều|dị ứng|kiểm (tra|định) (thuốc|y lệnh|đơn)|cảnh báo"),
-    ("note", r"phiếu chăm sóc|ghi phiếu|nhận bệnh|ghi diễn biến|diễn biến|bàn giao|09/bv"),
-    ("plan", r"kế hoạch (chăm sóc|điều dưỡng)|lập kế hoạch|chẩn đoán điều dưỡng|nanda|\bnic\b|\bnoc\b"),
-    ("orders", r"y lệnh|kê đơn|kê thuốc|đơn thuốc|xuất (phiếu|fhir)|in phiếu"),
-    ("summary", r"tóm tắt|tổng quan|tình trạng|hồ sơ|sinh hiệu|xét nghiệm|ca này|người bệnh này|curb"),
-]
-_ROUTES_RX = [(v, re.compile(rx, re.IGNORECASE)) for v, rx in _ROUTES]
 VIEW_MODULE = {"orders": (3, "Y lệnh theo ca"), "safety": (3, "Soát an toàn thuốc"), "plan": (2, "Kế hoạch điều dưỡng theo ca"),
                "note": (2, "Phiếu chăm sóc"), "summary": (1, "Tóm tắt ca")}
-TOOL_NAME = {"orders": "draft_orders_from_pathway", "safety": "check_drug_safety_rules", "plan": "suggest_nursing_plan",
-             "note": "draft_care_note_09bv01", "summary": "read_case_record"}
 
 
 class CaseTools:
@@ -31,10 +18,6 @@ class CaseTools:
     def __init__(self, ward: WardService, case_id: str):
         ward.case(case_id)  # ca không tồn tại → OrderError 404
         self.ward, self.cid = ward, case_id
-
-    @staticmethod
-    def route(text: str) -> str | None:
-        return next((v for v, rx in _ROUTES_RX if rx.search(text)), None)
 
     def _head(self) -> dict:
         h = self.ward._head(self.ward.case(self.cid))

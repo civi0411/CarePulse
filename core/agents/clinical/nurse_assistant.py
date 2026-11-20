@@ -11,7 +11,7 @@ from core.agents.base import ClinicalAgent
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult
 from core.clinical_domains.nursing.assistant.agent import NurseAssistant
-from core.clinical_domains.nursing.assistant.router import classify
+from core.clinical_domains.nursing.routing import GENERAL
 
 
 class NurseAssistantAgent(ClinicalAgent):
@@ -26,7 +26,17 @@ class NurseAssistantAgent(ClinicalAgent):
 
     def process(self, blackboard: EncounterBlackboard) -> AgentResult:
         query = blackboard.chief_complaint or "vệ sinh tay"
-        intent = classify(query, self.assistant.retriever)
+        route = self.assistant.router.route(query, GENERAL)
+        if route.task is None:
+            return AgentResult(
+                agent_id=self.agent_id,
+                status="warning",
+                data={"intent": None, "options": [t.id for t in route.options],
+                      "message": "Chưa xác định được chức năng yêu cầu: cần điều dưỡng chọn."},
+                provenance={"source_ids": ["cp03_scope_rule"]},
+                human_review_required=True
+            )
+        intent = route.task.id
         if intent == "lookup":
             lookup_res = self.assistant.lookup(query)
             source_ids = [c["sourceId"] for c in lookup_res.get("citations", [])]

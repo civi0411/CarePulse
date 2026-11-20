@@ -17,6 +17,7 @@ venv/
 CLAUDE.local.md
 .claude/settings.local.json
 .impeccable/config.local.json
+.planning/
 
 # File chạy của Impeccable (cài lại bằng npx impeccable install)
 # .claude: chỉ commit harness (settings.json + hooks), phần còn lại bỏ qua
@@ -38,6 +39,7 @@ CLAUDE.local.md
 data/benchmarks/
 data/external_datasets/
 knowledge/external_datasets/
+models/
 
 # Dữ liệu vận hành module dược & điều dưỡng (runtime / bronze / vector stores)
 data/pharmacist/*
@@ -48,7 +50,3 @@ data/nurse/
 *.db
 !data/patients/schema.sql
 !data/patients/seeds/clinical_cases.json
-.planning/
-
-
-

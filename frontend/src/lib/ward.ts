@@ -37,7 +37,7 @@ export type OrderLine = {
   drug: string; ingredient: string; dose: string; route: string; frequency: string; duration: string; text: string; reason: string
   highAlert: boolean; sources: string[]; dataRead: string[]; notes: Note[]
   safety: { status: 'ok' | 'warning' | 'blocked'; findings: Finding[]; nurseNotes: Note[] }
-  confirm: Record<RoleKey, boolean>; edited: boolean
+  confirm: Record<RoleKey, string | null>; edited: boolean  // mã người dùng đã xác nhận ở từng vai
   history: { rev: number; at: string; reason: string; changes: Record<string, { from: string; to: string }> }[]
   comments: Comment[]; removed: boolean; removeReason: string; safetyChanged: boolean
 }
@@ -70,9 +70,19 @@ export type PlanPayload = {
   custom: string[]; reviewed: boolean
 }
 
+// Vai đang thao tác chỉ dùng để chọn token. Backend lấy danh tính và vai từ token đã ký, không từ body.
+// Token cấp bằng scripts/security/issue_dev_token.py, đặt trong frontend/.env.local (VITE_WARD_TOKEN_<VAI>),
+// chỉ dùng khi SSO chưa liên kết; giữ trong bộ nhớ trang, không lưu xuống trình duyệt.
+let actingRole: RoleKey = 'nurse'
+export const getActingRole = () => actingRole
+export const setActingRole = (role: RoleKey) => { actingRole = role }
+const tokenFor = (role: RoleKey): string | undefined => import.meta.env[`VITE_WARD_TOKEN_${role.toUpperCase()}`]
+
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.body) headers.set('Content-Type', 'application/json')
+  const token = tokenFor(actingRole)
+  if (token) headers.set('Authorization', `Bearer ${token}`)
   const res = await fetch(`${BASE}${path}`, { ...init, headers, cache: 'no-store', credentials: 'omit' })
   if (!res.ok) {
     const detail = await res.json().then((j) => (typeof j.detail === 'string' ? j.detail : 'Yêu cầu không hợp lệ')).catch(() => res.statusText)
@@ -87,19 +97,19 @@ export const ward = {
   patients: () => call<CaseListItem[]>('/patients'),
   record: (cid: string) => call<CaseRecord>(p(cid)),
   orders: (cid: string) => call<Sheet>(`${p(cid)}/orders`),
-  addLine: (cid: string, role: RoleKey, line: LineFields) => post<Sheet>(`${p(cid)}/orders/lines`, { role, line }),
-  editLine: (cid: string, lid: string, role: RoleKey, changes: Partial<LineFields>, reason: string) =>
-    post<Sheet>(`${p(cid)}/orders/lines/${lid}/edit`, { role, changes, reason }),
-  removeLine: (cid: string, lid: string, role: RoleKey, reason: string) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/remove`, { role, reason }),
-  confirm: (cid: string, lid: string, role: RoleKey, value = true) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/confirm`, { role, value }),
-  comment: (cid: string, lid: string, role: RoleKey, text: string) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/comment`, { role, text }),
-  fhir: (cid: string, role: RoleKey) => call<Record<string, unknown>>(`${p(cid)}/orders/export/fhir?role=${role}`),
-  printed: (cid: string, role: RoleKey) => post<{ ok: boolean }>(`${p(cid)}/orders/export/print`, { role }),
+  addLine: (cid: string, line: LineFields) => post<Sheet>(`${p(cid)}/orders/lines`, { line }),
+  editLine: (cid: string, lid: string, changes: Partial<LineFields>, reason: string) =>
+    post<Sheet>(`${p(cid)}/orders/lines/${lid}/edit`, { changes, reason }),
+  removeLine: (cid: string, lid: string, reason: string) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/remove`, { reason }),
+  confirm: (cid: string, lid: string, value = true) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/confirm`, { value }),
+  comment: (cid: string, lid: string, text: string) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/comment`, { text }),
+  fhir: (cid: string) => call<Record<string, unknown>>(`${p(cid)}/orders/export/fhir`),
+  printed: (cid: string) => post<{ ok: boolean }>(`${p(cid)}/orders/export/print`, {}),
   careplan: (cid: string) => call<CarePlanState>(`${p(cid)}/careplan`),
-  savePlan: (cid: string, role: RoleKey, plan: PlanPayload) => post<CarePlanState>(`${p(cid)}/careplan`, { role, plan }),
-  commentPlan: (cid: string, role: RoleKey, text: string) => post<CarePlanState>(`${p(cid)}/careplan/comment`, { role, text }),
-  request: (cid: string, role: RoleKey, text: string) => post<CarePlanState>(`${p(cid)}/requests`, { role, text }),
-  resolve: (cid: string, rid: string, role: RoleKey, accept: boolean) => post<Sheet>(`${p(cid)}/requests/${rid}/resolve`, { role, accept }),
+  savePlan: (cid: string, plan: PlanPayload) => post<CarePlanState>(`${p(cid)}/careplan`, { plan }),
+  commentPlan: (cid: string, text: string) => post<CarePlanState>(`${p(cid)}/careplan/comment`, { text }),
+  request: (cid: string, text: string) => post<CarePlanState>(`${p(cid)}/requests`, { text }),
+  resolve: (cid: string, rid: string, accept: boolean) => post<Sheet>(`${p(cid)}/requests/${rid}/resolve`, { accept }),
   classify: (text: string) => post<Authority>('/classify', { text }),
   reset: () => post<{ ok: boolean }>('/reset', {}),
 }

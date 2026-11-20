@@ -13,16 +13,12 @@ from backend.app.presentation.api_v1.routers.ward_router import (
     PlanBody,
     ReasonBody,
     ResolveBody,
-    Role,
-    RoleBody,
     TextBody,
     router,
 )
 
 __all__ = [
     "router",
-    "Role",
-    "RoleBody",
     "LineFields",
     "EditBody",
     "AddBody",

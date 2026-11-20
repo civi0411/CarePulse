@@ -3,11 +3,9 @@
 Lý do: đổi nhà cung cấp hoặc chuyển sang model chạy nội bộ chỉ sửa một chỗ.
 THUỘC: module dược sĩ (core/pharmacist).
 
-Nhà cung cấp (biến môi trường, file .env ở gốc repo CarePulse):
-  LLM_PROVIDER=nim        NVIDIA NIM, API chat completions kiểu OpenAI. Khoá: LLM_API_KEY hoặc NVIDIA_API_KEY.
-                          Model: LLM_MODEL (mặc định deepseek-ai/deepseek-v4.1-flash). NIM_BASE_URL đổi được.
-  LLM_PROVIDER=anthropic  Claude. Khoá: LLM_API_KEY hoặc ANTHROPIC_API_KEY. Model: LLM_MODEL (mặc định claude-sonnet-5-5).
-  Để trống: có khoá NVIDIA mà không có khoá Anthropic thì dùng NIM.
+Nhà cung cấp, model, base_url và tên biến chứa khoá lấy từ chính sách duyệt config/llm.yaml (policy.py):
+  LLM_PROVIDER  chọn nhà cung cấp trong danh sách duyệt (bắt buộc, không suy đoán theo khoá có sẵn).
+  LLM_MODEL     chọn model trong danh sách duyệt của nhà cung cấp (mặc định default_model). Không tự chuyển model khác.
 
 Nhật ký chỉ ghi dữ liệu kỹ thuật (nhà cung cấp, model, thời gian, mã lỗi). KHÔNG ghi nội dung prompt hay đầu ra
 (docs/PRIVACY.md). Nội dung gửi vào đây phải đã qua shared/privacy/redact.
@@ -24,23 +22,22 @@ from typing import TypeVar
 
 from pydantic import BaseModel, ValidationError
 
-from core.clinical_domains.pharmacy.common import env
+from core.infrastructure.llm import policy
 
 T = TypeVar("T", bound=BaseModel)
 log = logging.getLogger("llm")
 
-_NIM_KEYS = ("NVIDIA_API_KEY", "NIM_API_KEY", "NVIDIA_NIM_API_KEY", "NGC_API_KEY")
-# Model nhận tham số fallbacks="default" (chuyển model khác khi bị phân loại an toàn từ chối).
-_FALLBACK_MODELS = {"claude-sonnet-5-5", "claude-opus-5-5", "claude-opus-5", "claude-fable-5-1"}
-_THINK = re.compile(r"<think>.*?</think>", re.S)   # model suy luận trên NIM có thể trả phần nháp trong thẻ này
+_THINK = re.compile(r"<think>.*?</think>", re.S)   # model suy luận kiểu OpenAI có thể trả phần nháp trong thẻ này
 
 
 @dataclass(frozen=True)
 class LLMConfig:
-    provider: str   # "nim" | "anthropic"
+    provider: str
+    protocol: str   # "anthropic" | "openai_compatible"
     model: str
     api_key: str
     base_url: str
+    server_side_fallback: bool = False
 
 
 @dataclass(frozen=True)
@@ -50,52 +47,23 @@ class LLMResult:
 
 
 def config() -> LLMConfig:
-    """Đọc cấu hình mỗi lần gọi để đổi .env không cần khởi động lại tiến trình kiểm thử."""
-    import os
-    if "PYTEST_CURRENT_TEST" not in os.environ:
-        env.load_dotenv(override=True)
-    nim_key = next((env.get(k) for k in _NIM_KEYS if env.get(k)), "")
-    anthropic_key = env.get("ANTHROPIC_API_KEY")
-    openrouter_key = env.get("OPENROUTER_API_KEY")
-    gemini_key = env.get("GEMINI_API_KEY") or env.get("GOOGLE_API_KEY")
-    openai_key = env.get("OPENAI_API_KEY")
-    generic_key = env.get("LLM_API_KEY")
-
-    any_key = generic_key or openrouter_key or nim_key or openai_key or gemini_key or anthropic_key
-    provider = env.get("LLM_PROVIDER").lower()
-    if not provider:
-        if openrouter_key or (any_key and any_key.startswith("sk-or-") and not anthropic_key):
-            provider = "openrouter"
-        elif nim_key and not anthropic_key:
-            provider = "nim"
-        elif gemini_key and not anthropic_key:
-            provider = "gemini"
-        elif openai_key and not anthropic_key:
-            provider = "openai"
-        else:
-            provider = "anthropic"
-
-    if provider == "openrouter":
-        model = env.get("OPENROUTER_MODEL") or env.get("LLM_MODEL") or "cohere/north-mini-code:free"
-        return LLMConfig("openrouter", model, generic_key or openrouter_key or any_key,
-                         env.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"))
-    if provider == "nim":
-        model = env.get("NIM_MODEL") or env.get("LLM_MODEL") or "deepseek-ai/deepseek-v4.1-flash"
-        return LLMConfig("nim", model, generic_key or nim_key,
-                         env.get("NIM_BASE_URL", "https://integrate.api.nvidia.com/v1"))
-    if provider == "gemini":
-        model = env.get("GEMINI_MODEL") or env.get("LLM_MODEL") or "gemini-2.5-flash"
-        return LLMConfig("gemini", model, generic_key or gemini_key,
-                         env.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai"))
-    if provider == "openai":
-        model = env.get("OPENAI_MODEL") or env.get("LLM_MODEL") or "gpt-4o-mini"
-        return LLMConfig("openai", model, generic_key or openai_key,
-                         env.get("OPENAI_BASE_URL", "https://api.openai.com/v1"))
-    return LLMConfig("anthropic", env.get("LLM_MODEL") or "claude-sonnet-5-5", generic_key or anthropic_key, "")
+    """Cấu hình đã đối chiếu chính sách duyệt. Ném LLMPolicyError nếu chưa chọn hoặc ngoài danh sách duyệt."""
+    resolved = policy.resolve()
+    return LLMConfig(
+        provider=resolved.provider.name,
+        protocol=resolved.provider.protocol,
+        model=resolved.model,
+        api_key=resolved.api_key,
+        base_url=resolved.provider.base_url,
+        server_side_fallback=resolved.server_side_fallback,
+    )
 
 
 def ready() -> bool:
-    return bool(config().api_key)
+    try:
+        return bool(config().api_key)
+    except policy.LLMPolicyError:
+        return False
 
 
 def _anthropic(cfg: LLMConfig, system: str, prompt: str, max_tokens: int) -> LLMResult:
@@ -109,34 +77,23 @@ def _anthropic(cfg: LLMConfig, system: str, prompt: str, max_tokens: int) -> LLM
         "messages": [{"role": "user", "content": prompt}],
     }
     client = anthropic.Anthropic(api_key=cfg.api_key)
-    if cfg.model in _FALLBACK_MODELS:
+    if cfg.server_side_fallback:
         msg = client.beta.messages.create(**params, betas=["server-side-fallback-2026-07-01"], fallbacks="default")
     else:
         msg = client.messages.create(**params)
     return LLMResult("".join(b.text for b in msg.content if b.type == "text"), msg.stop_reason)
 
 
-def _nim(cfg: LLMConfig, system: str, prompt: str, max_tokens: int) -> LLMResult:
+def _openai_compatible(cfg: LLMConfig, system: str, prompt: str, max_tokens: int) -> LLMResult:
     import requests
 
-    models_to_try = [cfg.model]
-    if cfg.provider == "openrouter":
-        for fb in ("cohere/north-mini-code:free", "baidu/ernie-5.5-flash-preview:free", "inclusionai/ling-3.2-flash:free"):
-            if fb not in models_to_try:
-                models_to_try.append(fb)
-
-    resp = None
-    for idx, m_name in enumerate(models_to_try):
-        resp = requests.post(
-            f"{cfg.base_url.rstrip('/')}/chat/completions",
-            headers={"Authorization": f"Bearer {cfg.api_key}", "Accept": "application/json"},
-            json={"model": m_name, "temperature": 0.2, "max_tokens": min(max_tokens, 8192), "stream": False,
-                  "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]},
-            timeout=300,
-        )
-        if getattr(resp, "status_code", 200) == 429 and idx + 1 < len(models_to_try):
-            continue
-        break
+    resp = requests.post(
+        f"{cfg.base_url}/chat/completions",
+        headers={"Authorization": f"Bearer {cfg.api_key}", "Accept": "application/json"},
+        json={"model": cfg.model, "temperature": 0.2, "max_tokens": min(max_tokens, 8192), "stream": False,
+              "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]},
+        timeout=300,
+    )
     resp.raise_for_status()
     choice = resp.json()["choices"][0]
     text = _THINK.sub("", choice["message"].get("content") or "").strip()
@@ -144,14 +101,17 @@ def _nim(cfg: LLMConfig, system: str, prompt: str, max_tokens: int) -> LLMResult
     return LLMResult(text, stop)
 
 
+_CALLERS = {"anthropic": _anthropic, "openai_compatible": _openai_compatible}
+
+
 def generate_text(system: str, prompt: str, max_tokens: int = 16000) -> LLMResult:
     """Gọi model, trả văn bản. `prompt` phải đã che định danh."""
     cfg = config()
     if not cfg.api_key:
-        raise RuntimeError("Chưa cấu hình khoá LLM (LLM_API_KEY, NVIDIA_API_KEY hoặc ANTHROPIC_API_KEY)")
+        raise RuntimeError(f"Chưa có khoá LLM cho '{cfg.provider}' (tên biến xem api_key_env trong config/llm.yaml)")
     start = time.time()
     try:
-        result = (_anthropic if cfg.provider == "anthropic" else _nim)(cfg, system, prompt, max_tokens)
+        result = _CALLERS[cfg.protocol](cfg, system, prompt, max_tokens)
     except Exception as e:  # chỉ ghi loại lỗi, không ghi nội dung
         log.error("llm %s %s failed: %s", cfg.provider, cfg.model, e.__class__.__name__)
         raise

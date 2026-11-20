@@ -355,16 +355,18 @@ def test_generate_via_nvidia_nim_strips_think_and_checks_citations(monkeypatch):
         sent.update(url=url, headers=headers, body=json)
         return _Resp()
 
+    from core.infrastructure.llm import policy
+    approved = policy.load_policy().providers["nim"].default_model
     monkeypatch.setenv("LLM_PROVIDER", "nim")
     monkeypatch.setenv("LLM_API_KEY", "test-key")
-    monkeypatch.setenv("LLM_MODEL", "test/nim-model")
+    monkeypatch.setenv("LLM_MODEL", approved)
     monkeypatch.setattr(requests, "post", fake_post)
     hits = make_chunks()[:2]
     facts = [{"title": "DDInter 2.0 (tra bảng)", "section": "A + B", "text": "Mức Moderate.", "url": "https://x"}]
     out = answer.generate("Có tương tác không?", hits, "visit V2611-0042", facts)
     assert out["ok"] and out["answer"] == "Tương tác mức trung bình [3]."   # thẻ <think> bị bỏ
     assert sent["url"].endswith("/chat/completions") and sent["headers"]["Authorization"] == "Bearer test-key"
-    assert sent["body"]["model"] == "test/nim-model"
+    assert sent["body"]["model"] == approved
     assert "V2611-0042" not in sent["body"]["messages"][1]["content"]
 
 

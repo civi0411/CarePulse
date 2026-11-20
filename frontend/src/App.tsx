@@ -10,7 +10,7 @@ import { Duck } from './components/Decor'
 import { Button } from './components/ui/button'
 import { api, type SourceStatus } from './lib/api'
 import { cn } from './lib/utils'
-import { ward, type CaseListItem } from './lib/ward'
+import { getActingRole, setActingRole, ward, type CaseListItem } from './lib/ward'
 import { CaseContext } from './ward/AttachCase'
 import { RoleCtx } from './ward/CaseAnswer'
 import { CASE_PLACEHOLDER, caseActions } from './ward/ContextBar'
@@ -74,7 +74,7 @@ function SourcesMenu({ sources, offline }: { sources: SourceStatus[] | null; off
 
 export function App() {
   // Một màn hình duy nhất là chatbox. Vai và ca đang gắn chỉ giữ trong bộ nhớ (không lưu xuống trình duyệt).
-  const [role, setRole] = useState<RoleKey>('nurse')
+  const [role, setRole] = useState<RoleKey>(getActingRole)
   const [caseId, setCaseId] = useState<string | null>(null)
   const [cases, setCases] = useState<CaseListItem[] | null>(null)
   const { runtime, ask, reset, empty, running } = useNurseRuntime(role, caseId)
@@ -197,7 +197,7 @@ export function App() {
             </div>
             <label className="flex items-center gap-1.5 text-[13px] text-muted">
               <span className="hidden md:inline">Vai</span>
-              <select className="field max-w-[160px] font-semibold text-ink sm:max-w-none" value={role} onChange={(e) => setRole(e.target.value as RoleKey)} aria-label="Vai đang dùng">
+              <select className="field max-w-[160px] font-semibold text-ink sm:max-w-none" value={role} onChange={(e) => { const r = e.target.value as RoleKey; setActingRole(r); setRole(r) }} aria-label="Vai đang dùng">
                 {ROLES.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
               </select>
             </label>

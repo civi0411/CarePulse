@@ -4,6 +4,7 @@ Thiết lập các cổng giao tiếp trừu tượng (Ports) tuân thủ kiến
 1. `EncounterRepository(ABC)`: Cổng lưu trữ hồ sơ bệnh án đa đợt khám.
 2. `BaseKnowledgeRetriever(ABC)`: Lớp cơ sở trừu tượng (Template Method + Strategy Pattern)
    cho toàn bộ động cơ truy xuất tri thức trong hệ thống (GraphRAG / KG, Pharma Hybrid RAG, Nurse SOP RAG).
+3. `IdentityVerifier(ABC)`: Cổng xác thực danh tính người thao tác (vai lấy từ thông tin đã ký, không từ request).
 """
 from __future__ import annotations
 
@@ -109,3 +110,21 @@ class EncounterRepository(ABC):
         """Danh sách các đợt khám gần nhất."""
         pass
 
+
+@dataclass(frozen=True)
+class Principal:
+    """Danh tính đã xác thực của người thao tác: mã người dùng và vai được cấp."""
+    user_id: str
+    role: str
+
+
+class InvalidCredentials(Exception):
+    """Thông tin xác thực thiếu, sai chữ ký hoặc đã hết hạn."""
+
+
+class IdentityVerifier(ABC):
+    """Cổng xác thực: đổi thông tin xác thực (token) thành Principal, sai thì ném InvalidCredentials."""
+
+    @abstractmethod
+    def verify(self, token: str) -> Principal:
+        """Trả Principal của token hợp lệ."""

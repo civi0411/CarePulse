@@ -35,6 +35,7 @@ from core.clinical_domains.nursing.rag.prompt_builder import NursingPromptBuilde
 from core.clinical_domains.nursing.rag.repository import CP03KnowledgeRepository, REPO_ROOT
 from core.clinical_domains.nursing.rag.text_utils import normalize_vi
 from core.clinical_domains.nursing.ward.nursing import authority as ward_authority
+from core.domain.encounter import DeidentifiedClinicalContext
 
 logger = logging.getLogger("NursingCareService")
 
@@ -319,7 +320,7 @@ class NursingCareService:
         mode: str = "phieu_cham_soc",
         current_note: str = "",
         history_entries: list[dict[str, Any]] | None = None,
-        clinical_context: dict[str, Any] | None = None,
+        clinical_context: DeidentifiedClinicalContext | dict[str, Any] | None = None,
         quy_trinh: str = "",
         icd10: str = "",
         as_of: str = "",
@@ -330,8 +331,8 @@ class NursingCareService:
     ) -> dict[str, Any]:
         """Chay tron luong RAG + Dynamic DB Lookup + LLM (hoac Safe Mode) + Post-validation."""
         hist = history_entries or []
-        ctx = clinical_context or {}
-        effective_icd = icd10 or str(ctx.get("icd10") or ctx.get("confirmed_diagnosis") or "")
+        ctx = DeidentifiedClinicalContext.model_validate(clinical_context or {}).to_prompt_dict()
+        effective_icd = icd10 or ctx["icd10"]
 
         retrieval_query = " ".join(p for p in (user_query, current_note, effective_icd) if p).strip()
         retrieval = self.search(

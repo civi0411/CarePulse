@@ -82,7 +82,7 @@ def test_assistant_reports_contraindication(tmp_path, monkeypatch):
     from core.clinical_domains.pharmacy.rag import store
     from core.clinical_domains.pharmacy.rag.ingest import chunking
     monkeypatch.setenv("LLM_PROVIDER", "anthropic")   # không có khoá: chỉ trả tra bảng và đoạn nguồn
-    for name in ("LLM_API_KEY", "ANTHROPIC_API_KEY", "NVIDIA_API_KEY", "NIM_API_KEY", "NVIDIA_NIM_API_KEY",
+    for name in ("LLM_MODEL", "LLM_API_KEY", "ANTHROPIC_API_KEY", "NVIDIA_API_KEY", "NIM_API_KEY", "NVIDIA_NIM_API_KEY",
                  "NGC_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     client, emb = QdrantClient(":memory:"), FakeEmbedder()

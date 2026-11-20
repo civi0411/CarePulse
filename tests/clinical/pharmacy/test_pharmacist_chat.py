@@ -19,7 +19,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "openfda_testdrug.json"
 
 @pytest.fixture
 def fake_engine(monkeypatch):
-    for name in ("LLM_API_KEY", "ANTHROPIC_API_KEY", "NVIDIA_API_KEY", "NIM_API_KEY", "NVIDIA_NIM_API_KEY",
+    for name in ("LLM_MODEL", "LLM_API_KEY", "ANTHROPIC_API_KEY", "NVIDIA_API_KEY", "NIM_API_KEY", "NVIDIA_NIM_API_KEY",
                  "NGC_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("LLM_PROVIDER", "anthropic")   # không có khoá: chatbox chỉ trả đoạn nguồn

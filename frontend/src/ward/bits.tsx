@@ -2,7 +2,7 @@
 import { AlertTriangle, BookOpen, Check, CircleSlash, Info, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { ROLES, type RoleKey } from '../lib/roles'
-import { ROLE_ORDER, STATUS_LABEL, type Finding, type SheetStatus, type SourceBrief } from '../lib/ward'
+import { ROLE_ORDER, STATUS_LABEL, type Finding, type OrderLine, type SheetStatus, type SourceBrief } from '../lib/ward'
 import { cn } from '../lib/utils'
 
 export const roleShort = (r: RoleKey) => ROLES.find((x) => x.key === r)?.short ?? r
@@ -69,7 +69,7 @@ export function FindingRow({ f, all }: { f: Finding; all: Record<string, SourceB
 }
 
 // Ba ô xác nhận của một dòng: vai nào đã xác nhận, vai nào chưa (có chữ, không chỉ màu)
-export function ConfirmPills({ confirm, me }: { confirm: Record<RoleKey, boolean>; me: RoleKey }) {
+export function ConfirmPills({ confirm, me }: { confirm: OrderLine['confirm']; me: RoleKey }) {
   return (
     <ul className="m-0 flex list-none flex-wrap gap-1 p-0" aria-label="Xác nhận của ba vai">
       {ROLE_ORDER.map((r) => (

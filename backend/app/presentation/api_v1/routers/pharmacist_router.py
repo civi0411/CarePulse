@@ -46,13 +46,12 @@ def status() -> dict:
         chunks = eng.client.count(eng.collection).count
     except Exception as e:
         return {**_degraded(e), "llm": False, "chunks": 0}
-    cfg = llm.config()
-    ready = bool(cfg.api_key)
+    cfg = llm.config() if llm.ready() else None
     return {
         "status": "ok",
-        "llm": ready,
-        "llm_provider": cfg.provider if ready else None,
-        "llm_model": cfg.model if ready else None,
+        "llm": cfg is not None,
+        "llm_provider": cfg.provider if cfg else None,
+        "llm_model": cfg.model if cfg else None,
         "collection": eng.collection,
         "chunks": chunks,
     }

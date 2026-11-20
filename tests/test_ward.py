@@ -10,8 +10,12 @@ from core.clinical_domains.nursing.ward import knowledge as kb
 from core.clinical_domains.nursing.ward.cases import DEMO_CASES
 from core.clinical_domains.nursing.ward.orders import ROLES, OrderError
 from core.clinical_domains.nursing.ward.service import WardService
+from core.domain.ports import Principal
+from core.infrastructure.governance.identity import SECRET_ENV, HmacTokenVerifier
 
 ALL = ROLES
+AS = {r: Principal(user_id=f"u-{r}", role=r) for r in ROLES}  # mỗi vai một người khác nhau
+TEST_SECRET = "test-secret-" + "x" * 32
 
 
 @pytest.fixture
@@ -34,7 +38,7 @@ def confirm_all(w, cid, roles=ALL):
             continue
         for r in roles:
             if not ln["confirm"][r]:
-                s = w.act(cid, "confirm", r, ln["id"])
+                s = w.act(cid, "confirm", AS[r], ln["id"])
     return s
 
 
@@ -111,10 +115,10 @@ def test_official_only_with_three_confirmations(w):
 def test_doctor_edit_resets_other_roles(w):
     confirm_all(w, "ca-01")
     cef = by_drug(w.sheet("ca-01"), "ceftriaxone")["id"]
-    s = w.act("ca-01", "edit", "doctor_order", cef, changes={"frequency": "1 lần/ngày, truyền 60 phút"}, reason="Truyền chậm hơn")
+    s = w.act("ca-01", "edit", AS["doctor_order"], cef, changes={"frequency": "1 lần/ngày, truyền 60 phút"}, reason="Truyền chậm hơn")
     ln = line(s, cef)
     assert ln["edited"] and ln["rev"] == 2 and ln["history"][-1]["reason"] == "Truyền chậm hơn"
-    assert ln["confirm"] == {"doctor_order": True, "doctor_drug": False, "nurse": False}
+    assert ln["confirm"] == {"doctor_order": AS["doctor_order"].user_id, "doctor_drug": None, "nurse": None}
     assert s["status"] == "draft" and s["wasOfficial"]
 
 
@@ -122,44 +126,63 @@ def test_only_doctor_order_can_edit(w):
     lid = w.sheet("ca-01")["lines"][0]["id"]
     for role in ("doctor_drug", "nurse"):
         with pytest.raises(OrderError) as e:
-            w.act("ca-01", "edit", role, lid, changes={"dose": "1g"}, reason="x")
+            w.act("ca-01", "edit", AS[role], lid, changes={"dose": "1g"}, reason="x")
         assert e.value.status == 403
     with pytest.raises(OrderError):
-        w.act("ca-01", "edit", "doctor_order", lid, changes={"dose": "1g"}, reason="  ")  # bắt buộc lý do
+        w.act("ca-01", "edit", AS["doctor_order"], lid, changes={"dose": "1g"}, reason="  ")  # bắt buộc lý do
+
+
+def test_same_user_cannot_hold_two_confirmations_on_a_line(w):
+    lid = w.sheet("ca-01")["lines"][0]["id"]
+    w.act("ca-01", "confirm", Principal("mot-nguoi", "doctor_order"), lid)
+    for role in ("doctor_drug", "nurse"):
+        with pytest.raises(OrderError) as e:
+            w.act("ca-01", "confirm", Principal("mot-nguoi", role), lid)
+        assert e.value.status == 403
+    with pytest.raises(OrderError):
+        w.act("ca-01", "comment", Principal("mot-nguoi", "nurse"), lid, text="góp ý cũng là xác nhận")
+    assert line(w.sheet("ca-01"), lid)["comments"] == [], "bị từ chối thì không ghi góp ý"
+
+
+def test_audit_events_record_authenticated_user(w):
+    n0 = len(event_store._memory_store)
+    lid = w.sheet("ca-01")["lines"][0]["id"]
+    w.act("ca-01", "confirm", AS["nurse"], lid)
+    assert event_store._memory_store[n0].actor.user_id == AS["nurse"].user_id
 
 
 def test_comment_also_confirms_and_keeps_versions(w):
     lid = by_drug(w.sheet("ca-01"), "azithromycin")["id"]
-    w.act("ca-01", "comment", "nurse", lid, text="Truyền sau ceftriaxone, cách 30 phút")
-    s = w.act("ca-01", "comment", "nurse", lid, text="Đã hẹn INR sau 48 giờ")
+    w.act("ca-01", "comment", AS["nurse"], lid, text="Truyền sau ceftriaxone, cách 30 phút")
+    s = w.act("ca-01", "comment", AS["nurse"], lid, text="Đã hẹn INR sau 48 giờ")
     ln = line(s, lid)
     assert ln["confirm"]["nurse"] and [c["n"] for c in ln["comments"]] == [1, 2]
     with pytest.raises(OrderError):
-        w.act("ca-01", "comment", "doctor_order", lid, text="x")
+        w.act("ca-01", "comment", AS["doctor_order"], lid, text="x")
 
 
 def test_critical_interaction_blocks_and_cannot_be_confirmed(w):
     confirm_all(w, "ca-01")
     cef = by_drug(w.sheet("ca-01"), "ceftriaxone")["id"]
-    s = w.act("ca-01", "edit", "doctor_order", cef, changes={"drug": "Levofloxacin 750mg IV"}, reason="Đổi kháng sinh")
+    s = w.act("ca-01", "edit", AS["doctor_order"], cef, changes={"drug": "Levofloxacin 750mg IV"}, reason="Đổi kháng sinh")
     levo, warf = line(s, cef), by_drug(s, "warfarin")
     assert levo["safety"]["status"] == "blocked" and warf["safety"]["status"] == "blocked"
     assert not any(levo["confirm"].values())
     assert any(f["kind"] == "renal" for f in levo["safety"]["findings"])  # eGFR 48 < 50
     for role in ALL:
         with pytest.raises(OrderError):
-            w.act("ca-01", "confirm", role, cef)
-    s = w.act("ca-01", "remove", "doctor_order", cef, reason="Chống chỉ định với warfarin")
+            w.act("ca-01", "confirm", AS[role], cef)
+    s = w.act("ca-01", "remove", AS["doctor_order"], cef, reason="Chống chỉ định với warfarin")
     assert by_drug(s, "warfarin")["safety"]["status"] != "blocked"
     assert s["status"] != "official", "dòng đổi kết quả soát phải được xác nhận lại"
 
 
 def test_manual_orders_in_safe_mode_still_checked(w):
-    s = w.act("ca-03", "add", "doctor_order", fields={"kind": "drug", "drug": "Ciprofloxacin 400mg IV", "reason": "Đợt cấp nhiễm khuẩn"})
+    s = w.act("ca-03", "add", AS["doctor_order"], fields={"kind": "drug", "drug": "Ciprofloxacin 400mg IV", "reason": "Đợt cấp nhiễm khuẩn"})
     ln = s["lines"][-1]
-    assert ln["origin"] == "doctor" and ln["confirm"]["doctor_order"] is False  # bị chặn → không ai xác nhận
+    assert ln["origin"] == "doctor" and ln["confirm"]["doctor_order"] is None  # bị chặn → không ai xác nhận
     assert ln["safety"]["status"] == "blocked"  # ciprofloxacin + theophylline (CRITICAL)
-    s = w.act("ca-03", "edit", "doctor_order", ln["id"], changes={"drug": "Ceftriaxone 1g IV"}, reason="Tránh tương tác theophylline")
+    s = w.act("ca-03", "edit", AS["doctor_order"], ln["id"], changes={"drug": "Ceftriaxone 1g IV"}, reason="Tránh tương tác theophylline")
     assert line(s, ln["id"])["safety"]["status"] != "blocked" and line(s, ln["id"])["confirm"]["doctor_order"]
 
 
@@ -168,7 +191,7 @@ def test_careplan_locked_until_official(w):
     cp = w.careplan("ca-01")
     assert cp["locked"] and cp["suggestions"] is None
     with pytest.raises(OrderError):
-        w.save_plan("ca-01", "nurse", {"diagnoses": []})
+        w.save_plan("ca-01", AS["nurse"], {"diagnoses": []})
     confirm_all(w, "ca-01")
     cp = w.careplan("ca-01")
     assert not cp["locked"] and cp["suggestions"]["diagnoses"]
@@ -183,20 +206,20 @@ def test_order_required_items_become_requests_and_relock(w):
                            "nic": [{"code": n["code"], "acts": n["activities"] + ["Cho thở oxy 2 lít/phút"]} for n in d["nic"]]}],
             "custom": ["Hướng dẫn người nhà nhận biết dấu hiệu chảy máu", "Truyền dịch nếu sốt cao"], "reviewed": True}
     with pytest.raises(OrderError):
-        w.save_plan("ca-01", "doctor_order", plan)  # bác sĩ chỉ xem, góp ý
-    r = w.save_plan("ca-01", "nurse", plan)
+        w.save_plan("ca-01", AS["doctor_order"], plan)  # bác sĩ chỉ xem, góp ý
+    r = w.save_plan("ca-01", AS["nurse"], plan)
     assert set(r["moved"]) == {"Cho thở oxy 2 lít/phút", "Truyền dịch nếu sốt cao"}
     assert r["plan"]["custom"] == ["Hướng dẫn người nhà nhận biết dấu hiệu chảy máu"]
     acts = [a["text"] for n in r["plan"]["diagnoses"][0]["nic"] for a in n["acts"]]
     assert "Cho thở oxy 2 lít/phút" not in acts  # hoạt động có sẵn trong thư viện thì giữ, hoạt động tự viết cần y lệnh thì chuyển
-    s = w.resolve_request("ca-01", "R1", "doctor_order", True)
+    s = w.resolve_request("ca-01", "R1", AS["doctor_order"], True)
     assert s["lines"][-1]["origin"] == "nurse_request" and s["status"] == "draft"
     assert w.careplan("ca-01")["locked"], "y lệnh đổi sau khi chốt → kế hoạch khóa"
 
 
 def test_unknown_nanda_rejected(w):
     confirm_all(w, "ca-01")
-    r = w.save_plan("ca-01", "nurse", {"diagnoses": [{"id": "khong-co", "noc": [], "nic": []}]})
+    r = w.save_plan("ca-01", AS["nurse"], {"diagnoses": [{"id": "khong-co", "noc": [], "nic": []}]})
     assert r["plan"]["diagnoses"] == []
 
 
@@ -204,44 +227,83 @@ def test_unknown_nanda_rejected(w):
 def test_events_carry_no_free_text(w):
     n0 = len(event_store._memory_store)
     lid = w.sheet("ca-01")["lines"][0]["id"]
-    w.act("ca-01", "comment", "nurse", lid, text="GOPY-BI-MAT truyền chậm")
-    w.act("ca-01", "edit", "doctor_order", lid, changes={"dose": "1g"}, reason="LYDO-BI-MAT")
+    w.act("ca-01", "comment", AS["nurse"], lid, text="GOPY-BI-MAT truyền chậm")
+    w.act("ca-01", "edit", AS["doctor_order"], lid, changes={"dose": "1g"}, reason="LYDO-BI-MAT")
     dumped = json.dumps([e.model_dump(mode="json") for e in event_store._memory_store[n0:]], ensure_ascii=False)
     assert "GOPY-BI-MAT" not in dumped and "LYDO-BI-MAT" not in dumped and "1g" not in dumped
 
 
 def test_free_text_is_scrubbed(w):
     lid = w.sheet("ca-01")["lines"][0]["id"]
-    s = w.act("ca-01", "comment", "nurse", lid, text="Đã báo người nhà, số 0912345678")
+    s = w.act("ca-01", "comment", AS["nurse"], lid, text="Đã báo người nhà, số 0912345678")
     assert "0912345678" not in line(s, lid)["comments"][-1]["text"]
 
 
 def test_fhir_export_only_when_official(w):
     with pytest.raises(OrderError):
-        w.export_fhir("ca-01", "doctor_order")
+        w.export_fhir("ca-01", AS["doctor_order"])
     confirm_all(w, "ca-01")
-    b = w.export_fhir("ca-01", "doctor_order")
+    b = w.export_fhir("ca-01", AS["doctor_order"])
     kinds = [e["resource"]["resourceType"] for e in b["entry"]]
     assert kinds.count("MedicationRequest") == 4 and "ServiceRequest" in kinds and kinds[-1] == "Provenance"
     assert all(e["resource"]["status"] == "draft" for e in b["entry"] if e["resource"]["resourceType"].endswith("Request"))
 
 
 # ------------------------------------------------------------------ API
-def test_api_roundtrip():
+@pytest.fixture
+def api(monkeypatch):
+    monkeypatch.setenv(SECRET_ENV, TEST_SECRET)
     c = TestClient(app)
-    assert c.post("/api/v1/ward/reset").status_code == 200
-    ids = [p["id"] for p in c.get("/api/v1/ward/patients").json()]
+    c.post("/api/v1/ward/reset", headers=bearer("nurse"))
+    yield c
+    c.post("/api/v1/ward/reset", headers=bearer("nurse"))
+
+
+def bearer(role, user_id=None, secret=TEST_SECRET, ttl=600):
+    who = Principal(user_id=user_id or AS[role].user_id, role=role)
+    return {"Authorization": f"Bearer {HmacTokenVerifier(secret.encode()).issue(who, ttl)}"}
+
+
+def test_api_roundtrip(api):
+    c = api
+    ids = [p["id"] for p in c.get("/api/v1/ward/patients", headers=bearer("nurse")).json()]
     assert ids == ["ca-01", "ca-02", "ca-03"]
-    lid = c.get("/api/v1/ward/patients/ca-01/orders").json()["lines"][0]["id"]
-    r = c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/edit", json={"role": "nurse", "changes": {"dose": "1g"}, "reason": "x"})
+    lid = c.get("/api/v1/ward/patients/ca-01/orders", headers=bearer("nurse")).json()["lines"][0]["id"]
+    r = c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/edit", json={"changes": {"dose": "1g"}, "reason": "x"}, headers=bearer("nurse"))
     assert r.status_code == 403
-    r = c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/confirm", json={"role": "nurse"})
-    assert r.status_code == 200 and r.json()["lines"][0]["confirm"]["nurse"]
-    assert c.get("/api/v1/ward/patients/ca-01/orders/export/fhir", params={"role": "doctor_order"}).status_code == 400
-    assert c.post("/api/v1/ward/classify", json={"text": "Tiêm insulin trước ăn"}).json()["authority"] == "ORDER_REQUIRED"
-    assert c.post("/api/v1/ward/classify", json={"text": "Vỗ rung lồng ngực"}).json()["authority"] == "AUTONOMOUS"
-    assert c.get("/api/v1/ward/patients/khong-co").status_code == 404
-    c.post("/api/v1/ward/reset")
+    r = c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/confirm", json={}, headers=bearer("nurse"))
+    assert r.status_code == 200 and r.json()["lines"][0]["confirm"]["nurse"] == AS["nurse"].user_id
+    assert c.get("/api/v1/ward/patients/ca-01/orders/export/fhir", headers=bearer("doctor_order")).status_code == 400
+    assert c.post("/api/v1/ward/classify", json={"text": "Tiêm insulin trước ăn"}, headers=bearer("nurse")).json()["authority"] == "ORDER_REQUIRED"
+    assert c.post("/api/v1/ward/classify", json={"text": "Vỗ rung lồng ngực"}, headers=bearer("nurse")).json()["authority"] == "AUTONOMOUS"
+    assert c.get("/api/v1/ward/patients/khong-co", headers=bearer("nurse")).status_code == 404
+
+
+def test_api_rejects_missing_forged_or_expired_token(api):
+    lid = api.get("/api/v1/ward/patients/ca-01/orders", headers=bearer("nurse")).json()["lines"][0]["id"]
+    url = f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/confirm"
+    assert api.post(url, json={}).status_code == 401
+    assert api.get("/api/v1/ward/patients").status_code == 401
+    assert api.post("/api/v1/ward/reset").status_code == 401
+    assert api.post(url, json={}, headers=bearer("doctor_drug", secret="ky-gia-" + "y" * 32)).status_code == 401
+    assert api.post(url, json={}, headers=bearer("doctor_drug", ttl=-1)).status_code == 401
+    assert api.post(url, json={}, headers={"Authorization": "Bearer khong.hop-le"}).status_code == 401
+
+
+def test_api_role_comes_from_token_not_body(api):
+    lid = api.get("/api/v1/ward/patients/ca-01/orders", headers=bearer("nurse")).json()["lines"][0]["id"]
+    r = api.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/edit",
+                 json={"role": "doctor_order", "changes": {"dose": "1g"}, "reason": "x"}, headers=bearer("nurse"))
+    assert r.status_code == 403, "vai trong body bị bỏ qua, chỉ tin vai trong token"
+
+
+def test_api_one_user_cannot_confirm_as_two_roles(api):
+    lid = api.get("/api/v1/ward/patients/ca-01/orders", headers=bearer("nurse")).json()["lines"][0]["id"]
+    url = f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/confirm"
+    assert api.post(url, json={}, headers=bearer("doctor_order", user_id="mot-nguoi")).status_code == 200
+    r = api.post(url, json={}, headers=bearer("doctor_drug", user_id="mot-nguoi"))
+    assert r.status_code == 403
+    assert api.post(url, json={}, headers=bearer("doctor_drug")).status_code == 200
 
 
 # ------------------------------------------------------------------ chatbox + ngữ cảnh ca
@@ -262,9 +324,8 @@ def test_case_routing():
     assert CaseTools.route("Rửa tay bao lâu là đủ?") is None
 
 
-def test_chat_with_case_context_routes_to_ward_tools():
-    c = TestClient(app)
-    c.post("/api/v1/ward/reset")
+def test_chat_with_case_context_routes_to_ward_tools(api):
+    c = api
     n0 = len(event_store._memory_store)
     a = _chat(c, "Soạn y lệnh nháp", "ca-01")
     assert a["kind"] == "case" and a["view"] == "orders" and a["caseId"] == "ca-01" and a["module"] == 3

@@ -87,8 +87,11 @@ Biến môi trường chính (file `.env` ở gốc repo):
 |---|---|
 | `QDRANT_URL` | Qdrant server. **Để trống** (mặc định) thì dùng chế độ file cục bộ `data/pharmacist/qdrant_local`, không cần container; mỗi lúc chỉ một tiến trình mở được, nên dừng backend trước khi chạy `ingest.index` |
 | `QDRANT_PATH`, `QDRANT_COLLECTION` | thư mục file cục bộ; tên collection (mặc định `knowledge_v1`) |
-| `NVIDIA_API_KEY` hoặc `LLM_API_KEY` | khoá LLM; không có thì chatbox chỉ trả đoạn nguồn, không gọi LLM |
-| `LLM_PROVIDER`, `LLM_MODEL` | `nim` hoặc `anthropic`; tên model |
+| `LLM_PROVIDER` | **bắt buộc** để dùng LLM: tên nhà cung cấp trong danh sách duyệt `config/llm.yaml`. Để trống thì chatbox chỉ trả đoạn nguồn |
+| `LLM_MODEL` | model trong danh sách `models` của nhà cung cấp đó (mặc định `default_model`); ngoài danh sách thì không gọi LLM |
+| `LLM_API_KEY` hoặc biến trong `api_key_env` | khoá của nhà cung cấp đã chọn |
+
+Danh sách nhà cung cấp, model và base_url được duyệt chỉ nằm trong `config/llm.yaml` (dùng chung cho dược sĩ và điều dưỡng). Không tự chuyển sang model khác khi lỗi, không đọc base_url từ biến môi trường, biến môi trường thật luôn thắng file `.env`.
 | `PHARMACIST_DATA_DIR` | thư mục dữ liệu |
 
 BGE-M3 và reranker cần khoảng 4 GB VRAM. Lần gọi đầu tiên sẽ tải model (khoảng 4,5 GB).

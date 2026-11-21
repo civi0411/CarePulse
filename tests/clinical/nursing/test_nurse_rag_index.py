@@ -1,4 +1,4 @@
-"""Chỉ mục RAG điều dưỡng (BM25 + FAISS trong data/nurse/): thiếu, lỗi thời hoặc lệch model → RuntimeError, không chạy dự phòng."""
+"""Chỉ mục BM25 + FAISS: thiếu, lỗi thời hoặc lệch model embedding → RuntimeError."""
 import json
 
 import numpy as np
@@ -11,7 +11,7 @@ from core.clinical_domains.nursing.rag.repository import CP03KnowledgeRepository
 
 
 class FakeEmbedder:
-    """Vector giả cố định theo nội dung (kiểm thử cơ chế chỉ mục, không đo chất lượng)."""
+    """Vector cố định theo nội dung."""
     model_name = "test/fake-embedder"
 
     def encode(self, texts, show_progress=False):

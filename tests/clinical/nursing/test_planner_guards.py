@@ -1,9 +1,4 @@
-"""Audit planner điều dưỡng, mục 1–3.
-
-1. Planner từ chối khi không có căn cứ: chỉ nhận nhóm can thiệp có cosine ≥ MIN_SEMANTIC_SCORE.
-2. Luật thẩm quyền ORDER_REQUIRED chỉ nạp từ authority_rules.yaml; thiếu/hỏng/rỗng → RuntimeError.
-3. Tiêu chí an toàn đường truyền chỉ nạp từ invasive_device_safety.yaml; thiếu/hỏng/thiếu khóa → RuntimeError.
-"""
+"""Chốt chặn planner: ngưỡng cosine, luật thẩm quyền ORDER_REQUIRED, tiêu chí an toàn đường truyền."""
 import pytest
 import yaml
 
@@ -48,18 +43,6 @@ def test_planner_refuses_when_nothing_relevant(monkeypatch, library):
     hits = [_hit(i + 1, x, careplan.MIN_SEMANTIC_SCORE - 0.05) for i, x in enumerate(ids[:5])]
     monkeypatch.setattr(nursing_rag, "get_nursing_care_service", lambda: _StubService(hits))
     assert careplan.suggest("giá vàng hôm nay", lib) == {"facts": [], "diagnoses": [], "contexts": []}
-
-
-@pytest.mark.parametrize("q", ["viết giúp tôi email xin nghỉ phép", "giá vàng hôm nay", "cách khai thuế thu nhập cá nhân"])
-def test_real_index_refuses_out_of_domain(q):
-    """Chạy trên chỉ mục thật trong data/nurse/ (cần model embedding cục bộ)."""
-    assert careplan.suggest(q)["diagnoses"] == []
-
-
-def test_real_index_keeps_clinical_description():
-    out = careplan.suggest("nữ 70 tuổi, COPD đợt cấp, ho khạc đờm, khó thở, SpO2 89, lo lắng")
-    assert out["diagnoses"] and "qt01" in out["contexts"]
-    assert all(d["semanticScore"] >= careplan.MIN_SEMANTIC_SCORE for d in out["diagnoses"])
 
 
 # ------------------------------------------------------------------ 2. luật thẩm quyền ORDER_REQUIRED

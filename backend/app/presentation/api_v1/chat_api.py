@@ -47,7 +47,7 @@ def unified_chat(req: UnifiedChatRequest):
     if req.role == "nurse":
         # Điều dưỡng: Ủy quyền trực tiếp cho nurse SSE stream
         nurse_req = NurseChatRequest(message=req.message, threadId=req.threadId)
-        return nurse_chat_handler(nurse_req)
+        return nurse_chat_handler(nurse_req, who=None)  # vai trong body chưa ký: không cấp quyền đọc kho tri thức (RBAC)
 
     elif req.role == "pharmacist":
         # Dược sĩ: Tra cứu tương tác thuốc và an toàn dược lâm sàng

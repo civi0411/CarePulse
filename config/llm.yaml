@@ -45,8 +45,8 @@ providers:
     protocol: "openai_compatible"
     base_url: "https://generativelanguage.googleapis.com/v1beta/openai"
     api_key_env: ["LLM_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"]
-    default_model: "gemini-2.5-flash"
-    models: ["gemini-2.5-flash"]
+    default_model: "gemini-3.5-flash"
+    models: ["gemini-3.5-flash"]
 
   openai:
     protocol: "openai_compatible"

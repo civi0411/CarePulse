@@ -1,4 +1,8 @@
-"""Bo sinh vector embedding cuc bo dung BGE-M3 (lazy-load, CUDA/CPU auto, L2-norm)."""
+"""Bo sinh vector embedding cuc bo dung BGE-M3 (lazy-load, CUDA/CPU auto, L2-norm).
+
+Model mac dinh: models/bge-m3-medical-vn-lora-v2-merged/ (LoRA da gop san, tao bang scripts/merge_nurse_lora.py).
+Thieu model cuc bo -> RuntimeError, khong tu tai tu Hugging Face.
+"""
 from __future__ import annotations
 
 import logging
@@ -11,7 +15,7 @@ logger = logging.getLogger("NursingBgeM3Embedder")
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 MODELS_DIR = REPO_ROOT / "models"
-DEFAULT_MODEL_NAME = "doanbao/bge-m3-medical-vn-lora-v2"
+DEFAULT_MODEL_NAME = "bge-m3-medical-vn-lora-v2-merged"
 
 
 class NurseEmbedder:
@@ -49,13 +53,10 @@ class NurseEmbedder:
         if target_path.is_dir():
             return str(target_path)
 
-        folder_name = self.model_name.split("/")[-1]
-        local_dir = MODELS_DIR / folder_name
-        if not (local_dir / "modules.json").exists() and not (local_dir / "config.json").exists():
-            from huggingface_hub import snapshot_download
-
-            local_dir.mkdir(parents=True, exist_ok=True)
-            snapshot_download(repo_id=self.model_name, local_dir=str(local_dir))
+        local_dir = MODELS_DIR / self.model_name.split("/")[-1]
+        if not (local_dir / "modules.json").is_file() or not (local_dir / "config.json").is_file():
+            raise RuntimeError(
+                f"Thiếu model embedding tại {local_dir}. Chạy: uv run python scripts/merge_nurse_lora.py")
         return str(local_dir)
 
     def _load(self):

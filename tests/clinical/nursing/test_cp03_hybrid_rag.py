@@ -13,6 +13,7 @@ from core.agents.blackboard import EncounterBlackboard
 from core.agents.clinical.care_note_drafter import CareNoteDrafterAgent
 from core.agents.pipeline import default_pipeline
 from core.clinical_domains.nursing.care_plan_kb import CarePlanKnowledgeBase
+from core.clinical_domains.nursing.rag.bm25_index import BM25Index
 from core.clinical_domains.nursing.rag import (
     CP03KnowledgeRepository,
     FaissVectorStore,
@@ -35,6 +36,8 @@ from core.clinical_domains.nursing.rag.text_utils import (
 
 class _DeterministicEmbedder:
     """Embedder gia lap xac dinh (khong can tai model khi chay CI/unit test)."""
+
+    model_name = "deterministic-test"
 
     def __init__(self, dim: int = 32):
         self.dim = dim
@@ -111,19 +114,16 @@ def test_hybrid_retriever_with_faiss_and_13542_order(tmp_path: Path):
     repo = CP03KnowledgeRepository()
     embedder = _DeterministicEmbedder(dim=32)
 
-    # Xay dung chi muc FAISS tren tap chunk khong phai OCR nhap de test full 3 tang nhanh
-    verified_chunks = [c for c in repo.chunks if c.get("trang_thai") != "nhap_ocr_chua_kiem"]
+    # Retriever chi nhan chi muc phu du toan kho CP03 (ca chunk OCR nhap); BM25 dung san vao thu muc tam
     store = FaissVectorStore(tmp_path / "faiss_idx")
-    build_info = store.build_or_update(
-        verified_chunks,
-        embedder=embedder,
-        model_name="deterministic-test",
-    )
-    assert build_info["total_vectors"] == len(verified_chunks)
+    build_info = store.build_or_update(repo.chunks, embedder=embedder, model_name=embedder.model_name)
+    assert build_info["total_vectors"] == len(repo.chunks)
+    BM25Index.build(repo.chunks, qt_titles=repo.qt_titles).save(tmp_path / "bm25_idx")
 
     retriever = HybridRRFStrategy(
         repo,
         index_dir=tmp_path / "faiss_idx",
+        bm25_dir=tmp_path / "bm25_idx",
         embedder=embedder,  # type: ignore[arg-type]
         config=RetrievalConfig(rapidfuzz_top_n=50, rrf_k=40, rrf_top_k=5, include_ocr_draft=False),
     )

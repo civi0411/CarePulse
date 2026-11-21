@@ -17,7 +17,7 @@ export const answerKind = (m: BotMsg): AnswerKind | null => (m.pharm ? 'pharmaci
 const general = ({ m, ask, onOpen, onToast }: RenderProps) => <AnswerView a={m.answer!} onAsk={ask} onOpen={onOpen} onToast={onToast} />
 
 const RENDERERS: Record<AnswerKind, (p: RenderProps) => ReactNode> = {
-  lookup: general, care_plan: general, not_linked: general, intro: general, out_of_scope: general, clarify: general,
+  lookup: general, care_plan: general, not_linked: general, intro: general, out_of_scope: general, clarify: general, forbidden: general,
   case: ({ m, ask, onToast }) => m.answer?.kind === 'case' ? <CaseAnswer a={m.answer} onAsk={ask} onToast={onToast} /> : null,
   pharmacist: ({ m }) => (
     <Suspense fallback={<p className="note m-0">Đang hiển thị…</p>}>

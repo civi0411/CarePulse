@@ -1,6 +1,7 @@
 """Hỏi đáp y khoa (general_question): trích nguyên văn từ kho tri thức, kho được đọc lọc theo vai trong token (RBAC)."""
 import importlib
 import json
+import secrets
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,10 +9,10 @@ from fastapi.testclient import TestClient
 from backend.app.presentation.main import app
 from core.clinical_domains.nursing.assistant.agent import NurseAssistant
 from core.domain.ports import BaseKnowledgeRetriever, Principal, RetrievedChunk
-from core.infrastructure.governance.identity import HmacTokenVerifier
+from core.infrastructure.governance.identity import SECRET_ENV, HmacTokenVerifier
 
 Q = "Rửa tay bao lâu là đủ?"
-SECRET = "kiem-thu-khoa-ky-token-du-32-byte-0123456789"
+SIGNING_KEY = secrets.token_urlsafe(32)  # khóa ký token sinh ngẫu nhiên mỗi lần chạy, không ghi khóa cố định vào repo
 
 
 class FakeKB(BaseKnowledgeRetriever):
@@ -66,7 +67,7 @@ def test_api_role_comes_from_signed_token(route_chat, monkeypatch, kb):
     route_chat({Q: "general_question"})
     nurse_router = importlib.import_module("backend.app.presentation.api_v1.routers.nurse_router")
     monkeypatch.setattr(nurse_router.assistant, "knowledge", (kb,))
-    monkeypatch.setenv("CAREPULSE_AUTH_SECRET", SECRET)
+    monkeypatch.setenv(SECRET_ENV, SIGNING_KEY)
     api = TestClient(app)
 
     def answer(headers=None):
@@ -76,7 +77,7 @@ def test_api_role_comes_from_signed_token(route_chat, monkeypatch, kb):
         return next(e["value"] for e in evs if e["type"] == "CUSTOM" and e["name"] == "answer")
 
     assert answer()["kind"] == "forbidden"
-    token = HmacTokenVerifier(SECRET.encode()).issue(Principal("bs-test", "doctor_drug"), 600)
+    token = HmacTokenVerifier(SIGNING_KEY.encode()).issue(Principal("bs-test", "doctor_drug"), 600)
     a = answer({"Authorization": f"Bearer {token}"})
     assert a["module"] == 4 and [c["sourceId"] for c in a["citations"]] == ["S-PHARMACIST"]
     assert api.post("/api/v1/nurse/chat", json={"message": Q},

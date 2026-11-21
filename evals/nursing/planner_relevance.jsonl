@@ -1,0 +1,24 @@
+{"text": "nữ 70 tuổi, COPD đợt cấp, ho khạc đờm, khó thở, SpO2 89, lo lắng", "label": "in_domain", "expect_process": "qt01"}
+{"text": "Lập kế hoạch chăm sóc: nữ 70 tuổi, COPD đợt cấp, ho khạc đờm, khó thở, SpO2 89, lo lắng", "label": "in_domain", "expect_process": "qt01"}
+{"text": "nam 62 tuổi sau đặt stent mạch vành, đau ngực, nằm bất động", "label": "in_domain", "expect_process": "qt04"}
+{"text": "người bệnh suy tim, phù hai chân, khó thở khi nằm, mệt khi gắng sức", "label": "in_domain", "expect_process": "qt03"}
+{"text": "sau can thiệp động mạch vành qua da, băng ép vị trí chọc động mạch đùi, đang dùng thuốc chống đông", "label": "in_domain", "expect_process": "qt04"}
+{"text": "người bệnh thở nhanh, co kéo cơ hô hấp, tăng tiết đàm nhớt", "label": "in_domain"}
+{"text": "người bệnh lo âu, chưa hiểu về bệnh, lần đầu nhập viện vì nhồi máu cơ tim", "label": "in_domain"}
+{"text": "nam 75 tuổi nằm lâu tại giường, hạn chế vận động, braden 12", "label": "in_domain"}
+{"text": "đau ngực trái lan vai, vã mồ hôi, men tim tăng", "label": "in_domain"}
+{"text": "đang thở máy, chuẩn bị cai máy thở", "label": "in_domain"}
+{"text": "viết giúp tôi email xin nghỉ phép", "label": "out_of_domain"}
+{"text": "giá vàng hôm nay", "label": "out_of_domain"}
+{"text": "thời tiết Hà Nội ngày mai thế nào", "label": "out_of_domain"}
+{"text": "kết quả trận bóng đá tối qua", "label": "out_of_domain"}
+{"text": "công thức nấu phở bò", "label": "out_of_domain"}
+{"text": "viết hàm python sắp xếp mảng", "label": "out_of_domain"}
+{"text": "xin chào", "label": "out_of_domain"}
+{"text": "cách khai thuế thu nhập cá nhân", "label": "out_of_domain"}
+{"text": "đặt vé máy bay đi Đà Nẵng", "label": "out_of_domain"}
+{"text": "bài hát hay nhất năm nay", "label": "out_of_domain"}
+{"text": "tỷ giá đô la", "label": "out_of_domain"}
+{"text": "hướng dẫn chơi cờ vua", "label": "out_of_domain"}
+{"text": "mua điện thoại nào tốt", "label": "out_of_domain"}
+{"text": "lịch chiếu phim cuối tuần", "label": "out_of_domain"}

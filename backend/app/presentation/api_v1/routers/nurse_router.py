@@ -6,10 +6,13 @@ không bao giờ ghi câu hỏi hay câu trả lời dạng văn bản.
 import json
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from backend.app.presentation.api_v1.auth import optional_principal
+from core.clinical_domains.pharmacy.rag.retriever import pharmacist_hybrid_retriever
+from core.domain.ports import Principal
 from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
 from core.infrastructure.events.store import event_store
 from core.clinical_domains.nursing.assistant.agent import MED_ORDER_SOURCE, NurseAssistant, RunRecord
@@ -19,7 +22,7 @@ from core.clinical_domains.nursing.ward.orders import OrderError
 from core.clinical_domains.nursing.ward.service import ward
 
 router = APIRouter(prefix="/api/v1/nurse", tags=["nurse-assistant"])
-assistant = NurseAssistant()
+assistant = NurseAssistant(knowledge=[pharmacist_hybrid_retriever])  # hỏi đáp y khoa: CP03 + kho dược, lọc theo vai
 ACTOR = Actor(user_id="dev-nurse", role="charge_nurse")  # SSO chưa liên kết: tài khoản phát triển
 
 
@@ -44,7 +47,7 @@ def _audit(event_type: str, aggregate_id: str, payload: dict, source_ids: list[s
 
 
 @router.post("/chat")
-def chat(req: ChatRequest):
+def chat(req: ChatRequest, who: Principal | None = Depends(optional_principal)):
     """Luồng sự kiện AG-UI qua SSE."""
     rec = RunRecord()
     tools = None
@@ -56,7 +59,8 @@ def chat(req: ChatRequest):
 
     def stream():
         thread = req.threadId
-        for ev in assistant.run(req.message, req.threadId, rec, case_tools=tools, task=req.task):
+        for ev in assistant.run(req.message, req.threadId, rec, case_tools=tools, task=req.task,
+                                role=who.role if who else None):
             if ev["type"] == "RUN_STARTED":
                 thread = ev["threadId"]
             yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"

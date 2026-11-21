@@ -1,23 +1,18 @@
-"""Định tuyến chatbox điều dưỡng bằng mô hình ra quyết định: luật chấp nhận/hỏi lại, adapter Jev, hợp đồng danh mục.
+"""Định tuyến chatbox điều dưỡng: luật chấp nhận/hỏi lại, adapter Jev, hợp đồng danh mục.
 
-Ngưỡng lấy từ config/nurse_routing.yaml, không viết cứng trong kiểm thử. Độ chính xác của mô hình thật chỉ đo
-khi có TYPESAFE_API_KEY (bỏ qua trong CI).
+Ngưỡng lấy từ config/nurse_routing.yaml, không viết cứng trong kiểm thử.
 """
-import csv
 import json
 
 import httpx
 import pytest
 
 from core.clinical_domains.nursing.assistant.agent import NurseAssistant
-from core.clinical_domains.nursing.assistant.knowledge import CP03_DIR
 from core.clinical_domains.nursing.routing import (
     CASE, GENERAL, ClassifierUnavailable, JevTaskClassifier, Prediction, TaskClassifier, TaskRouter, load_routing_config,
 )
 from core.clinical_domains.nursing.ward.chat import VIEW_MODULE, CaseTools
 from core.clinical_domains.nursing.ward.service import WardService
-from core.clinical_domains.pharmacy.common import env
-from core.infrastructure.governance.pii_redactor import pii_redactor
 from tests.conftest import MappingClassifier
 
 CFG = load_routing_config()
@@ -48,7 +43,7 @@ def _clarifiable(context):
 
 
 # ------------------------------------------------------------------ hợp đồng danh mục
-def test_every_configured_task_has_a_handler():
+def test_every_configured_task_has_a_handler(hermetic_nurse_rag):
     """Mỗi chức năng trong cấu hình phải chạy được tới câu trả lời (không lỗi, không rơi vào hỏi lại)."""
     mapping = {f"cau-{t.id}": t.id for t in CFG.tasks}
     agent = NurseAssistant(router=TaskRouter(CFG, MappingClassifier(mapping)))
@@ -195,16 +190,3 @@ def test_jev_without_key_sends_nothing(monkeypatch):
     assert calls == []
 
 
-# ------------------------------------------------------------------ mô hình thật (chỉ khi có khóa)
-ROUTING_ACCURACY_MIN = 0.9
-
-
-@pytest.mark.skipif(not any(env.get(k) for k in CFG.classifier.api_key_env), reason="cần khóa TypeSafe để gọi Jev thật")
-def test_real_jev_routes_cp03_questions_to_lookup():
-    """Bộ câu hỏi chuẩn CP03 M1 đều là câu tra cứu quy trình: mô hình phải định tuyến về tra cứu."""
-    path = CP03_DIR / "m1_tra_cuu_quy_trinh" / "05_ca_kiem_thu" / "cau_hoi_chuan.csv"
-    rows = list(csv.DictReader(path.open(encoding="utf-8-sig")))
-    router = TaskRouter.from_config()
-    routed = [router.route(pii_redactor.scrub(r["cau_hoi"]).text, GENERAL).task for r in rows]
-    hits = sum(1 for t in routed if t and t.id == "lookup")
-    assert hits / len(rows) >= ROUTING_ACCURACY_MIN

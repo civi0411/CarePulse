@@ -100,7 +100,7 @@ class FaissVectorStore:
         force: bool = False,
         show_progress: bool = False,
     ) -> dict[str, Any]:
-        """Cap nhat gia tang O(delta) nho Content-Addressed Hash Map (id, text_hash)."""
+        """Dung lai vector khi (id, text_hash) va ten model trung manifest; force=True ma hoa lai toan bo."""
         cached: dict[tuple[str, str], np.ndarray] = {}
         if not force and self.load() and self.manifest.get("model") == model_name:
             for idx, row in enumerate(self.metadata):

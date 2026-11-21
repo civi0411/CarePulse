@@ -2,6 +2,7 @@ import { ActionBarPrimitive } from '@assistant-ui/react'
 import { Copy, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useState } from 'react'
 import { api, FEEDBACK_REASONS, type Answer, type FeedbackReason } from '../lib/api'
+import { apiHref } from '../lib/pharmacist'
 import { vnDate } from '../lib/utils'
 import { Button } from '../components/ui/button'
 import { CarePlan } from './CarePlan'
@@ -45,7 +46,11 @@ function Cite({ n, onClick }: { n: number; onClick: () => void }) {
 
 // Tra cứu: nội dung chính trước, nguồn gọn ở cuối, phần phụ thu lại.
 function Lookup({ a, onAsk, onOpen, onToast }: { a: Found } & Omit<Props, 'a'>) {
-  const open = (n: number) => { const c = a.citations.find((x) => x.n === n); if (c) onOpen({ docCode: c.docCode, chunkId: c.chunkId }) }
+  const open = (n: number) => {
+    const c = a.citations.find((x) => x.n === n)
+    if (c?.url) window.open(apiHref(c.url), '_blank', 'noopener')
+    else if (c) onOpen({ docCode: c.docCode, chunkId: c.chunkId })
+  }
   const [main, ...more] = a.groups
   return (
     <div className="answer" data-mod={a.module ?? undefined}>
@@ -64,7 +69,7 @@ function Lookup({ a, onAsk, onOpen, onToast }: { a: Found } & Omit<Props, 'a'>) 
             <span className="src-n">{c.n}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">Mục {c.section}</span>
-              <span className="block truncate text-[12.5px] text-muted">{c.docCode} · {c.docTitle} · v{c.version} · hiệu lực {vnDate(c.effectiveFrom)}{c.page > 0 ? ` · tr.${c.page}` : ''}</span>
+              <span className="block truncate text-[12.5px] text-muted">{c.docCode} · {c.docTitle}{c.version ? ` · v${c.version} · hiệu lực ${vnDate(c.effectiveFrom)}` : ''}{c.page > 0 ? ` · tr.${c.page}` : ''}</span>
             </span>
             <span aria-hidden className="text-muted">›</span>
           </button>
@@ -91,6 +96,14 @@ export function AnswerView({ a, onAsk, onOpen, onToast }: Props) {
         <div className="answer" data-mod={a.module ?? undefined}>
           <span className="badge no">Ngoài phạm vi hỗ trợ</span>
           <p className="mt-2 mb-0">Yêu cầu này nằm ngoài phạm vi của tôi. Để đảm bảo an toàn, tôi chỉ tra cứu quy trình và gợi ý kế hoạch chăm sóc.</p>
+        </div>
+      )
+    case 'forbidden':
+      return (
+        <div className="answer" data-mod={a.module ?? undefined}>
+          <ModuleTag a={a} />
+          <span className="badge no">Chưa có quyền tra cứu</span>
+          <p className="mt-2 mb-0">Hỏi đáp y khoa cần đăng nhập để xác định vai và kho tri thức được phép đọc. Vui lòng đăng nhập rồi hỏi lại.</p>
         </div>
       )
     case 'clarify':

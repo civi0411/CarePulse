@@ -16,8 +16,8 @@ classifier:
 decision:
   min_confidence: 0.6                 # độ tin cậy của lựa chọn (Choice.confidence)
   min_margin: 0.2                     # chênh xác suất giữa lựa chọn đứng đầu và đứng thứ hai
-  min_clear_request: 0.7              # xác suất "yêu cầu rõ ràng" (Noul)
-  max_clarify_options: 3
+  min_clear_request: 0.5              # xác suất "yêu cầu rõ ràng" (Noul)
+  max_clarify_options: 4
 
 # contexts: general = chưa gắn ca; case = đã gắn một ca. view: chức năng đọc theo ca (CaseTools.answer).
 # clarifiable: có hiện thành lựa chọn khi cần hỏi lại không.
@@ -41,6 +41,11 @@ tasks:
     label: "Kiểm tra y lệnh thuốc"
     description: "Đưa một y lệnh thuốc (tên thuốc, liều, đường dùng, tần suất) để kiểm tra"
     contexts: [general]
+    clarifiable: true
+  - id: general_question
+    label: "Hỏi đáp y khoa"
+    description: "Câu hỏi kiến thức y khoa chung không gắn một người bệnh cụ thể: bệnh học, cơ chế, thuốc, tương tác thuốc, xét nghiệm, triệu chứng (không phải quy trình kỹ thuật điều dưỡng)"
+    contexts: [general, case]
     clarifiable: true
   - id: out_of_scope
     label: "Ngoài phạm vi"

@@ -3,21 +3,26 @@
 Agent CHỈ CÓ CÔNG CỤ ĐỌC: tìm tài liệu, đối chiếu thư viện. Không ghi y lệnh, không gọi EMR, không gọi LLM ngoài.
 Câu hỏi gốc chưa lọc KHÔNG xuất hiện trong sự kiện, nhật ký hay trạng thái dùng chung (Bất biến 4).
 """
+import logging
 import re
 import time
 import uuid
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 
 from core.clinical_domains.nursing.routing import CASE, GENERAL, TaskRouter
+from core.domain.ports import BaseKnowledgeRetriever, RetrievedChunk
 from core.infrastructure.governance.pii_redactor import pii_redactor
+from core.infrastructure.governance.rbac import knowledge_scopes
 
 from . import careplan
 from .guards import grounded, sanitize_output
 from .retrieval import Retriever
 
-MODULES = {1: "Tra cứu quy trình", 2: "Kế hoạch chăm sóc", 3: "Kiểm tra y lệnh thuốc"}
-INTENT_MODULE = {"lookup": 1, "care_plan": 2, "med_order": 3}
+MODULES = {1: "Tra cứu quy trình", 2: "Kế hoạch chăm sóc", 3: "Kiểm tra y lệnh thuốc", 4: "Hỏi đáp y khoa"}
+INTENT_MODULE = {"lookup": 1, "care_plan": 2, "med_order": 3, "general_question": 4}
+EXCERPT_CHARS = 400
+log = logging.getLogger("nurse_assistant")
 CLARIFY = "clarify"   # mô hình không chắc chắn hoặc không khả dụng: hỏi lại điều dưỡng chọn chức năng
 MED_ORDER_SOURCE = {
     "key": "drug_criteria", "label": "Bộ tiêu chí kiểm tra y lệnh do Khoa Dược duyệt",
@@ -46,10 +51,12 @@ class RunRecord:
 
 class NurseAssistant:
     def __init__(self, retriever: Retriever | None = None, library: list[dict] | None = None,
-                 router: TaskRouter | None = None):
+                 router: TaskRouter | None = None, knowledge: Sequence[BaseKnowledgeRetriever] = ()):
+        """knowledge: kho tri thức ngoài CP03 cho hỏi đáp y khoa, lọc theo domain_scope và vai (RBAC)."""
         self.retriever = retriever or Retriever()
         self.library = library
         self.router = router or TaskRouter.from_config()
+        self.knowledge = tuple(knowledge)
 
     def _citation(self, n: int, c) -> dict:
         return {"n": n, "chunkId": c.id, "sourceId": c.source_id, "docCode": c.doc_code, "docTitle": c.doc_title,
@@ -88,15 +95,48 @@ class NurseAssistant:
         return {"kind": "lookup", "found": True, "mode": "extractive", "groups": groups, "citations": citations,
                 "followUps": follow[:3]}
 
+    def medical_qa(self, q: str, role: str | None) -> dict:
+        """Hỏi đáp y khoa: trích nguyên văn đoạn tri thức có source_id, chỉ từ các kho vai được đọc. Không gọi LLM."""
+        scopes = knowledge_scopes(role)
+        if not scopes:
+            return {"kind": "forbidden"}
+        groups, citations, follow = [], [], []
+        if self.retriever.domain_scope in scopes:
+            base = self.lookup(q)
+            if base["found"]:
+                groups, citations, follow = base["groups"], base["citations"], base["followUps"]
+        for r in self.knowledge:
+            if r.domain_scope not in scopes:
+                continue
+            try:
+                chunks = r.retrieve(q, top_k=2)
+            except Exception as e:  # noqa: BLE001 — kho chưa sẵn sàng (Qdrant, model): bỏ qua kho đó, không đoán
+                log.warning("knowledge %s unavailable: %s", r.retriever_id, type(e).__name__)
+                continue
+            for c in chunks:
+                n = len(citations) + 1
+                citations.append(self._kb_citation(n, c))
+                groups.append({"cite": n, "points": [c.text[:EXCERPT_CHARS] + ("…" if len(c.text) > EXCERPT_CHARS else "")]})
+        if not citations:
+            return {"kind": "lookup", "found": False, "documentCount": len(self.retriever.documents())}
+        return {"kind": "lookup", "found": True, "mode": "extractive", "groups": groups, "citations": citations,
+                "followUps": follow}
+
+    @staticmethod
+    def _kb_citation(n: int, c: RetrievedChunk) -> dict:
+        return {"n": n, "chunkId": c.chunk_id, "sourceId": c.source_id, "docCode": c.source_id, "docTitle": c.title,
+                "version": "", "effectiveFrom": "", "section": c.section, "page": c.page or 0, "url": c.url}
+
     def care_plan(self, q: str) -> dict:
         s = careplan.suggest(q, self.library)
         related = [x for x in careplan.RELATED_LOOKUPS if self.retriever.confident(self.retriever.search(x))]
         return {"kind": "care_plan", "facts": s["facts"], "diagnoses": s["diagnoses"], "related": related if s["diagnoses"] else []}
 
     def run(self, message: str, thread_id: str | None = None, record: RunRecord | None = None, case_tools=None,
-            task: str | None = None) -> Iterator[dict]:
+            task: str | None = None, role: str | None = None) -> Iterator[dict]:
         """case_tools: ngữ cảnh ca bệnh đã gắn (core.clinical_domains.nursing.ward.chat.CaseTools) hoặc None khi hỏi kiến thức chung.
-        task: chức năng điều dưỡng tự chọn sau khi được hỏi lại (bỏ qua mô hình nếu hợp lệ trong ngữ cảnh)."""
+        task: chức năng điều dưỡng tự chọn sau khi được hỏi lại (bỏ qua mô hình nếu hợp lệ trong ngữ cảnh).
+        role: vai lấy từ token đã ký (None = chưa đăng nhập), quyết định kho tri thức được đọc khi hỏi đáp y khoa."""
         rec = record if record is not None else RunRecord()
         t0 = time.perf_counter()
         thread_id = thread_id or uuid.uuid4().hex
@@ -147,6 +187,13 @@ class NurseAssistant:
                 yield _ev("TOOL_CALL_END", toolCallId=tc)
                 rec.found = bool(answer["diagnoses"])
                 rec.source_ids = [d["id"] for d in answer["diagnoses"]]
+            elif intent == "general_question":
+                tc = uuid.uuid4().hex[:12]
+                yield _ev("TOOL_CALL_START", toolCallId=tc, toolCallName="search_knowledge_base")
+                answer = self.medical_qa(q, role)
+                yield _ev("TOOL_CALL_END", toolCallId=tc)
+                rec.found = answer.get("found", False)
+                rec.source_ids = [c["sourceId"] for c in answer.get("citations", [])]
             elif intent == "med_order":
                 answer = {"kind": "not_linked", "source": MED_ORDER_SOURCE}
             elif intent == "greeting":

@@ -50,28 +50,32 @@ def classify_intervention_authority(text: str) -> dict[str, Any]:
     return ward_authority(text)
 
 
-@functools.lru_cache(maxsize=1)
+DEVICE_INDICATOR_KEYS = ("discontinuation_indicators", "device_indicators", "reinsertion_indicators")
+
+
+@functools.lru_cache(maxsize=4)
 def load_device_safety_rules(knowledge_root_str: str = "") -> dict[str, Any]:
-    """Nap dong bo tieu chi kiem tra nhat quan duong truyen tu kho tri thuc (khong hardcode)."""
+    """Tieu chi nhat quan duong truyen, chi tu nurse/order_verification/invasive_device_safety.yaml.
+
+    Tep thieu, YAML hong, thieu khoa, danh sach tu khoa rong hoac warning_template rong → RuntimeError.
+    """
     base = Path(knowledge_root_str) if knowledge_root_str else DEFAULT_KNOWLEDGE_ROOT
     if not base.is_absolute():
         base = (REPO_ROOT / base).resolve()
-
     rule_path = base / "nurse" / "order_verification" / "invasive_device_safety.yaml"
-    if rule_path.is_file():
-        try:
-            data = yaml.safe_load(rule_path.read_text(encoding="utf-8")) or {}
-            if isinstance(data, dict):
-                return data
-        except Exception as exc:
-            logger.debug("Khong doc duoc invasive_device_safety.yaml: %s", exc)
-
-    return {
-        "discontinuation_indicators": [],
-        "device_indicators": [],
-        "reinsertion_indicators": [],
-        "warning_template": "Cảnh báo nhất quán đường truyền: Lịch sử ghi nhận đường truyền đã ngưng hoặc rút nhưng có đề xuất can thiệp liên quan.",
-    }
+    try:
+        data = yaml.safe_load(rule_path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as e:
+        raise RuntimeError(f"Không nạp được tiêu chí an toàn đường truyền {rule_path} ({type(e).__name__}: {e})") from e
+    if not isinstance(data, dict):
+        raise RuntimeError(f"{rule_path}: nội dung không phải bảng khóa → giá trị")
+    bad = [k for k in DEVICE_INDICATOR_KEYS
+           if not isinstance(data.get(k), list) or not any(str(w).strip() for w in data[k])]
+    if not str(data.get("warning_template") or "").strip():
+        bad.append("warning_template")
+    if bad:
+        raise RuntimeError(f"{rule_path}: thiếu hoặc rỗng {', '.join(bad)}")
+    return data
 
 
 class ClinicalDeviceConsistencyGuard:
@@ -85,40 +89,34 @@ class ClinicalDeviceConsistencyGuard:
         actions: list[str],
         knowledge_root: Path | None = None,
     ) -> list[str]:
+        # Nap truoc nhanh tra ve som: tap luat hong luon bao loi, ke ca khi chua co lich su
+        rules = load_device_safety_rules(str(knowledge_root) if knowledge_root else "")
         if not history_entries or not actions:
             return []
 
-        rules = load_device_safety_rules(str(knowledge_root) if knowledge_root else "")
-        discontinued_words = [normalize_vi(w) for w in rules.get("discontinuation_indicators", []) if w]
-        device_words = [normalize_vi(w) for w in rules.get("device_indicators", []) if w]
-        reinsert_words = [normalize_vi(w) for w in rules.get("reinsertion_indicators", []) if w]
-        warning_msg = rules.get(
-            "warning_template",
-            "Cảnh báo nhất quán đường truyền: Lịch sử ghi nhận đường truyền đã ngưng hoặc rút nhưng có đề xuất can thiệp liên quan.",
-        )
+        discontinued_words = [normalize_vi(str(w)) for w in rules["discontinuation_indicators"] if str(w).strip()]
+        device_words = [normalize_vi(str(w)) for w in rules["device_indicators"] if str(w).strip()]
+        reinsert_words = [normalize_vi(str(w)) for w in rules["reinsertion_indicators"] if str(w).strip()]
+        warning_msg = rules["warning_template"]
 
         hist_text = normalize_vi(" ".join(json.dumps(e, ensure_ascii=False) for e in history_entries))
         curr_text = normalize_vi(current_note)
 
         # 1. Kiem tra xem lich su co ghi nhan rut/ngung duong truyen/dung cu khong
-        is_discontinued = False
-        if discontinued_words and device_words:
-            has_disc_word = any(dw in hist_text for dw in discontinued_words)
-            has_dev_word = any(dev in hist_text for dev in device_words)
-            is_discontinued = has_disc_word and has_dev_word
-
+        is_discontinued = any(dw in hist_text for dw in discontinued_words) and any(
+            dev in hist_text for dev in device_words)
         if not is_discontinued:
             return []
 
         # 2. Kiem tra xem hien tai co y lenh dat lai/truyen moi khong
-        if reinsert_words and any(rw in curr_text for rw in reinsert_words):
+        if any(rw in curr_text for rw in reinsert_words):
             return []
 
         # 3. Kiem tra cac hanh dong de xuat co cham soc kim/duong truyen hoac can thiep phu thuoc duong truyen khong
         warnings: list[str] = []
         for act in actions:
             act_norm = normalize_vi(act)
-            matches_device = any(dev in act_norm for dev in device_words) if device_words else False
+            matches_device = any(dev in act_norm for dev in device_words)
             auth = classify_intervention_authority(act)
             is_order_required = auth.get("authority") == "ORDER_REQUIRED"
 

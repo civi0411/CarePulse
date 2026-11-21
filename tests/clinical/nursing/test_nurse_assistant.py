@@ -89,7 +89,7 @@ def test_lookup_refuses_without_basis():
     assert a["kind"] == "lookup" and a["found"] is False
 
 
-def test_care_plan_uses_library_codes_only():
+def test_care_plan_uses_library_codes_only(hermetic_nurse_rag):
     a = _answer(_events("Lập kế hoạch chăm sóc: nữ 70 tuổi, COPD đợt cấp, ho khạc đờm, khó thở, SpO2 89, lo lắng"))
     assert a["kind"] == "care_plan" and a["diagnoses"]
     codes = {d["code"] for d in cached_library()}

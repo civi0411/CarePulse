@@ -22,6 +22,19 @@ ROLE_PERMISSIONS = {
     "system": ["*"]
 }
 
+# Vai đã ký trong token (Principal.role) → các vùng tri thức được đọc (BaseKnowledgeRetriever.domain_scope).
+# Điều dưỡng không đọc kho dược (liều, tương tác): hỏi bác sĩ hoặc Dược lâm sàng. Vai lạ → không đọc gì (fail closed).
+ROLE_KNOWLEDGE_SCOPES: Dict[str, frozenset] = {
+    "nurse": frozenset({"nurse", "all"}),
+    "doctor_order": frozenset({"doctor", "pharmacist", "all"}),
+    "doctor_drug": frozenset({"pharmacist", "all"}),
+}
+
+
+def knowledge_scopes(role: str | None) -> frozenset:
+    return ROLE_KNOWLEDGE_SCOPES.get(role or "", frozenset())
+
+
 def check_permission(role: str, action: str) -> bool:
     perms = ROLE_PERMISSIONS.get(role, [])
     return "*" in perms or action in perms

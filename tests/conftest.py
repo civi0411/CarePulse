@@ -1,14 +1,66 @@
-"""Bộ phân loại giả cho định tuyến chatbox điều dưỡng: kiểm thử luồng xử lý mà không gọi mô hình thật.
-
-Độ chính xác định tuyến của mô hình thật đo ở tests/clinical/nursing/test_task_routing.py (cần TYPESAFE_API_KEY).
-"""
+"""Test double dùng chung."""
+import hashlib
 import importlib
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
+import core.clinical_domains.nursing.rag as nursing_rag
+from core.clinical_domains.nursing.assistant import careplan
+from core.clinical_domains.nursing.rag import (
+    BM25Index, CP03KnowledgeRepository, FaissVectorStore, HybridRRFStrategy, NursingCareService, NursingLLMConfig,
+    NursingLLMGateway, RetrievalConfig,
+)
+from core.clinical_domains.nursing.rag.text_utils import tokenize_vi
 from core.clinical_domains.nursing.routing import (
     ClassifierUnavailable, Prediction, TaskClassifier, TaskRouter, load_routing_config,
 )
+
+
+# ------------------------------------------------------------------ tầng tích hợp: RAG điều dưỡng kín
+class HashingEmbedder:
+    """Vector túi từ băm (blake2b, ổn định giữa các tiến trình), chuẩn hóa L2. Không mang ngữ nghĩa."""
+
+    model_name = "test/hashing-bow-256"
+    dim = 256
+
+    def encode(self, texts, show_progress=False):
+        out = np.zeros((len(texts), self.dim), dtype=np.float32)
+        for i, text in enumerate(texts):
+            for tok in tokenize_vi(text):
+                out[i, int.from_bytes(hashlib.blake2b(tok.encode("utf-8"), digest_size=4).digest(), "big") % self.dim] += 1.0
+        norms = np.linalg.norm(out, axis=1, keepdims=True)
+        return out / np.where(norms == 0, 1.0, norms)
+
+    def encode_query(self, query):
+        return self.encode([query])[0]
+
+
+@pytest.fixture(scope="session")
+def hermetic_nurse_index(tmp_path_factory):
+    """BM25 + FAISS dựng một lần mỗi phiên test vào thư mục tạm, phủ đủ kho CP03 (retriever bắt buộc phủ đủ)."""
+    repo = CP03KnowledgeRepository()
+    root = tmp_path_factory.mktemp("nurse_index")
+    cfg = RetrievalConfig()
+    BM25Index.build(repo.chunks, k1=cfg.bm25_k1, b=cfg.bm25_b, qt_titles=repo.qt_titles).save(root / "bm25_index")
+    embedder = HashingEmbedder()
+    FaissVectorStore(root / "faiss_index").build_or_update(repo.chunks, embedder=embedder, model_name=embedder.model_name)
+    retriever = HybridRRFStrategy(repo, index_dir=root / "faiss_index", bm25_dir=root / "bm25_index", embedder=embedder)
+    return SimpleNamespace(repo=repo, retriever=retriever)
+
+
+@pytest.fixture
+def hermetic_nurse_rag(hermetic_nurse_index, monkeypatch):
+    """NursingCareService trên chỉ mục kín, cài vào singleton get_nursing_care_service(); LLM tắt.
+
+    MIN_SEMANTIC_SCORE hiệu chỉnh cho model thật, vô nghĩa với vector băm → đặt 0.
+    """
+    service = NursingCareService(repo=hermetic_nurse_index.repo, retriever=hermetic_nurse_index.retriever,
+                                 llm_gateway=NursingLLMGateway(NursingLLMConfig()))
+    monkeypatch.setattr(nursing_rag, "_default_service", service)
+    monkeypatch.setattr(careplan, "MIN_SEMANTIC_SCORE", 0.0)
+    return SimpleNamespace(service=service, **vars(hermetic_nurse_index))
 
 
 class MappingClassifier(TaskClassifier):

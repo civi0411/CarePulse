@@ -2,10 +2,7 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
-import numpy as np
-import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.presentation.main import app
@@ -15,14 +12,11 @@ from core.agents.pipeline import default_pipeline
 from core.clinical_domains.nursing.care_plan_kb import CarePlanKnowledgeBase
 from core.clinical_domains.nursing.rag import (
     CP03KnowledgeRepository,
-    FaissVectorStore,
-    HybridRRFStrategy,
     NursingCareService,
     NursingLLMConfig,
     NursingLLMGateway,
     NursingLLMResponse,
     NursingPromptBuilder,
-    RetrievalConfig,
     classify_intervention_authority,
     reorder_lost_in_middle,
 )
@@ -31,27 +25,6 @@ from core.clinical_domains.nursing.rag.text_utils import (
     load_clinical_dictionary,
     normalize_vi,
 )
-
-
-class _DeterministicEmbedder:
-    """Embedder gia lap xac dinh (khong can tai model khi chay CI/unit test)."""
-
-    def __init__(self, dim: int = 32):
-        self.dim = dim
-
-    def _vec(self, text: str) -> np.ndarray:
-        v = np.zeros(self.dim, dtype=np.float32)
-        for tok in text.lower().split():
-            h = sum(ord(ch) for ch in tok) % self.dim
-            v[h] += 1.0
-        norm = float(np.linalg.norm(v))
-        return v / norm if norm > 0 else v
-
-    def encode(self, texts: list[str], show_progress: bool = False) -> np.ndarray:
-        return np.stack([self._vec(t) for t in texts], axis=0)
-
-    def encode_query(self, query: str) -> np.ndarray:
-        return self._vec(query)
 
 
 def test_order_for_llm_exact_1_3_5_4_2():
@@ -107,26 +80,9 @@ def test_out_of_domain_guard_prevents_cardiology_mismatch():
     assert len(in_dom["chan_doan_ung_vien"]) >= 1
 
 
-def test_hybrid_retriever_with_faiss_and_13542_order(tmp_path: Path):
-    repo = CP03KnowledgeRepository()
-    embedder = _DeterministicEmbedder(dim=32)
-
-    # Xay dung chi muc FAISS tren tap chunk khong phai OCR nhap de test full 3 tang nhanh
-    verified_chunks = [c for c in repo.chunks if c.get("trang_thai") != "nhap_ocr_chua_kiem"]
-    store = FaissVectorStore(tmp_path / "faiss_idx")
-    build_info = store.build_or_update(
-        verified_chunks,
-        embedder=embedder,
-        model_name="deterministic-test",
-    )
-    assert build_info["total_vectors"] == len(verified_chunks)
-
-    retriever = HybridRRFStrategy(
-        repo,
-        index_dir=tmp_path / "faiss_idx",
-        embedder=embedder,  # type: ignore[arg-type]
-        config=RetrievalConfig(rapidfuzz_top_n=50, rrf_k=40, rrf_top_k=5, include_ocr_draft=False),
-    )
+def test_hybrid_retriever_with_faiss_and_13542_order(hermetic_nurse_index):
+    retriever = hermetic_nurse_index.retriever
+    assert retriever.faiss_store.count == len(hermetic_nurse_index.repo.chunks)
     res = retriever.retrieve("kho tho tang tiet dom benh phoi tac nghen man tinh", quy_trinh="qt01")
 
     assert res["mode"] == "hybrid_faiss_bm25_rrf"
@@ -188,7 +144,7 @@ def test_nursing_llm_gateway_airlock_scrubs_pii():
     assert "Nguyễn Văn An" not in captured["prompt"]
 
 
-def test_care_note_clinical_context_keeps_only_schema_fields():
+def test_care_note_clinical_context_keeps_only_schema_fields(hermetic_nurse_index):
     """Khóa định danh trong clinical_context (họ tên, SĐT, địa chỉ) không bao giờ vào prompt LLM."""
     captured: dict[str, str] = {}
 
@@ -200,7 +156,8 @@ def test_care_note_clinical_context_keeps_only_schema_fields():
             captured["prompt"] = clean_prompt
             return NursingLLMResponse(content="", model="mock", usage={}, degraded=True)
 
-    service = NursingCareService(llm_gateway=_CapturingGateway(NursingLLMConfig(api_key="dummy", model="mock")))
+    service = NursingCareService(repo=hermetic_nurse_index.repo, retriever=hermetic_nurse_index.retriever,
+                                 llm_gateway=_CapturingGateway(NursingLLMConfig(api_key="dummy", model="mock")))
     service.draft_care_note(
         user_query="Theo dõi người bệnh viêm phổi",
         mode="qa",
@@ -214,7 +171,7 @@ def test_care_note_clinical_context_keeps_only_schema_fields():
     assert "J18.9" in prompt and '"spo2": 93' in prompt
 
 
-def test_care_note_service_safe_mode_authority_and_iv_guard():
+def test_care_note_service_safe_mode_authority_and_iv_guard(hermetic_nurse_index):
     class _StubGateway(NursingLLMGateway):
         def __init__(self, payload: dict):
             super().__init__(NursingLLMConfig(api_key="dummy", model="stub-model"))
@@ -264,7 +221,8 @@ def test_care_note_service_safe_mode_authority_and_iv_guard():
             }
         ],
     }
-    service = NursingCareService(llm_gateway=_StubGateway(bad_llm_output))
+    service = NursingCareService(repo=hermetic_nurse_index.repo, retriever=hermetic_nurse_index.retriever,
+                                 llm_gateway=_StubGateway(bad_llm_output))
     res = service.draft_care_note(
         user_query="Bàn giao ca sáng",
         mode="phieu_cham_soc",
@@ -310,7 +268,7 @@ def test_clinical_dictionary_no_numeric_or_false_acronym_expansion():
     assert "j18.9 viem phoi mac phai cong dong khong dac hieu" in q_icd
 
 
-def test_care_note_drafter_agent_through_default_pipeline():
+def test_care_note_drafter_agent_through_default_pipeline(hermetic_nurse_rag):
     agent = CareNoteDrafterAgent(use_llm=False)
     blackboard = EncounterBlackboard(
         confirmed_diagnosis="J44.1",
@@ -325,6 +283,10 @@ def test_care_note_drafter_agent_through_default_pipeline():
     )
     result = default_pipeline.execute_agent(agent, blackboard)
     assert result.agent_id == "nurse.care_note_drafter"
+    # Pipeline bắt ngoại lệ thành degraded với data rỗng: kiểm data trước để lỗi gốc hiện ra
+    assert result.data, result.warnings
+    # use_llm=False → Safe Mode (Bất biến 7)
+    assert result.status == "degraded"
     assert result.human_review_required is True
     assert result.data["in_domain"] is True
     assert result.data["phieu_cham_soc"]["phieu"]["mau_so"] == "MS: 09/BV-01"
@@ -333,7 +295,7 @@ def test_care_note_drafter_agent_through_default_pipeline():
     assert blackboard.get_result("nurse.care_note_drafter") is not None
 
 
-def test_care_plans_router_new_and_legacy_endpoints():
+def test_care_plans_router_new_and_legacy_endpoints(hermetic_nurse_rag):
     client = TestClient(app)
 
     # Legacy endpoints van hoat dong binh thuong

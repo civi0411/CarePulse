@@ -91,12 +91,13 @@ let actingRole: RoleKey = 'nurse'
 export const getActingRole = () => actingRole
 export const setActingRole = (role: RoleKey) => { actingRole = role }
 const tokenFor = (role: RoleKey): string | undefined => import.meta.env[`VITE_WARD_TOKEN_${role.toUpperCase()}`]
+// Token của vai đang thao tác (nếu có), dùng chung cho mọi API cần biết vai: ward, chatbox điều dưỡng (RBAC kho tri thức)
+export const setAuth = (headers: Headers) => { const t = tokenFor(actingRole); if (t) headers.set('Authorization', `Bearer ${t}`) }
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.body) headers.set('Content-Type', 'application/json')
-  const token = tokenFor(actingRole)
-  if (token) headers.set('Authorization', `Bearer ${token}`)
+  setAuth(headers)
   const res = await fetch(`${BASE}${path}`, { ...init, headers, cache: 'no-store', credentials: 'omit' })
   if (!res.ok) {
     const detail = await res.json().then((j) => (typeof j.detail === 'string' ? j.detail : 'Yêu cầu không hợp lệ')).catch(() => res.statusText)

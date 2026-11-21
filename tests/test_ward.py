@@ -188,7 +188,7 @@ def test_manual_orders_in_safe_mode_still_checked(w):
 
 
 # ------------------------------------------------------------------ kế hoạch điều dưỡng
-def test_careplan_locked_until_official(w):
+def test_careplan_locked_until_official(w, hermetic_nurse_rag):
     cp = w.careplan("ca-01")
     assert cp["locked"] and cp["suggestions"] is None
     with pytest.raises(OrderError):
@@ -200,7 +200,7 @@ def test_careplan_locked_until_official(w):
     assert cp["suggestions"]["fromOrders"], "ghi chú thực hiện từ y lệnh (dị ứng chéo, thuốc nguy cơ cao)"
 
 
-def test_order_required_items_become_requests_and_relock(w):
+def test_order_required_items_become_requests_and_relock(w, hermetic_nurse_rag):
     confirm_all(w, "ca-01")
     d = w.careplan("ca-01")["suggestions"]["diagnoses"][0]
     plan = {"diagnoses": [{"id": d["id"], "noc": [{"code": n["code"], "target": 4, "time": "24 giờ"} for n in d["noc"]],
@@ -218,7 +218,7 @@ def test_order_required_items_become_requests_and_relock(w):
     assert w.careplan("ca-01")["locked"], "y lệnh đổi sau khi chốt → kế hoạch khóa"
 
 
-def test_unknown_nanda_rejected(w):
+def test_unknown_nanda_rejected(w, hermetic_nurse_rag):
     confirm_all(w, "ca-01")
     r = w.save_plan("ca-01", AS["nurse"], {"diagnoses": [{"id": "khong-co", "noc": [], "nic": []}]})
     assert r["plan"]["diagnoses"] == []

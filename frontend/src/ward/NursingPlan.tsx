@@ -128,7 +128,10 @@ export function NursingPlan({ cid, role, version, onToast, onChanged }: { cid: s
             <div className="h-sm">Theo dõi khi thực hiện y lệnh</div>
             <ul className="m-0 grid gap-1 pl-5 text-[14px]">{st.suggestions.fromOrders.map((f, i) => <li key={i}><b>{f.order.length > 60 ? f.order.slice(0, 60) + '…' : f.order}:</b> {f.text}</li>)}</ul>
           </>}
-          {nurse && !items && <>
+          {nurse && !items && st.suggestions.diagnoses.length === 0 && (
+            <p className="m-0 text-[14px]">Không có nhóm can thiệp CP03 nào đủ liên quan tới hồ sơ này, nên không gợi ý chẩn đoán. Điều dưỡng tự lập kế hoạch từ thư viện NANDA-I · NOC · NIC.</p>
+          )}
+          {nurse && !items && st.suggestions.diagnoses.length > 0 && <>
             <div className="h-sm">Chẩn đoán điều dưỡng gợi ý (bỏ tích nếu không phù hợp)</div>
             <div className="grid gap-2">
               {st.suggestions.diagnoses.map((d, i) => (
@@ -143,7 +146,7 @@ export function NursingPlan({ cid, role, version, onToast, onChanged }: { cid: s
             </div>
             <div className="mt-3"><Button disabled={!picked.size} onClick={() => setItems(st.suggestions!.diagnoses.filter((d) => picked.has(d.id)).map(fromDx))}>Tạo kế hoạch từ đầu mục đã chọn</Button></div>
           </>}
-          <p className="note mt-3 mb-0">Thư viện NANDA-I · NOC · NIC (CP03) {st.approval}. Luật gợi ý là mẫu; điều dưỡng tự lập kế hoạch, AI chỉ đề xuất.</p>
+          <p className="note mt-3 mb-0">Thư viện NANDA-I · NOC · NIC (CP03) {st.approval}. Gợi ý bằng truy xuất ngữ nghĩa trên CP03; điều dưỡng tự lập kế hoạch, AI chỉ đề xuất.</p>
         </section>
       )}
 

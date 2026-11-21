@@ -18,3 +18,8 @@ def current_principal(credentials: HTTPAuthorizationCredentials | None = Depends
         return HmacTokenVerifier.from_env().verify(credentials.credentials)
     except InvalidCredentials as e:
         raise HTTPException(401, str(e), headers={"WWW-Authenticate": "Bearer"}) from e
+
+
+def optional_principal(credentials: HTTPAuthorizationCredentials | None = Depends(_bearer)) -> Principal | None:
+    """Như current_principal nhưng cho phép gọi không token (None). Token có mà sai vẫn bị từ chối 401."""
+    return None if credentials is None else current_principal(credentials)

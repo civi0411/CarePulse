@@ -240,6 +240,8 @@ def test_no_unregistered_sources_in_clinical_knowledge_and_agents():
     """Kiểm tra Bất biến số 3: Toàn bộ source_ids trong code và knowledge đều có trong sources.yaml."""
     import yaml
     sources_file = ROOT / "knowledge" / "shared_standards" / "sources.yaml"
+    if not sources_file.exists() or sources_file.read_text(encoding="utf-8").strip().startswith(".."):
+        sources_file = ROOT / "knowledge" / "sources.yaml"
     assert sources_file.exists(), "Thiếu tệp sources.yaml chuẩn hóa!"
     with open(sources_file, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}

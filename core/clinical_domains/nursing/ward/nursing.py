@@ -6,10 +6,12 @@
   không nằm trong kế hoạch mà chuyển thành đề nghị gửi bác sĩ theo luồng y lệnh.
 """
 import re
+from functools import lru_cache
 from pathlib import Path
+
 import yaml
 
-from core.clinical_domains.nursing.assistant.careplan import _RULES, suggest
+from core.clinical_domains.nursing.assistant.careplan import suggest
 from core.clinical_domains.nursing.assistant.knowledge import cached_library
 from core.clinical_domains.nursing.assistant.textnorm import fold
 
@@ -17,40 +19,34 @@ from .orders import active
 from .safety import mentions
 
 
-def _load_authority_patterns() -> list[tuple[str, str]]:
-    """Tải quy tắc phân định thẩm quyền từ knowledge/nurse/protocols/authority_rules.yaml."""
-    path = Path(__file__).resolve().parents[4] / "knowledge" / "nurse" / "protocols" / "authority_rules.yaml"
-    if path.exists():
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                data = yaml.safe_load(f) or {}
-                return [(item["label"], item["pattern"]) for item in data.get("order_required_patterns", [])]
-        except Exception:
-            pass
-    return []
-
-
-# Từ khóa nhận ra đầu mục cần y lệnh bác sĩ (ORDER_REQUIRED)
-_ORDER_REQUIRED = _load_authority_patterns() or [
-    ("thuốc", r"\bthuoc\b"), ("kháng sinh", r"\bkhang sinh\b"), ("truyền dịch", r"\btruyen\b"), ("tiêm", r"\btiem\b"),
-    ("liều", r"\blieu\b|\d+\s*(mg|mcg|ml|ui|iu|g)\b"), ("xét nghiệm", r"\bxet nghiem\b|\bcong thuc mau\b|\bcrp\b|\binr\b"),
-    ("chẩn đoán hình ảnh", r"\bchup\b|\bx quang\b|\bsieu am\b|\bct\b|\bmri\b"),
-    ("chế độ ăn", r"\bche do an\b|\ban kieng\b|\bnhin an\b|\bnuoi an\b|\bdinh duong qua\b"),
-    ("thở oxy", r"\boxy\b|\bthoi may\b|\bth[oở] may\b"), ("insulin", r"\binsulin\b"),
-    ("đặt thông / ống", r"\bdat (sonde|thong|ong)\b"),
-]
-_ORDER_REQUIRED_RX = [(label, re.compile(rx)) for label, rx in _ORDER_REQUIRED]
+AUTHORITY_RULES = Path(__file__).resolve().parents[4] / "knowledge" / "nurse" / "protocols" / "authority_rules.yaml"
 SRC_NNN = ["src-nanda-i-2023", "src-nic-noc-7th"]
+
+
+@lru_cache(maxsize=1)
+def order_required_rules() -> tuple[tuple[str, re.Pattern], ...]:
+    """Mẫu regex nhận đầu mục ORDER_REQUIRED (Bất biến 6), chỉ từ authority_rules.yaml.
+
+    Tệp thiếu, YAML hỏng, mục thiếu label/pattern, regex sai hoặc danh sách rỗng → RuntimeError.
+    """
+    try:
+        data = yaml.safe_load(AUTHORITY_RULES.read_text(encoding="utf-8"))
+        rules = tuple((str(it["label"]), re.compile(str(it["pattern"]))) for it in data["order_required_patterns"])
+    except (OSError, yaml.YAMLError, KeyError, TypeError, re.error) as e:
+        raise RuntimeError(f"Không nạp được luật thẩm quyền {AUTHORITY_RULES} ({type(e).__name__}: {e})") from e
+    if not rules:
+        raise RuntimeError(f"{AUTHORITY_RULES}: order_required_patterns rỗng")
+    return rules
 
 
 def authority(text: str) -> dict:
     t = fold(text)
-    hits = [label for label, rx in _ORDER_REQUIRED_RX if rx.search(t)]
+    hits = [label for label, rx in order_required_rules() if rx.search(t)]
     return {"authority": "ORDER_REQUIRED" if hits else "AUTONOMOUS", "matched": hits}
 
 
 def _describe(case: dict, sheet: dict) -> str:
-    """Mô tả nội bộ để tái dùng bộ trích dữ kiện của Module 2. Không lưu, không ghi nhật ký."""
+    """Câu truy vấn planner dựng từ hồ sơ ca và y lệnh đang hiệu lực. Không lưu, không ghi nhật ký."""
     v = case["vitals"]
     n = case.get("nursing") or {}
     meds = case["homeMeds"] + [ln["drug"] for ln in active(sheet) if ln["kind"] == "drug"]
@@ -70,10 +66,7 @@ def _describe(case: dict, sheet: dict) -> str:
 
 
 def suggestions(case: dict, sheet: dict) -> dict:
-    res = suggest(_describe(case, sheet))
-    # Mô tả dựng từ hồ sơ có nhiều từ nên bỏ ưu tiên "yếu tố liên quan khớp chữ"; xếp theo thứ tự luật (hô hấp trước)
-    order = {code: i for i, (code, *_) in enumerate(_RULES)}
-    res["diagnoses"].sort(key=lambda d: min((order.get(c.strip(), 99) for c in d["code"].split(";")), default=99))
+    res = suggest(_describe(case, sheet))  # thứ tự chẩn đoán = thứ tự xếp hạng của Hybrid RAG
     follow = []
     for ln in active(sheet):
         label = ln["drug"] or ln["text"]

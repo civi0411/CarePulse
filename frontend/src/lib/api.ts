@@ -1,4 +1,4 @@
-import type { Finding, SourceBrief } from './ward'
+import { setAuth, type Finding, type SourceBrief } from './ward'
 // Client cho backend (backend/app/presentation/nurse_api.py). Nhận luồng sự kiện AG-UI qua SSE.
 // Không lưu câu hỏi, câu trả lời hay kế hoạch xuống trình duyệt (localStorage/sessionStorage): đóng tab là mất.
 const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1/nurse'
@@ -6,6 +6,7 @@ const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1
 export type Citation = {
   n: number; chunkId: string; sourceId: string; docCode: string; docTitle: string
   version: string; effectiveFrom: string; section: string; page: number
+  url?: string // nguồn ngoài CP03 (hỏi đáp y khoa): mở link gốc thay vì ngăn tài liệu
 }
 export type Noc = { code: string; name: string; default_target: number; default_timeframe: string }
 export type Nic = { code: string; name: string; activities: string[] }
@@ -23,6 +24,7 @@ export type Answer = Base & (
   | { kind: 'not_linked'; source: SourceStatus & { fallback: string } }
   | { kind: 'intro' }
   | { kind: 'out_of_scope' }
+  | { kind: 'forbidden' } // hỏi đáp y khoa khi chưa đăng nhập hoặc vai không được đọc kho tri thức nào
   // Bộ định tuyến không chắc chắn: điều dưỡng tự chọn chức năng, câu hỏi (đã ẩn định danh) được gửi lại kèm lựa chọn
   | { kind: 'clarify'; question: string; options: { task: string; label: string }[] }
   | CaseAnswer
@@ -66,6 +68,7 @@ export class ApiError extends Error {
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers)
   if (init.body) headers.set('Content-Type', 'application/json')
+  setAuth(headers)
   const res = await fetch(`${BASE}${path}`, { ...init, headers, cache: 'no-store', credentials: 'omit' })
   if (!res.ok) {
     const detail = await res.json().then((j) => (typeof j.detail === 'string' ? j.detail : 'Yêu cầu không hợp lệ')).catch(() => res.statusText)

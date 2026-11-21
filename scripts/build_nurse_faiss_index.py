@@ -1,14 +1,9 @@
-"""Xay dung hai chi muc RAG cho module Dieu duong (CP03): BM25 + embedding FAISS.
+"""Dung hai chi muc RAG Dieu duong tu kho CP03:
+    data/nurse/bm25_index/bm25.json   token BM25 + (id, text_hash) tung chunk
+    data/nurse/faiss_index/           IndexFlatIP + metadata + manifest (ghi model embedding)
+Model mac dinh trung NurseEmbedder luc truy van; lech model thi retriever bao loi.
 
-Doc duy nhat tu: knowledge/nurse/cp03_database/m*/03_embedding/*.jsonl
-Ghi chi muc vao (da duoc bo qua trong .gitignore):
-    data/nurse/bm25_index/bm25.json       token BM25 + (id, text_hash) tung chunk
-    data/nurse/faiss_index/               IndexFlatIP + metadata + manifest (ghi model embedding)
-Model embedding mac dinh trung voi model luc truy van (NurseEmbedder); lech model thi retriever bao loi.
-
-Cach chay:
-    uv run python scripts/build_nurse_faiss_index.py
-    uv run python scripts/build_nurse_faiss_index.py --rebuild --batch-size 32
+Chay: uv run python scripts/build_nurse_faiss_index.py [--rebuild]   (--rebuild ma hoa lai toan bo FAISS; BM25 luon dung lai)
 """
 from __future__ import annotations
 

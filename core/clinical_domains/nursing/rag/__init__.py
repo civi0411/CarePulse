@@ -1,9 +1,4 @@
-"""CP03 Nursing Hybrid RAG & Care Note Drafting Subpackage.
-
-Toan bo ma nguon truy xuat 3 tang (RapidFuzz50 -> BM25 + FAISS bge-m3 -> RRF40 -> 1->3->5->4->2)
-va soan Phieu cham soc MS: 09/BV-01 duoc co lap trong namespace rieng cua Dieu duong
-de tranh xung dot Git voi cac module Bac si, Duoc si va Ha tang dung chung.
-"""
+"""Hybrid RAG CP03 (xem hybrid_retriever) va soan Phieu cham soc MS: 09/BV-01 cho module Dieu duong."""
 from __future__ import annotations
 
 from core.clinical_domains.nursing.rag.bm25_index import BM25Index
@@ -39,7 +34,7 @@ _default_service: NursingCareService | None = None
 
 
 def get_nursing_care_service() -> NursingCareService:
-    """Lazy Singleton giup khoi dong FastAPI nhanh va chi nap chi muc khi duoc goi."""
+    """Singleton nap luoi: chi muc nap o lan goi dau (thieu -> RuntimeError), model embedding o truy van dau."""
     global _default_service
     if _default_service is None:
         _default_service = NursingCareService()

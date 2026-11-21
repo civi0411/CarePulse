@@ -25,10 +25,9 @@ SRC_NNN = ["src-nanda-i-2023", "src-nic-noc-7th"]
 
 @lru_cache(maxsize=1)
 def order_required_rules() -> tuple[tuple[str, re.Pattern], ...]:
-    """Từ khóa nhận ra đầu mục cần y lệnh bác sĩ (ORDER_REQUIRED, Bất biến 6), chỉ lấy từ authority_rules.yaml.
+    """Mẫu regex nhận đầu mục ORDER_REQUIRED (Bất biến 6), chỉ từ authority_rules.yaml.
 
-    Tệp thiếu, YAML hỏng, mục thiếu label/pattern, regex sai hoặc danh sách rỗng → RuntimeError: không phân định
-    thẩm quyền bằng bộ luật nào khác.
+    Tệp thiếu, YAML hỏng, mục thiếu label/pattern, regex sai hoặc danh sách rỗng → RuntimeError.
     """
     try:
         data = yaml.safe_load(AUTHORITY_RULES.read_text(encoding="utf-8"))
@@ -47,7 +46,7 @@ def authority(text: str) -> dict:
 
 
 def _describe(case: dict, sheet: dict) -> str:
-    """Mô tả nội bộ để tái dùng bộ trích dữ kiện của Module 2. Không lưu, không ghi nhật ký."""
+    """Câu truy vấn planner dựng từ hồ sơ ca và y lệnh đang hiệu lực. Không lưu, không ghi nhật ký."""
     v = case["vitals"]
     n = case.get("nursing") or {}
     meds = case["homeMeds"] + [ln["drug"] for ln in active(sheet) if ln["kind"] == "drug"]

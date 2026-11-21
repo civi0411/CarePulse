@@ -1,11 +1,6 @@
-"""Gộp adapter LoRA (doanbao/bge-m3-medical-vn-lora-v2) vào BAAI/bge-m3 một lần, lưu thành model đầy đủ.
+"""Gộp adapter LoRA vào model gốc (lấy từ cache Hugging Face) thành model đầy đủ cho NurseEmbedder.
 
-Đọc:  models/bge-m3-medical-vn-lora-v2/   (adapter; model gốc lấy từ cache Hugging Face)
-Ghi:  models/bge-m3-medical-vn-lora-v2-merged/   (gitignored; NurseEmbedder dùng mặc định)
-Sau khi gộp, kiểm tra vector của model gộp trùng vector của model + adapter (cosine ≥ 0.999).
-
-Cách chạy:
-    uv run python scripts/merge_nurse_lora.py
+Model gộp phải cho vector trùng model + adapter (cosine ≥ 0.999). Chạy: uv run python scripts/merge_nurse_lora.py
 """
 from __future__ import annotations
 

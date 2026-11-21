@@ -1,7 +1,6 @@
-"""Chỉ mục BM25Okapi (rank_bm25, k1=1.2, b=0.75) dựng sẵn và lưu tại data/nurse/bm25_index/.
+"""Chỉ mục BM25Okapi (rank_bm25) dựng sẵn tại data/nurse/bm25_index/bm25.json: token và (id, text_hash) từng chunk.
 
-Tệp bm25.json giữ danh sách (id, text_hash) và token đã tách của từng chunk. Lúc chạy chỉ nạp tệp này;
-thiếu tệp hoặc không khớp kho CP03 hiện tại → RuntimeError (không tự dựng lại trong RAM).
+Lúc chạy chỉ nạp tệp. Thiếu, hỏng, lệch k1/b so với RetrievalConfig hoặc lệch kho CP03 → RuntimeError.
 """
 from __future__ import annotations
 

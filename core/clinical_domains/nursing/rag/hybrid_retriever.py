@@ -1,17 +1,13 @@
-"""Hybrid Retriever cho module Dieu duong (CP03 -> CarePulse).
+"""Hybrid Retriever CP03 cho module Dieu duong. Tham so mac dinh: RetrievalConfig.
 
-Pipeline 3 tang bat bien theo thiet ke CP03 + quy tac an toan CarePulse:
-  Tang 1: RapidFuzz Top-50 (loc ung vien nhanh)
-  Tang 2: BM25 (k1=1.2, b=0.75) + FAISS Semantic Search (bge-m3-medical-vn-lora-v2, IDSelectorBatch)
-  Tang 3: Reciprocal Rank Fusion (RRF k=40, w_bm25=0.8, w_sem=1.2) -> Top-5
-  Tang 4: Sap xep dau vao LLM theo thu tu Lost-in-the-Middle: 1 -> 3 -> 5 -> 4 -> 2
+  Tang 1: RapidFuzz chon Top-N ung vien
+  Tang 2: BM25 + cosine FAISS tren tap ung vien
+  Tang 3: Reciprocal Rank Fusion -> Top-K
+  Tang 4: thu tu dau vao LLM kieu Lost-in-the-Middle 1 -> 3 -> 5 -> 4 -> 2
 
-Quy tac CarePulse (CAREPULSE_INTEGRATION.md):
-  - Mac dinh include_ocr_draft=False (loai chunk 'nhap_ocr_chua_kiem' tru khi bat tuong minh).
-  - Uu tien chunk cau truc (prefer_structured_over_ocr=True).
-  - Gan kem carepulse_source_id (Bat bien 3) cho moi chunk tra ve.
-  - Ca hai chi muc (BM25 + FAISS) dung san trong data/nurse/ bang scripts/build_nurse_faiss_index.py.
-    Thieu, hong hoac lech kho CP03 / lech model embedding -> RuntimeError. KHONG co che do du phong.
+Mac dinh loai chunk OCR nhap, uu tien chunk cau truc (CAREPULSE_INTEGRATION.md); moi chunk tra ve kem
+carepulse_source_id (Bat bien 3). Chi muc BM25 + FAISS dung san trong data/nurse/ (scripts/build_nurse_faiss_index.py);
+thieu, hong, lech kho CP03 hoac lech model embedding -> RuntimeError.
 """
 from __future__ import annotations
 
@@ -137,7 +133,7 @@ class BaseNursingRetriever(ABC):
 
 
 class HybridRRFStrategy(BaseNursingRetriever):
-    """RapidFuzz Top-50 -> BM25 + FAISS(bge-m3) -> RRF(k=40) -> Top-5 -> 1->3->5->4->2."""
+    """Pipeline 4 tang mo ta o docstring module."""
 
     def __init__(
         self,

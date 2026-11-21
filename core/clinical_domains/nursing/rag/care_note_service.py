@@ -55,10 +55,9 @@ DEVICE_INDICATOR_KEYS = ("discontinuation_indicators", "device_indicators", "rei
 
 @functools.lru_cache(maxsize=4)
 def load_device_safety_rules(knowledge_root_str: str = "") -> dict[str, Any]:
-    """Tieu chi kiem tra nhat quan duong truyen, chi lay tu nurse/order_verification/invasive_device_safety.yaml.
+    """Tieu chi nhat quan duong truyen, chi tu nurse/order_verification/invasive_device_safety.yaml.
 
-    Tep thieu, YAML hong, thieu khoa, danh sach tu khoa rong hoac warning_template rong → RuntimeError:
-    chot chan an toan khong duoc tat am tham bang tap luat rong hay mau canh bao viet san trong code.
+    Tep thieu, YAML hong, thieu khoa, danh sach tu khoa rong hoac warning_template rong → RuntimeError.
     """
     base = Path(knowledge_root_str) if knowledge_root_str else DEFAULT_KNOWLEDGE_ROOT
     if not base.is_absolute():
@@ -90,7 +89,7 @@ class ClinicalDeviceConsistencyGuard:
         actions: list[str],
         knowledge_root: Path | None = None,
     ) -> list[str]:
-        # Nap tap luat truoc moi nhanh tra ve som: tap luat hong luon bao loi, ke ca khi chua co lich su
+        # Nap truoc nhanh tra ve som: tap luat hong luon bao loi, ke ca khi chua co lich su
         rules = load_device_safety_rules(str(knowledge_root) if knowledge_root else "")
         if not history_entries or not actions:
             return []

@@ -38,6 +38,8 @@ providers:
     api_key_env: ["LLM_API_KEY", "ANTHROPIC_API_KEY"]
     default_model: "claude-sonnet-5-5"
     models: ["claude-opus-5-5"]
+    # Model nhận fallbacks="default": Anthropic tự chuyển sang model Claude khác khi bị phân loại an toàn từ chối
+    server_side_fallback_models: ["claude-sonnet-5-5", "claude-opus-5-5"]
 
   gemini:
     protocol: "openai_compatible"

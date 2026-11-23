@@ -1,7 +1,8 @@
 # CHÍNH SÁCH NHÀ CUNG CẤP LLM ĐƯỢC DUYỆT (LLM AIRLOCK GATEWAY POLICY)
-# Tuân thủ Bất biến số 4: dữ liệu (đã khử định danh) chỉ được gửi tới nhà cung cấp và model liệt kê dưới đây.
+# Tuân thủ Bất biến số 4: dữ liệu (đã khử định danh) chỉ được gửi tới nhà cung cấp liệt kê dưới đây.
 # - Nhà cung cấp phải chọn tường minh: biến môi trường LLM_PROVIDER, hoặc gateway.provider. Để trống = không gọi LLM (Safe Mode).
-# - LLM_MODEL chọn model trong danh sách `models` của nhà cung cấp; ngoài danh sách thì từ chối, không tự đổi model khác.
+# - Model chính: biến môi trường LLM_MODEL, để trống thì dùng default_model.
+# - models: danh sách dự phòng FIFO. Model chính không khả dụng (404/410/429/5xx) thì thử lần lượt từng model, hết thì báo lỗi.
 # - base_url chỉ lấy từ file này (không ghi đè bằng biến môi trường).
 # - api_key_env: tên biến môi trường chứa khoá, theo thứ tự ưu tiên.
 # Thêm hoặc bớt nhà cung cấp / model = sửa file này qua review (thỏa thuận xử lý dữ liệu với nhà cung cấp phải có trước).
@@ -21,7 +22,7 @@ providers:
     base_url: "https://openrouter.ai/api/v1"
     api_key_env: ["LLM_API_KEY", "OPENROUTER_API_KEY"]
     default_model: "google/gemma-3-27b-it:free"
-    models: ["google/gemma-3-27b-it:free", "cohere/north-mini-code:free"]
+    models: ["cohere/north-mini-code:free"]
     reasoning_toggle: true
 
   nim:
@@ -29,16 +30,15 @@ providers:
     base_url: "https://integrate.api.nvidia.com/v1"
     api_key_env: ["LLM_API_KEY", "NVIDIA_API_KEY", "NIM_API_KEY", "NVIDIA_NIM_API_KEY", "NGC_API_KEY"]
     default_model: "deepseek-ai/deepseek-v4.1-flash"
-    models: ["deepseek-ai/deepseek-v4.1-flash"]
+    models: []
 
   anthropic:
     protocol: "anthropic"
     base_url: "https://api.anthropic.com/v1"
     api_key_env: ["LLM_API_KEY", "ANTHROPIC_API_KEY"]
     default_model: "claude-sonnet-5-5"
-    models: ["claude-sonnet-5-5", "claude-opus-5-5"]
+    models: ["claude-opus-5-5"]
     # Model nhận fallbacks="default": Anthropic tự chuyển sang model Claude khác khi bị phân loại an toàn từ chối
-    # (cùng nhà cung cấp, cùng thỏa thuận dữ liệu).
     server_side_fallback_models: ["claude-sonnet-5-5", "claude-opus-5-5"]
 
   gemini:
@@ -46,14 +46,14 @@ providers:
     base_url: "https://generativelanguage.googleapis.com/v1beta/openai"
     api_key_env: ["LLM_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"]
     default_model: "gemini-3.5-flash"
-    models: ["gemini-3.5-flash"]
+    models: []
 
   openai:
     protocol: "openai_compatible"
     base_url: "https://api.openai.com/v1"
     api_key_env: ["LLM_API_KEY", "OPENAI_API_KEY"]
     default_model: "gpt-4o-mini"
-    models: ["gpt-4o-mini"]
+    models: []
 
 privacy:
   strict_airlock_scrub: true

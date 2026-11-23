@@ -4,6 +4,7 @@ Khong sua bat ky dong nao trong core/infrastructure/llm/gateway.py.
 Moi payload roi khoi he thong deu di qua _airlock_scrub() cua LLMGateway.
 Nha cung cap, model, base_url va tham so lay tu chinh sach duyet config/llm.yaml (core.infrastructure.llm.policy);
 chi ho tro nha cung cap protocol openai_compatible qua httpx dong bo, retry co gioi han khi gap 429/5xx.
+Het luot retry ma model van khong kha dung (404/410/429/5xx) -> thu model du phong ke tiep (FIFO, policy.ResolvedLLM.models).
 Ngoai chinh sach hoac chua chon nha cung cap -> gateway khong kha dung, dich vu chuyen Safe Mode.
 """
 from __future__ import annotations
@@ -20,13 +21,15 @@ from core.infrastructure.llm.gateway import LLMGateway
 
 logger = logging.getLogger("NursingLLMGateway")
 SUPPORTED_PROTOCOL = "openai_compatible"
+UNAVAILABLE = frozenset({404, 410, 429, 500, 502, 503, 504})   # loi gan voi model -> chuyen model du phong
 
 
 @dataclass
 class NursingLLMConfig:
     base_url: str = ""
     api_key: str = ""
-    model: str = ""
+    model: str = ""                              # model chinh
+    fallback_models: tuple[str, ...] = ()        # thu theo FIFO khi model chinh khong kha dung
     temperature: float = 0.2
     top_p: float = 0.9
     max_output_tokens: int = 2048
@@ -50,6 +53,7 @@ class NursingLLMConfig:
             base_url=resolved.provider.base_url,
             api_key=resolved.api_key,
             model=resolved.model,
+            fallback_models=resolved.models[1:],
             temperature=gw.temperature,
             top_p=gw.top_p,
             max_output_tokens=gw.max_output_tokens,
@@ -149,38 +153,47 @@ class NursingLLMGateway(LLMGateway):
         url = f"{self.config.base_url}/chat/completions"
 
         last_err = ""
-        for attempt in range(self.config.max_retries + 1):
-            try:
-                with httpx.Client(timeout=self.config.timeout_s) as client:
-                    resp = client.post(url, headers=headers, json=payload)
+        for model in (self.config.model, *self.config.fallback_models):
+            payload["model"] = model
+            last_status = None
+            for attempt in range(self.config.max_retries + 1):
+                try:
+                    with httpx.Client(timeout=self.config.timeout_s) as client:
+                        resp = client.post(url, headers=headers, json=payload)
 
-                if resp.status_code == 400 and ("reasoning" in payload or "response_format" in payload):
-                    # Mot so model bat buoc reasoning hoac khong ho tro response_format
-                    payload.pop("reasoning", None)
-                    payload.pop("response_format", None)
-                    continue
+                    if resp.status_code == 400 and ("reasoning" in payload or "response_format" in payload):
+                        # Mot so model bat buoc reasoning hoac khong ho tro response_format
+                        payload.pop("reasoning", None)
+                        payload.pop("response_format", None)
+                        continue
 
-                if resp.status_code in (429, 502, 503, 504) and attempt < self.config.max_retries:
-                    time.sleep(min(2.0 * (attempt + 1), 6.0))
-                    continue
+                    last_status = resp.status_code
+                    if resp.status_code in (404, 410):
+                        break   # model da bi go: retry vo ich, sang model du phong ngay
+                    if resp.status_code in (429, 502, 503, 504) and attempt < self.config.max_retries:
+                        time.sleep(min(2.0 * (attempt + 1), 6.0))
+                        continue
 
-                resp.raise_for_status()
-                data = resp.json()
-                choice = (data.get("choices") or [{}])[0]
-                msg = choice.get("message") or {}
-                content = (msg.get("content") or "").strip()
-                return NursingLLMResponse(
-                    content=content,
-                    model=data.get("model") or self.config.model,
-                    usage=data.get("usage") or {},
-                    degraded=not bool(content),
-                    error="" if content else "Model tra ve noi dung rong.",
-                )
-            except Exception as exc:
-                last_err = str(exc)
-                logger.warning("NursingLLMGateway lan thu %d that bai: %s", attempt + 1, exc)
-                if attempt < self.config.max_retries:
-                    time.sleep(1.5 * (attempt + 1))
+                    resp.raise_for_status()
+                    data = resp.json()
+                    choice = (data.get("choices") or [{}])[0]
+                    msg = choice.get("message") or {}
+                    content = (msg.get("content") or "").strip()
+                    return NursingLLMResponse(
+                        content=content,
+                        model=data.get("model") or model,
+                        usage=data.get("usage") or {},
+                        degraded=not bool(content),
+                        error="" if content else "Model tra ve noi dung rong.",
+                    )
+                except Exception as exc:
+                    last_err = str(exc)
+                    logger.warning("NursingLLMGateway lan thu %d that bai: %s", attempt + 1, exc)
+                    if attempt < self.config.max_retries:
+                        time.sleep(1.5 * (attempt + 1))
+            if last_status not in UNAVAILABLE:
+                break   # loi khong do model (khoa, mang, yeu cau sai): model khac cung se loi
+            logger.warning("NursingLLMGateway: model %s khong kha dung (%s), thu model du phong", model, last_status)
 
         return NursingLLMResponse(
             content="",

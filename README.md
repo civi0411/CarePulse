@@ -154,19 +154,47 @@ Hệ thống phân định rạch ròi 3 vùng dữ liệu độc lập về b�
 
 ## 6. HƯỚNG DẪN CÀI ĐẶT & KHỞI CHẠY
 
-### 6.1. Yêu cầu Tiên quyết
-- **Python:** `>= 3.11` (Khuyên dùng Python `3.13` với trình quản lý gói `uv`).
-- **Node.js:** `>= 18.x` (kèm `npm`).
-- **Docker & Docker Compose** (Tùy chọn: phục vụ chạy cụm HAPI FHIR R4, Postgres Event Store, Redis).
+### 6.1. Yêu cầu Hệ thống & Phiên bản Công cụ
+- **Cấu hình phần cứng:**
+  - *Tối thiểu:* CPU 4 cores, RAM 8GB, 5GB dung lượng ổ cứng trống (đủ chạy máy chủ API, In-Memory KG, Rule-based và Frontend).
+  - *Khuyên dùng (nếu chạy mô hình nhúng FAISS/BGE-M3 nội bộ):* CPU 8 cores hoặc GPU NVIDIA (VRAM $\ge 4$GB, CUDA), RAM 16GB.
+- **Phiên bản công cụ (Tool Versions):**
+  - **Python:** `>= 3.11` (Khuyên dùng `3.12` hoặc `3.13` với trình quản lý gói `uv >= 0.4.x`).
+  - **Node.js:** `>= 18.x` (Khuyên dùng LTS `20.x` hoặc `22.x` kèm `npm >= 9.x`).
+  - **Hệ điều hành:** Windows 10/11 (PowerShell 5.1+ / PowerShell 7+), Linux hoặc macOS.
+  - **Docker & Docker Compose** (Tùy chọn: phục vụ chạy cụm HAPI FHIR R4, Postgres Event Store, Qdrant).
 
 ### 6.2. Cài đặt Nhanh (Quickstart)
+
+#### Cách 1: Trên Windows (PowerShell — không cần `make`)
+
+```powershell
+# 1. Clone repository và mở thư mục
+git clone git@github.com:civi0411/CarePulse.git
+cd CarePulse
+
+# 2. Cài đặt thư viện Python (qua uv) và Node packages cho Frontend
+uv sync --all-extras
+cd frontend; npm install; cd ..
+
+# 3. Cấu hình .env và cấp token khoa phòng (xem mục 6.2.1 bên dưới)
+
+# 4. Khởi chạy Backend API (Cổng 8000)
+uv run uvicorn backend.app.presentation.main:app --reload --host 127.0.0.1 --port 8000
+
+# 5. Khởi chạy Frontend Workstation (Cổng 5173 - mở cửa sổ PowerShell mới)
+cd frontend
+npm run dev
+```
+
+#### Cách 2: Trên Linux / macOS (qua Makefile)
 
 ```bash
 # 1. Clone repository
 git clone git@github.com:civi0411/CarePulse.git
 cd CarePulse
 
-# 2. Cài đặt môi trường Python qua Makefile
+# 2. Cài đặt môi trường Python & Frontend qua Makefile
 make setup
 
 # 3. Kích hoạt môi trường ảo
@@ -212,12 +240,18 @@ TYPESAFE_API_KEY=
 **Bước 2: cấp token cho từng vai**, mỗi vai **một người dùng khác nhau**: một người không được xác nhận cùng một dòng y lệnh ở hai vai.
 
 ```bash
+# Trên Windows PowerShell (dùng uv run trực tiếp, không cần activate venv):
+uv run python scripts/security/issue_dev_token.py --user u-bs-ylenh  --role doctor_order --ttl-hours 8
+uv run python scripts/security/issue_dev_token.py --user u-bs-thuoc  --role doctor_drug  --ttl-hours 8
+uv run python scripts/security/issue_dev_token.py --user u-dieuduong --role nurse        --ttl-hours 8
+
+# Trên Linux / macOS:
 python scripts/security/issue_dev_token.py --user u-bs-ylenh  --role doctor_order --ttl-hours 8
 python scripts/security/issue_dev_token.py --user u-bs-thuoc  --role doctor_drug  --ttl-hours 8
 python scripts/security/issue_dev_token.py --user u-dieuduong --role nurse        --ttl-hours 8
 ```
 
-**Bước 3: đặt token vào `frontend/.env.local`** (đã nằm trong `.gitignore`), rồi khởi động lại `make fe-dev`:
+**Bước 3: đặt token vào `frontend/.env.local`** (đã nằm trong `.gitignore`), rồi khởi động lại frontend:
 
 ```dotenv
 VITE_WARD_TOKEN_DOCTOR_ORDER=<token doctor_order>
@@ -231,13 +265,15 @@ Giao diện gửi token của vai đang chọn ở ô "Vai". Token hết hạn h
 
 ---
 
-### 6.3. Test
+### 6.3. Kiểm thử (Test Suite)
 
 ```bash
-# Chạy toàn bộ test (test gọi Jev thật tự bỏ qua khi chưa có TYPESAFE_API_KEY)
-make test
-# hoặc
+# Windows PowerShell
 uv run pytest -v
+
+# Linux / macOS
+make test
+# hoặc: uv run pytest -v
 ```
 
 <div align="center">

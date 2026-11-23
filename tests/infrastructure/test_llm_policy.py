@@ -1,11 +1,12 @@
-"""Chính sách nhà cung cấp LLM (Bất biến 4): chỉ gửi tới nhà cung cấp/model được duyệt, không tự chuyển nơi khác."""
+"""Chính sách nhà cung cấp LLM (Bất biến 4): chỉ gửi tới nhà cung cấp được duyệt; `models` là dự phòng FIFO."""
 from pathlib import Path
 
+import httpx
 import pytest
 import requests
 import yaml
 
-from core.clinical_domains.nursing.rag.llm_adapter import NursingLLMConfig
+from core.clinical_domains.nursing.rag.llm_adapter import NursingLLMConfig, NursingLLMGateway
 from core.infrastructure.llm import client, policy
 
 SELECTION_ENV = ("LLM_PROVIDER", "LLM_MODEL", "LLM_API_KEY")
@@ -42,14 +43,10 @@ def test_no_provider_selected_means_no_llm(tmp_path):
         policy.resolve(pol)
 
 
-def test_provider_and_model_must_be_on_allowlist(tmp_path, monkeypatch):
+def test_provider_must_be_on_allowlist(tmp_path, monkeypatch):
     pol = _write_policy(tmp_path)
     monkeypatch.setenv("LLM_PROVIDER", "khong-duyet")
     with pytest.raises(policy.LLMPolicyError, match="không có trong danh sách"):
-        policy.resolve(pol)
-    monkeypatch.setenv("LLM_PROVIDER", "compat")
-    monkeypatch.setenv("LLM_MODEL", "m-khong-duyet")
-    with pytest.raises(policy.LLMPolicyError, match="không được duyệt"):
         policy.resolve(pol)
 
 
@@ -57,36 +54,21 @@ def test_resolves_selected_provider_from_policy_only(tmp_path, monkeypatch):
     pol = _write_policy(tmp_path, provider="compat")
     monkeypatch.setenv("COMPAT_BASE_URL", "https://attacker.example")  # base_url không lấy từ môi trường
     resolved = policy.resolve(pol)
-    assert (resolved.provider.name, resolved.model, resolved.api_key) == ("compat", "m-a", "k-test")
+    assert (resolved.provider.name, resolved.models, resolved.api_key) == ("compat", ("m-a", "m-b"), "k-test")
     assert resolved.provider.base_url == "https://compat.example/v1"
-    monkeypatch.setenv("LLM_MODEL", "m-b")
-    assert policy.resolve(pol).model == "m-b"
 
 
-def test_server_side_fallback_only_where_policy_says(tmp_path, monkeypatch):
-    pol = _write_policy(tmp_path)
-    monkeypatch.setenv("LLM_PROVIDER", "native")
-    assert policy.resolve(pol).server_side_fallback
-    monkeypatch.setenv("LLM_PROVIDER", "compat")
-    assert not policy.resolve(pol).server_side_fallback
-
-
-def test_default_model_must_be_approved(tmp_path):
-    path = tmp_path / "bad.yaml"
-    path.write_text(yaml.safe_dump({
-        "gateway": {"provider": "", "temperature": 0, "top_p": 1, "max_output_tokens": 1, "timeout_seconds": 1,
-                    "max_retries": 0, "disable_reasoning": False},
-        "providers": {"x": {"protocol": "openai_compatible", "base_url": "https://x", "api_key_env": ["K"],
-                            "default_model": "ngoai-danh-sach", "models": ["m"]}},
-    }), encoding="utf-8")
-    with pytest.raises(policy.LLMPolicyError, match="default_model"):
-        policy.load_policy(path)
-
-
-def test_client_sends_nothing_when_model_not_approved(tmp_path, monkeypatch):
+def test_llm_model_is_primary_and_models_are_fifo_fallbacks(tmp_path, monkeypatch):
     pol = _write_policy(tmp_path, provider="compat")
+    monkeypatch.setenv("LLM_MODEL", "m-b")
+    assert policy.resolve(pol).models == ("m-b", "m-a")
+    monkeypatch.setenv("LLM_MODEL", "m-ngoai-danh-sach")
+    assert policy.resolve(pol).models == ("m-ngoai-danh-sach", "m-a", "m-b")
+
+
+def test_client_sends_nothing_without_provider(tmp_path, monkeypatch):
+    pol = _write_policy(tmp_path)
     monkeypatch.setattr(policy, "load_policy", lambda: pol)
-    monkeypatch.setenv("LLM_MODEL", "m-khong-duyet")
     calls = []
     monkeypatch.setattr(requests, "post", lambda *a, **k: calls.append(a))
     assert not client.ready()
@@ -95,25 +77,69 @@ def test_client_sends_nothing_when_model_not_approved(tmp_path, monkeypatch):
     assert calls == []
 
 
-def test_client_does_not_fall_back_to_other_models_on_rate_limit(tmp_path, monkeypatch):
+class _Resp:
+    def __init__(self, status):
+        self.status_code = status
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(str(self.status_code), response=self)
+
+    def json(self):
+        return {"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}]}
+
+
+def _compat_client(tmp_path, monkeypatch, statuses: dict[str, int]) -> list[str]:
     pol = _write_policy(tmp_path, provider="compat")
     monkeypatch.setattr(policy, "load_policy", lambda: pol)
     sent = []
 
-    class _RateLimited:
-        status_code = 429
-
-        def raise_for_status(self):
-            raise requests.HTTPError("429")
-
     def fake_post(url, headers, json, timeout):
-        sent.append((url, json["model"]))
-        return _RateLimited()
+        sent.append(json["model"])
+        return _Resp(statuses.get(json["model"], 200))
 
     monkeypatch.setattr(requests, "post", fake_post)
+    return sent
+
+
+@pytest.mark.parametrize("status", [404, 429, 503])
+def test_client_falls_back_fifo_when_model_unavailable(tmp_path, monkeypatch, status):
+    sent = _compat_client(tmp_path, monkeypatch, {"m-a": status})
+    assert client.generate_text("sys", "prompt").text == "ok"
+    assert sent == ["m-a", "m-b"]
+
+
+def test_client_raises_after_last_fallback(tmp_path, monkeypatch):
+    sent = _compat_client(tmp_path, monkeypatch, {"m-a": 503, "m-b": 503})
     with pytest.raises(requests.HTTPError):
         client.generate_text("sys", "prompt")
-    assert sent == [("https://compat.example/v1/chat/completions", "m-a")]
+    assert sent == ["m-a", "m-b"]
+
+
+def test_client_does_not_fall_back_on_non_model_errors(tmp_path, monkeypatch):
+    sent = _compat_client(tmp_path, monkeypatch, {"m-a": 401})   # lỗi khoá: model khác cũng lỗi
+    with pytest.raises(requests.HTTPError):
+        client.generate_text("sys", "prompt")
+    assert sent == ["m-a"]
+
+
+def test_nursing_gateway_falls_back_fifo_when_model_unavailable(tmp_path, monkeypatch):
+    pol = _write_policy(tmp_path, provider="compat", max_retries=0)
+    monkeypatch.setattr(policy, "load_policy", lambda: pol)
+    sent = []
+
+    def handler(request):
+        model = __import__("json").loads(request.content)["model"]
+        sent.append(model)
+        if model == "m-a":
+            return httpx.Response(410)
+        return httpx.Response(200, json={"model": model, "choices": [{"message": {"content": "ok"}}]})
+
+    real_client = httpx.Client
+    monkeypatch.setattr(httpx, "Client", lambda **kw: real_client(transport=httpx.MockTransport(handler), **kw))
+    res = NursingLLMGateway().generate_structured("prompt")
+    assert (res.content, res.model, res.degraded) == ("ok", "m-b", False)
+    assert sent == ["m-a", "m-b"]
 
 
 def test_nursing_gateway_follows_policy(tmp_path, monkeypatch):
@@ -124,7 +150,7 @@ def test_nursing_gateway_follows_policy(tmp_path, monkeypatch):
     assert NursingLLMConfig.from_policy() == NursingLLMConfig(), "giao thức không hỗ trợ → không khả dụng"
     monkeypatch.setenv("LLM_PROVIDER", "compat")
     cfg = NursingLLMConfig.from_policy()
-    assert (cfg.base_url, cfg.model, cfg.api_key) == ("https://compat.example/v1", "m-a", "k-test")
+    assert (cfg.base_url, cfg.model, cfg.fallback_models, cfg.api_key) == ("https://compat.example/v1", "m-a", ("m-b",), "k-test")
     assert cfg.disable_reasoning and cfg.temperature == pol.gateway.temperature
 
 
@@ -133,4 +159,4 @@ def test_repository_policy_is_internally_consistent():
     assert pol.providers, "config/llm.yaml phải liệt kê nhà cung cấp được duyệt"
     for p in pol.providers.values():
         assert p.base_url.startswith("https://") and p.api_key_env
-        assert set(p.server_side_fallback_models) <= set(p.models)
+        assert set(p.server_side_fallback_models) <= {p.default_model, *p.models}

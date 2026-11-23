@@ -2,7 +2,8 @@
 
 Mọi lời gọi LLM (dược sĩ qua client.py, điều dưỡng qua llm_adapter.py) phân giải cấu hình tại đây:
 - nhà cung cấp phải được chọn tường minh (LLM_PROVIDER hoặc gateway.provider), không suy đoán theo khoá có sẵn;
-- model phải nằm trong danh sách duyệt của nhà cung cấp, không tự chuyển model khác;
+- model chính là LLM_MODEL (mặc định default_model); `models` chỉ là danh sách dự phòng, thử theo thứ tự FIFO
+  khi model chính không còn khả dụng (xem ResolvedLLM.models);
 - base_url chỉ lấy từ file chính sách.
 Vi phạm thì ném LLMPolicyError: bên gọi chuyển sang Safe Mode thay vì gửi dữ liệu đi nơi khác.
 """
@@ -31,7 +32,7 @@ class ProviderPolicy:
     base_url: str
     api_key_env: tuple[str, ...]
     default_model: str
-    models: tuple[str, ...]
+    models: tuple[str, ...]                          # dự phòng FIFO, không giới hạn lựa chọn LLM_MODEL
     server_side_fallback_models: tuple[str, ...] = ()
     reasoning_toggle: bool = False
 
@@ -55,14 +56,18 @@ class LLMPolicy:
 
 @dataclass(frozen=True)
 class ResolvedLLM:
-    """Nhà cung cấp và model đã đối chiếu chính sách, kèm khoá đọc từ môi trường (rỗng nếu chưa có)."""
+    """Nhà cung cấp đã đối chiếu chính sách, chuỗi model và khoá đọc từ môi trường (rỗng nếu chưa có).
+
+    `models` là chuỗi FIFO không trùng lặp: [0] là model chính, phần sau là dự phòng theo thứ tự trong llm.yaml.
+    Bên gọi chỉ chuyển sang model kế tiếp khi model hiện tại không khả dụng.
+    """
     provider: ProviderPolicy
-    model: str
+    models: tuple[str, ...]
     api_key: str
 
     @property
-    def server_side_fallback(self) -> bool:
-        return self.model in self.provider.server_side_fallback_models
+    def model(self) -> str:
+        return self.models[0]
 
 
 def _provider(name: str, raw: dict) -> ProviderPolicy:
@@ -78,8 +83,6 @@ def _provider(name: str, raw: dict) -> ProviderPolicy:
     )
     if policy.protocol not in PROTOCOLS:
         raise LLMPolicyError(f"{name}: protocol '{policy.protocol}' không được hỗ trợ")
-    if policy.default_model not in policy.models:
-        raise LLMPolicyError(f"{name}: default_model phải nằm trong danh sách models")
     return policy
 
 
@@ -101,8 +104,7 @@ def resolve(policy: LLMPolicy | None = None) -> ResolvedLLM:
     provider = policy.providers.get(name)
     if provider is None:
         raise LLMPolicyError(f"Nhà cung cấp '{name}' không có trong danh sách được duyệt")
-    model = env.get("LLM_MODEL") or provider.default_model
-    if model not in provider.models:
-        raise LLMPolicyError(f"Model '{model}' không được duyệt cho nhà cung cấp '{name}'")
+    primary = env.get("LLM_MODEL") or provider.default_model
+    models = tuple(dict.fromkeys((primary, *provider.models)))   # giữ thứ tự, bỏ trùng với model chính
     api_key = next((env.get(k) for k in provider.api_key_env if env.get(k)), "")
-    return ResolvedLLM(provider=provider, model=model, api_key=api_key)
+    return ResolvedLLM(provider=provider, models=models, api_key=api_key)

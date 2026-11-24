@@ -10,9 +10,11 @@ import sys
 
 from core.domain.ports import Principal
 from core.infrastructure.governance.identity import HmacTokenVerifier
-from dotenv import load_dotenv
-
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 
 def main() -> None:

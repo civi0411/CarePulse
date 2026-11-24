@@ -51,7 +51,7 @@ def test_pipeline_interceptor_blocks_injection():
 
 def test_nurse_assistant_agent_wrapper(sample_blackboard):
     from core.clinical_domains.nursing.assistant.agent import NurseAssistant
-    from core.clinical_domains.nursing.routing import TaskRouter, load_routing_config
+    from core.infrastructure.routing import TaskRouter, load_routing_config
     from tests.conftest import MappingClassifier
 
     question = "Năm thời điểm vệ sinh tay là gì?"

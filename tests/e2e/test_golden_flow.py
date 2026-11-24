@@ -12,7 +12,7 @@ from core.agents.orchestrator import ClinicalOrchestrator
 from core.infrastructure.governance.pii_redactor import pii_redactor
 from core.infrastructure.kg.service import kg_service
 from core.clinical_domains.nursing.assistant.agent import NurseAssistant
-from core.clinical_domains.nursing.routing import GENERAL, Prediction, TaskClassifier, TaskRouter, load_routing_config
+from core.infrastructure.routing import GENERAL, Prediction, TaskClassifier, TaskRouter, load_routing_config
 from core.clinical_domains.pharmacy.safety_grid import safety_grid
 
 client = TestClient(app)

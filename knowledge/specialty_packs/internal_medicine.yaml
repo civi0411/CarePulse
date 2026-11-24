@@ -1,0 +1,108 @@
+specialty_id: "internal_medicine"
+alternate_ids: ["internal_medicine_general"]
+display_name_vi: "Khoa Nội Tổng Hợp"
+department_type: "MEDICAL_GENERAL"
+version: "2.1.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+
+lead_focus: >
+  Trung tâm nhạc trưởng điều phối toàn diện cho bệnh nhân đa bệnh nền, hội chứng tim mạch - thận - chuyển hóa (CKM),
+  rà soát cắt giảm đa thuốc và tích hợp chặt chẽ với người nhà/người chăm sóc trong kế hoạch xuất viện.
+
+priority_icd10:
+  - "E11.9"  # Đái tháo đường Type 2
+  - "I10"    # Tăng huyết áp vô căn
+  - "I50.9"  # Suy tim sung huyết
+  - "N18.9"  # Suy thận mạn (CKD)
+  - "J44.1"  # Bệnh phổi tắc nghẽn mạn tính (COPD) đợt cấp
+  - "M17.9"  # Thoái hóa khớp gối
+  - "G30.9"  # Bệnh Alzheimer / Sa sút trí tuệ
+  - "I48.0"  # Rung nhĩ kịch phát / mạn tính
+  - "K25.9"  # Loét dạ dày
+
+disease_clusters:
+  - cluster_id: "CLUSTER_CKM_SYNDROME"
+    display_name_vi: "Hội chứng Tim mạch - Thận - Chuyển hóa (CKM Syndrome)"
+    primary_icd10_codes: ["E11.9", "I10", "I50.9", "N18.9"]
+    co_morbid_icd10_codes: ["E78.5", "I25.9", "N17.9"]
+    lead_department: "internal_medicine"
+    collaborating_departments: ["cardiology", "nephrology", "endocrinology"]
+    links:
+      - source_icd10: "E11.9"
+        target_icd10: "N18.9"
+        link_type: "CAUSAL_PROGRESSION"
+        clinical_rationale: "Bệnh thận đái tháo đường: Tăng đường huyết mạn làm tổn thương màng đáy cầu thận gây protein niệu và suy giảm eGFR."
+        action_implication: "Ưu tiên thuốc bảo tồn thận SGLT2i (Dapagliflozin/Empagliflozin); chặn Metformin khi eGFR < 30 mL/phút."
+      - source_icd10: "N18.9"
+        target_icd10: "I50.9"
+        link_type: "CAUSAL_PROGRESSION"
+        clinical_rationale: "Suy thận mạn gây quá tải thể tích tuần hoàn, thiếu máu mạn và kích hoạt trục RAAS dẫn đến suy tim sung huyết."
+        action_implication: "Duy trì lợi tiểu quai, theo dõi chặt chẽ cân nặng hàng ngày và cân bằng dịch vào/ra."
+      - source_icd10: "I50.9"
+        target_icd10: "N17.9"
+        link_type: "SYNERGISTIC_RISK"
+        clinical_rationale: "Hội chứng Tim Thận (Cardiorenal Syndrome): Giảm phân suất tống máu và sung huyết tĩnh mạch thận gây suy giảm cấp tính mức lọc cầu thận."
+        action_implication: "Theo dõi sát eGFR và Kali máu khi dùng phối hợp ACEi/ARB/ARNI và Spironolactone."
+    key_safety_traps:
+      - "Nguy cơ tăng Kali máu đe dọa tính mạng khi phối hợp RAASi + Lợi tiểu giữ Kali trên nền suy thận eGFR < 30"
+      - "Bẫy tụt huyết áp tư thế ở người cao tuổi khi dùng nhiều thuốc hạ áp"
+      - "Nguy cơ nhiễm toan ceton đái tháo đường euglycemic do SGLT2i khi bệnh nhân nhịn ăn hoặc mất nước"
+    family_education_focus:
+      - "Cân nặng mỗi buổi sáng sau khi đi tiểu: nếu tăng > 2kg trong 3 ngày cần báo bác sĩ"
+      - "Uống đúng lượng nước được bác sĩ chỉ định (thường 1.2 - 1.5 lít/ngày khi suy tim)"
+      - "Không tự ý mua thêm thuốc giảm đau khớp (NSAIDs) ở hiệu thuốc ngoài"
+
+common_consult_partners:
+  - "cardiology"
+  - "nephrology"
+  - "surgery"
+  - "pharmacist"
+  - "icu"
+
+transfer_out_triggers:
+  - trigger: "SURGICAL_EMERGENCY_PERFORATION"
+    target_dept: "surgery"
+    urgency: "STAT_EMERGENCY"
+    criteria: "Liềm hơi dưới hoành hoặc viêm phúc mạc cấp"
+  - trigger: "SEPTIC_SHOCK_REFRACTORY"
+    target_dept: "icu_critical_care"
+    urgency: "STAT_EMERGENCY"
+    criteria: "Lactate máu >= 4.0 mmol/L hoặc tụt HA cần vận mạch liều cao"
+  - trigger: "ACUTE_STEMI_CATH_LAB"
+    target_dept: "cardiology"
+    urgency: "STAT_EMERGENCY"
+    criteria: "Đoạn ST chênh lên trên ECG hoặc Men tim tăng vọt"
+
+nursing_core_protocols:
+  - "MORSE_FALL_RISK"
+  - "BRADEN_PRESSURE_ULCER"
+  - "MEDICATION_RECONCILIATION_MAR"
+  - "GERIATRIC_DELIRIUM_CAM"
+
+caregiver_guidance_templates:
+  - "GERIATRIC_HOME_MEDICATION_SCHEDULE"
+  - "FALL_PREVENTION_HOME"
+  - "RED_FLAG_SIGNS_SEEK_CARE"
+
+mounting_triggers:
+  conditions:
+    - "J18.9"  # Viêm phổi cộng đồng
+    - "J44.1"  # Đợt cấp COPD
+    - "E11.9"  # Đái tháo đường type 2
+    - "N18.9"  # Bệnh thận mạn
+  lab_triggers:
+    - metric: "crp"
+      operator: ">="
+      value: 20.0
+    - metric: "glucose_fasting"
+      operator: ">="
+      value: 11.0
+
+conflict_resolutions:
+  - conflict_id: "CONF-IM-SADMANS-HOLD"
+    clinical_situation: "Bệnh nhân nội khoa có đợt cấp kèm mất nước hoặc tụt huyết áp"
+    priority: "RENAL_PERFUSION_PRESERVATION"
+    action: "TEMPORARY_HOLD_SADMANS_MEDICATIONS"
+    source_id: "src-kdigo-aki-2012"
+

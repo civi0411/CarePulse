@@ -1,0 +1,368 @@
+version: "4.1"
+description: "12 NANDA-I / NIC / NOC Functional Nursing Modules (CarePulse v4.1 Canonical)"
+
+modules:
+  - module_id: "M1"
+    title_vi: "Quản lý Đường thở & Thông khí"
+    trigger_criteria:
+      vitals: ["spo2 < 95", "rr > 22", "rr < 10"]
+      syndromes: ["syn-asthma-attack", "syn-aecopd", "syn-pleural-effusion", "syn-anaphylaxis"]
+    nanda_diagnoses:
+      - code: "00031"
+        label: "Làm sạch đường thở không hiệu quả (Ineffective Airway Clearance)"
+      - code: "00032"
+        label: "Hình thức thở không hiệu quả (Ineffective Breathing Pattern)"
+      - code: "00030"
+        label: "Suy giảm trao đổi khí (Impaired Gas Exchange)"
+    nic_interventions:
+      - code: "3140"
+        title: "Quản lý đường thở (Airway Management): tư thế Fowler/Semi-Fowler, vỗ rung dẫn lưu"
+        frequency: "q4h"
+      - code: "3320"
+        title: "Liệu pháp oxy (Oxygen Therapy): duy trì SpO2 94-98% (88-92% ở COPD)"
+        frequency: "continuous"
+      - code: "3160"
+        title: "Hút đờm dãi khi ứ đọng dịch đường thở"
+        frequency: "prn"
+    noc_outcomes:
+      - code: "0415"
+        target: "Tình trạng hô hấp: Thông khí (Respiratory Status: Ventilation) - SpO2 >= 95%"
+      - code: "0410"
+        target: "Độ thông thoáng đường thở (Respiratory Status: Airway Patency)"
+    red_flags:
+      - "Thở rít thanh quản (stridor) hoặc co kéo cơ ức đòn chũm dữ dội"
+      - "SpO2 < 90% dù đang thở oxy lưu lượng cao qua mask"
+      - "Tím tái ngoại vi hoặc rối loạn tri giác do tăng PaCO2"
+
+  - module_id: "M2"
+    title_vi: "Kiểm soát Tuần hoàn & Cảnh báo Sốc"
+    trigger_criteria:
+      vitals: ["sbp < 90", "hr > 100", "shock_index >= 0.9"]
+      syndromes: ["syn-adhf", "syn-acs", "syn-ugib", "syn-gram-negative-sepsis", "syn-anaphylaxis"]
+    nanda_diagnoses:
+      - code: "00204"
+        label: "Nguy cơ giảm tưới máu mô tim không hiệu quả (Risk for Ineffective Cardiac Tissue Perfusion)"
+      - code: "00029"
+        label: "Giảm cung lượng tim (Decreased Cardiac Output)"
+      - code: "00205"
+        label: "Nguy cơ sốc (Risk for Shock)"
+    nic_interventions:
+      - code: "4040"
+        title: "Chăm sóc tim (Cardiac Care): theo dõi monitor ECG, huyết áp liên tục"
+        frequency: "q1h"
+      - code: "4260"
+        title: "Phòng ngừa và xử trí sốc (Shock Management): thiết lập 2 đường truyền lớn"
+        frequency: "immediate"
+      - code: "4120"
+        title: "Quản lý dịch truyền (Fluid Management): bù dịch theo huyết động hoặc hạn chế dịch ở suy tim"
+        frequency: "continuous"
+    noc_outcomes:
+      - code: "0400"
+        target: "Hiệu quả bơm máu của tim (Cardiac Pump Effectiveness) - MAP >= 65 mmHg"
+      - code: "0401"
+        target: "Tưới máu mô tim (Tissue Perfusion: Cardiac)"
+    red_flags:
+      - "Huyết áp tâm thu < 90 mmHg hoặc MAP < 65 mmHg"
+      - "Chỉ số sốc (Shock Index = HR/SBP) >= 1.0"
+      - "Lactate máu động mạch > 2 mmol/L"
+
+  - module_id: "M3"
+    title_vi: "Cân bằng Dịch & Theo dõi Nước tiểu"
+    trigger_criteria:
+      vitals: ["urine_output < 0.5 ml/kg/h", "phù"]
+      syndromes: ["syn-aki", "syn-cirrhosis-sbp", "syn-adhf", "syn-dka", "syn-hhs"]
+    nanda_diagnoses:
+      - code: "00026"
+        label: "Dư thừa thể tích dịch (Excess Fluid Volume)"
+      - code: "00027"
+        label: "Thiếu hụt thể tích dịch (Deficient Fluid Volume)"
+      - code: "00028"
+        label: "Nguy cơ mất cân bằng thể tích dịch (Risk for Imbalanced Fluid Volume)"
+    nic_interventions:
+      - code: "4130"
+        title: "Theo dõi lượng dịch vào - ra (Fluid Monitoring / In-Out chart 24h)"
+        frequency: "q4h"
+      - code: "4170"
+        title: "Quản lý tăng thể tích dịch: cân nặng mỗi sáng trước ăn, theo dõi độ phù"
+        frequency: "daily"
+      - code: "0590"
+        title: "Chăm sóc thông tiểu lưu và đo nước tiểu qua túi nước tiểu có vạch chia"
+        frequency: "q1h_to_q4h"
+    noc_outcomes:
+      - code: "0601"
+        target: "Cân bằng nước điện giải (Fluid Balance) - Lượng nước tiểu >= 0.5 ml/kg/giờ"
+      - code: "0503"
+        target: "Bài tiết nước tiểu (Urinary Elimination)"
+    red_flags:
+      - "Thiểu niệu (< 400 ml/24h) hoặc vô niệu (< 100 ml/24h)"
+      - "Tăng cân nhanh > 1 kg/ngày do tích nước"
+      - "Kali máu > 5.5 mmol/L hoặc < 3.0 mmol/L"
+
+  - module_id: "M4"
+    title_vi: "An toàn Sử dụng Thuốc & Chống Tương kỵ"
+    trigger_criteria:
+      drugs: ["high_alert", "iv_infusion", "narrow_therapeutic_index", "antibiotics"]
+      syndromes: ["all"]
+    nanda_diagnoses:
+      - code: "00303"
+        label: "Nguy cơ tổn thương do ngộ độc/nhầm lẫn thuốc (Risk for Injury: Medication Error)"
+      - code: "00161"
+        label: "Sẵn sàng nâng cao kiến thức sử dụng thuốc"
+    nic_interventions:
+      - code: "2300"
+        title: "Quản lý dùng thuốc (Medication Administration): kiểm tra 5 Đúng và quét mã vạch"
+        frequency: "each_dose"
+      - code: "2314"
+        title: "Dùng thuốc đường tĩnh mạch (IV): kiểm tra tương kỵ vật lý/hóa học tại đường truyền Y-site"
+        frequency: "each_iv"
+      - code: "2380"
+        title: "Đối kiểm độc lập 2 điều dưỡng (Double-check) với thuốc cảnh giác cao (High-Alert)"
+        frequency: "each_high_alert"
+    noc_outcomes:
+      - code: "1909"
+        target: "Hành vi an toàn trong dùng thuốc (Medication Safety Behavior) - 0 sai sót 5 Đúng"
+      - code: "1623"
+        target: "Tuân thủ phác đồ điều trị"
+    red_flags:
+      - "Xuất hiện tủa, đục hoặc đổi màu khi pha/truyền chung thuốc qua đường chữ Y"
+      - "Phản ứng mẩn ngứa, sốt rét run hoặc tụt huyết áp trong vòng 15 phút đầu tiêm truyền"
+      - "Y lệnh thuốc vượt quá liều tối đa trong 24 giờ"
+
+  - module_id: "M5"
+    title_vi: "Kiểm soát Nhiễm khuẩn & Phòng ngừa Cách ly"
+    trigger_criteria:
+      labs: ["wbc > 12", "crp > 50", "procalcitonin > 0.5", "mdr_ast_positive"]
+      syndromes: ["syn-gram-negative-sepsis", "syn-ssti", "syn-septic-arthritis", "syn-cirrhosis-sbp"]
+    nanda_diagnoses:
+      - code: "00004"
+        label: "Nguy cơ nhiễm trùng (Risk for Infection)"
+      - code: "00266"
+        label: "Nguy cơ lây truyền vi sinh vật đa kháng thuốc (Risk for Transmission of MDR Pathogens)"
+    nic_interventions:
+      - code: "6550"
+        title: "Bảo vệ chống nhiễm trùng (Infection Protection): vệ sinh tay 5 thời điểm theo WHO"
+        frequency: "continuous"
+      - code: "6540"
+        title: "Kiểm soát nhiễm khuẩn: thực hiện cách ly phòng ngừa (Tiếp xúc / Giọt bắn / Không khí)"
+        frequency: "stat"
+      - code: "6570"
+        title: "Kỹ thuật vô khuẩn tuyệt đối khi thay băng vết thương và thao tác đường truyền"
+        frequency: "prn"
+    noc_outcomes:
+      - code: "0703"
+        target: "Mức độ nhiễm trùng (Infection Severity) - Thân nhiệt 36.5 - 37.5°C"
+      - code: "1902"
+        target: "Kiểm soát rủi ro: Lây truyền nhiễm khuẩn bệnh viện"
+    red_flags:
+      - "Sốt cao rét run > 39°C hoặc hạ thân nhiệt < 36°C"
+      - "Kết quả cấy dương tính với vi khuẩn đa kháng (MRSA, CRE, ESBL, VRE, C. difficile)"
+      - "Chân catheter sưng tấy mủ hoặc vết mổ bung toác dịch hôi"
+
+  - module_id: "M6"
+    title_vi: "Theo dõi Tri giác & Phòng ngừa Té ngã"
+    trigger_criteria:
+      vitals: ["gcs < 15", "fall_risk_morse >= 45"]
+      syndromes: ["syn-ischemic-stroke", "syn-ich", "syn-seizure", "syn-frailty-fall", "syn-hyponatremia", "syn-hypoglycemia"]
+    nanda_diagnoses:
+      - code: "00155"
+        label: "Nguy cơ té ngã (Risk for Falls)"
+      - code: "00128"
+        label: "Lú lẫn cấp tính (Acute Confusion)"
+      - code: "00201"
+        label: "Nguy cơ giảm tưới máu mô não không hiệu quả (Risk for Ineffective Cerebral Tissue Perfusion)"
+    nic_interventions:
+      - code: "6490"
+        title: "Phòng ngừa té ngã (Fall Prevention): thanh chắn giường kéo 2 bên, khóa bánh xe, chuông gọi y tá"
+        frequency: "continuous"
+      - code: "2620"
+        title: "Theo dõi thần kinh (Neurologic Monitoring): thang điểm Glasgow, đồng tử, vận động tứ chi"
+        frequency: "q1h_to_q4h"
+      - code: "4820"
+        title: "Định hướng thực tế (Reality Orientation) và giảm kích thích ánh sáng/tiếng ồn ban đêm"
+        frequency: "daily"
+    noc_outcomes:
+      - code: "1912"
+        target: "Phòng ngừa té ngã (Fall Prevention Behavior) - 0 biến cố té ngã tại giường"
+      - code: "0909"
+        target: "Tình trạng thần kinh: Tri giác (Neurological Status: Consciousness) - GCS 15"
+    red_flags:
+      - "Điểm GCS giảm đột ngột >= 2 điểm"
+      - "Đồng tử hai bên không đều hoặc mất phản xạ ánh sáng"
+      - "Co giật cục bộ hoặc toàn thể tái phát"
+
+  - module_id: "M7"
+    title_vi: "Đánh giá & Giảm đau Đa mô thức"
+    trigger_criteria:
+      vitals: ["pain_vas >= 4"]
+      syndromes: ["syn-acute-pancreatitis", "syn-acute-gout", "syn-acs", "syn-ssti", "syn-pleural-effusion"]
+    nanda_diagnoses:
+      - code: "00132"
+        label: "Đau cấp tính (Acute Pain)"
+    nic_interventions:
+      - code: "1400"
+        title: "Quản lý đau (Pain Management): đánh giá thang điểm VAS/NRS trước và sau dùng thuốc 30-60 phút"
+        frequency: "q4h"
+      - code: "2210"
+        title: "Dùng thuốc giảm đau theo bậc thang WHO và theo dõi tác dụng phụ (hô hấp, buồn nôn, táo bón)"
+        frequency: "as_ordered"
+      - code: "1380"
+        title: "Biện pháp giảm đau không dùng thuốc: tư thế giảm đau, chườm ấm/chườm lạnh thích hợp"
+        frequency: "prn"
+    noc_outcomes:
+      - code: "1605"
+        target: "Kiểm soát cơn đau (Pain Control) - VAS <= 3 điểm"
+      - code: "2102"
+        target: "Mức độ đau (Pain Level)"
+    red_flags:
+      - "Điểm đau VAS >= 7 không đáp ứng sau 60 phút dùng thuốc giảm đau bậc 2 hoặc bậc 3"
+      - "Nhịp thở < 10 lần/phút hoặc buồn ngủ quá mức sau khi tiêm Opioid (Morphine/Fentanyl)"
+      - "Đau ngực cấp lan tỏa kèm vã mồ hôi tái diễn"
+
+  - module_id: "M8"
+    title_vi: "Chăm sóc Dinh dưỡng & Dự phòng XHTH"
+    trigger_criteria:
+      labs: ["albumin < 30", "bmi < 18.5", "nhịn ăn > 48h"]
+      syndromes: ["syn-ugib", "syn-acute-pancreatitis", "syn-cirrhosis-sbp", "syn-severe-anemia"]
+    nanda_diagnoses:
+      - code: "00002"
+        label: "Dinh dưỡng không cân đối: Thấp hơn nhu cầu cơ thể (Imbalanced Nutrition: Less than Body Requirements)"
+      - code: "00206"
+        label: "Nguy cơ xuất huyết (Risk for Bleeding)"
+    nic_interventions:
+      - code: "1100"
+        title: "Quản lý dinh dưỡng (Nutrition Management): chế độ ăn bệnh lý (giảm muối, đạm chuẩn, chia nhỏ bữa)"
+        frequency: "daily"
+      - code: "1056"
+        title: "Nuôi ăn qua sonde dạ dày: kiểm tra vị trí sonde trước bơm, tốc độ nhỏ giọt, tráng nước ấm"
+        frequency: "each_feed"
+      - code: "4010"
+        title: "Phòng ngừa xuất huyết: dùng thuốc ức chế bơm proton PPI, theo dõi màu sắc chất nôn/phân"
+        frequency: "daily"
+    noc_outcomes:
+      - code: "1004"
+        target: "Trạng thái dinh dưỡng (Nutritional Status) - Albumin máu >= 35 g/L"
+      - code: "0413"
+        target: "Cầm máu (Blood Loss Severity) - 0 dấu hiệu xuất huyết tiêu hóa tiến triển"
+    red_flags:
+      - "Dịch dạ dày qua sonde ra máu đỏ tươi hoặc bã cà phê > 100 ml"
+      - "Đi ngoài phân đen hôi tanh hoặc nôn ra máu tái phát"
+      - "Dạ dày ứ đọng dịch dư thừa > 200 ml trước cữ ăn"
+
+  - module_id: "M9"
+    title_vi: "Chăm sóc Da & Dự phòng Loét tì đè"
+    trigger_criteria:
+      vitals: ["braden_score <= 14", "nằm bất động tại giường"]
+      syndromes: ["syn-frailty-fall", "syn-ischemic-stroke", "syn-ich", "syn-sle-flare"]
+    nanda_diagnoses:
+      - code: "00047"
+        label: "Nguy cơ tổn thương toàn vẹn da (Risk for Impaired Skin Integrity)"
+      - code: "00046"
+        label: "Tổn thương tính toàn vẹn của da (Impaired Skin Integrity)"
+    nic_interventions:
+      - code: "3500"
+        title: "Quản lý áp lực tì đè (Pressure Management): xoay trở tư thế người bệnh mỗi 2 giờ"
+        frequency: "q2h"
+      - code: "3520"
+        title: "Chăm sóc da tì đè: sử dụng đệm hơi chống loét, giữ da khô ráo sạch sẽ, xoa kem dưỡng ẩm"
+        frequency: "daily"
+      - code: "3660"
+        title: "Chăm sóc vết thương loét tì đè: rửa bằng NaCl 0.9%, cắt lọc mô hoại tử, đắp gạc hydrocolloid"
+        frequency: "daily_or_prn"
+    noc_outcomes:
+      - code: "1101"
+        target: "Tính toàn vẹn của mô: Da & Niêm mạc (Tissue Integrity: Skin & Mucous Membranes) - 0 vết loét mới"
+    red_flags:
+      - "Vùng da cùng cụt hoặc gót chân đỏ ửng không biến mất sau khi giải phóng áp lực (Loét độ 1)"
+      - "Vết loét trợt da, phỏng nước hoặc lộ mỡ dưới da (Loét độ 2 - 3)"
+      - "Vết loét có mùi hôi hoặc chảy mủ nhiễm trùng"
+
+  - module_id: "M10"
+    title_vi: "Chăm sóc Dẫn lưu & Đường truyền Xâm lấn"
+    trigger_criteria:
+      devices: ["catheter_cvc", "picc", "chest_tube", "urinary_foley", "abdominal_drain"]
+      syndromes: ["syn-pleural-effusion", "syn-cirrhosis-sbp", "syn-ssti"]
+    nanda_diagnoses:
+      - code: "00004"
+        label: "Nguy cơ nhiễm trùng liên quan thiết bị xâm lấn (Risk for Infection: Device-associated)"
+      - code: "00205"
+        label: "Nguy cơ tắc nghẽn hoặc tuột ống dẫn lưu"
+    nic_interventions:
+      - code: "1870"
+        title: "Chăm sóc ống dẫn lưu (Tube Care): theo dõi lượng dịch, tính chất màu sắc dịch dẫn lưu"
+        frequency: "q4h"
+      - code: "4220"
+        title: "Chăm sóc catheter tĩnh mạch trung tâm (CVC/PICC): sát khuẩn Chlorhexidine, thay băng trong suốt vô khuẩn"
+        frequency: "q7d_or_prn"
+      - code: "3660"
+        title: "Bình dẫn lưu màng phổi đặt thấp hơn khoang ngực 60 cm, kiểm tra cột nước dao động theo nhịp thở"
+        frequency: "continuous"
+    noc_outcomes:
+      - code: "0703"
+        target: "Kiểm soát nhiễm trùng đường truyền (CLABSI/CAUTI rate = 0)"
+      - code: "1008"
+        target: "Độ thông thoáng của hệ thống dẫn lưu"
+    red_flags:
+      - "Bình dẫn lưu màng phổi ngừng dao động cột nước hoặc sủi bọt liên tục nghi hở hệ thống"
+      - "Dẫn lưu màng phổi/ổ bụng ra máu tươi > 100 ml/giờ trong 2 giờ liên tục"
+      - "Chân catheter tĩnh mạch sưng đau mủ hoặc sốt rét run khi tiêm truyền qua CVC"
+
+  - module_id: "M11"
+    title_vi: "Phục hồi Chức năng & Vận động Sớm"
+    trigger_criteria:
+      status: ["stable_hemodynamics", "treatment_day >= 2"]
+      syndromes: ["syn-frailty-fall", "syn-acute-gout", "syn-ischemic-stroke", "syn-adhf"]
+    nanda_diagnoses:
+      - code: "00085"
+        label: "Suy giảm khả năng vận động thể chất (Impaired Physical Mobility)"
+      - code: "00108"
+        label: "Thiếu hụt tự chăm sóc: Vệ sinh/Tắm rửa (Bathing Self-Care Deficit)"
+    nic_interventions:
+      - code: "0221"
+        title: "Liệu pháp vận động: Tập co duỗi khớp thụ động và chủ động tại giường"
+        frequency: "bid"
+      - code: "0222"
+        title: "Vận động sớm (Early Mobilization): ngồi dậy mép giường, tập đứng và đi lại có người hỗ trợ"
+        frequency: "daily"
+      - code: "1800"
+        title: "Hỗ trợ tự chăm sóc (Self-Care Assistance): hướng dẫn người bệnh sử dụng dụng cụ trợ đi"
+        frequency: "prn"
+    noc_outcomes:
+      - code: "0208"
+        target: "Mức độ vận động (Mobility) - Độc lập sinh hoạt tối thiểu tại phòng bệnh"
+      - code: "0300"
+        target: "Khả năng tự chăm sóc: Hoạt động thường ngày (ADL)"
+    red_flags:
+      - "Chóng mặt, choáng váng hoặc tụt huyết áp tư thế khi chuyển sang tư thế ngồi/đứng"
+      - "Đau khớp dữ dội hoặc xuất hiện biến dạng khớp sau vận động"
+      - "Hụt hơi, khó thở SpO2 < 92% khi đi lại vài bước"
+
+  - module_id: "M12"
+    title_vi: "Giáo dục Sức khỏe & Bàn giao Xuất viện"
+    trigger_criteria:
+      workflow_stage: ["STAGE_5_DISCHARGE", "outpatient_discharge"]
+      syndromes: ["all"]
+    nanda_diagnoses:
+      - code: "00126"
+        label: "Thiếu hụt kiến thức về bệnh và thuốc điều trị (Deficient Knowledge)"
+      - code: "00305"
+        label: "Sẵn sàng nâng cao năng lực tự quản lý bệnh mạn tính"
+    nic_interventions:
+      - code: "5616"
+        title: "Dạy học: Kê đơn thuốc xuất viện (Teaching: Prescribed Medication) - công dụng, liều, giờ uống, tác dụng phụ"
+        frequency: "predischarge"
+      - code: "5604"
+        title: "Dạy học: Dấu hiệu cảnh báo nguy hiểm (Red Flag Warnings) cần tái khám cấp cứu ngay"
+        frequency: "predischarge"
+      - code: "8140"
+        title: "Bàn giao xuất viện theo cấu trúc SBAR và lập lịch hẹn tái khám chuyên khoa"
+        frequency: "discharge"
+    noc_outcomes:
+      - code: "1808"
+        target: "Kiến thức: Sử dụng thuốc (Knowledge: Medication) - Người bệnh hiểu và nhắc lại đúng 100%"
+      - code: "1805"
+        target: "Kiến thức: Hành vi sức khỏe và tự kiểm soát bệnh tại nhà"
+    red_flags:
+      - "Người bệnh hoặc thân nhân không hiểu lịch uống thuốc hoặc cách tiêm Insulin tại nhà"
+      - "Không có người hỗ trợ chăm sóc tại nhà đối với bệnh nhân suy yếu cao tuổi"
+      - "Xuất hiện triệu chứng nặng trở lại (sốt, khó thở, đau ngực) trước thời điểm xuất viện"
+

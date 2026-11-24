@@ -1,0 +1,428 @@
+# BỘ KÍCH HOẠT PHANH AN TOÀN LIÊN PHÂN HỆ CẬN LÂM SÀNG & CẤP CỨU (CLS TRIGGERS REGISTRY)
+# Master Safety Architecture v4.1 - Cross-Modal Drug Brakes & Emergency Pivots.
+# Mọi quy tắc phanh đều gắn min_authority_tier:
+# - TIER_A: Bác sĩ / LIS / RIS xác thực -> Phanh tất định lập tức (BLOCK / HOLD / PIVOT).
+# - TIER_C: AI Vision / ECG dự đoán -> Đặt trạng thái PENDING_CLINICIAN_CONFIRM kèm cảnh báo STAT.
+
+cls_triggers:
+  # =========================================================================
+  # 1. PHANH KÉO DÀI KHOẢNG QTC TRÊN ĐIỆN TÂM ĐỒ (QTc PROLONGATION BRAKE)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-QTC-01"
+    title: "Phanh an toàn khoảng QTc kéo dài (QTc >= 500ms hoặc Delta QTc >= 60ms)"
+    modality: "functional"
+    finding_code: "FIND_ECG_PROLONGED_QT"
+    threshold:
+      metric: "qtc_ms"
+      operator: ">="
+      value: 500
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "BLOCK"
+    blocked_drug_classes:
+      - "Macrolides (Azithromycin, Clarithromycin, Erythromycin)"
+      - "Fluoroquinolones (Levofloxacin, Moxifloxacin, Ciprofloxacin)"
+      - "Antiemetics 5-HT3 (Ondansetron)"
+      - "Antipsychotics (Haloperidol, Quetiapine)"
+      - "Antiarrhythmics Class III (Amiodarone, Sotalol)"
+    blocked_atc_codes:
+      - "J01FA10"  # Azithromycin
+      - "J01FA09"  # Clarithromycin
+      - "J01MA12"  # Levofloxacin
+      - "J01MA14"  # Moxifloxacin
+      - "J01MA02"  # Ciprofloxacin
+      - "A04AA01"  # Ondansetron
+      - "N05AD01"  # Haloperidol
+      - "C01BD01"  # Amiodarone
+    clinical_rationale: "Khoảng QTc >= 500ms làm tăng nguy cơ xoắn đỉnh (Torsades de Pointes) và rung thất dẫn đến đột tử."
+    management_advice: "Ngừng ngay lập tức các thuốc kéo dài QT; bù Kali máu đạt 4.5-5.0 mmol/L và bù Magie sulfate tĩnh mạch; đo lại ECG 12 cần sau can thiệp."
+    source_id: "src-aha-ecg-qt-2018"
+
+  # =========================================================================
+  # 2. PHANH BẢO VỆ THẬN CẤP (AKI GUARD & SADMANS HOLD)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-AKI-01"
+    title: "Phanh bảo vệ thận cấp tính (KDIGO AKI Stage 1-3 & Creatinine Surge)"
+    modality: "blood_lab"
+    finding_code: "FIND_LAB_AKI_DETECTED"
+    threshold:
+      metric: "creatinine_delta_pct"
+      operator: ">="
+      value: 50.0
+    alternative_threshold:
+      metric: "creatinine_delta_abs_umol"
+      operator: ">="
+      value: 26.5
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "HOLD_SADMANS"
+    held_drug_classes:
+      - "S: Sulfonylureas (Gliclazide, Glimepiride) -> Nguy cơ hạ đường huyết kéo dài"
+      - "A: ACE Inhibitors (Enalapril, Perindopril, Lisinopril) -> Làm sụt giảm thêm mức lọc cầu thận"
+      - "D: Diuretics (Furosemide, Spironolactone, Indapamide) -> Làm nặng thêm giảm thể tích tuần hoàn"
+      - "M: Metformin -> Nguy cơ nhiễm toan acid lactic đe dọa tính mạng"
+      - "A: ARBs (Losartan, Telmisartan, Valsartan) -> Co thắt tiểu động mạch đi, sụt GFR"
+      - "N: NSAIDs (Celecoxib, Meloxicam, Diclofenac, Ibuprofen) -> Ức chế Prostaglandin gây thiếu máu cục bộ thận"
+      - "S: SGLT2 Inhibitors (Dapagliflozin, Empagliflozin) -> Mất nước và nguy cơ toan ceton thể tích thấp"
+    held_atc_codes:
+      - "A10BB09"  # Gliclazide
+      - "A10BB12"  # Glimepiride
+      - "C09AA02"  # Enalapril
+      - "C09AA04"  # Perindopril
+      - "C03CA01"  # Furosemide
+      - "C03DA01"  # Spironolactone
+      - "A10BA02"  # Metformin
+      - "C09CA01"  # Losartan
+      - "C09CA03"  # Valsartan
+      - "C09CA07"  # Telmisartan
+      - "M01AH01"  # Celecoxib
+      - "M01AC06"  # Meloxicam
+      - "M01AB05"  # Diclofenac
+      - "A10BK01"  # Dapagliflozin
+      - "A10BK03"  # Empagliflozin
+    exception_rule: "KHÔNG giảm liều nạp đầu tiên (Loading Dose) của kháng sinh cứu mạng (Vancomycin, Meropenem, Colistin) ngay cả khi đang có AKI; chỉ hiệu chỉnh liều duy trì từ liều thứ 2."
+    source_id: "src-kdigo-aki-2012"
+
+  # =========================================================================
+  # 3. PHANH TĂNG KALI MÁU NGUY CẤP (HYPERKALEMIA BRAKE)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-HYPERK-01"
+    title: "Phanh tăng Kali máu nặng (K+ >= 6.0 mmol/L)"
+    modality: "blood_lab"
+    finding_code: "FIND_LAB_HYPERKALEMIA_CRITICAL"
+    threshold:
+      metric: "potassium_mmol_l"
+      operator: ">="
+      value: 6.0
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "BLOCK"
+    blocked_drug_classes:
+      - "Thuốc lợi tiểu giữ Kali (Spironolactone, Triamterene)"
+      - "Thuốc ức chế men chuyển và ức chế thụ thể (ACEi / ARB)"
+      - "Bổ sung chế phẩm Kali (KCl uống hoặc truyền)"
+    blocked_atc_codes:
+      - "C03DA01"  # Spironolactone
+      - "C09AA02"  # Enalapril
+      - "C09CA01"  # Losartan
+      - "A12BA01"  # Potassium chloride
+    clinical_rationale: "Kali máu >= 6.0 mmol/L đe dọa ngừng tim do rung thất hoặc vô tâm thu."
+    management_advice: "Làm ngay điện tâm đồ 12 cần tìm sóng T nhọn đối xứng; cho Canxi clorid/gluconate IV để ổn định màng cơ tim; dùng Insulin + Glucose, khí dung Albuterol và nhựa trao đổi ion để kéo Kali vào tế bào."
+    source_id: "src-byt-hoi-suc-2015"
+
+  # =========================================================================
+  # 4. CHUYỂN CẤP CỨU NGOẠI KHOA (SURGICAL PIVOT - FREE AIR)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-SURG-FREE-AIR"
+    title: "Chuyển khoa Ngoại khẩn cấp do Khí tự do ổ bụng / Thủng tạng rỗng"
+    modality: "imaging"
+    finding_code: "FIND_PNEUMOPERITONEUM_FREE_AIR"
+    surgical_urgency: true
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "PIVOT_TO_SURGERY"
+    target_specialty: "surgery"
+    mandatory_orders:
+      - "Đặt sonde dạ dày giảm áp"
+      - "Chế độ NPO (nhịn ăn uống đường miệng hoàn toàn)"
+      - "Kháng sinh phổ rộng bao phủ vi khuẩn ruột và kỵ khí (Ceftriaxone + Metronidazole)"
+      - "Hội chẩn bác sĩ Ngoại khoa trong vòng 15 phút"
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  # =========================================================================
+  # 5. CHUYỂN HỒI SỨC TÍCH CỰC (ICU CRITICAL PIVOT - SEPSIS / SHOCK)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-ICU-SEPSIS"
+    title: "Chuyển khoa Hồi sức tích cực do Nhiễm trùng huyết nặng / Sốc nhiễm khuẩn"
+    modality: "composite"
+    finding_code: "FIND_SEPSIS_SHOCK_CRITICAL"
+    criteria:
+      qsofa_score: ">= 2"
+      sbp_low: "< 90"
+      lactate_mmol_l: ">= 2.0"
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "PIVOT_TO_ICU"
+    target_specialty: "icu_critical_care"
+    mandatory_orders:
+      - "Bù dịch tinh thể 30 ml/kg trong 3 giờ đầu"
+      - "Cấy máu 2 vị trí trước khi dùng kháng sinh"
+      - "Kháng sinh tĩnh mạch phổ rộng trong vòng 1 giờ đầu (Golden Hour)"
+      - "Thiết lập đường truyền tĩnh mạch trung tâm hoặc đo huyết áp động mạch xâm lấn"
+    source_id: "src-byt-hoi-suc-2015"
+
+  # =========================================================================
+  # 6. PHANH HẠ ĐƯỜNG HUYẾT NGUY CẤP (HYPOGLYCEMIA CRITICAL BRAKE)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-HYPOGLY-01"
+    title: "Phanh cấp cứu hạ đường huyết nặng (Glucose < 3.0 mmol/L)"
+    modality: "blood_lab"
+    finding_code: "FIND_LAB_HYPOGLYCEMIA_CRITICAL"
+    threshold:
+      metric: "glucose_mmol_l"
+      operator: "<"
+      value: 3.0
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "HOLD_HYPOGLYCEMIC_AGENTS"
+    held_drug_classes:
+      - "Sulfonylureas (Gliclazide, Glimepiride)"
+      - "SGLT2 Inhibitors (Dapagliflozin, Empagliflozin)"
+    held_atc_codes:
+      - "A10BB09"  # Gliclazide
+      - "A10BB12"  # Glimepiride
+      - "A10BK01"  # Dapagliflozin
+      - "A10BK03"  # Empagliflozin
+    clinical_rationale: "Glucose máu < 3.0 mmol/L đe dọa hôn mê hạ đường huyết và tổn thương tế bào não không hồi phục."
+    management_advice: "Ngừng ngay các thuốc hạ đường huyết; tiêm tĩnh mạch chậm 40-50 ml Glucose 20-30%, truyền duy trì Glucose 10%, thử lại đường huyết sau 15-30 phút."
+    source_id: "src-byt-hoi-suc-2015"
+
+  # =========================================================================
+  # 7. PHANH GIẢM TIỂU CẦU NẶNG (CRITICAL THROMBOCYTOPENIA BRAKE)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-THROMBOCYT-01"
+    title: "Phanh giảm tiểu cầu nguy cơ xuất huyết cao (Tiểu cầu < 20 G/L)"
+    modality: "blood_lab"
+    finding_code: "FIND_LAB_THROMBOCYTOPENIA_CRITICAL"
+    threshold:
+      metric: "platelets_g_l"
+      operator: "<"
+      value: 20.0
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "BLOCK_ANTICOAGULANTS_ANTIPLATELETS"
+    blocked_drug_classes:
+      - "Anticoagulants (Heparin, Enoxaparin, Warfarin, Rivaroxaban, Apixaban)"
+      - "Antiplatelets (Aspirin, Clopidogrel)"
+    blocked_atc_codes:
+      - "B01AA03"  # Warfarin
+      - "B01AB01"  # Heparin
+      - "B01AB05"  # Enoxaparin
+      - "B01AC04"  # Clopidogrel
+      - "B01AC06"  # Aspirin
+      - "B01AF01"  # Rivaroxaban
+      - "B01AF02"  # Apixaban
+    clinical_rationale: "Tiểu cầu < 20 G/L làm tăng đột biến nguy cơ xuất huyết nội sọ và xuất huyết tiêu hóa đe dọa tính mạng."
+    management_advice: "Dừng ngay thuốc chống đông và kháng tiểu cầu; truyền khối tiểu cầu cấp cứu nâng mục tiêu >= 50 G/L nếu có xuất huyết hoặc cần can thiệp."
+    source_id: "src-vn-duoc-thu-2022"
+
+  # =========================================================================
+  # 8. PHANH THIẾU MÁU NẶNG CẤP CỨU (SEVERE ANEMIA STAT BRAKE)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-ANEMIA-01"
+    title: "Báo động thiếu máu mức độ nặng (Hemoglobin < 70 g/L)"
+    modality: "blood_lab"
+    finding_code: "FIND_LAB_ANEMIA_CRITICAL"
+    threshold:
+      metric: "hemoglobin_g_l"
+      operator: "<"
+      value: 70.0
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "STAT_TRANSFUSION_WORKUP"
+    blocked_atc_codes:
+      - "B01AA03"  # Warfarin
+      - "B01AB05"  # Enoxaparin
+    clinical_rationale: "Hemoglobin < 70 g/L gây thiếu oxy mô nặng nề, làm tăng nguy cơ thiếu máu cục bộ cơ tim và đột quỵ ở người lớn tuổi."
+    management_advice: "Làm ngay phản ứng chéo, định nhóm máu ABO/Rh, truyền khối hồng cầu lắng nâng mục tiêu Hb >= 80 g/L."
+    source_id: "src-byt-hoi-suc-2015"
+
+  # =========================================================================
+  # 9. BÁO ĐỘNG TROPONIN NHỒI MÁU CƠ TIM CẤP (TROPONIN STAT SURGE)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-TROPONIN-01"
+    title: "Báo động Troponin tăng cao vượt ngưỡng nhồi máu cơ tim cấp"
+    modality: "blood_lab"
+    finding_code: "FIND_LAB_TROPONIN_INFARCTION"
+    threshold:
+      metric: "troponin_ratio_uln"
+      operator: ">="
+      value: 10.0
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "BLOCK_NSAIDS_AND_ALERT_CARDIO"
+    blocked_drug_classes:
+      - "NSAIDs (Diclofenac, Meloxicam, Celecoxib, Ibuprofen)"
+    blocked_atc_codes:
+      - "M01AB05"  # Diclofenac
+      - "M01AC06"  # Meloxicam
+      - "M01AH01"  # Celecoxib
+      - "M01AE01"  # Ibuprofen
+    clinical_rationale: "Troponin tăng >= 10 lần giới hạn trên khẳng định tổn thương cơ tim cấp tính, chống chỉ định NSAID do làm tăng nguy cơ vỡ tim và suy tim."
+    management_advice: "Đo ngay ECG 12 cần tại giường tìm ST chênh lên; hội chẩn Can thiệp Tim mạch khẩn cấp; dùng Aspirin + P2Y12 + Statin."
+    source_id: "src-vnha-acs"
+
+  # =========================================================================
+  # 10. PHANH HẠ NATRI MÁU NẶNG (SEVERE HYPONATREMIA BRAKE)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-HYPONATREMIA-01"
+    title: "Phanh hạ Natri máu nặng (Na+ < 120 mmol/L)"
+    modality: "blood_lab"
+    finding_code: "FIND_LAB_HYPONATREMIA_CRITICAL"
+    threshold:
+      metric: "sodium_mmol_l"
+      operator: "<"
+      value: 120.0
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "HOLD_DIURETICS"
+    held_drug_classes:
+      - "Diuretics (Furosemide, Spironolactone)"
+    held_atc_codes:
+      - "C03CA01"  # Furosemide
+      - "C03DA01"  # Spironolactone
+    clinical_rationale: "Natri máu < 120 mmol/L gây phù não, co giật và hôn mê. Cần hạn chế tốc độ bù < 8 mmol/L/24h để tránh tiêu hủy myelin cầu não (CPM)."
+    management_advice: "Ngừng thuốc lợi tiểu; truyền Natri clorid 3% có kiểm soát tốc độ nghiêm ngặt; theo dõi điện giải đồ mỗi 4 giờ."
+    source_id: "src-byt-hoi-suc-2015"
+
+  # =========================================================================
+  # 11. PHANH RỐI LOẠN ĐÔNG MÁU INR CAO (HIGH INR BLEEDING BRAKE)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-INR-HIGH-01"
+    title: "Phanh rối loạn đông máu nặng (INR >= 5.0)"
+    modality: "blood_lab"
+    finding_code: "FIND_LAB_COAGULOPATHY_HIGH_INR"
+    threshold:
+      metric: "inr"
+      operator: ">="
+      value: 5.0
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "HOLD_WARFARIN_AND_REVERSE"
+    held_drug_classes:
+      - "Vitamin K Antagonists (Warfarin)"
+    held_atc_codes:
+      - "B01AA03"  # Warfarin
+    clinical_rationale: "INR >= 5.0 làm tăng theo cấp số nhân nguy cơ xuất huyết nội sọ tự phát."
+    management_advice: "Ngừng ngay Warfarin; tiêm tĩnh mạch chậm hoặc uống Phytomenadione (Vitamin K1) 5-10mg; xét nghiệm lại INR sau 6 giờ."
+    source_id: "src-vn-warfarin-guide"
+
+  # =========================================================================
+  # 12. PHANH TĂNG LACTATE MÁU NGUY CẤP (HYPERLACTATEMIA SHOCK BRAKE)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-LACTATE-01"
+    title: "Báo động toan chuyển hóa tăng Lactate nặng (Lactate >= 4.0 mmol/L)"
+    modality: "blood_lab"
+    finding_code: "FIND_LAB_LACTATE_CRITICAL"
+    threshold:
+      metric: "lactate_mmol_l"
+      operator: ">="
+      value: 4.0
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "HOLD_METFORMIN_AND_RESUSCITATE"
+    held_drug_classes:
+      - "Biguanides (Metformin)"
+    held_atc_codes:
+      - "A10BA02"  # Metformin
+    clinical_rationale: "Lactate >= 4.0 mmol/L phản ánh thiếu máu mô và suy đa tạng trầm trọng; chống chỉ định tuyệt đối Metformin do gây toan lactic tử vong."
+    management_advice: "Hồi sức dịch tích cực 30 ml/kg, đo huyết áp động mạch xâm lấn, hội chẩn Hồi sức tích cực (ICU)."
+    source_id: "src-byt-hoi-suc-2015"
+
+  # =========================================================================
+  # 13. CHUYỂN CẤP CỨU TRÀN KHÍ MÀNG PHỔI ÁP LỰC (TENSION PNEUMOTHORAX)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-PNEUMOTHORAX-01"
+    title: "Chuyển cấp cứu ngoại lồng ngực giải áp Tràn khí màng phổi áp lực"
+    modality: "imaging"
+    finding_code: "FIND_PNEUMOTHORAX_TENSION"
+    surgical_urgency: true
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "PIVOT_TO_SURGERY"
+    target_specialty: "thoracic_surgery"
+    mandatory_orders:
+      - "Chọc kim lớn giải áp màng phổi khoang liên sườn 2 đường trung đòn"
+      - "Đặt ống dẫn lưu màng phổi kín hút liên tục khoang liên sườn 5 đường nách giữa"
+      - "CẤM tuyệt đối thông khí áp lực dương (BiPAP/CPAP) khi chưa dẫn lưu khí"
+    source_id: "src-byt-hoi-suc-2015"
+
+  # =========================================================================
+  # 14. PHANH XUẤT HUYẾT NỘI SỌ TRÊN CT SỌ NÃO (INTRACRANIAL HEMORRHAGE BRAKE)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-STROKE-HEMORRHAGE-01"
+    title: "Phanh tuyệt đối thuốc tiêu sợi huyết và kháng đông do Xuất huyết nội sọ"
+    modality: "imaging"
+    finding_code: "FIND_BRAIN_HEMORRHAGE_INTRACRANIAL"
+    surgical_urgency: true
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "HARD_BLOCK_THROMBOLYSIS_ANTICOAGULATION"
+    blocked_drug_classes:
+      - "Thrombolytics (Alteplase, Tenecteplase)"
+      - "Anticoagulants (Heparin, Enoxaparin, Warfarin, Rivaroxaban, Apixaban)"
+      - "Antiplatelets (Aspirin, Clopidogrel)"
+    blocked_atc_codes:
+      - "B01AA03"  # Warfarin
+      - "B01AB01"  # Heparin
+      - "B01AB05"  # Enoxaparin
+      - "B01AC04"  # Clopidogrel
+      - "B01AC06"  # Aspirin
+      - "B01AF01"  # Rivaroxaban
+      - "B01AF02"  # Apixaban
+    clinical_rationale: "Xuất huyết nội sọ là chống chỉ định tuyệt đối của tiêu sợi huyết và kháng đông; dùng vào gây tử vong 100% do xuất huyết lan rộng."
+    management_advice: "Kiểm soát huyết áp khẩn cấp duy trì SBP < 140 mmHg bằng Nicardipine; hội chẩn Phẫu thuật Thần kinh khẩn cấp."
+    source_id: "src-byt-hoi-suc-2015"
+
+  # =========================================================================
+  # 15. BÁO ĐỘNG ĐỎ NHỒI MÁU CƠ TIM ST CHÊNH LÊN (CODE STEMI ON ECG)
+  # =========================================================================
+  - trigger_id: "CLS-TRIG-ECG-STEMI-01"
+    title: "Báo động Đỏ Tim mạch - Nhồi máu cơ tim ST chênh lên (Code STEMI)"
+    modality: "functional"
+    finding_code: "FIND_ECG_ST_ELEVATION_STEMI"
+    surgical_urgency: true
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "PIVOT_TO_CATH_LAB"
+    blocked_drug_classes:
+      - "NSAIDs (Diclofenac, Meloxicam, Celecoxib, Ibuprofen)"
+    blocked_atc_codes:
+      - "M01AB05"  # Diclofenac
+      - "M01AC06"  # Meloxicam
+      - "M01AH01"  # Celecoxib
+      - "M01AE01"  # Ibuprofen
+    mandatory_orders:
+      - "Kích hoạt phòng Can thiệp mạch vành Cath Lab (Door-to-Balloon < 90 phút)"
+      - "Aspirin 300mg nhai nuốt ngay lập tức"
+      - "Ticagrelor 180mg uống ngay lập tức"
+      - "Atorvastatin 80mg uống ngay lập tức"
+      - "Gắn monitor theo dõi loạn nhịp tim liên tục và chuẩn bị máy sốc điện"
+    source_id: "src-vnha-acs"
+
+  - trigger_id: "CLS-TRIG-DENGUE-PLT-01"
+    title: "Phanh xuất huyết Dengue khi tiểu cầu giảm nặng (< 50 G/L) hoặc HCT tăng >= 20%"
+    modality: "blood_lab"
+    finding_code: "FIND_LAB_DENGUE_SEVERE_THROMBOCYTOPENIA"
+    threshold:
+      metric: "platelets_g_l"
+      operator: "<"
+      value: 50.0
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "BLOCK"
+    blocked_drug_classes:
+      - "NSAIDs (Ibuprofen, Diclofenac, Meloxicam, Celecoxib)"
+      - "Antiplatelets (Aspirin, Clopidogrel, Ticagrelor)"
+      - "Anticoagulants (Warfarin, Heparin, Enoxaparin, Rivaroxaban)"
+    blocked_atc_codes: ["M01AE01", "M01AB05", "B01AC06", "B01AC04", "B01AA03", "B01AB05"]
+    clinical_rationale: "Giảm tiểu cầu nặng trong sốt xuất huyết Dengue làm tăng nguy cơ xuất huyết nội tạng và xuất huyết não tử vong khi dùng NSAIDs/kháng đông."
+    management_advice: "Ngừng ngay NSAIDs, Aspirin và thuốc chống đông; chỉ dùng Paracetamol hạ sốt và truyền dịch theo phác đồ QĐ 2760/QĐ-BYT."
+    source_id: "SRC_BYT_DENGUE_2023"
+
+  - trigger_id: "CLS-TRIG-STROKE-ICH-01"
+    title: "Phanh chống chỉ định tiêu sợi huyết khi CT sọ não có Xuất huyết nội sọ"
+    modality: "imaging"
+    finding_code: "FIND_BRAIN_HEMORRHAGE_INTRACRANIAL"
+    surgical_urgency: true
+    min_authority_tier: "TIER_A"
+    tier_c_action: "PENDING_CLINICIAN_CONFIRM"
+    action: "BLOCK"
+    blocked_drug_classes:
+      - "Thrombolytics (Alteplase rt-PA)"
+      - "Anticoagulants & Antiplatelets"
+    blocked_atc_codes: ["B01AD02", "B01AA03", "B01AB05", "B01AC06"]
+    clinical_rationale: "CT sọ não có xuất huyết là chống chỉ định tuyệt đối của thuốc tiêu sợi huyết và thuốc chống đông."
+    management_advice: "Kiểm soát huyết áp đích HATT ~ 140 mmHg bằng Nicardipine IV và hội chẩn Ngoại thần kinh."
+    source_id: "SRC_BYT_STROKE_2020"
+

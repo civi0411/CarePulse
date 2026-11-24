@@ -1,0 +1,398 @@
+schema_version: "1.0.0"
+provenance:
+  source_id: "src-clinical-kg"
+  name: "Declarative Bayesian Differential Diagnosis LR+/LR- Catalogue (30 Core Conditions)"
+
+conditions:
+  I21.9:
+    name_vi: "Nhồi máu cơ tim cấp (STEMI / NSTEMI)"
+    syndrome_cluster: "CHEST_PAIN"
+    prior: 0.04
+    must_not_miss: true
+    source_id: "SRC_ESC_ACS_2023"
+    evidence_lr:
+      symp-crushing-chest-pain: [2.8, 0.4]
+      E_53: [2.2, 0.5]
+      symp-radiating-left-arm-jaw: [2.6, 0.6]
+      symp-diaphoresis: [2.0, 0.7]
+      lab_troponin_high_5x: [25.0, 0.02]
+      lab_troponin_negative_0_1h: [0.03, 0.02]
+      FIND_ECG_ST_ELEVATION_STEMI: [40.0, 0.05]
+
+  I26.9:
+    name_vi: "Thuyên tắc động mạch phổi cấp (PE)"
+    syndrome_cluster: "CHEST_PAIN"
+    prior: 0.02
+    must_not_miss: true
+    source_id: "src-by-cardio-2022"
+    evidence_lr:
+      symp-dyspnea-hypoxemia: [2.5, 0.3]
+      symp-pleuritic-chest-pain: [2.2, 0.5]
+      symp-pleuritic-pain: [2.1, 0.6]
+      E_220: [2.1, 0.6]
+      sign-tachycardia: [1.8, 0.6]
+      ant-immobilization-surgery: [3.2, 0.7]
+      lab_ddimer_high: [3.5, 0.05]
+      lab_ddimer_normal: [0.05, 0.02]
+      lab_ddimer_negative: [0.05, 0.03]
+      FIND_CTPA_PE_POSITIVE: [50.0, 0.01]
+      FIND_CTPA_FILLING_DEFECT: [50.0, 0.02]
+
+  J93.9:
+    name_vi: "Tràn khí màng phổi tự phát / áp lực"
+    syndrome_cluster: "CHEST_PAIN"
+    prior: 0.015
+    must_not_miss: true
+    source_id: "src-vn-byt-ngoai-khoa"
+    evidence_lr:
+      symp-sudden-chest-pain: [3.5, 0.3]
+      symp-dyspnea-hypoxemia: [2.2, 0.5]
+      sign-decreased-breath-sounds: [4.5, 0.3]
+      sign-unilateral-absent-breath: [15.0, 0.1]
+      FIND_PNEUMOTHORAX_SIMPLE: [35.0, 0.05]
+      FIND_PNEUMOTHORAX_TENSION: [60.0, 0.01]
+      FIND_CXR_NORMAL: [0.05, 0.05]
+
+  J18.9:
+    name_vi: "Viêm phổi mắc phải cộng đồng (CAP)"
+    syndrome_cluster: "ACUTE_DYSPNEA"
+    prior: 0.12
+    must_not_miss: false
+    source_id: "src-by-cap-2020"
+    evidence_lr:
+      symp-fever: [2.5, 0.4]
+      E_91: [2.5, 0.4]
+      symp-productive-cough: [2.2, 0.4]
+      E_66: [2.2, 0.4]
+      E_77: [2.3, 0.5]
+      sign-crackles: [3.0, 0.5]
+      sign-crackles-rales: [3.2, 0.4]
+      lab_crp_high: [2.8, 0.3]
+      lab_wbc_high: [2.0, 0.5]
+      lab_procalcitonin_high: [4.5, 0.2]
+      FIND_LUNG_CONSOLIDATION_RIGHT: [18.0, 0.1]
+      FIND_LUNG_CONSOLIDATION_LEFT: [18.0, 0.1]
+      FIND_LUNG_CONSOLIDATION_BILATERAL: [25.0, 0.08]
+      FIND_LUNG_CONSOLIDATION: [12.0, 0.1]
+
+  J44.1:
+    name_vi: "Đợt cấp Bệnh phổi tắc nghẽn mạn tính (AECOPD)"
+    syndrome_cluster: "ACUTE_DYSPNEA"
+    prior: 0.08
+    must_not_miss: true
+    source_id: "src-by-copd-2023"
+    evidence_lr:
+      symp-dyspnea: [2.5, 0.3]
+      symp-productive-cough: [2.4, 0.4]
+      symp-stridor-wheezing: [2.8, 0.4]
+      ant-copd-smoking: [6.0, 0.2]
+      FIND_HYPERINFLATION_COPD: [8.0, 0.2]
+
+  J45.9:
+    name_vi: "Cơn hen phế quản cấp"
+    syndrome_cluster: "ACUTE_DYSPNEA"
+    prior: 0.06
+    must_not_miss: true
+    source_id: "SRC_BYT_ASTHMA_2020"
+    evidence_lr:
+      symp-stridor-wheezing: [5.0, 0.2]
+      symp-dyspnea: [2.8, 0.3]
+      ant-asthma-history: [7.5, 0.2]
+
+  I50.9:
+    name_vi: "Suy tim mất bù cấp (ADHF)"
+    syndrome_cluster: "ACUTE_DYSPNEA"
+    prior: 0.06
+    must_not_miss: false
+    source_id: "SRC_BYT_ESC_HEART_FAILURE_2022"
+    evidence_lr:
+      symp-orthopnea-edema: [3.8, 0.3]
+      E_118: [3.8, 0.3]
+      sign-s3-gallop: [5.5, 0.4]
+      sign-jugular-venous-distension: [4.2, 0.4]
+      lab_nt_probnp_high: [12.0, 0.05]
+      lab_nt_probnp_normal: [0.04, 0.02]
+      FIND_PULMONARY_EDEMA: [20.0, 0.1]
+
+  K85.9:
+    name_vi: "Viêm tụy cấp"
+    syndrome_cluster: "ACUTE_ABDOMEN"
+    prior: 0.03
+    must_not_miss: true
+    source_id: "SRC_BYT_GI_2015"
+    evidence_lr:
+      symp-epigastric-pain-back: [4.5, 0.3]
+      symp-epigastric-pain-radiating-back: [4.2, 0.3]
+      symp-nausea-vomiting: [2.0, 0.5]
+      symp-vomiting: [1.8, 0.6]
+      lab_lipase_high_3x: [35.0, 0.05]
+      lab_lipase_normal: [0.05, 0.04]
+      lab_amylase_high_3x: [18.0, 0.15]
+      FIND_US_PANCREAS_EDEMA: [15.0, 0.15]
+      FIND_CT_PANCREATITIS_BREADTH: [25.0, 0.05]
+
+  K35.8:
+    name_vi: "Viêm ruột thừa cấp"
+    syndrome_cluster: "ACUTE_ABDOMEN"
+    prior: 0.06
+    must_not_miss: true
+    source_id: "src-vn-byt-ngoai-khoa"
+    evidence_lr:
+      symp-rlq-pain: [8.0, 0.15]
+      symp-guarding-rebound: [4.2, 0.3]
+      symp-nausea-vomiting: [2.0, 0.5]
+      symp-fever: [1.8, 0.6]
+      lab_wbc_high: [3.2, 0.3]
+      FIND_US_APPENDICITIS: [35.0, 0.05]
+
+  K92.0:
+    name_vi: "Xuất huyết tiêu hóa trên cấp (UGIB)"
+    syndrome_cluster: "ACUTE_ABDOMEN"
+    prior: 0.04
+    must_not_miss: true
+    source_id: "SRC_BYT_GI_2015"
+    evidence_lr:
+      symp-hematemesis: [15.0, 0.1]
+      symp-melena: [8.0, 0.2]
+      lab_hb_low: [2.5, 0.5]
+      lab_bun_creatinine_ratio_high: [3.5, 0.4]
+
+  K81.0:
+    name_vi: "Viêm túi mật cấp"
+    syndrome_cluster: "ACUTE_ABDOMEN"
+    prior: 0.04
+    must_not_miss: false
+    source_id: "src-vn-byt-ngoai-khoa"
+    evidence_lr:
+      symp-ruq-pain: [5.5, 0.25]
+      sign-murphy-positive: [4.8, 0.3]
+      symp-fever: [2.2, 0.5]
+      FIND_US_CHOLECYSTITIS: [30.0, 0.05]
+
+  K74.6:
+    name_vi: "Xơ gan mất bù / Viêm phúc mạc tiên phát (SBP)"
+    syndrome_cluster: "ACUTE_ABDOMEN"
+    prior: 0.04
+    must_not_miss: true
+    source_id: "SRC_BYT_GI_2015"
+    evidence_lr:
+      symp-ascites-jaundice: [6.0, 0.2]
+      symp-fever: [2.2, 0.5]
+      lab_ascitic_pmn_high: [35.0, 0.05]
+
+  O00.1:
+    name_vi: "Thai ngoài tử cung vỡ"
+    syndrome_cluster: "ACUTE_ABDOMEN"
+    prior: 0.015
+    must_not_miss: true
+    source_id: "SRC_BYT_SAN_2019"
+    evidence_lr:
+      symp-lower-abdominal-pain: [4.0, 0.2]
+      symp-hypotension-sudden: [5.0, 0.3]
+      qual_beta_hcg_positive: [25.0, 0.02]
+      FIND_US_FREE_FLUID_PELVIS: [20.0, 0.1]
+
+  K21.0:
+    name_vi: "Trào ngược dạ dày thực quản (GERD có viêm thực quản)"
+    syndrome_cluster: "CHEST_PAIN"
+    prior: 0.08
+    must_not_miss: false
+    source_id: "SRC_BYT_GI_2015"
+    evidence_lr:
+      symp-heartburn: [8.5, 0.2]
+      symp-acid-regurgitation: [12.0, 0.1]
+      E_173: [8.5, 0.2]
+
+  K21.9:
+    name_vi: "Bệnh trào ngược dạ dày thực quản (GERD)"
+    syndrome_cluster: "CHEST_PAIN"
+    prior: 0.08
+    must_not_miss: false
+    source_id: "SRC_BYT_GI_2015"
+    evidence_lr:
+      symp-heartburn: [8.5, 0.2]
+      symp-acid-regurgitation: [12.0, 0.1]
+      E_173: [8.5, 0.2]
+
+  A97.1:
+    name_vi: "Sốt xuất huyết Dengue có dấu hiệu cảnh báo"
+    syndrome_cluster: "FEVER_INFECTION"
+    prior: 0.10
+    must_not_miss: true
+    source_id: "SRC_BYT_DENGUE_2023"
+    evidence_lr:
+      symp-fever: [2.8, 0.3]
+      E_91: [2.8, 0.3]
+      symp-petechiae: [6.0, 0.3]
+      symp-ruq-pain: [3.2, 0.5]
+      qual_dengue_ns1_positive: [35.0, 0.05]
+      lab_plt_low_100: [8.0, 0.2]
+      lab_hct_surge_20: [12.0, 0.15]
+
+  A41.9:
+    name_vi: "Nhiễm khuẩn huyết / Sốc nhiễm khuẩn (Sepsis)"
+    syndrome_cluster: "FEVER_INFECTION"
+    prior: 0.03
+    must_not_miss: true
+    source_id: "SRC_SSC_2021"
+    evidence_lr:
+      symp-fever: [2.0, 0.4]
+      sign-tachycardia: [2.0, 0.5]
+      symp-hypotension-sudden: [6.0, 0.2]
+      lab_lactate_high: [15.0, 0.08]
+      lab_procalcitonin_high: [25.0, 0.04]
+
+  N39.0:
+    name_vi: "Nhiễm khuẩn tiết niệu (UTI)"
+    syndrome_cluster: "FEVER_INFECTION"
+    prior: 0.07
+    must_not_miss: false
+    source_id: "SRC_BYT_TIETNIEU_2015"
+    evidence_lr:
+      symp-dysuria: [15.0, 0.1]
+      symp-urinary-frequency: [6.0, 0.3]
+      symp-urinary-urgency: [5.0, 0.4]
+      E_41: [15.0, 0.1]
+      E_42: [6.0, 0.3]
+
+  G00.9:
+    name_vi: "Viêm màng não mủ cấp"
+    syndrome_cluster: "STROKE_NEURO"
+    prior: 0.01
+    must_not_miss: true
+    source_id: "src-byt-hoi-suc-2015"
+    evidence_lr:
+      symp-fever: [3.0, 0.3]
+      symp-neck-stiffness: [12.0, 0.2]
+      symp-altered-mental-status: [3.5, 0.4]
+      lab_csf_wbc_high: [40.0, 0.05]
+
+  I61.9:
+    name_vi: "Đột quỵ xuất huyết não cấp (ICH)"
+    syndrome_cluster: "STROKE_NEURO"
+    prior: 0.025
+    must_not_miss: true
+    source_id: "SRC_BYT_STROKE_2020"
+    evidence_lr:
+      symp-sudden-severe-headache: [4.0, 0.3]
+      symp-focal-neurologic-deficit: [3.5, 0.3]
+      sign-hypertension-crisis: [2.5, 0.6]
+      FIND_BRAIN_HEMORRHAGE_INTRACRANIAL: [60.0, 0.01]
+      FIND_CT_BRAIN_NORMAL: [0.05, 0.02]
+
+  I63.9:
+    name_vi: "Đột quỵ nhồi máu não cấp (Ischemic Stroke)"
+    syndrome_cluster: "STROKE_NEURO"
+    prior: 0.04
+    must_not_miss: true
+    source_id: "SRC_BYT_STROKE_2020"
+    evidence_lr:
+      symp-focal-neurologic-deficit: [4.0, 0.2]
+      symp-facial-droop-arm-drift-speech: [5.5, 0.2]
+      FIND_BRAIN_HEMORRHAGE_INTRACRANIAL: [0.01, 0.01]
+      FIND_BRAIN_ISCHEMIC_INFARCT: [40.0, 0.05]
+
+  E10.1:
+    name_vi: "Nhiễm toan ceton do đái tháo đường (DKA)"
+    syndrome_cluster: "METABOLIC_ENDOCRINE"
+    prior: 0.02
+    must_not_miss: true
+    source_id: "SRC_ADA_DKA_2023"
+    evidence_lr:
+      symp-fruity-breath: [35.0, 0.05]
+      symp-kussmaul-breathing: [20.0, 0.1]
+      lab_glucose_high_13_9: [15.0, 0.05]
+      lab_ph_low_7_3: [25.0, 0.04]
+      qual_urine_ketone_positive: [20.0, 0.05]
+
+  E05.0:
+    name_vi: "Cơn bão giáp / Cường giáp kịch phát"
+    syndrome_cluster: "METABOLIC_ENDOCRINE"
+    prior: 0.01
+    must_not_miss: true
+    source_id: "src-by-kd-dm-2020"
+    evidence_lr:
+      symp-fever: [2.5, 0.4]
+      sign-tachycardia: [4.5, 0.2]
+      symp-altered-mental-status: [3.0, 0.4]
+      lab_tsh_suppressed: [15.0, 0.05]
+
+  E27.2:
+    name_vi: "Suy tuyến thượng thận cấp"
+    syndrome_cluster: "METABOLIC_ENDOCRINE"
+    prior: 0.015
+    must_not_miss: true
+    source_id: "src-by-kd-dm-2020"
+    evidence_lr:
+      symp-hypotension-sudden: [6.0, 0.2]
+      symp-nausea-vomiting: [2.5, 0.4]
+      ant-chronic-corticoid: [9.0, 0.2]
+      lab_sodium_low: [4.5, 0.3]
+
+  O14.9:
+    name_vi: "Tiền sản giật / Sản giật"
+    syndrome_cluster: "METABOLIC_ENDOCRINE"
+    prior: 0.03
+    must_not_miss: true
+    source_id: "SRC_BYT_SAN_2019"
+    evidence_lr:
+      symp-edema-pregnancy: [8.0, 0.2]
+      sign-hypertension-crisis: [15.0, 0.1]
+      lab_proteinuria_positive: [25.0, 0.05]
+      qual_proteinuria_positive: [25.0, 0.05]
+
+  I48.91:
+    name_vi: "Rung nhĩ đáp ứng thất nhanh"
+    syndrome_cluster: "CHEST_PAIN"
+    prior: 0.05
+    must_not_miss: false
+    source_id: "src-vnha-arrhythmia"
+    evidence_lr:
+      symp-palpitations: [4.0, 0.3]
+      sign-irregular-pulse: [15.0, 0.1]
+      FIND_ECG_ATRIAL_FIBRILLATION: [50.0, 0.02]
+
+  N17.9:
+    name_vi: "Tổn thương thận cấp (AKI)"
+    syndrome_cluster: "RENAL_GU"
+    prior: 0.04
+    must_not_miss: true
+    source_id: "src-kdigo-aki-2012"
+    evidence_lr:
+      symp-oliguria: [12.0, 0.2]
+      symp-anuria: [25.0, 0.1]
+      lab_creatinine_surge: [30.0, 0.03]
+
+  N20.1:
+    name_vi: "Cơn đau quặn thận / Sỏi niệu quản"
+    syndrome_cluster: "RENAL_GU"
+    prior: 0.07
+    must_not_miss: false
+    source_id: "SRC_BYT_TIETNIEU_2015"
+    evidence_lr:
+      symp-flank-pain-groin: [9.0, 0.15]
+      symp-hematuria: [6.0, 0.3]
+      FIND_US_HYDRONEPHROSIS_STONE: [30.0, 0.05]
+
+  M10.0:
+    name_vi: "Cơn viêm khớp Gút cấp"
+    syndrome_cluster: "MSK_AUTOIMMUNE"
+    prior: 0.06
+    must_not_miss: false
+    source_id: "SRC_BYT_MSK_2016"
+    evidence_lr:
+      symp-podagra-joint-swelling: [12.0, 0.2]
+      lab_uric_acid_high: [4.5, 0.3]
+      qual_urate_crystals_positive: [50.0, 0.02]
+
+  T78.0:
+    name_vi: "Phản vệ / Sốc phản vệ"
+    syndrome_cluster: "MSK_AUTOIMMUNE"
+    prior: 0.01
+    must_not_miss: true
+    source_id: "src-byt-hoi-suc-2015"
+    evidence_lr:
+      symp-hypotension-sudden: [6.0, 0.2]
+      symp-stridor-wheezing: [4.5, 0.3]
+      symp-urticaria-angioedema: [5.5, 0.1]
+      recent_allergen_exposure: [8.0, 0.2]

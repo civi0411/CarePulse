@@ -1,0 +1,93 @@
+specialty_id: "obgyn"
+alternate_ids: ["obstetrics_gynecology", "san_phu_khoa"]
+display_name_vi: "Khoa Sản Phụ Khoa"
+department_type: "MEDICAL_SPECIALTY"
+version: "2.1.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+
+lead_focus: >
+  Quản lý thai kỳ nguy cơ cao, tiền sản giật - sản giật, đái tháo đường thai kỳ, an toàn thuốc theo chuẩn PLLR
+  (Mục 8.1-8.3) và cơ sở dữ liệu LactMed, giám sát tim thai - cơn co tử cung (CTG) và cấp cứu băng huyết sau sinh.
+
+priority_icd10:
+  - "O14.9"  # Tiền sản giật không xác định
+  - "O15.0"  # Sản giật trong khi có thai
+  - "O24.4"  # Đái tháo đường trong thai kỳ
+  - "N39.0"  # Nhiễm khuẩn tiết niệu khi có thai
+  - "J18.9"  # Viêm phổi ở phụ nữ mang thai
+  - "O72.0"  # Băng huyết sau sinh
+
+disease_clusters:
+  - cluster_id: "CLUSTER_PREECLAMPSIA_METABOLIC"
+    display_name_vi: "Cụm Bệnh Tiền Sản Giật & Chuyển Hóa Thai Kỳ"
+    primary_icd10_codes: ["O14.9", "O15.0", "O24.4"]
+    co_morbid_icd10_codes: ["I10", "E11.9"]
+    lead_department: "obgyn"
+    collaborating_departments: ["icu_critical_care", "pediatrics", "internal_medicine", "pharmacist"]
+    links:
+      - source_icd10: "O14.9"
+        target_icd10: "O15.0"
+        link_type: "ACUTE_EMERGENCY_PIVOT"
+        clinical_rationale: "Tiền sản giật nặng tiến triển xuất hiện cơn co giật sản giật đe dọa tính mạng mẹ và con."
+        action_implication: "Tiêm truyền Magnesium sulfate phòng co giật (tấn công 4g IV, duy trì 1g/h); hạ áp khẩn Labetalol/Hydralazine; hội chẩn mổ lấy thai cấp cứu."
+    key_safety_traps:
+      - "Kiểm tra dấu hiệu ngộ độc Magnesium Sulfate: phản xạ gân xương bánh chè, nhịp thở < 16 l/p, nước tiểu < 30ml/h; chuẩn bị sẵn Canxi Gluconat 10%"
+      - "Chống chỉ định tuyệt đối nhóm ACEi/ARB và NSAIDs trong thai kỳ"
+      - "Theo dõi nồng độ Creatinin nền: ở thai phụ bình thường Cr thấp (35-70 umol/L), Cr > 75 umol/L là dấu hiệu suy thận thai kỳ"
+    family_education_focus:
+      - "Nhận biết các triệu chứng báo trước sản giật: đau đầu dữ dội, mờ mắt, đau hạ sườn phải, phù chân tăng nhanh"
+      - "Đếm cử động thai mỗi ngày (ít nhất 4 cử động trong 1 giờ khi nghỉ ngơi)"
+
+safety_overrides:
+  pregnancy_standard: "PLLR (Sections 8.1-8.3) & LactMed — KHÔNG dùng phân loại chữ cái A/B/C/D/X cũ"
+  egfr_ckd_epi_locked: true
+  egfr_note: "Không dùng CKD-EPI chuẩn cho phụ nữ mang thai; theo dõi Creatinin huyết thanh nền và Protein niệu 24h."
+  hard_contraindications:
+    - "ACEi/ARB: Gây quái thai, thiểu ối, vô niệu thai nhi"
+    - "Statins: Gây rối loạn tổng hợp cholesterol phôi thai"
+    - "NSAIDs trong 3 tháng cuối: Đóng sớm ống động mạch và kéo dài chuyển dạ"
+    - "Methotrexate: Quái thai và sảy thai tuyệt đối"
+  mandatory_fetal_monitoring_on_acute_illness: true
+
+common_consult_partners:
+  - "icu_critical_care"
+  - "pediatrics"
+  - "internal_medicine"
+  - "pharmacist"
+
+transfer_out_triggers:
+  - trigger: "ECLAMPSIA_SEIZURE_ICU"
+    target_dept: "icu_critical_care"
+    urgency: "STAT_EMERGENCY"
+    criteria: "Sản giật co giật khó khống chế kèm suy hô hấp hoặc hôn mê"
+  - trigger: "NEONATAL_DISTRESS_AT_BIRTH"
+    target_dept: "pediatrics"
+    urgency: "STAT_EMERGENCY"
+    criteria: "Trẻ sơ sinh ngạt Apgar < 6 điểm cần hồi sức sơ sinh khẩn cấp"
+
+nursing_core_protocols:
+  - "MATERNAL_FETAL_MONITORING_CTG"
+  - "MAGNESIUM_SULFATE_TOXICITY_CHECK"
+  - "POSTPARTUM_HEMORRHAGE_VITAL_WATCH"
+
+caregiver_guidance_templates:
+  - "PREECLAMPSIA_HOME_MONITORING"
+  - "GESTATIONAL_DIABETES_NUTRITION"
+
+mounting_triggers:
+  conditions:
+    - "O14.9"  # Tiền sản giật
+    - "O24.4"  # Đái tháo đường thai kỳ
+    - "O80"    # Đẻ thường
+  physiological_triggers:
+    - "is_pregnant"
+    - "is_lactating"
+
+conflict_resolutions:
+  - conflict_id: "CONF-OBGYN-TERATOGENIC-BLOCK"
+    clinical_situation: "Kê đơn trên phụ nữ có thai (Tam cá nguyệt 1, 2 hoặc 3)"
+    priority: "FETAL_SAFETY_PLLR"
+    action: "BLOCK_TERATOGENIC_ACEI_ARB_STATIN_NSAID3RD_TRIMESTER"
+    source_id: "src-vn-duoc-thu-2022"
+

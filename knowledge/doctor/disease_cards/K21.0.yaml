@@ -1,0 +1,94 @@
+schema_version: "1.0.0"
+version: "1.0.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+condition_icd10: "K21.0"
+condition_name_vi: "Bệnh trào ngược dạ dày - thực quản (GERD)"
+condition_name_en: "Gastro-esophageal reflux disease with esophagitis"
+must_not_miss: false
+
+population:
+  age_min: 16
+  sex: "ALL"
+  high_risk_comorbidities: ["K25", "K26", "E66"]
+
+supporting_findings:
+  symptoms:
+    - "symp-heartburn"
+    - "symp-acid-regurgitation"
+    - "E_173"
+    - "symp-epigastric-pain"
+    - "symp-retrosternal-burning"
+  physical_signs:
+    - "sign-epigastric-tenderness"
+
+lab_patterns:
+  - loinc: "6690-2" # WBC
+    direction: "NORMAL"
+    clinical_significance: "Bình thường trong GERD đơn thuần"
+  - loinc: "1988-5" # CRP
+    direction: "NORMAL"
+    clinical_significance: "Loại trừ nhiễm trùng hoặc viêm loét thủng tiêu hóa"
+
+disposition_criteria:
+  outpatient:
+    conditions: "GERD mức độ nhẹ đến trung bình, không có dấu hiệu báo động (nuốt nghẹn, sụt cân, nôn ra máu, thiếu máu). Điều trị và theo dõi ngoại trú 4-8 tuần."
+  inpatient_ward:
+    conditions:
+      - "GERD có biến chứng xuất huyết tiêu hóa, viêm thực quản trợt loét độ nặng (Los Angeles C/D)"
+      - "Nuốt nghẹn tiến triển nghi ngờ hẹp thực quản hoặc K thực quản cần nhập viện nội soi can thiệp"
+  icu_admission:
+    criteria:
+      - "Xuất huyết tiêu hóa ồ ạt kèm tụt huyết áp sốc mất máu"
+
+prerequisite_workup:
+  routine:
+    - order_code: "ORD-ENDO-OGD"
+      name: "Nội soi thực quản - dạ dày - tá tràng (OGD)"
+      loinc: "ENDO-OGD"
+      priority: "ROUTINE"
+      rationale: "Đánh giá mức độ tổn thương niêm mạc thực quản và loại trừ tổn thương ác tính khi có dấu hiệu báo động"
+  baseline_safety:
+    - order_code: "ORD-LAB-CBC"
+      name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+      loinc: "6690-2"
+      priority: "ROUTINE"
+      rationale: "Đánh giá thiếu máu hồng cầu nhỏ nhược cầu do mất máu rỉ rả qua niêm mạc thực quản"
+
+candidate_orders:
+  outpatient_empiric:
+    regimen:
+      - drug_generic: "esomeprazole"
+        route: "PO"
+        dose: "40mg"
+        frequency: "1 lần/ngày trước bữa ăn sáng 30-60 phút trong 4-8 tuần"
+      - drug_generic: "aluminum_hydroxide_magnesium_hydroxide"
+        route: "PO"
+        dose: "1 gói"
+        frequency: "Uống khi có cơn nóng rát sau ăn 1-2 giờ hoặc trước khi đi ngủ"
+    line: "1st"
+
+nursing_monitoring_orders:
+  diet_and_lifestyle: "Không ăn quá no, tránh thức ăn cay nóng, cà phê, rượu bia, chocolate; nâng cao đầu giường 15-20cm khi ngủ; không nằm trong vòng 2-3 giờ sau khi ăn."
+  warning_signs: "Hướng dẫn bệnh nhân tái khám ngay nếu xuất hiện nuốt nghẹn, nôn ra máu, đi ngoài phân đen hoặc sụt cân không rõ nguyên nhân."
+
+evidence:
+  - source_id: "QD-2162-BYT"
+    title: "Hướng dẫn chẩn đoán và điều trị Bệnh trào ngược dạ dày thực quản (QĐ 2162/QĐ-BYT)"
+    quote: "Điều trị chuẩn GERD bằng thuốc ức chế bơm proton (PPI) liều chuẩn một lần mỗi ngày uống trước bữa ăn 30-60 phút trong 4-8 tuần."
+    status: "SOURCE_QUOTED"
+
+daily_trajectory_rules:
+  day_1:
+    focus: "Đánh giá ban đầu, ổn định sinh hiệu và xét nghiệm nền (K21.0)"
+    expected_response: "Khởi trị phác đồ đích và kiểm soát triệu chứng cấp"
+  day_3_evaluation:
+    focus: "Đánh giá đáp ứng lâm sàng sau 48-72h điều trị"
+    step_down_eligible_if:
+      - "Sinh hiệu ổn định >= 24h (nhiệt độ < 37.8C, huyết động vững)"
+      - "Triệu chứng lâm sàng và chỉ số viêm/cận lâm sàng cải thiện rõ"
+      - "Bệnh nhân ăn uống được qua đường miệng (oral_tolerance = true)"
+  discharge_readiness:
+    criteria:
+      - "Lâm sàng ổn định, dung nạp tốt thuốc đường uống"
+      - "Không còn dấu hiệu cảnh báo đỏ (red_flags_alert)"

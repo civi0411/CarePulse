@@ -51,3 +51,48 @@ def get_patient_kg_subgraph(req: PatientSubgraphRequest):
         proposed_drug=req.proposed_drug
     )
 
+
+@router.get("/iv-incompatibility")
+def check_iv_incompatibility(drug_a: str, drug_b: str, age_days: int | None = None):
+    """Kiểm tra tương kỵ đường truyền tĩnh mạch (Y-site) giữa 2 hoạt chất."""
+    return {
+        "drug_a": drug_a,
+        "drug_b": drug_b,
+        "age_days": age_days,
+        "incompatibilities": kg_service.check_iv_incompatibility(drug_a=drug_a, drug_b=drug_b, age_days=age_days),
+    }
+
+
+@router.get("/lactation-risk/{drug_name}")
+def get_lactation_risk(drug_name: str):
+    """Tra cứu nguy cơ an toàn sử dụng thuốc trong thời kỳ cho con bú (LactMed)."""
+    risk = kg_service.get_lactation_safety(drug_name)
+    if not risk:
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy dữ liệu cho con bú của hoạt chất '{drug_name}'.")
+    return risk
+
+
+@router.get("/hub-cluster/{icd_code}")
+def get_hub_cluster_for_condition(icd_code: str):
+    """Tra cứu Khoa chuyên khoa (Hub) và Cụm bệnh (Cluster) cho mã ICD-10."""
+    return kg_service.get_hub_and_cluster_for_condition(icd_code)
+
+
+@router.get("/nanda/{nanda_id}")
+def get_nanda_care_plan(nanda_id: str):
+    """Tra cứu cấu trúc chăm sóc điều dưỡng NANDA -> NOC -> NIC."""
+    plan = kg_service.get_nanda_care_plan(nanda_id)
+    if not plan:
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy chẩn đoán điều dưỡng NANDA '{nanda_id}'.")
+    return plan
+
+
+@router.get("/contraindicated/{drug_name}")
+def get_contraindicated_drugs(drug_name: str):
+    """Liệt kê các cặp thuốc chống chỉ định tuyệt đối theo QĐ 5948/QĐ-BYT."""
+    return {
+        "drug": drug_name,
+        "contraindications": kg_service.get_byt_5948_contraindications(drug_name),
+    }
+
+

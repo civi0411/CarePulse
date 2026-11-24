@@ -1,0 +1,5033 @@
+{
+  "E_91": {
+    "code": "E_91",
+    "question_en": "Do you have a fever (either felt or measured with a thermometer)?",
+    "question_vi": "Bạn có bị sốt không (dù chỉ cảm nhận được hay đã đo bằng nhiệt kế)?",
+    "label_vi": "sốt",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_55": {
+    "code": "E_55",
+    "question_en": "Do you feel pain somewhere?",
+    "question_vi": "Bạn có cảm thấy đau ở đâu không?",
+    "label_vi": "đau",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "M",
+    "value_meaning": {
+      "V_123": {
+        "fr": "nulle part",
+        "en": "nowhere"
+      },
+      "V_14": {
+        "fr": "aile iliaque(D)",
+        "en": "iliac wing(R)"
+      },
+      "V_15": {
+        "fr": "aile iliaque(G)",
+        "en": "iliac wing(L)"
+      },
+      "V_16": {
+        "fr": "aine(D)",
+        "en": "groin(R)"
+      },
+      "V_17": {
+        "fr": "aine(G)",
+        "en": "groin(L)"
+      },
+      "V_19": {
+        "fr": "aisselle(G)",
+        "en": "axilla(L)"
+      },
+      "V_18": {
+        "fr": "aisselle(D)",
+        "en": "axilla(R)"
+      },
+      "V_20": {
+        "fr": "amygdale(D)",
+        "en": "tonsil(R)"
+      },
+      "V_21": {
+        "fr": "amygdale(G)",
+        "en": "tonsil(L)"
+      },
+      "V_22": {
+        "fr": "anus",
+        "en": "anus"
+      },
+      "V_26": {
+        "fr": "arrière du cou",
+        "en": "back of the neck"
+      },
+      "V_25": {
+        "fr": "arrière de tête",
+        "en": "back of head"
+      },
+      "V_30": {
+        "fr": "biceps(D)",
+        "en": "biceps(R)"
+      },
+      "V_31": {
+        "fr": "biceps(G)",
+        "en": "biceps(L)"
+      },
+      "V_32": {
+        "fr": "bouche",
+        "en": "mouth"
+      },
+      "V_33": {
+        "fr": "cartilage thyroidien",
+        "en": "thyroid cartilage"
+      },
+      "V_34": {
+        "fr": "cheville(D)",
+        "en": "ankle(R)"
+      },
+      "V_35": {
+        "fr": "cheville(G)",
+        "en": "ankle(L)"
+      },
+      "V_36": {
+        "fr": "clitoris",
+        "en": "clitoris"
+      },
+      "V_37": {
+        "fr": "coccyx",
+        "en": "coccyx"
+      },
+      "V_38": {
+        "fr": "colonne cervicale",
+        "en": "cervical spine"
+      },
+      "V_39": {
+        "fr": "colonne dorsale",
+        "en": "thoracic spine"
+      },
+      "V_40": {
+        "fr": "colonne lombaire",
+        "en": "lumbar spine"
+      },
+      "V_41": {
+        "fr": "commissure(D)",
+        "en": "commissure(R)"
+      },
+      "V_42": {
+        "fr": "commissure(G)",
+        "en": "commissure(L)"
+      },
+      "V_49": {
+        "fr": "crête iliaque(D)",
+        "en": "iliac crest(R)"
+      },
+      "V_50": {
+        "fr": "crête iliaque(G)",
+        "en": "iliac crest(L)"
+      },
+      "V_51": {
+        "fr": "cuisse(D)",
+        "en": "thigh(R)"
+      },
+      "V_52": {
+        "fr": "cuisse(G)",
+        "en": "thigh(L)"
+      },
+      "V_57": {
+        "fr": "dents inférieures(D)",
+        "en": "lower teeth(R)"
+      },
+      "V_58": {
+        "fr": "dents inférieures(G)",
+        "en": "lower teeth(L)"
+      },
+      "V_59": {
+        "fr": "dents supérieures(D)",
+        "en": "upper teeth(R)"
+      },
+      "V_60": {
+        "fr": "dents supérieures(G)",
+        "en": "upper teeth(L)"
+      },
+      "V_67": {
+        "fr": "doigt(index)(D)",
+        "en": "finger (index)(R)"
+      },
+      "V_68": {
+        "fr": "doigt(index)(G)",
+        "en": "finger (index)(L)"
+      },
+      "V_69": {
+        "fr": "doigt(majeur)(D)",
+        "en": "finger (middle)(R)"
+      },
+      "V_70": {
+        "fr": "doigt(majeur)(G)",
+        "en": "finger (middle)(L)"
+      },
+      "V_63": {
+        "fr": "doigt(annulaire)(D)",
+        "en": "finger (ring finger)(R)"
+      },
+      "V_64": {
+        "fr": "doigt(annulaire)(G)",
+        "en": "finger (ring finger)(L)"
+      },
+      "V_65": {
+        "fr": "doigt(auriculaire)(D)",
+        "en": "finger (little finger)(R)"
+      },
+      "V_66": {
+        "fr": "doigt(auriculaire)(G)",
+        "en": "finger (little finger)(L)"
+      },
+      "V_62": {
+        "fr": "dessus de tête",
+        "en": "top of the head"
+      },
+      "V_194": {
+        "fr": "épaule(D)",
+        "en": "shoulder(R)"
+      },
+      "V_195": {
+        "fr": "épaule(G)",
+        "en": "shoulder(L)"
+      },
+      "V_197": {
+        "fr": "épigastre",
+        "en": "epigastric"
+      },
+      "V_27": {
+        "fr": "avant-bras(D)",
+        "en": "forearm(R)"
+      },
+      "V_28": {
+        "fr": "avant-bras(G)",
+        "en": "forearm(L)"
+      },
+      "V_76": {
+        "fr": "face dorsale main(D)",
+        "en": "dorsal aspect of the hand(R)"
+      },
+      "V_77": {
+        "fr": "face dorsale main(G)",
+        "en": "dorsal aspect of the hand(L)"
+      },
+      "V_72": {
+        "fr": "face dorsale du pied(D)",
+        "en": "dorsal aspect of the foot(R)"
+      },
+      "V_73": {
+        "fr": "face dorsale du pied(G)",
+        "en": "dorsal aspect of the foot(L)"
+      },
+      "V_74": {
+        "fr": "face dorsale du poignet(D)",
+        "en": "dorsal aspect of the wrist(R)"
+      },
+      "V_75": {
+        "fr": "face dorsale du poignet(G)",
+        "en": "dorsal aspect of the wrist(L)"
+      },
+      "V_149": {
+        "fr": "plante du pied(D)",
+        "en": "sole(R)"
+      },
+      "V_150": {
+        "fr": "plante du pied(G)",
+        "en": "sole(L)"
+      },
+      "V_80": {
+        "fr": "face palmaire du poignet(D)",
+        "en": "palmar face of the wrist(R)"
+      },
+      "V_81": {
+        "fr": "face palmaire du poignet(G)",
+        "en": "palmar face of the wrist(L)"
+      },
+      "V_43": {
+        "fr": "coté lateral du pied(D)",
+        "en": "lateral side of the foot(R)"
+      },
+      "V_44": {
+        "fr": "coté lateral du pied(G)",
+        "en": "lateral side of the foot(L)"
+      },
+      "V_82": {
+        "fr": "fesse(D)",
+        "en": "buttock(R)"
+      },
+      "V_83": {
+        "fr": "fesse(G)",
+        "en": "buttock(L)"
+      },
+      "V_84": {
+        "fr": "flanc(D)",
+        "en": "flank(R)"
+      },
+      "V_85": {
+        "fr": "flanc(G)",
+        "en": "flank(L)"
+      },
+      "V_78": {
+        "fr": "face palmaire de l'avant-bras(D)",
+        "en": "palmar side of the forearm(R)"
+      },
+      "V_79": {
+        "fr": "face palmaire de l'avant-bras(G)",
+        "en": "palmar side of the forearm(L)"
+      },
+      "V_87": {
+        "fr": "fosse iliaque(D)",
+        "en": "iliac fossa(R)"
+      },
+      "V_88": {
+        "fr": "fosse iliaque(G)",
+        "en": "iliac fossa(L)"
+      },
+      "V_89": {
+        "fr": "front",
+        "en": "forehead"
+      },
+      "V_92": {
+        "fr": "genou(D)",
+        "en": "knee(R)"
+      },
+      "V_93": {
+        "fr": "genou(G)",
+        "en": "knee(L)"
+      },
+      "V_90": {
+        "fr": "gencive inférieure",
+        "en": "lower gum"
+      },
+      "V_47": {
+        "fr": "creux poplité(D)",
+        "en": "popliteal fossa(R)"
+      },
+      "V_48": {
+        "fr": "creux poplité(G)",
+        "en": "popliteal fossa(L)"
+      },
+      "V_91": {
+        "fr": "gencive supérieure",
+        "en": "upper gum"
+      },
+      "V_94": {
+        "fr": "gland",
+        "en": "glans"
+      },
+      "V_95": {
+        "fr": "grande lèvre(D)",
+        "en": "labia majora(R)"
+      },
+      "V_96": {
+        "fr": "grande lèvre(G)",
+        "en": "labia majora(L)"
+      },
+      "V_97": {
+        "fr": "gros orteil(D)",
+        "en": "big toe(R)"
+      },
+      "V_98": {
+        "fr": "gros orteil(G)",
+        "en": "big toe(L)"
+      },
+      "V_99": {
+        "fr": "hanche(D)",
+        "en": "hip(R)"
+      },
+      "V_100": {
+        "fr": "hanche(G)",
+        "en": "hip(L)"
+      },
+      "V_102": {
+        "fr": "hymen",
+        "en": "hymen"
+      },
+      "V_103": {
+        "fr": "hypochondre(D)",
+        "en": "hypochondrium(R)"
+      },
+      "V_104": {
+        "fr": "hypochondre(G)",
+        "en": "hypochondrium(L)"
+      },
+      "V_105": {
+        "fr": "ischio(D)",
+        "en": "ischio jambier(R)"
+      },
+      "V_106": {
+        "fr": "ischio(G)",
+        "en": "ischio jambier(L)"
+      },
+      "V_108": {
+        "fr": "joue(D)",
+        "en": "cheek(R)"
+      },
+      "V_109": {
+        "fr": "joue(G)",
+        "en": "cheek(L)"
+      },
+      "V_110": {
+        "fr": "joue interne(D)",
+        "en": "internal cheek(R)"
+      },
+      "V_111": {
+        "fr": "joue interne(G)",
+        "en": "internal cheek(L)"
+      },
+      "V_53": {
+        "fr": "côté du cou(D)",
+        "en": "side of the neck(R)"
+      },
+      "V_54": {
+        "fr": "côté du cou(G)",
+        "en": "side of the neck(L)"
+      },
+      "V_55": {
+        "fr": "côté du thorax(D)",
+        "en": "side of the chest(R)"
+      },
+      "V_56": {
+        "fr": "côté du thorax(G)",
+        "en": "side of the chest(L)"
+      },
+      "V_116": {
+        "fr": "lèvre inferieure(D)",
+        "en": "bottom lip(R)"
+      },
+      "V_117": {
+        "fr": "lèvre supérieure(D)",
+        "en": "upper lip(R)"
+      },
+      "V_113": {
+        "fr": "loge renale(D)",
+        "en": "renal fossa(R)"
+      },
+      "V_114": {
+        "fr": "loge renale(G)",
+        "en": "renal fossa(L)"
+      },
+      "V_115": {
+        "fr": "luette",
+        "en": "uvula"
+      },
+      "V_121": {
+        "fr": "mâchoire",
+        "en": "jaw"
+      },
+      "V_118": {
+        "fr": "menton",
+        "en": "chin"
+      },
+      "V_29": {
+        "fr": "bas du thorax",
+        "en": "lower chest"
+      },
+      "V_119": {
+        "fr": "mollet(D)",
+        "en": "calf(R)"
+      },
+      "V_120": {
+        "fr": "mollet(G)",
+        "en": "calf(L)"
+      },
+      "V_122": {
+        "fr": "nez",
+        "en": "nose"
+      },
+      "V_124": {
+        "fr": "occiput",
+        "en": "occiput"
+      },
+      "V_125": {
+        "fr": "oeil(D)",
+        "en": "eye(R)"
+      },
+      "V_126": {
+        "fr": "oeil(G)",
+        "en": "eye(L)"
+      },
+      "V_127": {
+        "fr": "omoplate(D)",
+        "en": "scapula(R)"
+      },
+      "V_128": {
+        "fr": "omoplate(G)",
+        "en": "scapula(L)"
+      },
+      "V_129": {
+        "fr": "oreille(D)",
+        "en": "ear(R)"
+      },
+      "V_130": {
+        "fr": "oreille(G)",
+        "en": "ear(L)"
+      },
+      "V_131": {
+        "fr": "orteil (1)(D)",
+        "en": "toe (1)(R)"
+      },
+      "V_132": {
+        "fr": "orteil (1)(G)",
+        "en": "toe (1)(L)"
+      },
+      "V_133": {
+        "fr": "orteil (2)(D)",
+        "en": "toe (2)(R)"
+      },
+      "V_134": {
+        "fr": "orteil (2)(G)",
+        "en": "toe (2)(L)"
+      },
+      "V_135": {
+        "fr": "orteil (3)(D)",
+        "en": "toe (3)(R)"
+      },
+      "V_136": {
+        "fr": "orteil (3)(G)",
+        "en": "toe (3)(L)"
+      },
+      "V_144": {
+        "fr": "petit orteil (4)(D)",
+        "en": "little toe (4)(R)"
+      },
+      "V_145": {
+        "fr": "petit orteil (4)(G)",
+        "en": "little toe (4)(L)"
+      },
+      "V_45": {
+        "fr": "coude(D)",
+        "en": "elbow(R)"
+      },
+      "V_46": {
+        "fr": "coude(G)",
+        "en": "elbow(L)"
+      },
+      "V_137": {
+        "fr": "palais",
+        "en": "palace"
+      },
+      "V_170": {
+        "fr": "thorax postérieur(D)",
+        "en": "posterior chest wall(R)"
+      },
+      "V_171": {
+        "fr": "thorax postérieur(G)",
+        "en": "posterior chest wall(L)"
+      },
+      "V_139": {
+        "fr": "paroi vaginale",
+        "en": "vaginal wall"
+      },
+      "V_140": {
+        "fr": "paroi vaginale(D)",
+        "en": "vaginal wall(R)"
+      },
+      "V_141": {
+        "fr": "paroi vaginale(G)",
+        "en": "vaginal wall(L)"
+      },
+      "V_142": {
+        "fr": "paume(D)",
+        "en": "palm(R)"
+      },
+      "V_143": {
+        "fr": "paume(G)",
+        "en": "palm(L)"
+      },
+      "V_155": {
+        "fr": "pénis",
+        "en": "penis"
+      },
+      "V_187": {
+        "fr": "ventre",
+        "en": "belly"
+      },
+      "V_146": {
+        "fr": "petite lèvre(D)",
+        "en": "labia minora(R)"
+      },
+      "V_147": {
+        "fr": "petite lèvre(G)",
+        "en": "labia minora(L)"
+      },
+      "V_148": {
+        "fr": "pharynx",
+        "en": "pharynx"
+      },
+      "V_23": {
+        "fr": "arrière de la cheville(D)",
+        "en": "posterior aspect of the ankle(R)"
+      },
+      "V_24": {
+        "fr": "arrière de la cheville(G)",
+        "en": "posterior aspect of the ankle(L)"
+      },
+      "V_151": {
+        "fr": "pouce(D)",
+        "en": "thumb(R)"
+      },
+      "V_152": {
+        "fr": "pouce(G)",
+        "en": "thumb(L)"
+      },
+      "V_158": {
+        "fr": "scrotum",
+        "en": "scrotum"
+      },
+      "V_159": {
+        "fr": "sein(D)",
+        "en": "breast(R)"
+      },
+      "V_160": {
+        "fr": "sein(G)",
+        "en": "breast(L)"
+      },
+      "V_162": {
+        "fr": "sous la langue",
+        "en": "under the tongue"
+      },
+      "V_163": {
+        "fr": "sous la machoire",
+        "en": "under the jaw"
+      },
+      "V_101": {
+        "fr": "haut du thorax",
+        "en": "upper chest"
+      },
+      "V_61": {
+        "fr": "dessus de la langue",
+        "en": "above the tongue"
+      },
+      "V_153": {
+        "fr": "pubis",
+        "en": "pubis"
+      },
+      "V_164": {
+        "fr": "talon(D)",
+        "en": "heel(R)"
+      },
+      "V_165": {
+        "fr": "talon(G)",
+        "en": "heel(L)"
+      },
+      "V_166": {
+        "fr": "tempe(D)",
+        "en": "temple(R)"
+      },
+      "V_167": {
+        "fr": "tempe(G)",
+        "en": "temple(L)"
+      },
+      "V_168": {
+        "fr": "testicule(D)",
+        "en": "testicle(R)"
+      },
+      "V_169": {
+        "fr": "testicule(G)",
+        "en": "testicle(L)"
+      },
+      "V_172": {
+        "fr": "tibia(D)",
+        "en": "tibia(R)"
+      },
+      "V_173": {
+        "fr": "tibia(G)",
+        "en": "tibia(L)"
+      },
+      "V_175": {
+        "fr": "trapèze(D)",
+        "en": "trapezius(R)"
+      },
+      "V_176": {
+        "fr": "trapèze(G)",
+        "en": "trapezius(L)"
+      },
+      "V_174": {
+        "fr": "trachée",
+        "en": "trachea"
+      },
+      "V_177": {
+        "fr": "triceps(D)",
+        "en": "triceps(R)"
+      },
+      "V_178": {
+        "fr": "triceps(G)",
+        "en": "triceps(L)"
+      },
+      "V_185": {
+        "fr": "urètre",
+        "en": "urethra"
+      },
+      "V_186": {
+        "fr": "vagin",
+        "en": "vagina"
+      },
+      "V_188": {
+        "fr": "vermillon(D)",
+        "en": "vermilion(R)"
+      },
+      "V_189": {
+        "fr": "vermillon(G)",
+        "en": "vermilion(L)"
+      },
+      "V_190": {
+        "fr": "vestibule",
+        "en": "vulval vestibule"
+      }
+    }
+  },
+  "E_53": {
+    "code": "E_53",
+    "question_en": "Do you have pain somewhere, related to your reason for consulting?",
+    "question_vi": "Bạn có đau ở đâu không, liên quan đến lý do bạn đến khám?",
+    "label_vi": "đau (liên quan đến lý do khám)",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_57": {
+    "code": "E_57",
+    "question_en": "Does the pain radiate to another location?",
+    "question_vi": "Đau có lan tỏa sang vị trí khác không?",
+    "label_vi": "đau lan tỏa",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "M",
+    "value_meaning": {
+      "V_123": {
+        "fr": "nulle part",
+        "en": "nowhere"
+      },
+      "V_14": {
+        "fr": "aile iliaque(D)",
+        "en": "iliac wing(R)"
+      },
+      "V_15": {
+        "fr": "aile iliaque(G)",
+        "en": "iliac wing(L)"
+      },
+      "V_16": {
+        "fr": "aine(D)",
+        "en": "groin(R)"
+      },
+      "V_17": {
+        "fr": "aine(G)",
+        "en": "groin(L)"
+      },
+      "V_19": {
+        "fr": "aisselle(G)",
+        "en": "axilla(L)"
+      },
+      "V_18": {
+        "fr": "aisselle(D)",
+        "en": "axilla(R)"
+      },
+      "V_20": {
+        "fr": "amygdale(D)",
+        "en": "tonsil(R)"
+      },
+      "V_21": {
+        "fr": "amygdale(G)",
+        "en": "tonsil(L)"
+      },
+      "V_22": {
+        "fr": "anus",
+        "en": "anus"
+      },
+      "V_26": {
+        "fr": "arrière du cou",
+        "en": "back of the neck"
+      },
+      "V_25": {
+        "fr": "arrière de tête",
+        "en": "back of head"
+      },
+      "V_30": {
+        "fr": "biceps(D)",
+        "en": "biceps(R)"
+      },
+      "V_31": {
+        "fr": "biceps(G)",
+        "en": "biceps(L)"
+      },
+      "V_32": {
+        "fr": "bouche",
+        "en": "mouth"
+      },
+      "V_33": {
+        "fr": "cartilage thyroidien",
+        "en": "thyroid cartilage"
+      },
+      "V_34": {
+        "fr": "cheville(D)",
+        "en": "ankle(R)"
+      },
+      "V_35": {
+        "fr": "cheville(G)",
+        "en": "ankle(L)"
+      },
+      "V_36": {
+        "fr": "clitoris",
+        "en": "clitoris"
+      },
+      "V_37": {
+        "fr": "coccyx",
+        "en": "coccyx"
+      },
+      "V_38": {
+        "fr": "colonne cervicale",
+        "en": "cervical spine"
+      },
+      "V_39": {
+        "fr": "colonne dorsale",
+        "en": "thoracic spine"
+      },
+      "V_40": {
+        "fr": "colonne lombaire",
+        "en": "lumbar spine"
+      },
+      "V_41": {
+        "fr": "commissure(D)",
+        "en": "commissure(R)"
+      },
+      "V_42": {
+        "fr": "commissure(G)",
+        "en": "commissure(L)"
+      },
+      "V_49": {
+        "fr": "crête iliaque(D)",
+        "en": "iliac crest(R)"
+      },
+      "V_50": {
+        "fr": "crête iliaque(G)",
+        "en": "iliac crest(L)"
+      },
+      "V_51": {
+        "fr": "cuisse(D)",
+        "en": "thigh(R)"
+      },
+      "V_52": {
+        "fr": "cuisse(G)",
+        "en": "thigh(L)"
+      },
+      "V_57": {
+        "fr": "dents inférieures(D)",
+        "en": "lower teeth(R)"
+      },
+      "V_58": {
+        "fr": "dents inférieures(G)",
+        "en": "lower teeth(L)"
+      },
+      "V_59": {
+        "fr": "dents supérieures(D)",
+        "en": "upper teeth(R)"
+      },
+      "V_60": {
+        "fr": "dents supérieures(G)",
+        "en": "upper teeth(L)"
+      },
+      "V_67": {
+        "fr": "doigt(index)(D)",
+        "en": "finger (index)(R)"
+      },
+      "V_68": {
+        "fr": "doigt(index)(G)",
+        "en": "finger (index)(L)"
+      },
+      "V_69": {
+        "fr": "doigt(majeur)(D)",
+        "en": "finger (middle)(R)"
+      },
+      "V_70": {
+        "fr": "doigt(majeur)(G)",
+        "en": "finger (middle)(L)"
+      },
+      "V_63": {
+        "fr": "doigt(annulaire)(D)",
+        "en": "finger (ring finger)(R)"
+      },
+      "V_64": {
+        "fr": "doigt(annulaire)(G)",
+        "en": "finger (ring finger)(L)"
+      },
+      "V_65": {
+        "fr": "doigt(auriculaire)(D)",
+        "en": "finger (little finger)(R)"
+      },
+      "V_66": {
+        "fr": "doigt(auriculaire)(G)",
+        "en": "finger (little finger)(L)"
+      },
+      "V_62": {
+        "fr": "dessus de tête",
+        "en": "top of the head"
+      },
+      "V_194": {
+        "fr": "épaule(D)",
+        "en": "shoulder(R)"
+      },
+      "V_195": {
+        "fr": "épaule(G)",
+        "en": "shoulder(L)"
+      },
+      "V_197": {
+        "fr": "épigastre",
+        "en": "epigastric"
+      },
+      "V_27": {
+        "fr": "avant-bras(D)",
+        "en": "forearm(R)"
+      },
+      "V_28": {
+        "fr": "avant-bras(G)",
+        "en": "forearm(L)"
+      },
+      "V_76": {
+        "fr": "face dorsale main(D)",
+        "en": "dorsal aspect of the hand(R)"
+      },
+      "V_77": {
+        "fr": "face dorsale main(G)",
+        "en": "dorsal aspect of the hand(L)"
+      },
+      "V_72": {
+        "fr": "face dorsale du pied(D)",
+        "en": "dorsal aspect of the foot(R)"
+      },
+      "V_73": {
+        "fr": "face dorsale du pied(G)",
+        "en": "dorsal aspect of the foot(L)"
+      },
+      "V_74": {
+        "fr": "face dorsale du poignet(D)",
+        "en": "dorsal aspect of the wrist(R)"
+      },
+      "V_75": {
+        "fr": "face dorsale du poignet(G)",
+        "en": "dorsal aspect of the wrist(L)"
+      },
+      "V_149": {
+        "fr": "plante du pied(D)",
+        "en": "sole(R)"
+      },
+      "V_150": {
+        "fr": "plante du pied(G)",
+        "en": "sole(L)"
+      },
+      "V_80": {
+        "fr": "face palmaire du poignet(D)",
+        "en": "palmar face of the wrist(R)"
+      },
+      "V_81": {
+        "fr": "face palmaire du poignet(G)",
+        "en": "palmar face of the wrist(L)"
+      },
+      "V_43": {
+        "fr": "coté lateral du pied(D)",
+        "en": "lateral side of the foot(R)"
+      },
+      "V_44": {
+        "fr": "coté lateral du pied(G)",
+        "en": "lateral side of the foot(L)"
+      },
+      "V_82": {
+        "fr": "fesse(D)",
+        "en": "buttock(R)"
+      },
+      "V_83": {
+        "fr": "fesse(G)",
+        "en": "buttock(L)"
+      },
+      "V_84": {
+        "fr": "flanc(D)",
+        "en": "flank(R)"
+      },
+      "V_85": {
+        "fr": "flanc(G)",
+        "en": "flank(L)"
+      },
+      "V_78": {
+        "fr": "face palmaire de l'avant-bras(D)",
+        "en": "palmar side of the forearm(R)"
+      },
+      "V_79": {
+        "fr": "face palmaire de l'avant-bras(G)",
+        "en": "palmar side of the forearm(L)"
+      },
+      "V_87": {
+        "fr": "fosse iliaque(D)",
+        "en": "iliac fossa(R)"
+      },
+      "V_88": {
+        "fr": "fosse iliaque(G)",
+        "en": "iliac fossa(L)"
+      },
+      "V_89": {
+        "fr": "front",
+        "en": "forehead"
+      },
+      "V_92": {
+        "fr": "genou(D)",
+        "en": "knee(R)"
+      },
+      "V_93": {
+        "fr": "genou(G)",
+        "en": "knee(L)"
+      },
+      "V_90": {
+        "fr": "gencive inférieure",
+        "en": "lower gum"
+      },
+      "V_47": {
+        "fr": "creux poplité(D)",
+        "en": "popliteal fossa(R)"
+      },
+      "V_48": {
+        "fr": "creux poplité(G)",
+        "en": "popliteal fossa(L)"
+      },
+      "V_91": {
+        "fr": "gencive supérieure",
+        "en": "upper gum"
+      },
+      "V_94": {
+        "fr": "gland",
+        "en": "glans"
+      },
+      "V_95": {
+        "fr": "grande lèvre(D)",
+        "en": "labia majora(R)"
+      },
+      "V_96": {
+        "fr": "grande lèvre(G)",
+        "en": "labia majora(L)"
+      },
+      "V_97": {
+        "fr": "gros orteil(D)",
+        "en": "big toe(R)"
+      },
+      "V_98": {
+        "fr": "gros orteil(G)",
+        "en": "big toe(L)"
+      },
+      "V_99": {
+        "fr": "hanche(D)",
+        "en": "hip(R)"
+      },
+      "V_100": {
+        "fr": "hanche(G)",
+        "en": "hip(L)"
+      },
+      "V_102": {
+        "fr": "hymen",
+        "en": "hymen"
+      },
+      "V_103": {
+        "fr": "hypochondre(D)",
+        "en": "hypochondrium(R)"
+      },
+      "V_104": {
+        "fr": "hypochondre(G)",
+        "en": "hypochondrium(L)"
+      },
+      "V_105": {
+        "fr": "ischio(D)",
+        "en": "ischio jambier(R)"
+      },
+      "V_106": {
+        "fr": "ischio(G)",
+        "en": "ischio jambier(L)"
+      },
+      "V_108": {
+        "fr": "joue(D)",
+        "en": "cheek(R)"
+      },
+      "V_109": {
+        "fr": "joue(G)",
+        "en": "cheek(L)"
+      },
+      "V_110": {
+        "fr": "joue interne(D)",
+        "en": "internal cheek(R)"
+      },
+      "V_111": {
+        "fr": "joue interne(G)",
+        "en": "internal cheek(L)"
+      },
+      "V_53": {
+        "fr": "côté du cou(D)",
+        "en": "side of the neck(R)"
+      },
+      "V_54": {
+        "fr": "côté du cou(G)",
+        "en": "side of the neck(L)"
+      },
+      "V_55": {
+        "fr": "côté du thorax(D)",
+        "en": "side of the chest(R)"
+      },
+      "V_56": {
+        "fr": "côté du thorax(G)",
+        "en": "side of the chest(L)"
+      },
+      "V_116": {
+        "fr": "lèvre inferieure(D)",
+        "en": "bottom lip(R)"
+      },
+      "V_117": {
+        "fr": "lèvre supérieure(D)",
+        "en": "upper lip(R)"
+      },
+      "V_113": {
+        "fr": "loge renale(D)",
+        "en": "renal fossa(R)"
+      },
+      "V_114": {
+        "fr": "loge renale(G)",
+        "en": "renal fossa(L)"
+      },
+      "V_115": {
+        "fr": "luette",
+        "en": "uvula"
+      },
+      "V_121": {
+        "fr": "mâchoire",
+        "en": "jaw"
+      },
+      "V_118": {
+        "fr": "menton",
+        "en": "chin"
+      },
+      "V_29": {
+        "fr": "bas du thorax",
+        "en": "lower chest"
+      },
+      "V_119": {
+        "fr": "mollet(D)",
+        "en": "calf(R)"
+      },
+      "V_120": {
+        "fr": "mollet(G)",
+        "en": "calf(L)"
+      },
+      "V_122": {
+        "fr": "nez",
+        "en": "nose"
+      },
+      "V_124": {
+        "fr": "occiput",
+        "en": "occiput"
+      },
+      "V_125": {
+        "fr": "oeil(D)",
+        "en": "eye(R)"
+      },
+      "V_126": {
+        "fr": "oeil(G)",
+        "en": "eye(L)"
+      },
+      "V_127": {
+        "fr": "omoplate(D)",
+        "en": "scapula(R)"
+      },
+      "V_128": {
+        "fr": "omoplate(G)",
+        "en": "scapula(L)"
+      },
+      "V_129": {
+        "fr": "oreille(D)",
+        "en": "ear(R)"
+      },
+      "V_130": {
+        "fr": "oreille(G)",
+        "en": "ear(L)"
+      },
+      "V_131": {
+        "fr": "orteil (1)(D)",
+        "en": "toe (1)(R)"
+      },
+      "V_132": {
+        "fr": "orteil (1)(G)",
+        "en": "toe (1)(L)"
+      },
+      "V_133": {
+        "fr": "orteil (2)(D)",
+        "en": "toe (2)(R)"
+      },
+      "V_134": {
+        "fr": "orteil (2)(G)",
+        "en": "toe (2)(L)"
+      },
+      "V_135": {
+        "fr": "orteil (3)(D)",
+        "en": "toe (3)(R)"
+      },
+      "V_136": {
+        "fr": "orteil (3)(G)",
+        "en": "toe (3)(L)"
+      },
+      "V_144": {
+        "fr": "petit orteil (4)(D)",
+        "en": "little toe (4)(R)"
+      },
+      "V_145": {
+        "fr": "petit orteil (4)(G)",
+        "en": "little toe (4)(L)"
+      },
+      "V_45": {
+        "fr": "coude(D)",
+        "en": "elbow(R)"
+      },
+      "V_46": {
+        "fr": "coude(G)",
+        "en": "elbow(L)"
+      },
+      "V_137": {
+        "fr": "palais",
+        "en": "palace"
+      },
+      "V_170": {
+        "fr": "thorax postérieur(D)",
+        "en": "posterior chest wall(R)"
+      },
+      "V_171": {
+        "fr": "thorax postérieur(G)",
+        "en": "posterior chest wall(L)"
+      },
+      "V_139": {
+        "fr": "paroi vaginale",
+        "en": "vaginal wall"
+      },
+      "V_140": {
+        "fr": "paroi vaginale(D)",
+        "en": "vaginal wall(R)"
+      },
+      "V_141": {
+        "fr": "paroi vaginale(G)",
+        "en": "vaginal wall(L)"
+      },
+      "V_142": {
+        "fr": "paume(D)",
+        "en": "palm(R)"
+      },
+      "V_143": {
+        "fr": "paume(G)",
+        "en": "palm(L)"
+      },
+      "V_155": {
+        "fr": "pénis",
+        "en": "penis"
+      },
+      "V_187": {
+        "fr": "ventre",
+        "en": "belly"
+      },
+      "V_146": {
+        "fr": "petite lèvre(D)",
+        "en": "labia minora(R)"
+      },
+      "V_147": {
+        "fr": "petite lèvre(G)",
+        "en": "labia minora(L)"
+      },
+      "V_148": {
+        "fr": "pharynx",
+        "en": "pharynx"
+      },
+      "V_23": {
+        "fr": "arrière de la cheville(D)",
+        "en": "posterior aspect of the ankle(R)"
+      },
+      "V_24": {
+        "fr": "arrière de la cheville(G)",
+        "en": "posterior aspect of the ankle(L)"
+      },
+      "V_151": {
+        "fr": "pouce(D)",
+        "en": "thumb(R)"
+      },
+      "V_152": {
+        "fr": "pouce(G)",
+        "en": "thumb(L)"
+      },
+      "V_158": {
+        "fr": "scrotum",
+        "en": "scrotum"
+      },
+      "V_159": {
+        "fr": "sein(D)",
+        "en": "breast(R)"
+      },
+      "V_160": {
+        "fr": "sein(G)",
+        "en": "breast(L)"
+      },
+      "V_162": {
+        "fr": "sous la langue",
+        "en": "under the tongue"
+      },
+      "V_163": {
+        "fr": "sous la machoire",
+        "en": "under the jaw"
+      },
+      "V_101": {
+        "fr": "haut du thorax",
+        "en": "upper chest"
+      },
+      "V_61": {
+        "fr": "dessus de la langue",
+        "en": "above the tongue"
+      },
+      "V_153": {
+        "fr": "pubis",
+        "en": "pubis"
+      },
+      "V_164": {
+        "fr": "talon(D)",
+        "en": "heel(R)"
+      },
+      "V_165": {
+        "fr": "talon(G)",
+        "en": "heel(L)"
+      },
+      "V_166": {
+        "fr": "tempe(D)",
+        "en": "temple(R)"
+      },
+      "V_167": {
+        "fr": "tempe(G)",
+        "en": "temple(L)"
+      },
+      "V_168": {
+        "fr": "testicule(D)",
+        "en": "testicle(R)"
+      },
+      "V_169": {
+        "fr": "testicule(G)",
+        "en": "testicle(L)"
+      },
+      "V_172": {
+        "fr": "tibia(D)",
+        "en": "tibia(R)"
+      },
+      "V_173": {
+        "fr": "tibia(G)",
+        "en": "tibia(L)"
+      },
+      "V_175": {
+        "fr": "trapèze(D)",
+        "en": "trapezius(R)"
+      },
+      "V_176": {
+        "fr": "trapèze(G)",
+        "en": "trapezius(L)"
+      },
+      "V_174": {
+        "fr": "trachée",
+        "en": "trachea"
+      },
+      "V_177": {
+        "fr": "triceps(D)",
+        "en": "triceps(R)"
+      },
+      "V_178": {
+        "fr": "triceps(G)",
+        "en": "triceps(L)"
+      },
+      "V_185": {
+        "fr": "urètre",
+        "en": "urethra"
+      },
+      "V_186": {
+        "fr": "vagin",
+        "en": "vagina"
+      },
+      "V_188": {
+        "fr": "vermillon(D)",
+        "en": "vermilion(R)"
+      },
+      "V_189": {
+        "fr": "vermillon(G)",
+        "en": "vermilion(L)"
+      },
+      "V_190": {
+        "fr": "vestibule",
+        "en": "vulval vestibule"
+      }
+    }
+  },
+  "E_54": {
+    "code": "E_54",
+    "question_en": "Characterize your pain:",
+    "question_vi": "Hãy mô tả đặc điểm cơn đau của bạn:",
+    "label_vi": "đặc điểm đau",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "M",
+    "value_meaning": {
+      "V_11": {
+        "fr": "NA",
+        "en": "NA"
+      },
+      "V_71": {
+        "fr": "déchirante",
+        "en": "heartbreaking"
+      },
+      "V_112": {
+        "fr": "lancinante",
+        "en": "haunting"
+      },
+      "V_154": {
+        "fr": "pénible",
+        "en": "tedious"
+      },
+      "V_161": {
+        "fr": "sensible",
+        "en": "sensitive"
+      },
+      "V_179": {
+        "fr": "un coup de couteau",
+        "en": "a knife stroke"
+      },
+      "V_180": {
+        "fr": "un tiraillement",
+        "en": "tugging"
+      },
+      "V_181": {
+        "fr": "une brûlure",
+        "en": "burning"
+      },
+      "V_182": {
+        "fr": "une crampe",
+        "en": "a cramp"
+      },
+      "V_183": {
+        "fr": "une lourdeur",
+        "en": "heavy"
+      },
+      "V_184": {
+        "fr": "une pulsation",
+        "en": "a pulse"
+      },
+      "V_191": {
+        "fr": "violente",
+        "en": "violent"
+      },
+      "V_192": {
+        "fr": "vive",
+        "en": "sharp"
+      },
+      "V_193": {
+        "fr": "écoeurante",
+        "en": "sickening"
+      },
+      "V_196": {
+        "fr": "épeurante",
+        "en": "scary"
+      },
+      "V_198": {
+        "fr": "épuisante",
+        "en": "exhausting"
+      }
+    }
+  },
+  "E_59": {
+    "code": "E_59",
+    "question_en": "How fast did the pain appear?",
+    "question_vi": "Cơn đau xuất hiện nhanh như thế nào?",
+    "label_vi": "tốc độ xuất hiện đau",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "C",
+    "value_meaning": {}
+  },
+  "E_56": {
+    "code": "E_56",
+    "question_en": "How intense is the pain?",
+    "question_vi": "Đau ở mức độ nào?",
+    "label_vi": "cường độ đau",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "C",
+    "value_meaning": {}
+  },
+  "E_58": {
+    "code": "E_58",
+    "question_en": "How precisely is the pain located?",
+    "question_vi": "Cơn đau nằm ở vị trí chính xác như thế nào?",
+    "label_vi": "vị trí đau",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "C",
+    "value_meaning": {}
+  },
+  "E_159": {
+    "code": "E_159",
+    "question_en": "Did you lose consciousness?",
+    "question_vi": "Bạn có bị mất ý thức không?",
+    "label_vi": "mất ý thức",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_133": {
+    "code": "E_133",
+    "question_en": "Where is the affected region located?",
+    "question_vi": "Vùng da bị ảnh hưởng nằm ở đâu?",
+    "label_vi": "vị trí tổn thương",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "M",
+    "value_meaning": {
+      "V_123": {
+        "fr": "nulle part",
+        "en": "nowhere"
+      },
+      "V_14": {
+        "fr": "aile iliaque(D)",
+        "en": "iliac wing(R)"
+      },
+      "V_15": {
+        "fr": "aile iliaque(G)",
+        "en": "iliac wing(L)"
+      },
+      "V_16": {
+        "fr": "aine(D)",
+        "en": "groin(R)"
+      },
+      "V_17": {
+        "fr": "aine(G)",
+        "en": "groin(L)"
+      },
+      "V_19": {
+        "fr": "aisselle(G)",
+        "en": "axilla(L)"
+      },
+      "V_18": {
+        "fr": "aisselle(D)",
+        "en": "axilla(R)"
+      },
+      "V_20": {
+        "fr": "amygdale(D)",
+        "en": "tonsil(R)"
+      },
+      "V_21": {
+        "fr": "amygdale(G)",
+        "en": "tonsil(L)"
+      },
+      "V_22": {
+        "fr": "anus",
+        "en": "anus"
+      },
+      "V_26": {
+        "fr": "arrière du cou",
+        "en": "back of the neck"
+      },
+      "V_25": {
+        "fr": "arrière de tête",
+        "en": "back of head"
+      },
+      "V_30": {
+        "fr": "biceps(D)",
+        "en": "biceps(R)"
+      },
+      "V_31": {
+        "fr": "biceps(G)",
+        "en": "biceps(L)"
+      },
+      "V_32": {
+        "fr": "bouche",
+        "en": "mouth"
+      },
+      "V_33": {
+        "fr": "cartilage thyroidien",
+        "en": "thyroid cartilage"
+      },
+      "V_34": {
+        "fr": "cheville(D)",
+        "en": "ankle(R)"
+      },
+      "V_35": {
+        "fr": "cheville(G)",
+        "en": "ankle(L)"
+      },
+      "V_36": {
+        "fr": "clitoris",
+        "en": "clitoris"
+      },
+      "V_37": {
+        "fr": "coccyx",
+        "en": "coccyx"
+      },
+      "V_38": {
+        "fr": "colonne cervicale",
+        "en": "cervical spine"
+      },
+      "V_39": {
+        "fr": "colonne dorsale",
+        "en": "thoracic spine"
+      },
+      "V_40": {
+        "fr": "colonne lombaire",
+        "en": "lumbar spine"
+      },
+      "V_41": {
+        "fr": "commissure(D)",
+        "en": "commissure(R)"
+      },
+      "V_42": {
+        "fr": "commissure(G)",
+        "en": "commissure(L)"
+      },
+      "V_49": {
+        "fr": "crête iliaque(D)",
+        "en": "iliac crest(R)"
+      },
+      "V_50": {
+        "fr": "crête iliaque(G)",
+        "en": "iliac crest(L)"
+      },
+      "V_51": {
+        "fr": "cuisse(D)",
+        "en": "thigh(R)"
+      },
+      "V_52": {
+        "fr": "cuisse(G)",
+        "en": "thigh(L)"
+      },
+      "V_57": {
+        "fr": "dents inférieures(D)",
+        "en": "lower teeth(R)"
+      },
+      "V_58": {
+        "fr": "dents inférieures(G)",
+        "en": "lower teeth(L)"
+      },
+      "V_59": {
+        "fr": "dents supérieures(D)",
+        "en": "upper teeth(R)"
+      },
+      "V_60": {
+        "fr": "dents supérieures(G)",
+        "en": "upper teeth(L)"
+      },
+      "V_67": {
+        "fr": "doigt(index)(D)",
+        "en": "finger (index)(R)"
+      },
+      "V_68": {
+        "fr": "doigt(index)(G)",
+        "en": "finger (index)(L)"
+      },
+      "V_69": {
+        "fr": "doigt(majeur)(D)",
+        "en": "finger (middle)(R)"
+      },
+      "V_70": {
+        "fr": "doigt(majeur)(G)",
+        "en": "finger (middle)(L)"
+      },
+      "V_63": {
+        "fr": "doigt(annulaire)(D)",
+        "en": "finger (ring finger)(R)"
+      },
+      "V_64": {
+        "fr": "doigt(annulaire)(G)",
+        "en": "finger (ring finger)(L)"
+      },
+      "V_65": {
+        "fr": "doigt(auriculaire)(D)",
+        "en": "finger (little finger)(R)"
+      },
+      "V_66": {
+        "fr": "doigt(auriculaire)(G)",
+        "en": "finger (little finger)(L)"
+      },
+      "V_62": {
+        "fr": "dessus de tête",
+        "en": "top of the head"
+      },
+      "V_194": {
+        "fr": "épaule(D)",
+        "en": "shoulder(R)"
+      },
+      "V_195": {
+        "fr": "épaule(G)",
+        "en": "shoulder(L)"
+      },
+      "V_197": {
+        "fr": "épigastre",
+        "en": "epigastric"
+      },
+      "V_27": {
+        "fr": "avant-bras(D)",
+        "en": "forearm(R)"
+      },
+      "V_28": {
+        "fr": "avant-bras(G)",
+        "en": "forearm(L)"
+      },
+      "V_76": {
+        "fr": "face dorsale main(D)",
+        "en": "dorsal aspect of the hand(R)"
+      },
+      "V_77": {
+        "fr": "face dorsale main(G)",
+        "en": "dorsal aspect of the hand(L)"
+      },
+      "V_72": {
+        "fr": "face dorsale du pied(D)",
+        "en": "dorsal aspect of the foot(R)"
+      },
+      "V_73": {
+        "fr": "face dorsale du pied(G)",
+        "en": "dorsal aspect of the foot(L)"
+      },
+      "V_74": {
+        "fr": "face dorsale du poignet(D)",
+        "en": "dorsal aspect of the wrist(R)"
+      },
+      "V_75": {
+        "fr": "face dorsale du poignet(G)",
+        "en": "dorsal aspect of the wrist(L)"
+      },
+      "V_149": {
+        "fr": "plante du pied(D)",
+        "en": "sole(R)"
+      },
+      "V_150": {
+        "fr": "plante du pied(G)",
+        "en": "sole(L)"
+      },
+      "V_80": {
+        "fr": "face palmaire du poignet(D)",
+        "en": "palmar face of the wrist(R)"
+      },
+      "V_81": {
+        "fr": "face palmaire du poignet(G)",
+        "en": "palmar face of the wrist(L)"
+      },
+      "V_43": {
+        "fr": "coté lateral du pied(D)",
+        "en": "lateral side of the foot(R)"
+      },
+      "V_44": {
+        "fr": "coté lateral du pied(G)",
+        "en": "lateral side of the foot(L)"
+      },
+      "V_82": {
+        "fr": "fesse(D)",
+        "en": "buttock(R)"
+      },
+      "V_83": {
+        "fr": "fesse(G)",
+        "en": "buttock(L)"
+      },
+      "V_84": {
+        "fr": "flanc(D)",
+        "en": "flank(R)"
+      },
+      "V_85": {
+        "fr": "flanc(G)",
+        "en": "flank(L)"
+      },
+      "V_78": {
+        "fr": "face palmaire de l'avant-bras(D)",
+        "en": "palmar side of the forearm(R)"
+      },
+      "V_79": {
+        "fr": "face palmaire de l'avant-bras(G)",
+        "en": "palmar side of the forearm(L)"
+      },
+      "V_87": {
+        "fr": "fosse iliaque(D)",
+        "en": "iliac fossa(R)"
+      },
+      "V_88": {
+        "fr": "fosse iliaque(G)",
+        "en": "iliac fossa(L)"
+      },
+      "V_89": {
+        "fr": "front",
+        "en": "forehead"
+      },
+      "V_92": {
+        "fr": "genou(D)",
+        "en": "knee(R)"
+      },
+      "V_93": {
+        "fr": "genou(G)",
+        "en": "knee(L)"
+      },
+      "V_90": {
+        "fr": "gencive inférieure",
+        "en": "lower gum"
+      },
+      "V_47": {
+        "fr": "creux poplité(D)",
+        "en": "popliteal fossa(R)"
+      },
+      "V_48": {
+        "fr": "creux poplité(G)",
+        "en": "popliteal fossa(L)"
+      },
+      "V_91": {
+        "fr": "gencive supérieure",
+        "en": "upper gum"
+      },
+      "V_94": {
+        "fr": "gland",
+        "en": "glans"
+      },
+      "V_95": {
+        "fr": "grande lèvre(D)",
+        "en": "labia majora(R)"
+      },
+      "V_96": {
+        "fr": "grande lèvre(G)",
+        "en": "labia majora(L)"
+      },
+      "V_97": {
+        "fr": "gros orteil(D)",
+        "en": "big toe(R)"
+      },
+      "V_98": {
+        "fr": "gros orteil(G)",
+        "en": "big toe(L)"
+      },
+      "V_99": {
+        "fr": "hanche(D)",
+        "en": "hip(R)"
+      },
+      "V_100": {
+        "fr": "hanche(G)",
+        "en": "hip(L)"
+      },
+      "V_102": {
+        "fr": "hymen",
+        "en": "hymen"
+      },
+      "V_103": {
+        "fr": "hypochondre(D)",
+        "en": "hypochondrium(R)"
+      },
+      "V_104": {
+        "fr": "hypochondre(G)",
+        "en": "hypochondrium(L)"
+      },
+      "V_105": {
+        "fr": "ischio(D)",
+        "en": "ischio jambier(R)"
+      },
+      "V_106": {
+        "fr": "ischio(G)",
+        "en": "ischio jambier(L)"
+      },
+      "V_108": {
+        "fr": "joue(D)",
+        "en": "cheek(R)"
+      },
+      "V_109": {
+        "fr": "joue(G)",
+        "en": "cheek(L)"
+      },
+      "V_110": {
+        "fr": "joue interne(D)",
+        "en": "internal cheek(R)"
+      },
+      "V_111": {
+        "fr": "joue interne(G)",
+        "en": "internal cheek(L)"
+      },
+      "V_53": {
+        "fr": "côté du cou(D)",
+        "en": "side of the neck(R)"
+      },
+      "V_54": {
+        "fr": "côté du cou(G)",
+        "en": "side of the neck(L)"
+      },
+      "V_55": {
+        "fr": "côté du thorax(D)",
+        "en": "side of the chest(R)"
+      },
+      "V_56": {
+        "fr": "côté du thorax(G)",
+        "en": "side of the chest(L)"
+      },
+      "V_116": {
+        "fr": "lèvre inferieure(D)",
+        "en": "bottom lip(R)"
+      },
+      "V_117": {
+        "fr": "lèvre supérieure(D)",
+        "en": "upper lip(R)"
+      },
+      "V_113": {
+        "fr": "loge renale(D)",
+        "en": "renal fossa(R)"
+      },
+      "V_114": {
+        "fr": "loge renale(G)",
+        "en": "renal fossa(L)"
+      },
+      "V_115": {
+        "fr": "luette",
+        "en": "uvula"
+      },
+      "V_121": {
+        "fr": "mâchoire",
+        "en": "jaw"
+      },
+      "V_118": {
+        "fr": "menton",
+        "en": "chin"
+      },
+      "V_29": {
+        "fr": "bas du thorax",
+        "en": "lower chest"
+      },
+      "V_119": {
+        "fr": "mollet(D)",
+        "en": "calf(R)"
+      },
+      "V_120": {
+        "fr": "mollet(G)",
+        "en": "calf(L)"
+      },
+      "V_122": {
+        "fr": "nez",
+        "en": "nose"
+      },
+      "V_124": {
+        "fr": "occiput",
+        "en": "occiput"
+      },
+      "V_125": {
+        "fr": "oeil(D)",
+        "en": "eye(R)"
+      },
+      "V_126": {
+        "fr": "oeil(G)",
+        "en": "eye(L)"
+      },
+      "V_127": {
+        "fr": "omoplate(D)",
+        "en": "scapula(R)"
+      },
+      "V_128": {
+        "fr": "omoplate(G)",
+        "en": "scapula(L)"
+      },
+      "V_129": {
+        "fr": "oreille(D)",
+        "en": "ear(R)"
+      },
+      "V_130": {
+        "fr": "oreille(G)",
+        "en": "ear(L)"
+      },
+      "V_131": {
+        "fr": "orteil (1)(D)",
+        "en": "toe (1)(R)"
+      },
+      "V_132": {
+        "fr": "orteil (1)(G)",
+        "en": "toe (1)(L)"
+      },
+      "V_133": {
+        "fr": "orteil (2)(D)",
+        "en": "toe (2)(R)"
+      },
+      "V_134": {
+        "fr": "orteil (2)(G)",
+        "en": "toe (2)(L)"
+      },
+      "V_135": {
+        "fr": "orteil (3)(D)",
+        "en": "toe (3)(R)"
+      },
+      "V_136": {
+        "fr": "orteil (3)(G)",
+        "en": "toe (3)(L)"
+      },
+      "V_144": {
+        "fr": "petit orteil (4)(D)",
+        "en": "little toe (4)(R)"
+      },
+      "V_145": {
+        "fr": "petit orteil (4)(G)",
+        "en": "little toe (4)(L)"
+      },
+      "V_45": {
+        "fr": "coude(D)",
+        "en": "elbow(R)"
+      },
+      "V_46": {
+        "fr": "coude(G)",
+        "en": "elbow(L)"
+      },
+      "V_137": {
+        "fr": "palais",
+        "en": "palace"
+      },
+      "V_170": {
+        "fr": "thorax postérieur(D)",
+        "en": "posterior chest wall(R)"
+      },
+      "V_171": {
+        "fr": "thorax postérieur(G)",
+        "en": "posterior chest wall(L)"
+      },
+      "V_139": {
+        "fr": "paroi vaginale",
+        "en": "vaginal wall"
+      },
+      "V_140": {
+        "fr": "paroi vaginale(D)",
+        "en": "vaginal wall(R)"
+      },
+      "V_141": {
+        "fr": "paroi vaginale(G)",
+        "en": "vaginal wall(L)"
+      },
+      "V_142": {
+        "fr": "paume(D)",
+        "en": "palm(R)"
+      },
+      "V_143": {
+        "fr": "paume(G)",
+        "en": "palm(L)"
+      },
+      "V_155": {
+        "fr": "pénis",
+        "en": "penis"
+      },
+      "V_187": {
+        "fr": "ventre",
+        "en": "belly"
+      },
+      "V_146": {
+        "fr": "petite lèvre(D)",
+        "en": "labia minora(R)"
+      },
+      "V_147": {
+        "fr": "petite lèvre(G)",
+        "en": "labia minora(L)"
+      },
+      "V_148": {
+        "fr": "pharynx",
+        "en": "pharynx"
+      },
+      "V_23": {
+        "fr": "arrière de la cheville(D)",
+        "en": "posterior aspect of the ankle(R)"
+      },
+      "V_24": {
+        "fr": "arrière de la cheville(G)",
+        "en": "posterior aspect of the ankle(L)"
+      },
+      "V_151": {
+        "fr": "pouce(D)",
+        "en": "thumb(R)"
+      },
+      "V_152": {
+        "fr": "pouce(G)",
+        "en": "thumb(L)"
+      },
+      "V_158": {
+        "fr": "scrotum",
+        "en": "scrotum"
+      },
+      "V_159": {
+        "fr": "sein(D)",
+        "en": "breast(R)"
+      },
+      "V_160": {
+        "fr": "sein(G)",
+        "en": "breast(L)"
+      },
+      "V_162": {
+        "fr": "sous la langue",
+        "en": "under the tongue"
+      },
+      "V_163": {
+        "fr": "sous la machoire",
+        "en": "under the jaw"
+      },
+      "V_101": {
+        "fr": "haut du thorax",
+        "en": "upper chest"
+      },
+      "V_61": {
+        "fr": "dessus de la langue",
+        "en": "above the tongue"
+      },
+      "V_153": {
+        "fr": "pubis",
+        "en": "pubis"
+      },
+      "V_164": {
+        "fr": "talon(D)",
+        "en": "heel(R)"
+      },
+      "V_165": {
+        "fr": "talon(G)",
+        "en": "heel(L)"
+      },
+      "V_166": {
+        "fr": "tempe(D)",
+        "en": "temple(R)"
+      },
+      "V_167": {
+        "fr": "tempe(G)",
+        "en": "temple(L)"
+      },
+      "V_168": {
+        "fr": "testicule(D)",
+        "en": "testicle(R)"
+      },
+      "V_169": {
+        "fr": "testicule(G)",
+        "en": "testicle(L)"
+      },
+      "V_172": {
+        "fr": "tibia(D)",
+        "en": "tibia(R)"
+      },
+      "V_173": {
+        "fr": "tibia(G)",
+        "en": "tibia(L)"
+      },
+      "V_175": {
+        "fr": "trapèze(D)",
+        "en": "trapezius(R)"
+      },
+      "V_176": {
+        "fr": "trapèze(G)",
+        "en": "trapezius(L)"
+      },
+      "V_174": {
+        "fr": "trachée",
+        "en": "trachea"
+      },
+      "V_177": {
+        "fr": "triceps(D)",
+        "en": "triceps(R)"
+      },
+      "V_178": {
+        "fr": "triceps(G)",
+        "en": "triceps(L)"
+      },
+      "V_185": {
+        "fr": "urètre",
+        "en": "urethra"
+      },
+      "V_186": {
+        "fr": "vagin",
+        "en": "vagina"
+      },
+      "V_188": {
+        "fr": "vermillon(D)",
+        "en": "vermilion(R)"
+      },
+      "V_189": {
+        "fr": "vermillon(G)",
+        "en": "vermilion(L)"
+      },
+      "V_190": {
+        "fr": "vestibule",
+        "en": "vulval vestibule"
+      }
+    }
+  },
+  "E_129": {
+    "code": "E_129",
+    "question_en": "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for?",
+    "question_vi": "Bạn có vết thương, vết đỏ hoặc vấn đề nào trên da mà bạn cho rằng liên quan đến tình trạng bạn đang khám không?",
+    "label_vi": "tổn thương da",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_130": {
+    "code": "E_130",
+    "question_en": "What color is the rash?",
+    "question_vi": "Phát ban có màu gì?",
+    "label_vi": "màu phát ban",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "C",
+    "value_meaning": {
+      "V_11": {
+        "fr": "NA",
+        "en": "NA"
+      },
+      "V_86": {
+        "fr": "foncée",
+        "en": "dark"
+      },
+      "V_107": {
+        "fr": "jaune",
+        "en": "yellow"
+      },
+      "V_138": {
+        "fr": "pâle",
+        "en": "pale"
+      },
+      "V_156": {
+        "fr": "rose",
+        "en": "pink"
+      },
+      "V_157": {
+        "fr": "rouge",
+        "en": "red"
+      }
+    }
+  },
+  "E_134": {
+    "code": "E_134",
+    "question_en": "How intense is the pain caused by the rash?",
+    "question_vi": "Đau do phát ban ở mức độ nào?",
+    "label_vi": "cường độ đau do phát ban",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "C",
+    "value_meaning": {}
+  },
+  "E_132": {
+    "code": "E_132",
+    "question_en": "Is the rash swollen?",
+    "question_vi": "Phát ban có sưng không?",
+    "label_vi": "phát ban sưng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "C",
+    "value_meaning": {}
+  },
+  "E_136": {
+    "code": "E_136",
+    "question_en": "How severe is the itching?",
+    "question_vi": "Ngứa ở mức độ nào?",
+    "label_vi": "cường độ ngứa",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "C",
+    "value_meaning": {}
+  },
+  "E_135": {
+    "code": "E_135",
+    "question_en": "Is the lesion (or are the lesions) larger than 1cm?",
+    "question_vi": "Tổn thương (hoặc các tổn thương) có lớn hơn 1cm không?",
+    "label_vi": "kích thước tổn thương >1cm",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "C",
+    "value_meaning": {
+      "V_10": {
+        "fr": "N",
+        "en": "N"
+      },
+      "V_12": {
+        "fr": "O",
+        "en": "Y"
+      }
+    }
+  },
+  "E_131": {
+    "code": "E_131",
+    "question_en": "Do your lesions peel off?",
+    "question_vi": "Tổn thương có bong tróc không?",
+    "label_vi": "tổn thương bong tróc",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "C",
+    "value_meaning": {
+      "V_10": {
+        "fr": "N",
+        "en": "N"
+      },
+      "V_12": {
+        "fr": "O",
+        "en": "Y"
+      }
+    }
+  },
+  "E_154": {
+    "code": "E_154",
+    "question_en": "Is your skin much paler than usual?",
+    "question_vi": "Da bạn có nhợt nhạt hơn bình thường không?",
+    "label_vi": "da nhợt nhạt",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_155": {
+    "code": "E_155",
+    "question_en": "Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations?",
+    "question_vi": "Bạn có cảm thấy tim đập nhanh, không đều hoặc có cảm giác hồi hộp không?",
+    "label_vi": "tim đập nhanh/không đều",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_210": {
+    "code": "E_210",
+    "question_en": "Have you recently thrown up blood or something resembling coffee beans?",
+    "question_vi": "Gần đây bạn có nôn ra máu hoặc thứ gì đó giống như hạt cà phê không?",
+    "label_vi": "nôn ra máu",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_140": {
+    "code": "E_140",
+    "question_en": "Have you recently had stools that were black (like coal)?",
+    "question_vi": "Gần đây bạn có đi phân đen (như hắc ín) không?",
+    "label_vi": "phân đen như hắc ín",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_51": {
+    "code": "E_51",
+    "question_en": "Have you had diarrhea or an increase in stool frequency?",
+    "question_vi": "Bạn có bị tiêu chảy hoặc đi cầu nhiều hơn bình thường không?",
+    "label_vi": "tiêu chảy",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_75": {
+    "code": "E_75",
+    "question_en": "Do you feel like you are (or were) choking or suffocating?",
+    "question_vi": "Bạn có cảm thấy bị nghẹn hoặc khó thở không?",
+    "label_vi": "cảm giác nghẹn thở",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_89": {
+    "code": "E_89",
+    "question_en": "Do you constantly feel fatigued or do you have non-restful sleep?",
+    "question_vi": "Bạn có cảm thấy mệt mỏi liên tục hoặc ngủ không thấy khỏe không?",
+    "label_vi": "mệt mỏi",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_114": {
+    "code": "E_114",
+    "question_en": "Are you more irritable or has your mood been very unstable recently?",
+    "question_vi": "Gần đây bạn có hay cáu kỉnh hoặc tâm trạng không ổn định không?",
+    "label_vi": "cáu kỉnh, thay đổi tâm trạng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_82": {
+    "code": "E_82",
+    "question_en": "Do you feel lightheaded and dizzy or do you feel like you are about to faint?",
+    "question_vi": "Bạn có cảm thấy choáng váng, chóng mặt hoặc muốn ngất không?",
+    "label_vi": "choáng váng, chóng mặt",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_148": {
+    "code": "E_148",
+    "question_en": "Are you feeling nauseous or do you feel like vomiting?",
+    "question_vi": "Bạn có cảm thấy buồn nôn hoặc muốn nôn không?",
+    "label_vi": "buồn nôn",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_94": {
+    "code": "E_94",
+    "question_en": "Have you had chills or shivers?",
+    "question_vi": "Bạn có bị ớn lạnh không?",
+    "label_vi": "ớn lạnh",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_220": {
+    "code": "E_220",
+    "question_en": "Do you have pain that is increased when you breathe in deeply?",
+    "question_vi": "Bạn có đau tăng lên khi hít sâu không?",
+    "label_vi": "đau tăng khi hít sâu",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_161": {
+    "code": "E_161",
+    "question_en": "Have you recently had a loss of appetite or do you get full more quickly then usually?",
+    "question_vi": "Gần đây bạn có chán ăn hoặc no nhanh hơn bình thường không?",
+    "label_vi": "chán ăn",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_179": {
+    "code": "E_179",
+    "question_en": "Have you noticed light red blood or blood clots in your stool?",
+    "question_vi": "Bạn có thấy có máu đỏ tươi hoặc cục máu đông trong phân không?",
+    "label_vi": "có máu trong phân",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_162": {
+    "code": "E_162",
+    "question_en": "Have you had an involuntary weight loss over the last 3 months?",
+    "question_vi": "Bạn có sụt cân không chủ ý trong 3 tháng qua không?",
+    "label_vi": "sụt cân không chủ ý",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_173": {
+    "code": "E_173",
+    "question_en": "Do you have a burning sensation that starts in your stomach then goes up into your throat, and can be associated with a bitter taste in your mouth?",
+    "question_vi": "Bạn có cảm giác nóng rát từ dạ dày lên họng, kèm theo vị đắng trong miệng không?",
+    "label_vi": "chứng ợ nóng, nóng rát thượng vị",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_33": {
+    "code": "E_33",
+    "question_en": "Do you have pain that improves when you lean forward?",
+    "question_vi": "Bạn có đau giảm khi cúi người về phía trước không?",
+    "label_vi": "đau giảm khi cúi người",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_218": {
+    "code": "E_218",
+    "question_en": "Do you have symptoms that are increased with physical exertion but alleviated with rest?",
+    "question_vi": "Bạn có triệu chứng nặng hơn khi gắng sức và giảm khi nghỉ ngơi không?",
+    "label_vi": "triệu chứng tăng khi gắng sức",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_93": {
+    "code": "E_93",
+    "question_en": "Do you have numbness, loss of sensation or tingling in the feet?",
+    "question_vi": "Bạn có cảm thấy tê, mất cảm giác hoặc kiến bò ở chân không?",
+    "label_vi": "tê chân",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_66": {
+    "code": "E_66",
+    "question_en": "Are you experiencing shortness of breath or difficulty breathing in a significant way?",
+    "question_vi": "Bạn có bị khó thở hoặc thở khó khăn đáng kể không?",
+    "label_vi": "khó thở",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_163": {
+    "code": "E_163",
+    "question_en": "Have you had any vaginal discharge?",
+    "question_vi": "Bạn có ra dịch âm đạo không?",
+    "label_vi": "ra dịch âm đạo",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_30": {
+    "code": "E_30",
+    "question_en": "Do you feel your abdomen is bloated or distended (swollen due to pressure from inside)?",
+    "question_vi": "Bạn có cảm thấy bụng chướng hoặc căng trướng không?",
+    "label_vi": "trướng bụng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_127": {
+    "code": "E_127",
+    "question_en": "Do you feel that your eyes produce excessive tears?",
+    "question_vi": "Bạn có cảm thấy mắt chảy nước nhiều không?",
+    "label_vi": "chảy nước mắt nhiều",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_181": {
+    "code": "E_181",
+    "question_en": "Do you have nasal congestion or a clear runny nose?",
+    "question_vi": "Bạn có bị nghẹt mũi hoặc chảy mũi trong không?",
+    "label_vi": "ngạt mũi hoặc chảy mũi trong",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_88": {
+    "code": "E_88",
+    "question_en": "Do you feel so tired that you are unable to do your usual activities or are you stuck in your bed all day long?",
+    "question_vi": "Bạn có cảm thấy mệt mỏi đến mức không thể làm các công việc thường ngày hoặc phải nằm một chỗ cả ngày không?",
+    "label_vi": "mệt lả, không thể hoạt động thường ngày",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_43": {
+    "code": "E_43",
+    "question_en": "Have you lost consciousness associated with violent and sustained muscle contractions or had an absence episode?",
+    "question_vi": "Bạn có từng bị mất ý thức kèm theo co thắt mạnh và kéo dài của một hoặc nhiều cơ, hoặc có cơn vắng ý thức không?",
+    "label_vi": "co giật hoặc vắng ý thức",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_156": {
+    "code": "E_156",
+    "question_en": "Have you had weakness or paralysis on one side of the face, which may still be present or completely resolved?",
+    "question_vi": "Bạn có bị yếu hoặc liệt một bên mặt, tình trạng này có thể vẫn còn hoặc đã hoàn toàn khỏi không?",
+    "label_vi": "yếu hoặc liệt một bên mặt",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_144": {
+    "code": "E_144",
+    "question_en": "Do you have diffuse (widespread) muscle pain?",
+    "question_vi": "Bạn có bị đau cơ toàn thân không?",
+    "label_vi": "đau cơ toàn thân",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_216": {
+    "code": "E_216",
+    "question_en": "Do you have pain that is increased with movement?",
+    "question_vi": "Bạn có đau tăng khi cử động không?",
+    "label_vi": "đau tăng khi cử động",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_201": {
+    "code": "E_201",
+    "question_en": "Do you have a cough?",
+    "question_vi": "Bạn có ho không?",
+    "label_vi": "ho",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_217": {
+    "code": "E_217",
+    "question_en": "Are your symptoms worse when lying down and alleviated while sitting up?",
+    "question_vi": "Các triệu chứng của bạn có nặng hơn khi nằm và giảm khi ngồi không?",
+    "label_vi": "triệu chứng nặng hơn khi nằm, giảm khi ngồi",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_215": {
+    "code": "E_215",
+    "question_en": "Do you have symptoms that get worse after eating?",
+    "question_vi": "Bạn có triệu chứng nào nặng hơn sau khi ăn không?",
+    "label_vi": "triệu chứng nặng hơn sau ăn",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_64": {
+    "code": "E_64",
+    "question_en": "Do you feel out of breath with minimal physical effort?",
+    "question_vi": "Bạn có cảm thấy khó thở khi gắng sức nhẹ không?",
+    "label_vi": "khó thở khi gắng sức",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_96": {
+    "code": "E_96",
+    "question_en": "Have you gained weight recently?",
+    "question_vi": "Bạn có tăng cân gần đây không?",
+    "label_vi": "tăng cân gần đây",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_16": {
+    "code": "E_16",
+    "question_en": "Do you feel anxious?",
+    "question_vi": "Bạn có cảm thấy lo âu hoặc bồn chồn không?",
+    "label_vi": "lo âu",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_50": {
+    "code": "E_50",
+    "question_en": "Have you had significantly increased sweating?",
+    "question_vi": "Bạn có ra mồ hôi nhiều không?",
+    "label_vi": "ra mồ hôi nhiều",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_97": {
+    "code": "E_97",
+    "question_en": "Do you have a sore throat?",
+    "question_vi": "Bạn có đau họng không?",
+    "label_vi": "đau họng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_9": {
+    "code": "E_9",
+    "question_en": "Do you have swollen or painful lymph nodes?",
+    "question_vi": "Bạn có sưng hoặc đau hạch bạch huyết không?",
+    "label_vi": "sưng hạch bạch huyết hoặc đau hạch",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_76": {
+    "code": "E_76",
+    "question_en": "Do you feel slightly dizzy or lightheaded?",
+    "question_vi": "Bạn có cảm thấy choáng nhẹ hoặc chóng mặt không?",
+    "label_vi": "choáng nhẹ hoặc chóng mặt",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_102": {
+    "code": "E_102",
+    "question_en": "Are you consulting because you have high blood pressure?",
+    "question_vi": "Bạn đến khám vì bị cao huyết áp phải không?",
+    "label_vi": "tăng huyết áp",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_65": {
+    "code": "E_65",
+    "question_en": "Do you have difficulty swallowing, or have a feeling of discomfort/blockage when swallowing?",
+    "question_vi": "Bạn có khó nuốt hoặc cảm giác nghẹn khi nuốt không?",
+    "label_vi": "khó nuốt hoặc cảm giác nghẹn",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_74": {
+    "code": "E_74",
+    "question_en": "Have you noticed a diffuse (widespread) redness in one or both eyes?",
+    "question_vi": "Bạn có nhận thấy mắt đỏ lan tỏa ở một hoặc cả hai mắt không?",
+    "label_vi": "đỏ mắt lan tỏa",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_205": {
+    "code": "E_205",
+    "question_en": "Do you suddenly have difficulty or an inability to open your mouth or have jaw pain when opening it?",
+    "question_vi": "Bạn có đột ngột khó mở miệng hoặc không thể mở miệng, hoặc đau hàm khi mở miệng không?",
+    "label_vi": "khó mở miệng hoặc đau hàm khi mở miệng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_63": {
+    "code": "E_63",
+    "question_en": "Do you have difficulty articulating words/speaking?",
+    "question_vi": "Bạn có gặp khó khăn trong việc phát âm từ hay nói chuyện không?",
+    "label_vi": "khó nói",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_128": {
+    "code": "E_128",
+    "question_en": "Have you ever felt like you were suffocating for a very short time associated with inability to breathe or speak?",
+    "question_vi": "Bạn có bao giờ cảm thấy như bị nghẹn thở trong thời gian rất ngắn kèm theo khó thở hoặc không thể nói chuyện không?",
+    "label_vi": "cơn nghẹn thở",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_190": {
+    "code": "E_190",
+    "question_en": "Have you noticed that you produce more saliva than usual?",
+    "question_vi": "Bạn có nhận thấy mình tiết nhiều nước bọt hơn bình thường không?",
+    "label_vi": "tăng tiết nước bọt",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_39": {
+    "code": "E_39",
+    "question_en": "Have you felt confused or disorientated lately?",
+    "question_vi": "Gần đây bạn có cảm thấy lú lẫn hoặc choáng váng không?",
+    "label_vi": "lú lẫn",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_212": {
+    "code": "E_212",
+    "question_en": "Have you noticed that the tone of your voice has become deeper, softer or hoarse?",
+    "question_vi": "Bạn có nhận thấy giọng nói của mình trở nên khàn, trầm hơn hoặc ồm ồm không?",
+    "label_vi": "khàn tiếng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_206": {
+    "code": "E_206",
+    "question_en": "Do you have painful mouth ulcers or sores?",
+    "question_vi": "Bạn có bị loét hoặc tổn thương đau đớn trong miệng không?",
+    "label_vi": "loét miệng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_52": {
+    "code": "E_52",
+    "question_en": "Do you have the perception of seeing two images of a single object seen overlapping or adjacent to each other (double vision)?",
+    "question_vi": "Bạn có cảm giác nhìn thấy hai hình ảnh chồng lấn hoặc cạnh nhau của cùng một vật (nhìn đôi) không?",
+    "label_vi": "nhìn đôi",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_203": {
+    "code": "E_203",
+    "question_en": "Do you have intense coughing fits?",
+    "question_vi": "Bạn có những cơn ho dữ dội không?",
+    "label_vi": "ho dữ dội",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_38": {
+    "code": "E_38",
+    "question_en": "Do you have pain or weakness in your jaw?",
+    "question_vi": "Bạn có đau hoặc yếu hàm không?",
+    "label_vi": "đau hàm",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_172": {
+    "code": "E_172",
+    "question_en": "Do you have a hard time opening/raising one or both eyelids?",
+    "question_vi": "Bạn có khó khăn trong việc mở một hoặc cả hai mí mắt không?",
+    "label_vi": "khó mở mí mắt",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_84": {
+    "code": "E_84",
+    "question_en": "Do you feel weakness in both arms and/or both legs?",
+    "question_vi": "Bạn có cảm thấy yếu sức ở cả hai cánh tay và/hoặc cả hai chân không?",
+    "label_vi": "yếu cơ tứ chi",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_90": {
+    "code": "E_90",
+    "question_en": "Do your symptoms of muscle weakness increase with fatigue and/or stress?",
+    "question_vi": "Các triệu chứng yếu cơ của bạn có tăng lên khi mệt mỏi và/hoặc căng thẳng không?",
+    "label_vi": "yếu cơ tăng khi mệt mỏi",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_211": {
+    "code": "E_211",
+    "question_en": "Have you vomited several times or have you made several efforts to vomit?",
+    "question_vi": "Bạn đã nôn nhiều lần hoặc đã cố gắng nôn nhiều lần chưa?",
+    "label_vi": "nôn nhiều lần",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_166": {
+    "code": "E_166",
+    "question_en": "Did you vomit after coughing?",
+    "question_vi": "Bạn có nôn sau khi ho không?",
+    "label_vi": "nôn sau ho",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_112": {
+    "code": "E_112",
+    "question_en": "Do you wheeze while inhaling or is your breathing noisy after coughing spells?",
+    "question_vi": "Bạn có khò khè khi hít vào hoặc thở ồn sau các cơn ho không?",
+    "label_vi": "khò khè",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_178": {
+    "code": "E_178",
+    "question_en": "Have you noticed any unusual bleeding or bruising related to your consultation today?",
+    "question_vi": "Bạn có nhận thấy bất kỳ chảy máu hoặc bầm tím bất thường nào liên quan đến buổi khám hôm nay không?",
+    "label_vi": "chảy máu bất thường",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_152": {
+    "code": "E_152",
+    "question_en": "Where is the swelling located?",
+    "question_vi": "Vị trí sưng ở đâu?",
+    "label_vi": "sưng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "M",
+    "value_meaning": {
+      "V_123": {
+        "fr": "nulle part",
+        "en": "nowhere"
+      },
+      "V_14": {
+        "fr": "aile iliaque(D)",
+        "en": "iliac wing(R)"
+      },
+      "V_15": {
+        "fr": "aile iliaque(G)",
+        "en": "iliac wing(L)"
+      },
+      "V_16": {
+        "fr": "aine(D)",
+        "en": "groin(R)"
+      },
+      "V_17": {
+        "fr": "aine(G)",
+        "en": "groin(L)"
+      },
+      "V_19": {
+        "fr": "aisselle(G)",
+        "en": "axilla(L)"
+      },
+      "V_18": {
+        "fr": "aisselle(D)",
+        "en": "axilla(R)"
+      },
+      "V_20": {
+        "fr": "amygdale(D)",
+        "en": "tonsil(R)"
+      },
+      "V_21": {
+        "fr": "amygdale(G)",
+        "en": "tonsil(L)"
+      },
+      "V_22": {
+        "fr": "anus",
+        "en": "anus"
+      },
+      "V_26": {
+        "fr": "arrière du cou",
+        "en": "back of the neck"
+      },
+      "V_25": {
+        "fr": "arrière de tête",
+        "en": "back of head"
+      },
+      "V_30": {
+        "fr": "biceps(D)",
+        "en": "biceps(R)"
+      },
+      "V_31": {
+        "fr": "biceps(G)",
+        "en": "biceps(L)"
+      },
+      "V_32": {
+        "fr": "bouche",
+        "en": "mouth"
+      },
+      "V_33": {
+        "fr": "cartilage thyroidien",
+        "en": "thyroid cartilage"
+      },
+      "V_34": {
+        "fr": "cheville(D)",
+        "en": "ankle(R)"
+      },
+      "V_35": {
+        "fr": "cheville(G)",
+        "en": "ankle(L)"
+      },
+      "V_36": {
+        "fr": "clitoris",
+        "en": "clitoris"
+      },
+      "V_37": {
+        "fr": "coccyx",
+        "en": "coccyx"
+      },
+      "V_38": {
+        "fr": "colonne cervicale",
+        "en": "cervical spine"
+      },
+      "V_39": {
+        "fr": "colonne dorsale",
+        "en": "thoracic spine"
+      },
+      "V_40": {
+        "fr": "colonne lombaire",
+        "en": "lumbar spine"
+      },
+      "V_41": {
+        "fr": "commissure(D)",
+        "en": "commissure(R)"
+      },
+      "V_42": {
+        "fr": "commissure(G)",
+        "en": "commissure(L)"
+      },
+      "V_49": {
+        "fr": "crête iliaque(D)",
+        "en": "iliac crest(R)"
+      },
+      "V_50": {
+        "fr": "crête iliaque(G)",
+        "en": "iliac crest(L)"
+      },
+      "V_51": {
+        "fr": "cuisse(D)",
+        "en": "thigh(R)"
+      },
+      "V_52": {
+        "fr": "cuisse(G)",
+        "en": "thigh(L)"
+      },
+      "V_57": {
+        "fr": "dents inférieures(D)",
+        "en": "lower teeth(R)"
+      },
+      "V_58": {
+        "fr": "dents inférieures(G)",
+        "en": "lower teeth(L)"
+      },
+      "V_59": {
+        "fr": "dents supérieures(D)",
+        "en": "upper teeth(R)"
+      },
+      "V_60": {
+        "fr": "dents supérieures(G)",
+        "en": "upper teeth(L)"
+      },
+      "V_67": {
+        "fr": "doigt(index)(D)",
+        "en": "finger (index)(R)"
+      },
+      "V_68": {
+        "fr": "doigt(index)(G)",
+        "en": "finger (index)(L)"
+      },
+      "V_69": {
+        "fr": "doigt(majeur)(D)",
+        "en": "finger (middle)(R)"
+      },
+      "V_70": {
+        "fr": "doigt(majeur)(G)",
+        "en": "finger (middle)(L)"
+      },
+      "V_63": {
+        "fr": "doigt(annulaire)(D)",
+        "en": "finger (ring finger)(R)"
+      },
+      "V_64": {
+        "fr": "doigt(annulaire)(G)",
+        "en": "finger (ring finger)(L)"
+      },
+      "V_65": {
+        "fr": "doigt(auriculaire)(D)",
+        "en": "finger (little finger)(R)"
+      },
+      "V_66": {
+        "fr": "doigt(auriculaire)(G)",
+        "en": "finger (little finger)(L)"
+      },
+      "V_62": {
+        "fr": "dessus de tête",
+        "en": "top of the head"
+      },
+      "V_194": {
+        "fr": "épaule(D)",
+        "en": "shoulder(R)"
+      },
+      "V_195": {
+        "fr": "épaule(G)",
+        "en": "shoulder(L)"
+      },
+      "V_197": {
+        "fr": "épigastre",
+        "en": "epigastric"
+      },
+      "V_27": {
+        "fr": "avant-bras(D)",
+        "en": "forearm(R)"
+      },
+      "V_28": {
+        "fr": "avant-bras(G)",
+        "en": "forearm(L)"
+      },
+      "V_76": {
+        "fr": "face dorsale main(D)",
+        "en": "dorsal aspect of the hand(R)"
+      },
+      "V_77": {
+        "fr": "face dorsale main(G)",
+        "en": "dorsal aspect of the hand(L)"
+      },
+      "V_72": {
+        "fr": "face dorsale du pied(D)",
+        "en": "dorsal aspect of the foot(R)"
+      },
+      "V_73": {
+        "fr": "face dorsale du pied(G)",
+        "en": "dorsal aspect of the foot(L)"
+      },
+      "V_74": {
+        "fr": "face dorsale du poignet(D)",
+        "en": "dorsal aspect of the wrist(R)"
+      },
+      "V_75": {
+        "fr": "face dorsale du poignet(G)",
+        "en": "dorsal aspect of the wrist(L)"
+      },
+      "V_149": {
+        "fr": "plante du pied(D)",
+        "en": "sole(R)"
+      },
+      "V_150": {
+        "fr": "plante du pied(G)",
+        "en": "sole(L)"
+      },
+      "V_80": {
+        "fr": "face palmaire du poignet(D)",
+        "en": "palmar face of the wrist(R)"
+      },
+      "V_81": {
+        "fr": "face palmaire du poignet(G)",
+        "en": "palmar face of the wrist(L)"
+      },
+      "V_43": {
+        "fr": "coté lateral du pied(D)",
+        "en": "lateral side of the foot(R)"
+      },
+      "V_44": {
+        "fr": "coté lateral du pied(G)",
+        "en": "lateral side of the foot(L)"
+      },
+      "V_82": {
+        "fr": "fesse(D)",
+        "en": "buttock(R)"
+      },
+      "V_83": {
+        "fr": "fesse(G)",
+        "en": "buttock(L)"
+      },
+      "V_84": {
+        "fr": "flanc(D)",
+        "en": "flank(R)"
+      },
+      "V_85": {
+        "fr": "flanc(G)",
+        "en": "flank(L)"
+      },
+      "V_78": {
+        "fr": "face palmaire de l'avant-bras(D)",
+        "en": "palmar side of the forearm(R)"
+      },
+      "V_79": {
+        "fr": "face palmaire de l'avant-bras(G)",
+        "en": "palmar side of the forearm(L)"
+      },
+      "V_87": {
+        "fr": "fosse iliaque(D)",
+        "en": "iliac fossa(R)"
+      },
+      "V_88": {
+        "fr": "fosse iliaque(G)",
+        "en": "iliac fossa(L)"
+      },
+      "V_89": {
+        "fr": "front",
+        "en": "forehead"
+      },
+      "V_92": {
+        "fr": "genou(D)",
+        "en": "knee(R)"
+      },
+      "V_93": {
+        "fr": "genou(G)",
+        "en": "knee(L)"
+      },
+      "V_90": {
+        "fr": "gencive inférieure",
+        "en": "lower gum"
+      },
+      "V_47": {
+        "fr": "creux poplité(D)",
+        "en": "popliteal fossa(R)"
+      },
+      "V_48": {
+        "fr": "creux poplité(G)",
+        "en": "popliteal fossa(L)"
+      },
+      "V_91": {
+        "fr": "gencive supérieure",
+        "en": "upper gum"
+      },
+      "V_94": {
+        "fr": "gland",
+        "en": "glans"
+      },
+      "V_95": {
+        "fr": "grande lèvre(D)",
+        "en": "labia majora(R)"
+      },
+      "V_96": {
+        "fr": "grande lèvre(G)",
+        "en": "labia majora(L)"
+      },
+      "V_97": {
+        "fr": "gros orteil(D)",
+        "en": "big toe(R)"
+      },
+      "V_98": {
+        "fr": "gros orteil(G)",
+        "en": "big toe(L)"
+      },
+      "V_99": {
+        "fr": "hanche(D)",
+        "en": "hip(R)"
+      },
+      "V_100": {
+        "fr": "hanche(G)",
+        "en": "hip(L)"
+      },
+      "V_102": {
+        "fr": "hymen",
+        "en": "hymen"
+      },
+      "V_103": {
+        "fr": "hypochondre(D)",
+        "en": "hypochondrium(R)"
+      },
+      "V_104": {
+        "fr": "hypochondre(G)",
+        "en": "hypochondrium(L)"
+      },
+      "V_105": {
+        "fr": "ischio(D)",
+        "en": "ischio jambier(R)"
+      },
+      "V_106": {
+        "fr": "ischio(G)",
+        "en": "ischio jambier(L)"
+      },
+      "V_108": {
+        "fr": "joue(D)",
+        "en": "cheek(R)"
+      },
+      "V_109": {
+        "fr": "joue(G)",
+        "en": "cheek(L)"
+      },
+      "V_110": {
+        "fr": "joue interne(D)",
+        "en": "internal cheek(R)"
+      },
+      "V_111": {
+        "fr": "joue interne(G)",
+        "en": "internal cheek(L)"
+      },
+      "V_53": {
+        "fr": "côté du cou(D)",
+        "en": "side of the neck(R)"
+      },
+      "V_54": {
+        "fr": "côté du cou(G)",
+        "en": "side of the neck(L)"
+      },
+      "V_55": {
+        "fr": "côté du thorax(D)",
+        "en": "side of the chest(R)"
+      },
+      "V_56": {
+        "fr": "côté du thorax(G)",
+        "en": "side of the chest(L)"
+      },
+      "V_116": {
+        "fr": "lèvre inferieure(D)",
+        "en": "bottom lip(R)"
+      },
+      "V_117": {
+        "fr": "lèvre supérieure(D)",
+        "en": "upper lip(R)"
+      },
+      "V_113": {
+        "fr": "loge renale(D)",
+        "en": "renal fossa(R)"
+      },
+      "V_114": {
+        "fr": "loge renale(G)",
+        "en": "renal fossa(L)"
+      },
+      "V_115": {
+        "fr": "luette",
+        "en": "uvula"
+      },
+      "V_121": {
+        "fr": "mâchoire",
+        "en": "jaw"
+      },
+      "V_118": {
+        "fr": "menton",
+        "en": "chin"
+      },
+      "V_29": {
+        "fr": "bas du thorax",
+        "en": "lower chest"
+      },
+      "V_119": {
+        "fr": "mollet(D)",
+        "en": "calf(R)"
+      },
+      "V_120": {
+        "fr": "mollet(G)",
+        "en": "calf(L)"
+      },
+      "V_122": {
+        "fr": "nez",
+        "en": "nose"
+      },
+      "V_124": {
+        "fr": "occiput",
+        "en": "occiput"
+      },
+      "V_125": {
+        "fr": "oeil(D)",
+        "en": "eye(R)"
+      },
+      "V_126": {
+        "fr": "oeil(G)",
+        "en": "eye(L)"
+      },
+      "V_127": {
+        "fr": "omoplate(D)",
+        "en": "scapula(R)"
+      },
+      "V_128": {
+        "fr": "omoplate(G)",
+        "en": "scapula(L)"
+      },
+      "V_129": {
+        "fr": "oreille(D)",
+        "en": "ear(R)"
+      },
+      "V_130": {
+        "fr": "oreille(G)",
+        "en": "ear(L)"
+      },
+      "V_131": {
+        "fr": "orteil (1)(D)",
+        "en": "toe (1)(R)"
+      },
+      "V_132": {
+        "fr": "orteil (1)(G)",
+        "en": "toe (1)(L)"
+      },
+      "V_133": {
+        "fr": "orteil (2)(D)",
+        "en": "toe (2)(R)"
+      },
+      "V_134": {
+        "fr": "orteil (2)(G)",
+        "en": "toe (2)(L)"
+      },
+      "V_135": {
+        "fr": "orteil (3)(D)",
+        "en": "toe (3)(R)"
+      },
+      "V_136": {
+        "fr": "orteil (3)(G)",
+        "en": "toe (3)(L)"
+      },
+      "V_144": {
+        "fr": "petit orteil (4)(D)",
+        "en": "little toe (4)(R)"
+      },
+      "V_145": {
+        "fr": "petit orteil (4)(G)",
+        "en": "little toe (4)(L)"
+      },
+      "V_45": {
+        "fr": "coude(D)",
+        "en": "elbow(R)"
+      },
+      "V_46": {
+        "fr": "coude(G)",
+        "en": "elbow(L)"
+      },
+      "V_137": {
+        "fr": "palais",
+        "en": "palace"
+      },
+      "V_170": {
+        "fr": "thorax postérieur(D)",
+        "en": "posterior chest wall(R)"
+      },
+      "V_171": {
+        "fr": "thorax postérieur(G)",
+        "en": "posterior chest wall(L)"
+      },
+      "V_139": {
+        "fr": "paroi vaginale",
+        "en": "vaginal wall"
+      },
+      "V_140": {
+        "fr": "paroi vaginale(D)",
+        "en": "vaginal wall(R)"
+      },
+      "V_141": {
+        "fr": "paroi vaginale(G)",
+        "en": "vaginal wall(L)"
+      },
+      "V_142": {
+        "fr": "paume(D)",
+        "en": "palm(R)"
+      },
+      "V_143": {
+        "fr": "paume(G)",
+        "en": "palm(L)"
+      },
+      "V_155": {
+        "fr": "pénis",
+        "en": "penis"
+      },
+      "V_187": {
+        "fr": "ventre",
+        "en": "belly"
+      },
+      "V_146": {
+        "fr": "petite lèvre(D)",
+        "en": "labia minora(R)"
+      },
+      "V_147": {
+        "fr": "petite lèvre(G)",
+        "en": "labia minora(L)"
+      },
+      "V_148": {
+        "fr": "pharynx",
+        "en": "pharynx"
+      },
+      "V_23": {
+        "fr": "arrière de la cheville(D)",
+        "en": "posterior aspect of the ankle(R)"
+      },
+      "V_24": {
+        "fr": "arrière de la cheville(G)",
+        "en": "posterior aspect of the ankle(L)"
+      },
+      "V_151": {
+        "fr": "pouce(D)",
+        "en": "thumb(R)"
+      },
+      "V_152": {
+        "fr": "pouce(G)",
+        "en": "thumb(L)"
+      },
+      "V_158": {
+        "fr": "scrotum",
+        "en": "scrotum"
+      },
+      "V_159": {
+        "fr": "sein(D)",
+        "en": "breast(R)"
+      },
+      "V_160": {
+        "fr": "sein(G)",
+        "en": "breast(L)"
+      },
+      "V_162": {
+        "fr": "sous la langue",
+        "en": "under the tongue"
+      },
+      "V_163": {
+        "fr": "sous la machoire",
+        "en": "under the jaw"
+      },
+      "V_101": {
+        "fr": "haut du thorax",
+        "en": "upper chest"
+      },
+      "V_61": {
+        "fr": "dessus de la langue",
+        "en": "above the tongue"
+      },
+      "V_153": {
+        "fr": "pubis",
+        "en": "pubis"
+      },
+      "V_164": {
+        "fr": "talon(D)",
+        "en": "heel(R)"
+      },
+      "V_165": {
+        "fr": "talon(G)",
+        "en": "heel(L)"
+      },
+      "V_166": {
+        "fr": "tempe(D)",
+        "en": "temple(R)"
+      },
+      "V_167": {
+        "fr": "tempe(G)",
+        "en": "temple(L)"
+      },
+      "V_168": {
+        "fr": "testicule(D)",
+        "en": "testicle(R)"
+      },
+      "V_169": {
+        "fr": "testicule(G)",
+        "en": "testicle(L)"
+      },
+      "V_172": {
+        "fr": "tibia(D)",
+        "en": "tibia(R)"
+      },
+      "V_173": {
+        "fr": "tibia(G)",
+        "en": "tibia(L)"
+      },
+      "V_175": {
+        "fr": "trapèze(D)",
+        "en": "trapezius(R)"
+      },
+      "V_176": {
+        "fr": "trapèze(G)",
+        "en": "trapezius(L)"
+      },
+      "V_174": {
+        "fr": "trachée",
+        "en": "trachea"
+      },
+      "V_177": {
+        "fr": "triceps(D)",
+        "en": "triceps(R)"
+      },
+      "V_178": {
+        "fr": "triceps(G)",
+        "en": "triceps(L)"
+      },
+      "V_185": {
+        "fr": "urètre",
+        "en": "urethra"
+      },
+      "V_186": {
+        "fr": "vagin",
+        "en": "vagina"
+      },
+      "V_188": {
+        "fr": "vermillon(D)",
+        "en": "vermilion(R)"
+      },
+      "V_189": {
+        "fr": "vermillon(G)",
+        "en": "vermilion(L)"
+      },
+      "V_190": {
+        "fr": "vestibule",
+        "en": "vulval vestibule"
+      }
+    }
+  },
+  "E_151": {
+    "code": "E_151",
+    "question_en": "Do you have swelling in one or more areas of your body?",
+    "question_vi": "Bạn có sưng ở một hoặc nhiều vị trí trên cơ thể không?",
+    "label_vi": "sưng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_45": {
+    "code": "E_45",
+    "question_en": "Have you been coughing up blood?",
+    "question_vi": "Bạn đã ho ra máu chưa?",
+    "label_vi": "ho ra máu",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_194": {
+    "code": "E_194",
+    "question_en": "Have you noticed a high pitched sound when breathing in?",
+    "question_vi": "Bạn có nhận thấy âm thanh thở khò khè cao khi hít vào không?",
+    "label_vi": "khò khè",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_83": {
+    "code": "E_83",
+    "question_en": "Have you noticed weakness in your facial muscles and/or eyes?",
+    "question_vi": "Bạn có nhận thấy tình trạng yếu cơ mặt và/hoặc mắt không?",
+    "label_vi": "yếu cơ mặt và mắt",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_157": {
+    "code": "E_157",
+    "question_en": "Have you recently had numbness, loss of sensation or tingling, in both arms and legs and around your mouth?",
+    "question_vi": "Bạn có cảm thấy tê bì, mất cảm giác hoặc kiến bò ở cả hai tay, hai chân và quanh miệng không?",
+    "label_vi": "tê bì tứ chi và quanh miệng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_176": {
+    "code": "E_176",
+    "question_en": "Did you previously, or do you currently, have any weakness/paralysis in one or more of your limbs or in your face?",
+    "question_vi": "Bạn có từng hoặc hiện đang bị yếu hoặc liệt một hoặc nhiều chi hoặc ở mặt không?",
+    "label_vi": "yếu liệt chi hoặc mặt",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_42": {
+    "code": "E_42",
+    "question_en": "Have you been in contact with or ate something that you have an allergy to?",
+    "question_vi": "Bạn có tiếp xúc hoặc ăn phải thứ gì đó mà bạn dị ứng không?",
+    "label_vi": "tiếp xúc với chất gây dị ứng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_214": {
+    "code": "E_214",
+    "question_en": "Have you noticed a wheezing sound when you exhale?",
+    "question_vi": "Bạn có nghe thấy tiếng khò khè khi thở ra không?",
+    "label_vi": "khò khè khi thở ra",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_150": {
+    "code": "E_150",
+    "question_en": "Have you been able to pass stools or gas since your symptoms increased?",
+    "question_vi": "Bạn có đi tiêu hoặc trung tiện được không kể từ khi triệu chứng trở nặng?",
+    "label_vi": "khó đi tiêu/trung tiện",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_32": {
+    "code": "E_32",
+    "question_en": "Do you have a decrease in appetite?",
+    "question_vi": "Bạn có bị chán ăn hoặc mất cảm giác thèm ăn không?",
+    "label_vi": "chán ăn",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_221": {
+    "code": "E_221",
+    "question_en": "Are the symptoms or pain increased with coughing, with an effort like lifting a weight or from forcing a bowel movement?",
+    "question_vi": "Các triệu chứng hoặc đau có tăng lên khi ho, khi gắng sức như nâng vật nặng hoặc khi rặn đi tiêu không?",
+    "label_vi": "đau tăng khi ho, gắng sức, rặn",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_202": {
+    "code": "E_202",
+    "question_en": "Does the person have a whooping cough?",
+    "question_vi": "Bạn có bị ho gà không?",
+    "label_vi": "ho gà",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_219": {
+    "code": "E_219",
+    "question_en": "Are your symptoms more prominent at night?",
+    "question_vi": "Các triệu chứng của bạn có rõ ràng hơn vào ban đêm không?",
+    "label_vi": "triệu chứng nặng hơn về đêm",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_196": {
+    "code": "E_196",
+    "question_en": "Have you had surgery within the last month?",
+    "question_vi": "Bạn có từng trải qua phẫu thuật trong vòng một tháng gần đây không?",
+    "label_vi": "phẫu thuật gần đây",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_170": {
+    "code": "E_170",
+    "question_en": "Do you have severe itching in one or both eyes?",
+    "question_vi": "Bạn có bị ngứa dữ dội ở một hoặc cả hai mắt không?",
+    "label_vi": "ngứa mắt dữ dội",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_77": {
+    "code": "E_77",
+    "question_en": "Do you have a cough that produces colored or more abundant sputum than usual?",
+    "question_vi": "Bạn có ho và khạc đờm có màu hoặc nhiều hơn bình thường không?",
+    "label_vi": "ho khạc đờm màu/ nhiều",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_13": {
+    "code": "E_13",
+    "question_en": "Do you find that your symptoms have worsened over the last 2 weeks and that progressively less effort is required to cause the symptoms?",
+    "question_vi": "Bạn có thấy các triệu chứng của mình trở nặng trong khoảng 2 tuần qua và ngày càng ít gắng sức hơn là đã có thể gây ra các triệu chứng không?",
+    "label_vi": "triệu chứng tiến triển nặng hơn, ít gắng sức hơn gây triệu chứng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_14": {
+    "code": "E_14",
+    "question_en": "Do you have chest pain even at rest?",
+    "question_vi": "Bạn có đau ngực ngay cả khi nghỉ ngơi không?",
+    "label_vi": "đau ngực khi nghỉ ngơi",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_169": {
+    "code": "E_169",
+    "question_en": "Is your nose or the back of your throat itchy?",
+    "question_vi": "Bạn có cảm thấy ngứa mũi và/hoặc ngứa vòm họng không?",
+    "label_vi": "ngứa mũi và vòm họng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_177": {
+    "code": "E_177",
+    "question_en": "Do you currently, or did you ever, have numbness, loss of sensitivity or tingling anywhere on your body?",
+    "question_vi": "Bạn có hiện đang hoặc từng bị tê bì, mất cảm giác hoặc kiến bò ở bất kỳ nơi nào trên cơ thể không?",
+    "label_vi": "tê bì/ kiến bò toàn thân",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_175": {
+    "code": "E_175",
+    "question_en": "Have you noticed any new fatigue, generalized and vague discomfort, diffuse (widespread) muscle aches or a change in your general well-being related to your consultation today?",
+    "question_vi": "Bạn có nhận thấy tình trạng mệt mỏi mới, khó chịu không rõ ràng toàn thân, đau nhức cơ lan tỏa hoặc thay đổi sức khỏe tổng thể liên quan đến buổi khám hôm nay không?",
+    "label_vi": "mệt mỏi toàn thân, khó chịu, đau cơ lan tỏa",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_174": {
+    "code": "E_174",
+    "question_en": "Have you been unintentionally losing weight or have you lost your appetite?",
+    "question_vi": "Bạn có bị sụt cân không chủ ý hoặc mất cảm giác thèm ăn, điều này có liên quan đến buổi khám hôm nay không?",
+    "label_vi": "sụt cân không chủ ý, chán ăn",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_145": {
+    "code": "E_145",
+    "question_en": "Do you have very abundant or very long menstruation periods?",
+    "question_vi": "Bạn có kinh nguyệt ra nhiều hoặc kéo dài không?",
+    "label_vi": "kinh nguyệt ra nhiều/ kéo dài",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_92": {
+    "code": "E_92",
+    "question_en": "Did your cheeks suddenly turn red?",
+    "question_vi": "Hai má của bạn có đỏ bừng lên đột ngột không?",
+    "label_vi": "mặt đỏ bừng đột ngột",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_192": {
+    "code": "E_192",
+    "question_en": "Do you feel that muscle spasms or soreness in your neck are keeping you from turning your head to one side?",
+    "question_vi": "Bạn có cảm thấy cơ cổ bị co thắt hoặc đau khiến bạn không thể quay đầu sang một bên không?",
+    "label_vi": "cứng cổ hạn chế quay đầu",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_188": {
+    "code": "E_188",
+    "question_en": "Do you have pale stools and dark urine?",
+    "question_vi": "Bạn có đi đại tiện phân nhạt màu và tiểu tiện nước tiểu sẫm màu không?",
+    "label_vi": "phân nhạt màu và nước tiểu sẫm màu",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_164": {
+    "code": "E_164",
+    "question_en": "Do you feel your heart is beating very irregularly or in a disorganized pattern?",
+    "question_vi": "Bạn có cảm thấy nhịp tim đập không đều hoặc loạn nhịp không?",
+    "label_vi": "nhịp tim không đều",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_193": {
+    "code": "E_193",
+    "question_en": "Do you have annoying muscle spasms in your face, neck or any other part of your body?",
+    "question_vi": "Bạn có bị co thắt cơ gây khó chịu ở mặt, cổ hoặc bất kỳ nơi nào khác trên cơ thể không?",
+    "label_vi": "co thắt cơ gây khó chịu",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_168": {
+    "code": "E_168",
+    "question_en": "Do you have trouble keeping your tongue in your mouth?",
+    "question_vi": "Bạn có khó giữ lưỡi trong miệng không?",
+    "label_vi": "khó giữ lưỡi trong miệng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_180": {
+    "code": "E_180",
+    "question_en": "Are you unable to control the direction of your eyes?",
+    "question_vi": "Bạn có không kiểm soát được hướng nhìn của mắt không?",
+    "label_vi": "không kiểm soát được hướng nhìn của mắt",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_67": {
+    "code": "E_67",
+    "question_en": "Do you have bouts of choking or shortness of breath that wake you up at night?",
+    "question_vi": "Bạn có bị những cơn nghẹn thở hoặc khó thở khiến bạn thức giấc ban đêm không?",
+    "label_vi": "nghẹn thở ban đêm",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_78": {
+    "code": "E_78",
+    "question_en": "Do you drink alcohol excessively or do you have an addiction to alcohol?",
+    "question_vi": "Bạn có uống rượu bia quá mức hoặc có tiền sử nghiện rượu không?",
+    "label_vi": "uống rượu bia quá mức / nghiện rượu",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_146": {
+    "code": "E_146",
+    "question_en": "Are you taking any new oral anticoagulants ((NOACs)?",
+    "question_vi": "Bạn có đang sử dụng thuốc chống đông đường uống mới nào không?",
+    "label_vi": "sử dụng thuốc chống đông đường uống mới",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_171": {
+    "code": "E_171",
+    "question_en": "Do you feel like you are detached from your own body or your surroundings?",
+    "question_vi": "Bạn có cảm thấy mình tách rời khỏi cơ thể hoặc môi trường xung quanh không?",
+    "label_vi": "cảm giác tách rời cơ thể / môi trường",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_111": {
+    "code": "E_111",
+    "question_en": "Do you feel like you are dying or were you afraid that you were about do die?",
+    "question_vi": "Bạn có cảm thấy mình sắp chết hoặc lo sợ rằng mình sắp chết không?",
+    "label_vi": "cảm giác sắp chết / lo sợ tử vong",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_182": {
+    "code": "E_182",
+    "question_en": "Do you have greenish or yellowish nasal discharge?",
+    "question_vi": "Bạn có dịch mũi màu xanh hoặc vàng không?",
+    "label_vi": "dịch mũi màu xanh/vàng",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_103": {
+    "code": "E_103",
+    "question_en": "Have you lost your sense of smell?",
+    "question_vi": "Bạn có bị mất khứu giác không?",
+    "label_vi": "mất khứu giác",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_23": {
+    "code": "E_23",
+    "question_en": "Do you ever temporarily stop breathing while you’re asleep?",
+    "question_vi": "Bạn có bao giờ ngừng thở tạm thời trong lúc ngủ không?",
+    "label_vi": "ngừng thở trong lúc ngủ",
+    "category": "TRIEU_CHUNG",
+    "is_antecedent": false,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_105": {
+    "code": "E_105",
+    "question_en": "Have you ever had a heart attack or do you have angina (chest pain)?",
+    "question_vi": "Bạn đã từng bị nhồi máu cơ tim hoặc hiện có đau thắt ngực không?",
+    "label_vi": "nhồi máu cơ tim / đau thắt ngực",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_108": {
+    "code": "E_108",
+    "question_en": "Do you have a problem with poor circulation?",
+    "question_vi": "Bạn có vấn đề về tuần hoàn máu kém không?",
+    "label_vi": "tuần hoàn máu kém",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_104": {
+    "code": "E_104",
+    "question_en": "Do you have high blood pressure or do you take medications to treat high blood pressure?",
+    "question_vi": "Bạn có bị cao huyết áp hoặc có đang dùng thuốc điều trị cao huyết áp không?",
+    "label_vi": "cao huyết áp / dùng thuốc điều trị",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_79": {
+    "code": "E_79",
+    "question_en": "Do you smoke cigarettes?",
+    "question_vi": "Bạn có hút thuốc lá không?",
+    "label_vi": "hút thuốc lá",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_71": {
+    "code": "E_71",
+    "question_en": "Do you have high cholesterol or do you take medications to treat high cholesterol?",
+    "question_vi": "Bạn có bị cholesterol cao hoặc có đang dùng thuốc điều trị cholesterol cao không?",
+    "label_vi": "cholesterol cao / dùng thuốc điều trị",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_41": {
+    "code": "E_41",
+    "question_en": "Have you been in contact with a person with similar symptoms in the past 2 weeks?",
+    "question_vi": "Trong 2 tuần gần đây, bạn có tiếp xúc với người có triệu chứng tương tự không?",
+    "label_vi": "tiếp xúc với người có triệu chứng tương tự",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_100": {
+    "code": "E_100",
+    "question_en": "Do you currently take hormones?",
+    "question_vi": "Hiện tại bạn có đang dùng hormone không?",
+    "label_vi": "sử dụng hormone",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_69": {
+    "code": "E_69",
+    "question_en": "Do you have diabetes?",
+    "question_vi": "Bạn có bị tiểu đường không?",
+    "label_vi": "tiểu đường",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_167": {
+    "code": "E_167",
+    "question_en": "Do you think you are pregnant or are you currently pregnant?",
+    "question_vi": "Bạn có nghĩ mình đang mang thai hoặc hiện đang mang thai không?",
+    "label_vi": "mang thai",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_115": {
+    "code": "E_115",
+    "question_en": "Have you had unprotected sex with more than one partner in the last 6 months?",
+    "question_vi": "Trong 6 tháng gần đây, bạn có quan hệ tình dục không an toàn với nhiều hơn một bạn tình không?",
+    "label_vi": "quan hệ tình dục không an toàn",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_70": {
+    "code": "E_70",
+    "question_en": "Are you significantly overweight compared to people of the same height as you?",
+    "question_vi": "Bạn có bị thừa cân đáng kể so với người cùng chiều cao không?",
+    "label_vi": "thừa cân",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_10": {
+    "code": "E_10",
+    "question_en": "Are you currently taking or have you recently taken anti-inflammatory drugs (NSAIDs)?",
+    "question_vi": "Hiện tại bạn có đang dùng hoặc gần đây có dùng thuốc kháng viêm (NSAIDs) không?",
+    "label_vi": "sử dụng NSAIDs",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_165": {
+    "code": "E_165",
+    "question_en": "Have any of your family members ever had a pneumothorax?",
+    "question_vi": "Trong gia đình bạn, có ai từng bị tràn khí màng phổi không?",
+    "label_vi": "tràn khí màng phổi",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_8": {
+    "code": "E_8",
+    "question_en": "Do you currently undergo dialysis?",
+    "question_vi": "Hiện tại bạn có đang chạy thận không?",
+    "label_vi": "chạy thận",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_25": {
+    "code": "E_25",
+    "question_en": "Have any of your family members been diagnosed with cluster headaches?",
+    "question_vi": "Trong gia đình bạn, có ai từng được chẩn đoán mắc chứng đau đầu theo cụm không?",
+    "label_vi": "đau đầu theo cụm",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_184": {
+    "code": "E_184",
+    "question_en": "Do you take medication that dilates your blood vessels?",
+    "question_vi": "Bạn có đang dùng thuốc làm giãn mạch máu không?",
+    "label_vi": "sử dụng thuốc giãn mạch",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_185": {
+    "code": "E_185",
+    "question_en": "Have you ever had a head trauma?",
+    "question_vi": "Bạn đã từng bị chấn thương đầu chưa?",
+    "label_vi": "chấn thương đầu",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_99": {
+    "code": "E_99",
+    "question_en": "Have you ever had a migraine or is a member of your family known to have migraines?",
+    "question_vi": "Bạn đã từng bị đau nửa đầu hoặc trong gia đình có ai từng bị đau nửa đầu không?",
+    "label_vi": "đau nửa đầu",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_107": {
+    "code": "E_107",
+    "question_en": "Have you ever had a stroke?",
+    "question_vi": "Bạn đã từng bị đột quỵ chưa?",
+    "label_vi": "đột quỵ",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_226": {
+    "code": "E_226",
+    "question_en": "Are you more likely to develop common allergies than the general population?",
+    "question_vi": "Bạn có dễ mắc các loại dị ứng phổ biến hơn so với người bình thường không?",
+    "label_vi": "tiền sử dị ứng",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_62": {
+    "code": "E_62",
+    "question_en": "Do you regularly take stimulant drugs?",
+    "question_vi": "Bạn có thường xuyên sử dụng chất kích thích không?",
+    "label_vi": "sử dụng chất kích thích",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_49": {
+    "code": "E_49",
+    "question_en": "Do you attend or work in a daycare?",
+    "question_vi": "Bạn có đến hoặc làm việc trong cơ sở trông nom trẻ không?",
+    "label_vi": "tiếp xúc với trẻ",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_95": {
+    "code": "E_95",
+    "question_en": "Do you have Parkinson’s disease?",
+    "question_vi": "Bạn có mắc bệnh Parkinson không?",
+    "label_vi": "bệnh Parkinson",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_204": {
+    "code": "E_204",
+    "question_en": "Have you traveled out of the country in the last 4 weeks?",
+    "question_vi": "Trong 4 tuần gần đây, bạn có đi nước ngoài không?",
+    "label_vi": "du lịch nước ngoài",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "C",
+    "value_meaning": {
+      "V_10": {
+        "fr": "N",
+        "en": "N"
+      },
+      "V_0": {
+        "fr": "Afrique du Nord",
+        "en": "North Africa"
+      },
+      "V_1": {
+        "fr": "Afrique de l'Ouest",
+        "en": "West Africa"
+      },
+      "V_2": {
+        "fr": "Afrique du Sud",
+        "en": "South Africa"
+      },
+      "V_3": {
+        "fr": "Amérique Centrale",
+        "en": "Central America"
+      },
+      "V_4": {
+        "fr": "Amérique du Nord",
+        "en": "North America"
+      },
+      "V_5": {
+        "fr": "Amérique du Sud",
+        "en": "South America"
+      },
+      "V_6": {
+        "fr": "Asie",
+        "en": "Asia"
+      },
+      "V_7": {
+        "fr": "Asie Sud-Sud-Est",
+        "en": "South East Asia"
+      },
+      "V_8": {
+        "fr": "Caraibes",
+        "en": "Caraibes"
+      },
+      "V_9": {
+        "fr": "Europe",
+        "en": "Europe"
+      },
+      "V_13": {
+        "fr": "Océeanie",
+        "en": "Oceania"
+      }
+    }
+  },
+  "E_37": {
+    "code": "E_37",
+    "question_en": "Do you have metastatic cancer?",
+    "question_vi": "Bạn có bị ung thư di căn không?",
+    "label_vi": "ung thư di căn",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_153": {
+    "code": "E_153",
+    "question_en": "Are you being treated for osteoporosis?",
+    "question_vi": "Bạn có đang điều trị bệnh loãng xương không?",
+    "label_vi": "loãng xương",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_124": {
+    "code": "E_124",
+    "question_en": "Do you have asthma or have you ever had to use a bronchodilator in the past?",
+    "question_vi": "Bạn có bị hen suyễn không, hoặc trước đây có từng phải dùng thuốc giãn phế quản không?",
+    "label_vi": "hen suyễn",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_98": {
+    "code": "E_98",
+    "question_en": "Do you have a hiatal hernia?",
+    "question_vi": "Bạn có bị thoát vị khe hở cơ hoành không?",
+    "label_vi": "thoát vị khe hở cơ hoành",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_116": {
+    "code": "E_116",
+    "question_en": "Have you had a cold in the last 2 weeks?",
+    "question_vi": "Trong hai tuần qua, bạn có bị cảm lạnh không?",
+    "label_vi": "cảm lạnh",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_48": {
+    "code": "E_48",
+    "question_en": "Do you live with 4 or more people?",
+    "question_vi": "Bạn có sống cùng với 4 người trở lên không?",
+    "label_vi": "sống chung với 4 người trở lên",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_2": {
+    "code": "E_2",
+    "question_en": "Are you infected with the human immunodeficiency virus (HIV)?",
+    "question_vi": "Bạn có bị nhiễm virus gây suy giảm miễn dịch ở người (HIV) không?",
+    "label_vi": "nhiễm HIV",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_227": {
+    "code": "E_227",
+    "question_en": "Are you immunosuppressed?",
+    "question_vi": "Bạn có bị suy giảm miễn dịch không?",
+    "label_vi": "suy giảm miễn dịch",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_61": {
+    "code": "E_61",
+    "question_en": "Are you currently using intravenous drugs?",
+    "question_vi": "Bạn có đang sử dụng ma túy qua đường tĩnh mạch không?",
+    "label_vi": "sử dụng ma túy qua đường tĩnh mạch",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_47": {
+    "code": "E_47",
+    "question_en": "Do you suffer from Crohn’s disease or ulcerative colitis (UC)?",
+    "question_vi": "Bạn có mắc bệnh Crohn hoặc viêm loét đại tràng không?",
+    "label_vi": "bệnh Crohn hoặc viêm loét đại tràng",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_27": {
+    "code": "E_27",
+    "question_en": "Have you ever had a sexually transmitted infection?",
+    "question_vi": "Bạn đã từng mắc bệnh lây truyền qua đường tình dục chưa?",
+    "label_vi": "bệnh lây truyền qua đường tình dục",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_143": {
+    "code": "E_143",
+    "question_en": "Do you exercise regularly, 4 times per week or more?",
+    "question_vi": "Bạn có tập thể dục đều đặn, ít nhất 4 lần mỗi tuần không?",
+    "label_vi": "tập thể dục đều đặn",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_191": {
+    "code": "E_191",
+    "question_en": "Are you a former smoker?",
+    "question_vi": "Bạn có từng hút thuốc lá không?",
+    "label_vi": "từng hút thuốc lá",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_208": {
+    "code": "E_208",
+    "question_en": "Is your BMI less than 18.5, or are you underweight?",
+    "question_vi": "Chỉ số BMI của bạn có dưới 18,5 không, tức là bạn có bị thiếu cân không?",
+    "label_vi": "BMI thấp (<18,5) hoặc thiếu cân",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_126": {
+    "code": "E_126",
+    "question_en": "Do you have liver cirrhosis?",
+    "question_vi": "Bạn có bị xơ gan không?",
+    "label_vi": "xơ gan",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_189": {
+    "code": "E_189",
+    "question_en": "Have you had sexual intercourse with an HIV-positive partner in the past 12 months?",
+    "question_vi": "Trong 12 tháng qua, bạn có quan hệ tình dục với bạn tình nhiễm HIV không?",
+    "label_vi": "quan hệ tình dục với bạn tình nhiễm HIV",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_7": {
+    "code": "E_7",
+    "question_en": "Do you have a poor diet?",
+    "question_vi": "Chế độ ăn uống của bạn có kém không?",
+    "label_vi": "chế độ ăn uống kém",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_24": {
+    "code": "E_24",
+    "question_en": "Have you ever had a diagnosis of anemia?",
+    "question_vi": "Bạn đã từng được chẩn đoán mắc bệnh thiếu máu chưa?",
+    "label_vi": "thiếu máu",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_26": {
+    "code": "E_26",
+    "question_en": "Do you have any family members who have been diagnosed with anemia?",
+    "question_vi": "Trong gia đình bạn có ai từng được chẩn đoán mắc bệnh thiếu máu không?",
+    "label_vi": "thiếu máu trong gia đình",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_113": {
+    "code": "E_113",
+    "question_en": "Do you have chronic kidney failure?",
+    "question_vi": "Bạn có bị suy thận mãn tính không?",
+    "label_vi": "suy thận mãn tính",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_160": {
+    "code": "E_160",
+    "question_en": "Were you born prematurely or did you suffer any complication at birth?",
+    "question_vi": "Bạn có sinh non hoặc có gặp biến chứng khi sinh không?",
+    "label_vi": "sinh non hoặc biến chứng khi sinh",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_28": {
+    "code": "E_28",
+    "question_en": "Are there any members of your family who have been diagnosed myasthenia gravis?",
+    "question_vi": "Trong gia đình bạn có ai từng được chẩn đoán mắc bệnh nhược cơ không?",
+    "label_vi": "nhược cơ",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_20": {
+    "code": "E_20",
+    "question_en": "Do you have Rheumatoid Arthritis?",
+    "question_vi": "Bạn có bị viêm khớp dạng thấp không?",
+    "label_vi": "viêm khớp dạng thấp",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_80": {
+    "code": "E_80",
+    "question_en": "Have you ever been diagnosed with depression?",
+    "question_vi": "Bạn đã từng được chẩn đoán mắc trầm cảm chưa?",
+    "label_vi": "trầm cảm",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_40": {
+    "code": "E_40",
+    "question_en": "Have you been in contact with someone who has had pertussis (whoooping cough)?",
+    "question_vi": "Bạn có tiếp xúc với người mắc bệnh ho gà không?",
+    "label_vi": "tiếp xúc với ho gà",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_0": {
+    "code": "E_0",
+    "question_en": "Have you recently had a viral infection?",
+    "question_vi": "Gần đây bạn có bị nhiễm virus không?",
+    "label_vi": "nhiễm virus",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_1": {
+    "code": "E_1",
+    "question_en": "Are you currently being treated or have you recently been treated with an oral antibiotic for an ear infection?",
+    "question_vi": "Bạn hiện đang hoặc gần đây có được điều trị bằng kháng sinh uống vì nhiễm trùng tai không?",
+    "label_vi": "điều trị kháng sinh uống do nhiễm trùng tai",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_34": {
+    "code": "E_34",
+    "question_en": "Do you have an active cancer?",
+    "question_vi": "Bạn có đang mắc bệnh ung thư không?",
+    "label_vi": "ung thư",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_209": {
+    "code": "E_209",
+    "question_en": "Are your vaccinations up to date?",
+    "question_vi": "Bạn đã tiêm chủng đầy đủ chưa?",
+    "label_vi": "tình trạng tiêm chủng",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_139": {
+    "code": "E_139",
+    "question_en": "Do you have a known heart defect?",
+    "question_vi": "Bạn có tiền sử bệnh tim bẩm sinh không?",
+    "label_vi": "bệnh tim bẩm sinh",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_19": {
+    "code": "E_19",
+    "question_en": "Have you been diagnosed with hyperthyroidism?",
+    "question_vi": "Bạn đã được chẩn đoán mắc bệnh cường giáp chưa?",
+    "label_vi": "cường giáp",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_31": {
+    "code": "E_31",
+    "question_en": "Do you have severe Chronic Obstructive Pulmonary Disease (COPD)?",
+    "question_vi": "Bạn có bị bệnh phổi tắc nghẽn mãn tính nặng không?",
+    "label_vi": "COPD nặng",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_22": {
+    "code": "E_22",
+    "question_en": "Do you have a known issue with one of your heart valves?",
+    "question_vi": "Bạn có tiền sử bệnh van tim không?",
+    "label_vi": "bệnh van tim",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_60": {
+    "code": "E_60",
+    "question_en": "Do you consume energy drinks regularly?",
+    "question_vi": "Bạn có uống nước uống năng lượng thường xuyên không?",
+    "label_vi": "uống nước uống năng lượng",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_35": {
+    "code": "E_35",
+    "question_en": "Do you regularly drink coffee or tea?",
+    "question_vi": "Bạn có uống cà phê hoặc trà thường xuyên không?",
+    "label_vi": "uống cà phê/trà",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_213": {
+    "code": "E_213",
+    "question_en": "Have you recently taken decongestants or other substances that may have stimulant effects?",
+    "question_vi": "Gần đây bạn có dùng thuốc thông mũi hoặc các chất có tác dụng kích thích không?",
+    "label_vi": "dùng thuốc thông mũi/kích thích",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_12": {
+    "code": "E_12",
+    "question_en": "Do you have a known severe food allergy?",
+    "question_vi": "Bạn có tiền sử dị ứng thức ăn nặng không?",
+    "label_vi": "dị ứng thức ăn",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_44": {
+    "code": "E_44",
+    "question_en": "Do you take corticosteroids?",
+    "question_vi": "Bạn có dùng corticosteroid không?",
+    "label_vi": "sử dụng corticosteroid",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_4": {
+    "code": "E_4",
+    "question_en": "Have you or any member of your family ever had croup?",
+    "question_vi": "Bạn hoặc người nhà có ai từng mắc bệnh ho gà (croup) chưa?",
+    "label_vi": "ho gà",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_81": {
+    "code": "E_81",
+    "question_en": "Do you suffer from chronic anxiety?",
+    "question_vi": "Bạn có bị lo âu mãn tính không?",
+    "label_vi": "lo âu mãn tính",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_109": {
+    "code": "E_109",
+    "question_en": "Have you ever had deep vein thrombosis (DVT)?",
+    "question_vi": "Bạn đã từng bị huyết khối tĩnh mạch sâu chưa?",
+    "label_vi": "huyết khối tĩnh mạch sâu",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_110": {
+    "code": "E_110",
+    "question_en": "Have you been unable to move or get up for more than 3 consecutive days within the last 4 weeks?",
+    "question_vi": "Bạn có bị không thể vận động hoặc đứng dậy trong hơn 3 ngày liên tục trong 4 tuần gần đây không?",
+    "label_vi": "Khó vận động kéo dài",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_17": {
+    "code": "E_17",
+    "question_en": "Are you of Asian descent?",
+    "question_vi": "Bạn có phải người gốc Á không?",
+    "label_vi": "Nguồn gốc dân tộc Á",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_18": {
+    "code": "E_18",
+    "question_en": "Do you have cystic fibrosis?",
+    "question_vi": "Bạn có mắc bệnh xơ nang không?",
+    "label_vi": "Bệnh xơ nang",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_118": {
+    "code": "E_118",
+    "question_en": "Have you ever had pneumonia?",
+    "question_vi": "Bạn đã từng bị viêm phổi chưa?",
+    "label_vi": "Viêm phổi",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_123": {
+    "code": "E_123",
+    "question_en": "Do you have a chronic obstructive pulmonary disease (COPD)?",
+    "question_vi": "Bạn có mắc bệnh phổi tắc nghẽn mãn tính (COPD) không?",
+    "label_vi": "Bệnh phổi tắc nghẽn mãn tính (COPD)",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_207": {
+    "code": "E_207",
+    "question_en": "Do you live in in a big city?",
+    "question_vi": "Bạn có sống ở thành phố lớn không?",
+    "label_vi": "Sống ở thành phố lớn",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_86": {
+    "code": "E_86",
+    "question_en": "Do you have any close family members who suffer from allergies (any type), hay fever or eczema?",
+    "question_vi": "Bạn có người thân gần gũi nào bị dị ứng (bất kỳ loại), sốt cỏ khô hoặc chàm không?",
+    "label_vi": "Tiền sử dị ứng trong gia đình",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_87": {
+    "code": "E_87",
+    "question_en": "Do you have any family members who have asthma?",
+    "question_vi": "Bạn có người thân nào bị hen suyễn không?",
+    "label_vi": "Tiền sử hen trong gia đình",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_141": {
+    "code": "E_141",
+    "question_en": "Did you have your first menstrual period before the age of 12?",
+    "question_vi": "Bạn có kinh lần đầu trước tuổi 12 không?",
+    "label_vi": "Có kinh lần đầu sớm (<12 tuổi)",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_11": {
+    "code": "E_11",
+    "question_en": "Have you breastfed one of your children for more than 9 months?",
+    "question_vi": "Bạn có cho con bú hơn 9 tháng không?",
+    "label_vi": "Thời gian cho con bú >9 tháng",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_186": {
+    "code": "E_186",
+    "question_en": "Have you ever been diagnosed with obstructive sleep apnea (OSA)?",
+    "question_vi": "Bạn đã từng được chẩn đoán hội chứng ngưng thở khi ngủ tắc nghẽn (OSA) chưa?",
+    "label_vi": "Hội chứng ngưng thở khi ngủ tắc nghẽn (OSA)",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_106": {
+    "code": "E_106",
+    "question_en": "Do you have heart failure?",
+    "question_vi": "Bạn có bị suy tim không?",
+    "label_vi": "Suy tim",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_158": {
+    "code": "E_158",
+    "question_en": "Were you diagnosed with endocrine disease or a hormone dysfunction?",
+    "question_vi": "Bạn có được chẩn đoán mắc bệnh nội tiết hoặc rối loạn hormone không?",
+    "label_vi": "Bệnh nội tiết hoặc rối loạn hormone",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_187": {
+    "code": "E_187",
+    "question_en": "Did you eat dark-fleshed fish (such as tuna) or Swiss cheese before the reaction occurred?",
+    "question_vi": "Trước khi phản ứng xảy ra, bạn có ăn cá thịt sẫm màu (như cá ngừ) hoặc phô mai Thụy Sĩ không?",
+    "label_vi": "Ăn cá thịt sẫm màu hoặc phô mai Thụy Sĩ trước phản ứng",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_6": {
+    "code": "E_6",
+    "question_en": "Do you have chronic pancreatitis?",
+    "question_vi": "Bạn có mắc bệnh viêm tụy mãn tính không?",
+    "label_vi": "Viêm tụy mãn tính",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_125": {
+    "code": "E_125",
+    "question_en": "Have you ever been diagnosed with gastroesophageal reflux?",
+    "question_vi": "Bạn đã từng được chẩn đoán mắc bệnh trào ngược dạ dày thực quản chưa?",
+    "label_vi": "Trào ngược dạ dày thực quản",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_21": {
+    "code": "E_21",
+    "question_en": "Have you ever had a spontaneous pneumothorax?",
+    "question_vi": "Bạn đã từng bị tràn khí màng phổi tự spontaneus chưa?",
+    "label_vi": "Tràn khí màng phổi tự spontaneus",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_222": {
+    "code": "E_222",
+    "question_en": "Are you exposed to secondhand cigarette smoke on a daily basis?",
+    "question_vi": "Bạn có tiếp xúc với khói thuốc lá thụ động hàng ngày không?",
+    "label_vi": "Tiếp xúc khói thuốc lá thụ động hàng ngày",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_15": {
+    "code": "E_15",
+    "question_en": "Have you started or taken any antipsychotic medication within the last 7 days?",
+    "question_vi": "Bạn có bắt đầu hoặc uống thuốc antipsychotic trong 7 ngày gần đây không?",
+    "label_vi": "Sử dụng thuốc antipsychotic trong 7 ngày",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_147": {
+    "code": "E_147",
+    "question_en": "Have you been treated in hospital recently for nausea, agitation, intoxication or aggressive behavior and received medication via an intravenous or intramuscular route?",
+    "question_vi": "Bạn có được điều trị trong bệnh viện gần đây vì buồn nôn, kích động, ngộ độc hoặc hành vi hung hăng và được dùng thuốc qua đường tĩnh mạch hoặc cơ không?",
+    "label_vi": "Điều trị nội trú vì buồn nôn, kích động, ngộ độc hoặc hung hăng với dùng thuốc tĩnh mạch/cơ",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_137": {
+    "code": "E_137",
+    "question_en": "Have you ever had surgery to remove lymph nodes?",
+    "question_vi": "Trước đây bạn có từng phẫu thuật cắt bỏ hạch bạch huyết không?",
+    "label_vi": "Phẫu thuật cắt bỏ hạch bạch huyết",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_149": {
+    "code": "E_149",
+    "question_en": "Do you take a calcium channel blockers (medication)?",
+    "question_vi": "Bạn có đang sử dụng thuốc ức chế kênh canxi không?",
+    "label_vi": "Sử dụng thuốc ức chế kênh canxi",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_197": {
+    "code": "E_197",
+    "question_en": "Do you have a known kidney problem resulting in an inability to retain proteins?",
+    "question_vi": "Bạn có biết mình bị bệnh lý thận gây mất protein không?",
+    "label_vi": "Bệnh thận gây mất protein",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_3": {
+    "code": "E_3",
+    "question_en": "Have you ever had a pericarditis?",
+    "question_vi": "Bạn có từng bị viêm màng ngoài tim chưa?",
+    "label_vi": "Viêm màng ngoài tim",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_29": {
+    "code": "E_29",
+    "question_en": "Do any members of your immediate family have a psychiatric illness?",
+    "question_vi": "Có ai trong gia đình gần nhất của bạn từng mắc bệnh tâm thần không?",
+    "label_vi": "Tiền sử bệnh tâm thần trong gia đình",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_225": {
+    "code": "E_225",
+    "question_en": "Do you have close family members who had a cardiovascular disease problem before the age of 50?",
+    "question_vi": "Trong gia đình gần nhất của bạn có ai từng mắc bệnh tim mạch trước tuổi 50 không?",
+    "label_vi": "Bệnh tim mạch gia đình dưới 50 tuổi",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_73": {
+    "code": "E_73",
+    "question_en": "In the last month, have you been in contact with anyone infected with the Ebola virus?",
+    "question_vi": "Trong tháng vừa qua, bạn có tiếp xúc với người nhiễm virus Ebola không?",
+    "label_vi": "Tiếp xúc với Ebola",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_138": {
+    "code": "E_138",
+    "question_en": "Do you suffer from fibromyalgia?",
+    "question_vi": "Bạn có mắc bệnh đau cơ xơ hóa không?",
+    "label_vi": "Đau cơ xơ hóa",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_101": {
+    "code": "E_101",
+    "question_en": "Have you been hospitalized for an asthma attack in the past year?",
+    "question_vi": "Bạn có từng nhập viện vì cơn hen trong năm qua không?",
+    "label_vi": "Hen suyễn nhập viện",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_46": {
+    "code": "E_46",
+    "question_en": "Have you had 2 or more asthma attacks in the past year?",
+    "question_vi": "Bạn có bị từ hai cơn hen trở lên trong năm qua không?",
+    "label_vi": "Hen suyễn tái phát ≥2 lần",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_119": {
+    "code": "E_119",
+    "question_en": "Have you been diagnosed with chronic sinusitis?",
+    "question_vi": "Bạn có được chẩn đoán mắc viêm xoang mãn tính không?",
+    "label_vi": "Viêm xoang mãn tính",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_72": {
+    "code": "E_72",
+    "question_en": "Have you had one or several flare ups of chronic obstructive pulmonary disease (COPD) in the past year?",
+    "question_vi": "Bạn có bị một hoặc nhiều đợt cấp tính của bệnh phổi tắc nghẽn mãn tính (COPD) trong năm qua không?",
+    "label_vi": "Cơn cấp tính COPD",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_198": {
+    "code": "E_198",
+    "question_en": "Do you work in agriculture?",
+    "question_vi": "Bạn có làm việc trong lĩnh vực nông nghiệp không?",
+    "label_vi": "Nghề nông nghiệp",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_200": {
+    "code": "E_200",
+    "question_en": "Do you work in the mining sector?",
+    "question_vi": "Bạn có làm việc trong ngành khai thác mỏ không?",
+    "label_vi": "Nghề khai thác mỏ",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_199": {
+    "code": "E_199",
+    "question_en": "Do you work in construction?",
+    "question_vi": "Bạn có làm việc trong ngành xây dựng không?",
+    "label_vi": "Nghề xây dựng",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_121": {
+    "code": "E_121",
+    "question_en": "Do you have a deviated nasal septum?",
+    "question_vi": "Bạn có bị vẹo vách ngăn mũi không?",
+    "label_vi": "Vẹo vách ngăn mũi",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_120": {
+    "code": "E_120",
+    "question_en": "Do you have polyps in your nose?",
+    "question_vi": "Bạn có bị polyp mũi không?",
+    "label_vi": "Polyp mũi",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_142": {
+    "code": "E_142",
+    "question_en": "Does your mother suffer from asthma?",
+    "question_vi": "Mẹ bạn có bị hen suyễn không?",
+    "label_vi": "Mẹ bị hen",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_195": {
+    "code": "E_195",
+    "question_en": "Do you live in the suburbs?",
+    "question_vi": "Bạn có sống ở vùng ngoại ô không?",
+    "label_vi": "Sống ngoại ô",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_183": {
+    "code": "E_183",
+    "question_en": "Do you live in a rural area?",
+    "question_vi": "Bạn có sống ở vùng nông thôn không?",
+    "label_vi": "Sống nông thôn",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_224": {
+    "code": "E_224",
+    "question_en": "Do you have family members who have had lung cancer?",
+    "question_vi": "Bạn có người thân nào từng mắc ung thư phổi không?",
+    "label_vi": "ung thư phổi trong gia đình",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_223": {
+    "code": "E_223",
+    "question_en": "Are there members of your family who have been diagnosed with pancreatic cancer?",
+    "question_vi": "Trong gia đình bạn có ai từng được chẩn đoán mắc ung thư tụy không?",
+    "label_vi": "ung thư tụy trong gia đình",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  },
+  "E_5": {
+    "code": "E_5",
+    "question_en": "Have you ever had fluid in your lungs?",
+    "question_vi": "Bạn đã từng bị tràn dịch phổi chưa?",
+    "label_vi": "tràn dịch phổi",
+    "category": "TIEN_SU",
+    "is_antecedent": true,
+    "data_type": "B",
+    "value_meaning": {}
+  }
+}

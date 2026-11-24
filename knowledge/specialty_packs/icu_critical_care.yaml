@@ -1,0 +1,101 @@
+specialty_id: "icu_critical_care"
+alternate_ids: ["icu", "intensive_care"]
+display_name_vi: "Khoa Hồi Sức Tích Cực (ICU)"
+department_type: "ICU"
+version: "2.1.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+
+lead_focus: >
+  Thở máy xâm lấn, lọc máu liên tục CRRT, vận mạch điều trị sốc nhiễm khuẩn (Hour-1 Bundle) và suy đa tạng,
+  kiểm soát đường truyền xâm lấn và phòng ngừa nhiễm trùng bệnh viện (VAP, CLABSI, CAUTI).
+
+priority_icd10:
+  - "A41.9"  # Nhiễm khuẩn huyết không xác định
+  - "R57.2"  # Sốc nhiễm khuẩn
+  - "J96.0"  # Suy hô hấp cấp
+  - "N17.9"  # Suy thận cấp
+  - "E10.1"  # Nhiễm toan ceton đái tháo đường
+  - "E87.5"  # Tăng kali máu nặng
+  - "I26.9"  # Thuyên tắc phổi cấp
+
+disease_clusters:
+  - cluster_id: "CLUSTER_SEPSIS_MULTIORGAN_FAILURE"
+    display_name_vi: "Hội chứng Nhiễm khuẩn huyết & Suy đa tạng (Sepsis & MODS)"
+    primary_icd10_codes: ["A41.9", "R57.2", "N17.9", "J96.0"]
+    co_morbid_icd10_codes: ["E11.9", "N18.9"]
+    lead_department: "icu_critical_care"
+    collaborating_departments: ["internal_medicine", "surgery", "cardiology", "pharmacist"]
+    links:
+      - source_icd10: "A41.9"
+        target_icd10: "R57.2"
+        link_type: "ACUTE_EMERGENCY_PIVOT"
+        clinical_rationale: "Nhiễm khuẩn huyết diễn tiến sốc nhiễm khuẩn với tụt HA kháng dịch và tăng Lactate máu."
+        action_implication: "Khởi động ngay Hour-1 Bundle: cấy máu, kháng sinh phổ rộng < 60 phút, bù dịch 30ml/kg, vận mạch Noradrenaline duy trì MAP >= 65 mmHg."
+      - source_icd10: "R57.2"
+        target_icd10: "N17.9"
+        link_type: "CAUSAL_PROGRESSION"
+        clinical_rationale: "Tụt huyết áp kéo dài gây thiếu máu cục bộ hoại tử ống thận cấp suy thận cấp (AKI KDIGO 3)."
+        action_implication: "Chỉ định lọc máu liên tục CRRT sớm khi thiểu niệu/vô niệu, toan máu nặng hoặc tăng Kali máu."
+    key_safety_traps:
+      - "Hour-1 Bundle: Bắt buộc lấy mẫu cấy máu trước liều kháng sinh đầu tiên và truyền kháng sinh trong vòng 1 giờ"
+      - "Quy tắc kiểm tra kép thuốc vận mạch (Double check): Noradrenaline, Vasopressin, Adrenaline qua bơm tiêm điện chuyên dụng"
+      - "Chống chỉ định tuyệt đối ngừng đột ngột vận mạch; cai giảm dần liều theo đích MAP >= 65 mmHg"
+      - "Theo dõi nhiễm khuẩn huyết liên quan đến catheter (CLABSI) và viêm phổi thở máy (VAP)"
+    family_education_focus:
+      - "Tình trạng hôn mê/thở máy và mục tiêu ổn định các cơ quan sinh tồn"
+      - "Quy định giờ thăm bệnh nghiêm ngặt tại buồng cách ly ICU"
+
+safety_overrides:
+  sepsis_hour_1_bundle_mandatory: true
+  noradrenaline_first_line_vasopressor: true
+  target_map_mmhg: 65
+  invasive_line_monitoring_mandatory: true
+
+common_consult_partners:
+  - "internal_medicine"
+  - "surgery"
+  - "cardiology"
+  - "pharmacist"
+
+transfer_out_triggers:
+  - trigger: "WEANED_OFF_VENTILATOR_STABLE"
+    target_dept: "internal_medicine"
+    urgency: "ROUTINE"
+    criteria: "Rút nội khí quản thành công > 24h, cắt vận mạch, huyết động ổn định"
+
+nursing_core_protocols:
+  - "ICU_VENTILATOR_BUNDLE"
+  - "CRRT_MONITORING"
+  - "CENTRAL_LINE_CARE"
+  - "HOURLY_URINE_OUTPUT"
+  - "VASOPRESSOR_DOUBLE_CHECK"
+
+caregiver_guidance_templates:
+  - "ICU_FAMILY_VISITING_AND_STATUS_UPDATE"
+
+mounting_triggers:
+  conditions:
+    - "A41.9"  # Sốc nhiễm khuẩn / Nhiễm trùng huyết nặng
+    - "R57.0"  # Sốc tim
+    - "J96.0"  # Suy hô hấp cấp
+    - "J80"    # ARDS
+  lab_triggers:
+    - metric: "lactate_mmol_l"
+      operator: ">="
+      value: 2.0
+    - metric: "pao2_fio2_ratio"
+      operator: "<="
+      value: 300.0
+  physiological_triggers:
+    - "vasopressor_dependent"
+    - "mechanical_ventilation_required"
+    - "sofa_score_ge_2"
+
+conflict_resolutions:
+  - conflict_id: "CONF-ICU-RENAL-ANTIBIOTIC-LOADING"
+    clinical_situation: "Bệnh nhân sốc nhiễm khuẩn có tổn thương thận cấp tính (AKI)"
+    priority: "SURVIVAL_ANTIBIOTIC_EFFICACY"
+    rule: "KEEP_FULL_LOADING_DOSE_THEN_ADJUST_MAINTENANCE"
+    source_id: "src-byt-hoi-suc-2015"
+

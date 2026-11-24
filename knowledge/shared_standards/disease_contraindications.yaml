@@ -1,0 +1,390 @@
+schema_version: 2.1.0
+provenance:
+  source_id: src-vn-duoc-thu-2022
+  name: Dược thư Quốc gia Việt Nam & Hướng dẫn Chống chỉ định Lâm sàng BYT (Curated Tier 1 & 2)
+  description: Chuẩn hóa phân tầng Chống chỉ định Tuyệt đối (Absolute Contraindications) và Thận trọng / Cảnh báo (Relative Precautions) theo Dược thư Quốc gia 2022 và Hướng dẫn Bộ Y tế. Loại bỏ hoàn toàn nhiễu scrape PrimeKG.
+
+disease_contraindications:
+  - group_id: heart_failure
+    condition_icd10: I50
+    condition_name_vi: Suy tim
+    keywords:
+      - heart failure
+      - congestive heart failure
+      - cardiac failure
+      - suy tim
+      - suy tim sung huyết
+    absolute_contraindications:
+      - Ibuprofen
+      - Celecoxib
+      - Naproxen
+      - Meloxicam
+      - Diclofenac
+      - Ketorolac
+      - Piroxicam
+      - Indomethacin
+      - Verapamil
+      - Diltiazem
+      - Pioglitazone
+      - Flecainide
+      - Propafenone
+      - Dronedarone
+    relative_precautions:
+      - Atenolol
+      - Metoprolol
+      - Bisoprolol
+      - Carvedilol
+      - Amlodipine
+      - Felodipine
+      - Metformin
+    contraindicated_drugs:
+      - Ibuprofen
+      - Celecoxib
+      - Naproxen
+      - Meloxicam
+      - Diclofenac
+      - Ketorolac
+      - Piroxicam
+      - Indomethacin
+      - Verapamil
+      - Diltiazem
+      - Pioglitazone
+      - Flecainide
+      - Propafenone
+      - Dronedarone
+
+  - group_id: copd_asthma
+    condition_icd10: J44/J45
+    condition_name_vi: Bệnh phổi tắc nghẽn mạn tính (COPD) & Hen phế quản
+    keywords:
+      - copd
+      - asthma
+      - hen phế quản
+      - tắc nghẽn phế quản
+      - co thắt phế quản
+    absolute_contraindications:
+      - Acebutolol
+      - Propranolol
+      - Timolol
+      - Nadolol
+      - Sotalol
+      - Pindolol
+      - Labetalol
+      - Carvedilol
+      - Aspirin
+      - Ibuprofen
+      - Naproxen
+      - Indomethacin
+    relative_precautions:
+      - Morphine
+      - Fentanyl
+      - Oxycodone
+      - Codeine
+      - Sedatives
+    contraindicated_drugs:
+      - Acebutolol
+      - Propranolol
+      - Timolol
+      - Nadolol
+      - Sotalol
+      - Pindolol
+      - Labetalol
+      - Carvedilol
+      - Aspirin
+      - Ibuprofen
+      - Naproxen
+      - Indomethacin
+
+  - group_id: ckd_renal_failure
+    condition_icd10: N17/N18
+    condition_name_vi: Tổn thương thận cấp (AKI) & Bệnh thận mạn (CKD)
+    keywords:
+      - suy thận
+      - thận cấp
+      - thận mạn
+      - aki
+      - ckd
+      - renal failure
+      - kidney disease
+    absolute_contraindications:
+      - Ibuprofen
+      - Celecoxib
+      - Naproxen
+      - Meloxicam
+      - Diclofenac
+      - Ketorolac
+      - Piroxicam
+      - Indomethacin
+      - Spironolactone
+      - Triamterene
+      - Amiloride
+      - Cidofovir
+      - Amphotericin B deoxycholate
+    relative_precautions:
+      - Metformin
+      - Enalapril
+      - Captopril
+      - Lisinopril
+      - Losartan
+      - Valsartan
+      - Gentamicin
+      - Tobramycin
+      - Amikacin
+      - Vancomycin
+      - Colistin
+      - Gadolinium
+    contraindicated_drugs:
+      - Ibuprofen
+      - Celecoxib
+      - Naproxen
+      - Meloxicam
+      - Diclofenac
+      - Ketorolac
+      - Piroxicam
+      - Indomethacin
+      - Spironolactone
+      - Triamterene
+      - Amiloride
+      - Cidofovir
+      - Amphotericin B deoxycholate
+
+  - group_id: peptic_ulcer_gi_bleed
+    condition_icd10: K25-K27
+    condition_name_vi: Loét dạ dày tá tràng & Xuất huyết tiêu hóa
+    keywords:
+      - loét dạ dày
+      - loét tá tràng
+      - xuất huyết tiêu hóa
+      - peptic ulcer
+      - gi bleed
+      - gastric ulcer
+      - duodenal ulcer
+    absolute_contraindications:
+      - Ibuprofen
+      - Celecoxib
+      - Naproxen
+      - Meloxicam
+      - Diclofenac
+      - Ketorolac
+      - Piroxicam
+      - Indomethacin
+      - Aspirin
+    relative_precautions:
+      - Prednisolone
+      - Methylprednisolone
+      - Dexamethasone
+      - Warfarin
+      - Rivaroxaban
+      - Apixaban
+      - Clopidogrel
+    contraindicated_drugs:
+      - Ibuprofen
+      - Celecoxib
+      - Naproxen
+      - Meloxicam
+      - Diclofenac
+      - Ketorolac
+      - Piroxicam
+      - Indomethacin
+      - Aspirin
+
+  - group_id: liver_cirrhosis
+    condition_icd10: K70-K74
+    condition_name_vi: Xơ gan & Suy giảm chức năng gan
+    keywords:
+      - xơ gan
+      - suy gan
+      - viêm gan cấp
+      - cirrhosis
+      - hepatic failure
+      - liver failure
+    absolute_contraindications:
+      - Methotrexate
+      - Valproate
+      - Ketoconazole
+      - Terbinafine
+      - Amiodarone
+    relative_precautions:
+      - Paracetamol
+      - Rifampicin
+      - Isoniazid
+      - Pyrazinamide
+      - Statins
+      - Sedatives
+    contraindicated_drugs:
+      - Methotrexate
+      - Valproate
+      - Ketoconazole
+      - Terbinafine
+      - Amiodarone
+
+  - group_id: hypertension
+    condition_icd10: I10
+    condition_name_vi: Tăng huyết áp
+    keywords:
+      - tăng huyết áp
+      - hypertension
+      - high blood pressure
+    absolute_contraindications:
+      - Ephedrine
+      - Pseudoephedrine
+      - Phenylephrine
+      - Ergotamine
+    relative_precautions:
+      - Ibuprofen
+      - Celecoxib
+      - Naproxen
+      - Methylprednisolone
+      - Dexamethasone
+    contraindicated_drugs:
+      - Ephedrine
+      - Pseudoephedrine
+      - Phenylephrine
+      - Ergotamine
+
+  - group_id: diabetes_mellitus
+    condition_icd10: E10/E11
+    condition_name_vi: Đái tháo đường
+    keywords:
+      - đái tháo đường
+      - tiểu đường
+      - diabetes
+      - hyperglycemia
+    absolute_contraindications:
+      - Streptozocin
+    relative_precautions:
+      - Prednisolone
+      - Methylprednisolone
+      - Dexamethasone
+      - Hydrochlorothiazide
+      - Atenolol
+      - Propranolol
+    contraindicated_drugs:
+      - Streptozocin
+
+  - group_id: gout_hyperuricemia
+    condition_icd10: M10
+    condition_name_vi: Bệnh Gút & Tăng acid uric máu
+    keywords:
+      - gút
+      - gout
+      - tăng acid uric
+      - hyperuricemia
+    absolute_contraindications:
+      - Pyrazinamide
+      - Ethambutol
+    relative_precautions:
+      - Hydrochlorothiazide
+      - Furosemide
+      - Indapamide
+      - Aspirin
+      - Niacin
+    contraindicated_drugs:
+      - Pyrazinamide
+      - Ethambutol
+
+  - group_id: coronary_artery_disease
+    condition_icd10: I21/I25
+    condition_name_vi: Nhồi máu cơ tim & Bệnh mạch vành
+    keywords:
+      - nhồi máu cơ tim
+      - bệnh mạch vành
+      - thiếu máu cơ tim
+      - coronary artery disease
+      - myocardial infarction
+      - cad
+      - mi
+    absolute_contraindications:
+      - Ephedrine
+      - Pseudoephedrine
+      - Ergotamine
+      - Sumatriptan
+      - Zolmitriptan
+      - Celecoxib
+      - Diclofenac
+      - Rofecoxib
+    relative_precautions:
+      - Ibuprofen
+      - Naproxen
+      - Dexamethasone
+    contraindicated_drugs:
+      - Ephedrine
+      - Pseudoephedrine
+      - Ergotamine
+      - Sumatriptan
+      - Zolmitriptan
+      - Celecoxib
+      - Diclofenac
+      - Rofecoxib
+
+  - group_id: sepsis
+    condition_icd10: A41
+    condition_name_vi: Nhiễm khuẩn huyết & Sốc nhiễm khuẩn
+    keywords:
+      - nhiễm khuẩn huyết
+      - sốc nhiễm khuẩn
+      - sepsis
+      - septic shock
+    absolute_contraindications:
+      - Metformin
+      - Etomidate
+    relative_precautions:
+      - NSAIDs
+      - ACE_Inhibitors
+      - ARBs
+    contraindicated_drugs:
+      - Metformin
+      - Etomidate
+
+  - group_id: pregnancy_preeclampsia
+    condition_icd10: O14/O15
+    condition_name_vi: Tiền sản giật & Thai kỳ
+    keywords:
+      - tiền sản giật
+      - sản giật
+      - preeclampsia
+      - eclampsia
+      - thai kỳ
+      - có thai
+      - mang thai
+    absolute_contraindications:
+      - Enalapril
+      - Captopril
+      - Lisinopril
+      - Perindopril
+      - Losartan
+      - Valsartan
+      - Candesartan
+      - Telmisartan
+      - Methotrexate
+      - Warfarin
+      - Ciprofloxacin
+      - Levofloxacin
+      - Doxycycline
+      - Tetracycline
+      - Atorvastatin
+      - Rosuvastatin
+      - Simvastatin
+    relative_precautions:
+      - Ibuprofen
+      - Naproxen
+      - Aspirin
+      - Spironolactone
+    contraindicated_drugs:
+      - Enalapril
+      - Captopril
+      - Lisinopril
+      - Perindopril
+      - Losartan
+      - Valsartan
+      - Candesartan
+      - Telmisartan
+      - Methotrexate
+      - Warfarin
+      - Ciprofloxacin
+      - Levofloxacin
+      - Doxycycline
+      - Tetracycline
+      - Atorvastatin
+      - Rosuvastatin
+      - Simvastatin

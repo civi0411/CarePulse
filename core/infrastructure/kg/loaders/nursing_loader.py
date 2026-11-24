@@ -1,0 +1,94 @@
+"""Nursing Protocols & NANDA/NIC/NOC Knowledge Graph Block Loader (Clean OOP)."""
+from __future__ import annotations
+
+import csv
+import json
+import logging
+from pathlib import Path
+import networkx as nx
+
+from core.infrastructure.kg.loaders.base import IKGBlockLoader
+
+logger = logging.getLogger("NursingKGLoader")
+
+
+class NursingKGLoader(IKGBlockLoader):
+    """Loader nạp quy trình chăm sóc điều dưỡng NANDA/NIC/NOC vào Knowledge Graph."""
+
+    @property
+    def block_name(self) -> str:
+        return "nursing"
+
+    def load(self, graph: nx.MultiDiGraph, base_path: Path) -> None:
+        self._load_nanda_nic_edges(graph, base_path)
+        self._load_nanda_nic_noc_csvs(graph, base_path)
+
+    def _load_nanda_nic_edges(self, graph: nx.MultiDiGraph, base_path: Path) -> None:
+        nursing_path = base_path / "nurse" / "protocols" / "nanda_nic_edges.json"
+        if not nursing_path.exists():
+            return
+        try:
+            with open(nursing_path, encoding="utf-8") as f:
+                data = json.load(f)
+                for mapping in data.get("mappings", []):
+                    icd10 = mapping["icd10"].upper()
+                    nanda = mapping["nanda_code"]
+                    graph.add_node(icd10, node_type="Condition", display_name=mapping.get("diagnosis_label"))
+                    graph.add_node(nanda, node_type="NursingProtocol", label=mapping.get("diagnosis_label"))
+                    graph.add_edge(icd10, nanda, key="TRIGGERS", relation="TRIGGERS")
+                    for task in mapping.get("nic_tasks", []):
+                        t_id = task["task_id"]
+                        graph.add_node(t_id, node_type="HourlyTask", description=task.get("action_description"))
+                        graph.add_edge(
+                            nanda,
+                            t_id,
+                            key="SCHEDULES",
+                            relation="SCHEDULES",
+                            default_hour=task.get("default_hour", 8),
+                            interval_hours=task.get("interval_hours", 4),
+                            authority=task.get("authority", "autonomous"),
+                        )
+        except (OSError, json.JSONDecodeError, KeyError) as e:
+            logger.warning("Failed loading nursing protocols: %s", e)
+
+    def _load_nanda_nic_noc_csvs(self, G: nx.MultiDiGraph, base_path: Path) -> None:
+        nanda_dir = base_path / "nurse" / "care_plans" / "nanda_nic_noc"
+        if not nanda_dir.exists() or not nanda_dir.is_dir():
+            return
+        for sub in ("qt01_copd", "qt03_suy_tim_nmct", "qt04_can_thiep_mach_vanh"):
+            sub_dir = nanda_dir / sub
+            cd_file, mt_file, nh_file = sub_dir / "chan_doan.csv", sub_dir / "muc_tieu.csv", sub_dir / "nhom_can_thiep.csv"
+            if not (cd_file.exists() and mt_file.exists() and nh_file.exists()):
+                continue
+            try:
+                cd_map: dict[str, str] = {}
+                with open(cd_file, encoding="utf-8-sig") as f:
+                    for row in csv.DictReader(f):
+                        row_id = (row.get("id") or "").strip()
+                        nid = (row.get("ma_nanda") or row_id).strip()
+                        if not nid:
+                            continue
+                        if row_id:
+                            cd_map[row_id] = nid
+                        if nid not in G:
+                            G.add_node(nid, node_type="NANDADiagnosis", display_name=row.get("ten_chan_doan", nid), procedure=sub)
+                mt_map: dict[str, str] = {}
+                with open(mt_file, encoding="utf-8-sig") as f:
+                    for row in csv.DictReader(f):
+                        mt_id, cd_id = (row.get("id") or "").strip(), (row.get("chan_doan_id") or "").strip()
+                        nid = cd_map.get(cd_id)
+                        if mt_id and nid:
+                            if mt_id not in G:
+                                G.add_node(mt_id, node_type="NOCOutcome", text=row.get("muc_tieu", ""))
+                            G.add_edge(nid, mt_id, key=f"NOC_{nid}_{mt_id}", relation="NOC_OUTCOME", outcome_text=row.get("muc_tieu", ""))
+                            mt_map[mt_id] = nid
+                with open(nh_file, encoding="utf-8-sig") as f:
+                    for row in csv.DictReader(f):
+                        nh_id, mt_id = (row.get("id") or "").strip(), (row.get("muc_tieu_id") or "").strip()
+                        nid = mt_map.get(mt_id)
+                        if nh_id and nid:
+                            if nh_id not in G:
+                                G.add_node(nh_id, node_type="NICIntervention", text=row.get("ten_nhom", ""))
+                            G.add_edge(nid, nh_id, key=f"NIC_{nid}_{nh_id}", relation="NANDA_INTERVENTION", intervention_name=row.get("ten_nhom", ""))
+            except (OSError, csv.Error) as e:
+                logger.warning("Error parsing NANDA/NIC/NOC CSVs from %s: %s", sub_dir, e)

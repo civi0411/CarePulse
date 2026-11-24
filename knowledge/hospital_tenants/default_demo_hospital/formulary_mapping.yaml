@@ -1,0 +1,32 @@
+# DANH MỤC THUỐC TRÚNG THẦU NỘI VIỆN (TENANT FORMULARY OVERLAY)
+tenant_id: "default_demo_hospital"
+version: "1.0.0"
+effective_from: "2026-01-01"
+
+formulary:
+  - generic: "ceftriaxone"
+    atc: "J01DD04"
+    preferred_brand: "Rocephin 1g IV"
+    stock_status: "IN_STOCK"
+    bhyt_covered: true
+  - generic: "azithromycin"
+    atc: "J01FA10"
+    preferred_brand: "Zithromax 500mg IV/PO"
+    stock_status: "IN_STOCK"
+    bhyt_covered: true
+  - generic: "cefuroxime"
+    atc: "J01DC02"
+    preferred_brand: "Zinnat 500mg PO"
+    stock_status: "IN_STOCK"
+    bhyt_covered: true
+  - generic: "warfarin"
+    atc: "B01AA03"
+    preferred_brand: "Coumadin 2mg PO"
+    stock_status: "IN_STOCK"
+    bhyt_covered: true
+  - generic: "meropenem"
+    atc: "J01DH02"
+    preferred_brand: "Meronem 1g IV"
+    stock_status: "RESTRICTED_AMS"
+    bhyt_covered: true
+

@@ -1,0 +1,86 @@
+schema_version: "1.0.0"
+provenance:
+  source_id: "src-clinical-kg"
+  name: "8 Core Clinical Syndrome Clusters Taxonomy (Vietnam Hospital Standard)"
+
+clusters:
+  - cluster_id: "CHEST_PAIN"
+    name_vi: "Hội chứng Đau ngực cấp"
+    specialty: "Tim mạch - Hô hấp"
+    syndrome_ids: ["syn-acs"]
+    icd10_blocks: ["I20", "I21", "I26", "I30", "I71", "J93", "K21", "K22"]
+    icd10_codes: ["I21.9", "I21.0", "I20.0", "I26.9", "J93.9", "J93.0", "K21.0", "K21.9", "K22.3", "I30"]
+    must_not_miss_icds: ["I21.9", "I21.0", "I26.9", "J93.9", "J93.0", "K22.3"]
+    trigger_symptoms: ["symp-chest-pain", "symp-crushing-chest-pain", "symp-pleuritic-chest-pain", "symp-radiating-left-arm-jaw", "symp-heartburn", "E_53", "E_54", "E_173"]
+    stat_workup_loinc: ["10839-9", "48065-7", "36554-4", "11524-6"]
+
+  - cluster_id: "ACUTE_DYSPNEA"
+    name_vi: "Hội chứng Khó thở cấp & Suy hô hấp"
+    specialty: "Hô hấp - Tim mạch"
+    syndrome_ids: ["syn-asthma-attack", "syn-aecopd", "syn-pleural-effusion", "syn-adhf"]
+    icd10_blocks: ["J18", "J15", "J44", "J45", "J20", "J81", "J90", "I50", "A15"]
+    icd10_codes: ["J18.9", "J44.1", "J45.9", "I50.9", "J81.0", "J90", "J20.9", "A15.0"]
+    must_not_miss_icds: ["J18.9", "J44.1", "J45.9", "I50.9", "J81.0", "I26.9"]
+    trigger_symptoms: ["symp-dyspnea", "symp-dyspnea-hypoxemia", "symp-orthopnea-edema", "symp-stridor-wheezing", "symp-productive-cough", "E_66", "E_118"]
+    stat_workup_loinc: ["2708-6", "2744-1", "36554-4", "33762-6", "33959-8"]
+
+  - cluster_id: "ACUTE_ABDOMEN"
+    name_vi: "Hội chứng Đau bụng cấp & Cấp cứu Ngoại bụng"
+    specialty: "Tiêu hóa - Ngoại khoa"
+    syndrome_ids: ["syn-ugib", "syn-acute-pancreatitis", "syn-cirrhosis-sbp"]
+    icd10_blocks: ["K35", "K85", "K92", "K25", "K26", "K80", "K81", "K74", "K65", "K56", "O00"]
+    icd10_codes: ["K35.8", "K85.9", "K92.0", "K26.5", "K81.0", "K74.6", "K65.0", "O00.1"]
+    must_not_miss_icds: ["K35.8", "K85.9", "K92.0", "K26.5", "O00.1", "K65.0"]
+    trigger_symptoms: ["symp-abdominal-pain", "symp-rlq-pain", "symp-epigastric-pain-back", "symp-hematemesis", "symp-melena", "symp-guarding-rebound", "E_12", "E_55"]
+    stat_workup_loinc: ["1798-8", "3040-3", "6690-2", "2118-8"]
+
+  - cluster_id: "FEVER_INFECTION"
+    name_vi: "Hội chứng Sốt cấp tính & Truyền nhiễm Nhiệt đới"
+    specialty: "Truyền nhiễm - Nội tổng quát"
+    syndrome_ids: ["syn-dengue-warning", "syn-gram-negative-sepsis", "syn-ssti"]
+    icd10_blocks: ["A97", "A41", "R65", "N39", "N10", "L03", "J10", "J11"]
+    icd10_codes: ["A97.1", "A97.0", "A41.9", "N39.0", "N10", "L03.9", "J11.1"]
+    must_not_miss_icds: ["A97.1", "A41.9", "G00.9"]
+    trigger_symptoms: ["symp-fever", "symp-rigors", "symp-petechiae", "symp-dysuria", "symp-hypotension-sudden", "E_91", "E_41"]
+    stat_workup_loinc: ["6690-2", "4544-3", "777-3", "33959-8", "2524-7"]
+
+  - cluster_id: "STROKE_NEURO"
+    name_vi: "Hội chứng Đột quỵ não & Rối loạn Ý thức cấp"
+    specialty: "Thần kinh - Hồi sức"
+    syndrome_ids: ["syn-ischemic-stroke", "syn-ich", "syn-seizure"]
+    icd10_blocks: ["I63", "I61", "I60", "G00", "G40", "G44", "E16"]
+    icd10_codes: ["I63.9", "I61.9", "I60.9", "G00.9", "E16.2", "G44.009"]
+    must_not_miss_icds: ["I63.9", "I61.9", "I60.9", "G00.9", "E16.2"]
+    trigger_symptoms: ["symp-focal-neurologic-deficit", "symp-facial-droop-arm-drift-speech", "symp-sudden-severe-headache", "symp-altered-mental-status", "symp-neck-stiffness"]
+    stat_workup_loinc: ["2339-0", "24725-4", "2951-2"]
+
+  - cluster_id: "METABOLIC_ENDOCRINE"
+    name_vi: "Hội chứng Chuyển hóa & Nội tiết mất bù"
+    specialty: "Nội tiết - Hồi sức"
+    syndrome_ids: ["syn-dka", "syn-hhs", "syn-hypoglycemia", "syn-hypertensive-urgency"]
+    icd10_blocks: ["E10", "E11", "E05", "E27", "E87", "I10", "O14", "O24"]
+    icd10_codes: ["E10.1", "E11.9", "E05.0", "E27.2", "E87.5", "I10", "O14.9", "O24.4"]
+    must_not_miss_icds: ["E10.1", "E05.0", "E27.2", "O14.9"]
+    trigger_symptoms: ["symp-fruity-breath", "symp-kussmaul-breathing", "symp-polyuria-polydipsia", "symp-edema-pregnancy", "sign-hypertension-crisis"]
+    stat_workup_loinc: ["2339-0", "2744-1", "2823-3", "2951-2"]
+
+  - cluster_id: "RENAL_GU"
+    name_vi: "Hội chứng Thận - Tiết niệu & Điện giải nguy kịch"
+    specialty: "Thận - Tiết niệu"
+    syndrome_ids: ["syn-aki", "syn-hyponatremia", "syn-hyperkalemia"]
+    icd10_blocks: ["N17", "N18", "N20", "N23", "N39", "E87"]
+    icd10_codes: ["N17.9", "N18.9", "N20.1", "N23", "N39.0", "E87.5"]
+    must_not_miss_icds: ["N17.9", "E87.5"]
+    trigger_symptoms: ["symp-oliguria", "symp-anuria", "symp-flank-pain-groin", "symp-hematuria", "symp-dysuria", "E_206"]
+    stat_workup_loinc: ["2160-0", "33914-3", "2823-3", "2951-2"]
+
+  - cluster_id: "MSK_AUTOIMMUNE"
+    name_vi: "Hội chứng Cơ xương khớp, Dị ứng & Miễn dịch"
+    specialty: "Cơ xương khớp - Miễn dịch"
+    syndrome_ids: ["syn-acute-gout", "syn-septic-arthritis", "syn-anaphylaxis", "syn-sle-flare", "syn-acute-urticaria-angioedema", "syn-frailty-fall"]
+    icd10_blocks: ["M10", "M00", "M32", "T78"]
+    icd10_codes: ["M10.0", "M00.9", "M32", "T78.0"]
+    must_not_miss_icds: ["T78.0", "M00.9"]
+    trigger_symptoms: ["symp-podagra-joint-swelling", "symp-urticaria-angioedema", "symp-hypotension-sudden", "symp-stridor-wheezing"]
+    stat_workup_loinc: ["3084-1", "1988-5", "6690-2"]
+

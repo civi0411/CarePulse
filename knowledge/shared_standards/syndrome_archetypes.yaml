@@ -1,0 +1,426 @@
+schema_version: 1.0.0
+provenance:
+  source_id: src-his-staging
+  name: WHO ICD-10 Chapter Syndrome Archetypes & Universal Guardrails
+  description: Bộ khung phác đồ và cận lâm sàng tầm soát cơ bản theo 21 chương bệnh WHO ICD-10 dành cho Tier C Resolver. Đảm bảo 100% mã ICD-10 đều có hướng dẫn an toàn và cận lâm sàng tiên quyết.
+
+syndrome_archetypes:
+  - chapter: "I"
+    code_range: "A00-B99"
+    name_vi: "Bệnh nhiễm trùng và ký sinh trùng"
+    name_en: "Certain infectious and parasitic diseases"
+    specialty: "Truyền nhiễm"
+    standard_stay_days: 5
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Đánh giá số lượng bạch cầu và tỷ lệ bạch cầu đa nhân trung tính"
+      - code: "1988-5"
+        name: "Định lượng CRP huyết thanh"
+        rationale: "Đánh giá mức độ phản ứng viêm cấp tính do nhiễm trùng"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Theo dõi nguy cơ suy thận cấp do nhiễm trùng toàn thân"
+    safe_guardrails:
+      - "Chưa có phác đồ kháng sinh đặc hiệu trong danh mục nội bộ. Không tự động kê đơn kháng sinh phổ rộng khi chưa có bằng chứng vi sinh."
+      - "Bắt buộc cấy máu hoặc cấy bệnh phẩm nghi ngờ trước khi dùng liều kháng sinh đầu tiên nếu sốt cao."
+
+  - chapter: "II"
+    code_range: "C00-D48"
+    name_vi: "Khối u và bệnh lý tân sinh"
+    name_en: "Neoplasms"
+    specialty: "Ung bướu"
+    standard_stay_days: 7
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Tầm soát thiếu máu, suy tủy và giảm bạch cầu"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Đánh giá chức năng thận trước hóa trị / xạ trị"
+      - code: "1751-7"
+        name: "Định lượng Albumin huyết thanh"
+        rationale: "Đánh giá tình trạng dinh dưỡng bệnh nhân ung thư"
+    safe_guardrails:
+      - "Tuyệt đối không dùng thuốc độc tế bào / hóa trị liệu mà không có hội đồng ung bướu (Tumor Board) phê duyệt."
+      - "Yêu cầu hội chẩn chuyên khoa Ung bướu trong vòng 24 giờ."
+
+  - chapter: "III"
+    code_range: "D50-D89"
+    name_vi: "Bệnh máu, cơ quan tạo máu và rối loạn miễn dịch"
+    name_en: "Diseases of the blood, blood-forming organs and immune mechanism"
+    specialty: "Huyết học"
+    standard_stay_days: 5
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Đánh giá 3 dòng tế bào máu"
+      - code: "718-7"
+        name: "Định lượng Hemoglobin"
+        rationale: "Xác định mức độ thiếu máu"
+      - code: "6301-6"
+        name: "Đo thời gian Prothrombin (PT/INR)"
+        rationale: "Đánh giá đông máu ngoại sinh"
+    safe_guardrails:
+      - "Thận trọng khi dùng thuốc chống đông hoặc chống kết tập tiểu cầu nếu tiểu cầu < 50 G/L."
+
+  - chapter: "IV"
+    code_range: "E00-E90"
+    name_vi: "Bệnh nội tiết, dinh dưỡng và chuyển hóa"
+    name_en: "Endocrine, nutritional and metabolic diseases"
+    specialty: "Nội tiết"
+    standard_stay_days: 4
+    baseline_workup:
+      - code: "2345-7"
+        name: "Định lượng Glucose máu tĩnh mạch"
+        rationale: "Đánh giá rối loạn đường huyết"
+      - code: "2823-3"
+        name: "Định lượng Kali huyết thanh"
+        rationale: "Tầm soát rối loạn điện giải nguy hiểm"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Đánh giá biến chứng thận"
+    safe_guardrails:
+      - "Tạm ngừng Metformin nếu eGFR < 30 mL/phút hoặc nghi ngờ nhiễm toan lactic."
+
+  - chapter: "IX"
+    code_range: "I00-I99"
+    name_vi: "Bệnh hệ tuần hoàn và tim mạch"
+    name_en: "Diseases of the circulatory system"
+    specialty: "Tim mạch"
+    standard_stay_days: 5
+    baseline_workup:
+      - code: "11524-6"
+        name: "Điện tâm đồ 12 chuyển đạo (ECG)"
+        rationale: "Tầm soát thiếu máu cơ tim và rối loạn nhịp tim"
+      - code: "6598-7"
+        name: "Định lượng Troponin huyết thanh"
+        rationale: "Loại trừ hội chứng vành cấp"
+      - code: "2823-3"
+        name: "Định lượng Kali huyết thanh"
+        rationale: "Theo dõi an toàn thuốc tim mạch (lợi tiểu, ức chế men chuyển)"
+    safe_guardrails:
+      - "Chống chỉ định tuyệt đối nhóm NSAID trên bệnh nhân suy tim sung huyết hoặc thiếu máu cục bộ cơ tim."
+      - "Theo dõi liên tục huyết áp và SpO2."
+
+  - chapter: "X"
+    code_range: "J00-J99"
+    name_vi: "Bệnh hệ hô hấp"
+    name_en: "Diseases of the respiratory system"
+    specialty: "Hô hấp"
+    standard_stay_days: 5
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Đánh giá đáp ứng viêm và nhiễm trùng hô hấp"
+      - code: "1988-5"
+        name: "Định lượng CRP huyết thanh"
+        rationale: "Theo dõi chỉ số nhiễm trùng hô hấp"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Đánh giá chức năng thận trước khi dùng kháng sinh"
+    safe_guardrails:
+      - "Đo SpO2 liên tục nếu bệnh nhân khó thở hoặc nhịp thở >= 24 lần/phút."
+      - "Chống chỉ định chẹn beta không chọn lọc trên bệnh nhân có tiền sử co thắt phế quản."
+
+  - chapter: "XI"
+    code_range: "K00-K93"
+    name_vi: "Bệnh hệ tiêu hóa"
+    name_en: "Diseases of the digestive system"
+    specialty: "Tiêu hóa"
+    standard_stay_days: 4
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Tầm soát xuất huyết tiêu hóa và thiếu máu"
+      - code: "1920-8"
+        name: "Định lượng AST (SGOT) huyết thanh"
+        rationale: "Đánh giá hủy hoại tế bào gan"
+      - code: "1742-6"
+        name: "Định lượng ALT (SGPT) huyết thanh"
+        rationale: "Đánh giá hủy hoại tế bào gan"
+    safe_guardrails:
+      - "Chống chỉ định NSAID đường uống trên bệnh nhân loét dạ dày tá tràng tiến triển hoặc đang xuất huyết tiêu hóa."
+
+  - chapter: "XIII"
+    code_range: "M00-M99"
+    name_vi: "Bệnh hệ cơ xương khớp và mô liên kết"
+    name_en: "Diseases of the musculoskeletal system and connective tissue"
+    specialty: "Cơ xương khớp"
+    standard_stay_days: 4
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Tầm soát viêm khớp nhiễm trùng và phản ứng viêm"
+      - code: "1988-5"
+        name: "Định lượng CRP huyết thanh"
+        rationale: "Đánh giá mức độ viêm khớp"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Đánh giá chức năng thận trước khi chỉ định giảm đau kháng viêm NSAID"
+    safe_guardrails:
+      - "Kiểm tra tiền sử dạ dày và chức năng thận (eGFR) trước khi kê đơn bất kỳ thuốc NSAID nào."
+
+  - chapter: "XIV"
+    code_range: "N00-N99"
+    name_vi: "Bệnh hệ sinh dục - tiết niệu"
+    name_en: "Diseases of the genitourinary system"
+    specialty: "Thận - Tiết niệu"
+    standard_stay_days: 4
+    baseline_workup:
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Đánh giá chức năng lọc cầu thận"
+      - code: "3094-0"
+        name: "Định lượng Urê huyết thanh"
+        rationale: "Đánh giá ure máu và nitơ huyết"
+      - code: "2823-3"
+        name: "Định lượng Kali huyết thanh"
+        rationale: "Tầm soát tăng kali máu do suy thận"
+    safe_guardrails:
+      - "Chống chỉ định tuyệt đối nhóm NSAID trên bệnh nhân tổn thương thận cấp (AKI) hoặc suy thận mạn tiến triển."
+
+  - chapter: "XV"
+    code_range: "O00-O99"
+    name_vi: "Mang thai, sinh đẻ và thời kỳ hậu sản"
+    name_en: "Pregnancy, childbirth and the puerperium"
+    specialty: "Sản khoa"
+    standard_stay_days: 4
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Tầm soát thiếu máu thai kỳ và hội chứng HELLP"
+      - code: "2888-6"
+        name: "Định lượng Protein niệu (Tổng phân tích nước tiểu)"
+        rationale: "Tầm soát tiền sản giật"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Đánh giá tổn thương thận trong thai kỳ"
+    safe_guardrails:
+      - "Chống chỉ định tuyệt đối các thuốc ức chế men chuyển (ACEI), chẹn thụ thể (ARB), Quinolone và Statin trong thai kỳ."
+      - "Hội chẩn khẩn cấp Bác sĩ chuyên khoa Sản phụ khoa."
+
+  - chapter: "V"
+    code_range: "F00-F99"
+    name_vi: "Rối loạn tâm thần và hành vi"
+    name_en: "Mental and behavioural disorders"
+    specialty: "Sức khỏe tâm thần"
+    standard_stay_days: 5
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Tầm soát nhiễm trùng tiềm tàng gây mê sảng / rối loạn ý thức"
+      - code: "2345-7"
+        name: "Định lượng Glucose máu tĩnh mạch"
+        rationale: "Loại trừ hạ đường huyết gây kích động hoặc lú lẫn"
+      - code: "2823-3"
+        name: "Định lượng Kali huyết thanh"
+        rationale: "Đánh giá rối loạn điện giải trước khi dùng thuốc hướng thần"
+    safe_guardrails:
+      - "Thận trọng khi dùng thuốc an thần kinh / hướng thần trên bệnh nhân có hội chứng QT kéo dài."
+      - "Yêu cầu đánh giá nguy cơ kích động hoặc tự hại."
+
+  - chapter: "VI"
+    code_range: "G00-G99"
+    name_vi: "Bệnh hệ thần kinh"
+    name_en: "Diseases of the nervous system"
+    specialty: "Thần kinh"
+    standard_stay_days: 5
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Tầm soát hội chứng nhiễm trùng thần kinh"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Đánh giá chức năng thận trước khi chụp cắt lớp / cộng hưởng từ có thuốc cản quang"
+      - code: "2823-3"
+        name: "Định lượng Kali huyết thanh"
+        rationale: "Tầm soát rối loạn điện giải gây co giật hoặc yếu cơ"
+    safe_guardrails:
+      - "Theo dõi thang điểm Glasgow (GCS) mỗi 4 giờ nếu có rối loạn tri giác."
+      - "Loại trừ xuất huyết não trước khi chỉ định thuốc chống đông hoặc chống kết tập tiểu cầu."
+
+  - chapter: "VII"
+    code_range: "H00-H59"
+    name_vi: "Bệnh mắt và phần phụ"
+    name_en: "Diseases of the eye and adnexa"
+    specialty: "Mắt"
+    standard_stay_days: 2
+    baseline_workup:
+      - code: "2345-7"
+        name: "Định lượng Glucose máu tĩnh mạch"
+        rationale: "Tầm soát bệnh võng mạc đái tháo đường"
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Đánh giá tình trạng nhiễm trùng nhãn khoa"
+    safe_guardrails:
+      - "Chống chỉ định dùng thuốc nhỏ mắt chứa Corticoid kéo dài khi chưa loại trừ viêm loét giác mạc do nấm hoặc virus."
+      - "Hội chẩn bác sĩ chuyên khoa Mắt."
+
+  - chapter: "VIII"
+    code_range: "H60-H95"
+    name_vi: "Bệnh tai và xương chũm"
+    name_en: "Diseases of the ear and mastoid process"
+    specialty: "Tai Mũi Họng"
+    standard_stay_days: 2
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Tầm soát viêm tai giữa và biến chứng viêm xương chũm"
+      - code: "1988-5"
+        name: "Định lượng CRP huyết thanh"
+        rationale: "Theo dõi mức độ phản ứng viêm"
+    safe_guardrails:
+      - "Không dùng thuốc nhỏ tai có độc tính trên ốc tai tiền đình (Aminoglycoside) nếu nghi ngờ hoặc đã thủng màng nhĩ."
+
+  - chapter: "XII"
+    code_range: "L00-L99"
+    name_vi: "Bệnh da và mô dưới da"
+    name_en: "Diseases of the skin and subcutaneous tissue"
+    specialty: "Da liễu"
+    standard_stay_days: 3
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Đánh giá tình trạng nhiễm trùng da và mô mềm (Cellulitis)"
+      - code: "1988-5"
+        name: "Định lượng CRP huyết thanh"
+        rationale: "Đánh giá mức độ viêm nhiễm trùng da"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Đánh giá chức năng thận trước khi dùng kháng sinh toàn thân"
+    safe_guardrails:
+      - "Cảnh giác hội chứng dị ứng thuốc thể nặng (SJS/TEN/DRESS) nếu có tổn thương da lan tỏa sau khi dùng thuốc mới."
+
+  - chapter: "XVI"
+    code_range: "P00-P96"
+    name_vi: "Bệnh lý thời kỳ chu sinh"
+    name_en: "Certain conditions originating in the perinatal period"
+    specialty: "Sơ sinh - Nhi"
+    standard_stay_days: 5
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Tầm soát nhiễm trùng sơ sinh sớm / muộn"
+      - code: "1988-5"
+        name: "Định lượng CRP huyết thanh"
+        rationale: "Chỉ số viêm nhạy ở trẻ sơ sinh"
+      - code: "1975-2"
+        name: "Định lượng Bilirubin toàn phần huyết thanh"
+        rationale: "Tầm soát vàng da sơ sinh bệnh lý"
+    safe_guardrails:
+      - "Chống chỉ định Ceftriaxone dùng đồng thời với dung dịch tiêm truyền chứa Calci ở trẻ sơ sinh (nguy cơ kết tủa ceftriaxone-calci)."
+      - "Hiệu chỉnh liều thuốc nghiêm ngặt theo tuổi thai và cân nặng."
+
+  - chapter: "XVII"
+    code_range: "Q00-Q99"
+    name_vi: "Dị tật bẩm sinh, biến dạng và bất thường nhiễm sắc thể"
+    name_en: "Congenital malformations, deformations and chromosomal abnormalities"
+    specialty: "Nhi khoa - Di truyền"
+    standard_stay_days: 4
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Tầm soát thiếu máu và bất thường huyết học phối hợp"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Tầm soát dị tật hệ tiết niệu tiềm tàng"
+    safe_guardrails:
+      - "Hội chẩn liên chuyên khoa (Nhi, Ngoại Nhi, Tim mạch, Di truyền) trước khi can thiệp điều trị."
+
+  - chapter: "XVIII"
+    code_range: "R00-R99"
+    name_vi: "Triệu chứng, dấu hiệu và kết quả lâm sàng bất thường"
+    name_en: "Symptoms, signs and abnormal clinical and laboratory findings"
+    specialty: "Nội khoa tổng quát"
+    standard_stay_days: 3
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Tầm soát cơ bản tình trạng nhiễm trùng và thiếu máu"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Đánh giá chức năng lọc cầu thận"
+      - code: "2823-3"
+        name: "Định lượng Kali huyết thanh"
+        rationale: "Tầm soát rối loạn điện giải"
+      - code: "2345-7"
+        name: "Định lượng Glucose máu tĩnh mạch"
+        rationale: "Loại trừ tăng hoặc hạ đường huyết cấp"
+    safe_guardrails:
+      - "Chẩn đoán triệu chứng chưa rõ nguyên nhân (R-codes). Ưu tiên tìm nguyên nhân gốc rễ trước khi điều trị triệu chứng kéo dài."
+
+  - chapter: "XIX"
+    code_range: "S00-T98"
+    name_vi: "Vết thương, ngộ độc và hậu quả do nguyên nhân bên ngoài"
+    name_en: "Injury, poisoning and certain other consequences of external causes"
+    specialty: "Cấp cứu - Chấn thương"
+    standard_stay_days: 4
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Đánh giá mất máu cấp và phản ứng stress"
+      - code: "6301-6"
+        name: "Đo thời gian Prothrombin (PT/INR)"
+        rationale: "Đánh giá rối loạn đông máu trong chấn thương / ngộ độc"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Tầm soát suy thận cấp do tiêu cơ vân hoặc sốc giảm thể tích"
+    safe_guardrails:
+      - "Kiểm tra tình trạng tiêm phòng uốn ván (SAT / VAT) đối với mọi vết thương hở."
+      - "Theo dõi sát dấu hiệu chèn ép khoang và sốc chấn thương."
+
+  - chapter: "XX"
+    code_range: "V01-Y98"
+    name_vi: "Các nguyên nhân ngoại sinh gây bệnh tật và tử vong"
+    name_en: "External causes of morbidity and mortality"
+    specialty: "Y học pháp lý - Cấp cứu"
+    standard_stay_days: 3
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Tầm soát biến chứng toàn thân do tác nhân ngoại sinh"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Đánh giá chức năng thận"
+    safe_guardrails:
+      - "Ghi nhận đầy đủ biên bản sự cố và hoàn cảnh phơi nhiễm theo quy định giám định y khoa."
+
+  - chapter: "XXI"
+    code_range: "Z00-Z99"
+    name_vi: "Các yếu tố ảnh hưởng tình trạng sức khỏe và tiếp xúc dịch vụ y tế"
+    name_en: "Factors influencing health status and contact with health services"
+    specialty: "Khám sức khỏe - Y học dự phòng"
+    standard_stay_days: 1
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Kiểm tra sức khỏe tổng quát định kỳ"
+      - code: "2345-7"
+        name: "Định lượng Glucose máu tĩnh mạch"
+        rationale: "Tầm soát đái tháo đường"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Tầm soát bệnh thận mạn sớm"
+    safe_guardrails:
+      - "Mã Z-codes phục vụ kiểm tra sức khỏe, chăm sóc phục hồi hoặc tiền sử. Hạn chế chỉ định thuốc điều trị tích cực khi chưa có chẩn đoán bệnh lý xác định."
+
+  - chapter: "DEFAULT"
+    code_range: "ALL"
+    name_vi: "Khung an toàn tổng quát bệnh viện"
+    name_en: "General Inpatient Safety Guardrail"
+    specialty: "Đa khoa"
+    standard_stay_days: 3
+    baseline_workup:
+      - code: "6690-2"
+        name: "Tổng phân tích tế bào máu ngoại vi (CBC)"
+        rationale: "Xét nghiệm thường quy khi nhập viện"
+      - code: "2160-0"
+        name: "Định lượng Creatinine huyết thanh"
+        rationale: "Đánh giá chức năng thận cơ bản"
+      - code: "2823-3"
+        name: "Định lượng Kali huyết thanh"
+        rationale: "Đánh giá điện giải đồ cơ bản"
+    safe_guardrails:
+      - "Chẩn đoán nằm ngoài danh mục phác đồ chi tiết sẵn có. AI chỉ cung cấp gói cận lâm sàng cơ bản."
+      - "Yêu cầu Bác sĩ lâm sàng thăm khám trực tiếp và thiết lập y lệnh cụ thể theo quy chế bệnh viện."

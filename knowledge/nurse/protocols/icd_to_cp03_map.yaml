@@ -1,0 +1,36 @@
+schema_version: "2.0.0"
+description: "Ánh xạ mã tiền tố ICD-10 sang 21 Quy trình Chuẩn Chăm sóc Điều dưỡng CP03 và NANDA-I"
+source_id: "src-byt-inpatient-pathways-2026"
+mappings:
+  J: "qt01"      # Hô hấp: Viêm phổi, COPD, Hen, Giãn phế quản...
+  I20: "qt04"    # Đau thắt ngực / Can thiệp mạch vành
+  I21: "qt03"    # Nhồi máu cơ tim
+  I22: "qt03"
+  I24: "qt03"
+  I25: "qt04"
+  I26: "qt04"    # Thuyên tắc phổi
+  I48: "qt03"    # Rung nhĩ
+  I50: "qt03"    # Suy tim
+  I60: "qt06"    # Đột quỵ xuất huyết dưới nhện
+  I61: "qt06"    # Xuất huyết não
+  I63: "qt06"    # Nhồi máu não
+  I64: "qt06"    # Đột quỵ không xác định
+  G: "qt06"      # Thần kinh / Co giật / Đau đầu
+  K22: "qt12"    # Vỡ thực quản / Hội chứng Boerhaave
+  K25: "qt12"    # Loét dạ dày
+  K26: "qt12"    # Loét tá tràng
+  K92: "qt12"    # Xuất huyết tiêu hóa trên
+  K80: "qt13"    # Sỏi mật
+  K81: "qt13"    # Viêm túi mật
+  K85: "qt13"    # Viêm tụy cấp
+  K40: "qt15"    # Thoát vị
+  N17: "qt19"    # Suy thận cấp
+  N20: "qt19"    # Sỏi thận
+  N21: "qt19"    # Sỏi bàng quang
+  O14: "qt20"    # Tiền sản giật / Sản phụ
+  O24: "qt20"    # Đái tháo đường thai kỳ
+  C34: "qt21"    # Ung thư phổi / Chăm sóc giảm nhẹ
+  C25: "qt21"    # Ung thư tụy / Chăm sóc giảm nhẹ
+  M16: "qt11"    # Thay khớp háng
+  S22: "qt10"    # Gãy xương
+

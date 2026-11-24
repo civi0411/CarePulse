@@ -641,3 +641,148 @@ drugs:
     fda_name: "diclofenac"
     routes: ["ORAL", "INTRAVENOUS"]
 
+  - key: "pregabalin"
+    generic_name: "Pregabalin"
+    vietnamese_name: "Pregabalin"
+    atc_code: "N02BF02"
+    drug_class: "Thuốc chống co giật, giảm đau thần kinh (Gabapentinoid)"
+    brand_names: ["lyrica", "pregabalin", "pregalin", "pagalin"]
+    aliases: ["lyrica", "pregabalin"]
+    ddinter_parts: ["Pregabalin"]
+    fda_name: "pregabalin"
+    routes: ["ORAL"]
+
+  - key: "gabapentin"
+    generic_name: "Gabapentin"
+    vietnamese_name: "Gabapentin"
+    atc_code: "N02BF01"
+    drug_class: "Thuốc chống co giật, giảm đau thần kinh (Gabapentinoid)"
+    brand_names: ["neurontin", "gabantin", "gabapentin"]
+    aliases: ["neurontin", "gabapentin"]
+    ddinter_parts: ["Gabapentin"]
+    fda_name: "gabapentin"
+    routes: ["ORAL"]
+
+  - key: "meloxicam"
+    generic_name: "Meloxicam"
+    vietnamese_name: "Meloxicam"
+    atc_code: "M01AC06"
+    drug_class: "Thuốc kháng viêm không steroid (NSAID oxicam)"
+    brand_names: ["mobic", "meloxicam", "mobimed"]
+    aliases: ["mobic", "meloxicam"]
+    ddinter_parts: ["Meloxicam"]
+    fda_name: "meloxicam"
+    routes: ["ORAL", "INTRAMUSCULAR"]
+
+  - key: "celecoxib"
+    generic_name: "Celecoxib"
+    vietnamese_name: "Celecoxib"
+    atc_code: "M01AH01"
+    drug_class: "Thuốc kháng viêm không steroid ức chế chọn lọc COX-2 (NSAID)"
+    brand_names: ["celebrex", "celecoxib", "coxb"]
+    aliases: ["celebrex", "celecoxib"]
+    ddinter_parts: ["Celecoxib"]
+    fda_name: "celecoxib"
+    routes: ["ORAL"]
+
+  - key: "gliclazide"
+    generic_name: "Gliclazide"
+    vietnamese_name: "Gliclazide"
+    atc_code: "A10BB09"
+    drug_class: "Thuốc hạ đường huyết nhóm Sulfonylurea (SADMANS)"
+    brand_names: ["diamicron", "gliclazide", "predian"]
+    aliases: ["diamicron", "gliclazide"]
+    ddinter_parts: ["Gliclazide"]
+    fda_name: "gliclazide"
+    routes: ["ORAL"]
+
+  - key: "glimepiride"
+    generic_name: "Glimepiride"
+    vietnamese_name: "Glimepiride"
+    atc_code: "A10BB12"
+    drug_class: "Thuốc hạ đường huyết nhóm Sulfonylurea (SADMANS)"
+    brand_names: ["amaryl", "glimepiride"]
+    aliases: ["amaryl", "glimepiride"]
+    ddinter_parts: ["Glimepiride"]
+    fda_name: "glimepiride"
+    routes: ["ORAL"]
+
+  - key: "dapagliflozin"
+    generic_name: "Dapagliflozin"
+    vietnamese_name: "Dapagliflozin"
+    atc_code: "A10BK01"
+    drug_class: "Thuốc ức chế SGLT2 (SADMANS)"
+    brand_names: ["forxiga", "farxiga", "dapagliflozin"]
+    aliases: ["forxiga", "dapagliflozin"]
+    ddinter_parts: ["Dapagliflozin"]
+    fda_name: "dapagliflozin"
+    routes: ["ORAL"]
+
+  - key: "empagliflozin"
+    generic_name: "Empagliflozin"
+    vietnamese_name: "Empagliflozin"
+    atc_code: "A10BK03"
+    drug_class: "Thuốc ức chế SGLT2 (SADMANS)"
+    brand_names: ["jardiance", "empagliflozin"]
+    aliases: ["jardiance", "empagliflozin"]
+    ddinter_parts: ["Empagliflozin"]
+    fda_name: "empagliflozin"
+    routes: ["ORAL"]
+
+  - key: "enalapril"
+    generic_name: "Enalapril"
+    vietnamese_name: "Enalapril"
+    atc_code: "C09AA02"
+    drug_class: "Thuốc ức chế men chuyển (ACEi - SADMANS / giữ Kali)"
+    brand_names: ["renitec", "enalapril", "ednyt"]
+    aliases: ["renitec", "enalapril"]
+    ddinter_parts: ["Enalapril"]
+    fda_name: "enalapril"
+    routes: ["ORAL"]
+
+  - key: "valsartan"
+    generic_name: "Valsartan"
+    vietnamese_name: "Valsartan"
+    atc_code: "C09CA03"
+    drug_class: "Thuốc chẹn thụ thể Angiotensin II (ARB - SADMANS)"
+    brand_names: ["diovan", "valsartan"]
+    aliases: ["diovan", "valsartan"]
+    ddinter_parts: ["Valsartan"]
+    fda_name: "valsartan"
+    routes: ["ORAL"]
+
+  - key: "telmisartan"
+    generic_name: "Telmisartan"
+    vietnamese_name: "Telmisartan"
+    atc_code: "C09CA07"
+    drug_class: "Thuốc chẹn thụ thể Angiotensin II (ARB - SADMANS)"
+    brand_names: ["micardis", "telmisartan"]
+    aliases: ["micardis", "telmisartan"]
+    ddinter_parts: ["Telmisartan"]
+    fda_name: "telmisartan"
+    routes: ["ORAL"]
+
+  - key: "haloperidol"
+    generic_name: "Haloperidol"
+    vietnamese_name: "Haloperidol"
+    atc_code: "N05AD01"
+    drug_class: "Thuốc chống loạn thần điển hình (nguy cơ kéo dài QTc)"
+    brand_names: ["haldol", "haloperidol"]
+    aliases: ["haldol", "haloperidol"]
+    ddinter_parts: ["Haloperidol"]
+    fda_name: "haloperidol"
+    routes: ["ORAL", "INTRAMUSCULAR", "INTRAVENOUS"]
+
+  - key: "alteplase"
+    generic_name: "Alteplase"
+    vietnamese_name: "Alteplase (rt-PA tiêu sợi huyết)"
+    atc_code: "B01AD02"
+    drug_class: "Thuốc tiêu sợi huyết (Thrombolytics)"
+    brand_names: ["actilyse", "alteplase"]
+    aliases: ["actilyse", "alteplase", "rt-pa"]
+    ddinter_parts: ["Alteplase"]
+    fda_name: "alteplase"
+    routes: ["INTRAVENOUS"]
+
+
+

@@ -1,0 +1,87 @@
+specialty_id: "pediatrics"
+alternate_ids: ["pediatric_ward", "nhi"]
+display_name_vi: "Khoa Nhi"
+department_type: "MEDICAL_SPECIALTY"
+version: "2.1.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+
+lead_focus: >
+  Chăm sóc và điều trị chuyên biệt bệnh nhi, tính liều chuẩn theo cân nặng (mg/kg), tuân thủ Thông tư 23/2014/TT-BYT,
+  chống chỉ định Quinolone và tương kỵ Calci-Ceftriaxone ở trẻ sơ sinh.
+
+age_max_years: 16
+
+priority_icd10:
+  - "J18.9"  # Viêm phổi trẻ em
+  - "J21.9"  # Viêm tiểu phế quản cấp
+  - "J05.0"  # Viêm thanh khí phế quản cấp (Croup)
+  - "A41.9"  # Nhiễm khuẩn huyết sơ sinh / trẻ em
+  - "N39.0"  # Nhiễm khuẩn tiết niệu trẻ em
+  - "A09.0"  # Tiêu chảy cấp do nhiễm khuẩn
+
+disease_clusters:
+  - cluster_id: "CLUSTER_PEDIATRIC_RESPIRATORY"
+    display_name_vi: "Cụm Bệnh Nhiễm Khuẩn Hô Hấp Trẻ Em"
+    primary_icd10_codes: ["J18.9", "J21.9", "J05.0"]
+    co_morbid_icd10_codes: ["E44.0", "D50.9"]
+    lead_department: "pediatrics"
+    collaborating_departments: ["icu_critical_care", "emergency", "pharmacist"]
+    links:
+      - source_icd10: "J21.9"
+        target_icd10: "J18.9"
+        link_type: "CAUSAL_PROGRESSION"
+        clinical_rationale: "Viêm tiểu phế quản do RSV bội nhiễm vi khuẩn dẫn đến viêm phổi thùy và suy hô hấp."
+        action_implication: "Hút đờm dãi, thở oxy ấm ẩm, chỉ định kháng sinh Amoxicillin/Clavulanate hoặc Cefuroxime tính chuẩn theo mg/kg."
+    key_safety_traps:
+      - "Bắt buộc kiểm tra cân nặng thực tế tại thời điểm nhập viện để tính liều thuốc chính xác"
+      - "Cấm dùng Quinolone ở trẻ dưới 18 tuổi trừ khi có hội chẩn chuyên gia nhiễm khuẩn"
+      - "Cấm tiêm truyền dung dịch chứa Calci đồng thời với Ceftriaxone ở trẻ sơ sinh <= 28 ngày tuổi (nguy cơ kết tủa Calci-Ceftriaxone gây tử vong)"
+    family_education_focus:
+      - "Đếm nhịp thở của trẻ trong 1 phút khi trẻ nằm yên"
+      - "Các dấu hiệu thở rút lõm lồng ngực, li bì, bỏ bú cần cấp cứu ngay"
+
+safety_overrides:
+  weight_based_dosing_mandatory: true
+  circular_23_pediatric_compliance: true
+  fluoroquinolone_contraindicated_under_18: true
+  ceftriaxone_neonate_calcium_block_days: 28
+  egfr_formula: "Bedside Schwartz (k * height_cm / Scr_mg_dl)"
+
+common_consult_partners:
+  - "icu_critical_care"
+  - "internal_medicine"
+  - "surgery"
+  - "pharmacist"
+
+transfer_out_triggers:
+  - trigger: "PEDIATRIC_SEPTIC_SHOCK"
+    target_dept: "icu_critical_care"
+    urgency: "STAT_EMERGENCY"
+    criteria: "Sốc nhiễm khuẩn ở trẻ em tụt HA hoặc toan chuyển hóa nặng cần thở máy và vận mạch"
+
+nursing_core_protocols:
+  - "PEDIATRIC_VITAL_SIGNS_BY_AGE"
+  - "WEIGHT_CHECK_MANDATORY"
+  - "PEDIATRIC_BURITROL_INFUSION"
+
+caregiver_guidance_templates:
+  - "PEDIATRIC_FEVER_MANAGEMENT_HOME"
+  - "RED_FLAG_SIGNS_PEDIATRIC_SEEK_CARE"
+
+mounting_triggers:
+  conditions:
+    - "J21.9"  # Viêm tiểu phế quản cấp
+    - "J18.9"  # Viêm phổi
+    - "A09"    # Tiêu chảy nhiễm trùng
+  physiological_triggers:
+    - "age_under_18"
+    - "weight_based_dosing_mandatory"
+
+conflict_resolutions:
+  - conflict_id: "CONF-PED-WEIGHT-CALCIUM-BLOCK"
+    clinical_situation: "Trẻ sơ sinh <= 28 ngày tuổi có chỉ định Ceftriaxone và dịch truyền Calci"
+    priority: "PEDIATRIC_LETHAL_PRECIPITATE_BLOCK"
+    action: "STRICT_BLOCK_CEFTRIAXONE_CALCIUM_CO_ADMINISTRATION"
+    source_id: "src-by-tt23-2011"
+

@@ -1,0 +1,113 @@
+schema_version: "1.0.0"
+version: "1.0.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+condition_icd10: "E87.5"
+condition_name_vi: "Tăng kali máu (Hyperkalemia)"
+condition_name_en: "Hyperkalemia"
+must_not_miss: true # Cờ đỏ cấp cứu tối cấp - Nguy cơ ngừng tim
+
+population:
+  age_min: 0
+  sex: "ALL"
+  high_risk_comorbidities: ["N17.9", "N18", "E11", "I50"]
+
+supporting_findings:
+  symptoms: ["symp-muscle-weakness", "symp-paralysis", "symp-palpitations", "symp-paraesthesia"]
+  physical_signs: ["sign-bradycardia", "sign-arrhythmia", "sign-hyporeflexia"]
+
+lab_patterns:
+  - loinc: "2823-3" # Kali huyết thanh (K+)
+    direction: "HIGH"
+    threshold_value: 5.5
+    unit: "mmol/L"
+    clinical_significance: "K+ >= 6.0 mmol/L là ngưỡng báo động đỏ (Panic Value), K+ >= 6.5 mmol/L đe dọa rung thất ngừng tim"
+
+disposition_criteria:
+  outpatient:
+    conditions: "Tuyệt đối không điều trị ngoại trú với Tăng Kali máu cấp tính hoặc K+ >= 5.5 mmol/L"
+  inpatient_ward:
+    conditions: "Tăng kali nhẹ đến trung bình (5.5 - 5.9 mmol/L), điện tâm đồ ECG hoàn toàn bình thường, chức năng thận ổn định"
+  icu_admission:
+    criteria:
+      - "Kali máu >= 6.0 mmol/L (bất kể triệu chứng)"
+      - "Có bất kỳ biến đổi điện tâm đồ nào (sóng T nhọn, PR dài, QRS giãn rộng, mất sóng P, sóng hình sin)"
+      - "Tăng Kali máu trên nền suy thận vô niệu hoặc toan chuyển hóa nặng"
+      - "Có triệu chứng yếu cơ liệt cơ tiến triển hoặc rối loạn nhịp tim"
+
+prerequisite_workup:
+  stat_immediate:
+    - order_code: "ORD-ECG-12LEAD-STAT"
+      name: "Điện tâm đồ 12 chuyển đạo (12-Lead ECG) KHẨN CẤP tại giường"
+      priority: "STAT"
+      rationale: "Bắt buộc làm ngay trong vòng 5 phút để phát hiện tổn thương dẫn truyền cơ tim và nguy cơ rung thất"
+    - order_code: "ORD-LAB-STAT-K-RECHECK"
+      name: "Xét nghiệm Khí máu động mạch (ABG) & Điện giải đồ lặp lại"
+      loinc: "2823-3"
+      priority: "STAT"
+      rationale: "Loại trừ hiện tượng tan máu giả tăng Kali máu và đánh giá toan máu kèm theo"
+
+candidate_orders:
+  step1_membrane_stabilization: # Bước 1: Ổn định màng tế bào cơ tim (tác dụng sau 1-3 phút)
+    line: "1st"
+    regimen:
+      - drug_generic: "calcium-gluconate"
+        dose: "1g - 2g (10ml - 20ml dung dịch 10%)"
+        route: "IV"
+        frequency: "Tiêm tĩnh mạch chậm trong 2-3 phút dưới sự giám sát của monitor tim; lặp lại sau 5-10 phút nếu biến đổi ECG chưa cải thiện"
+  step2_cellular_shift: # Bước 2: Đẩy Kali vào trong tế bào (tác dụng sau 15-30 phút)
+    line: "1st"
+    regimen:
+      - drug_generic: "insulin-regular"
+        dose: "10 UI"
+        route: "IV"
+        frequency: "Pha cùng 50ml Glucose 20% tiêm tĩnh mạch trong 15-30 phút"
+      - drug_generic: "albuterol"
+        dose: "10mg - 20mg"
+        route: "NEB"
+        frequency: "Khí dung qua mặt nạ trong 10-15 phút"
+  step3_potassium_elimination: # Bước 3: Đào thải Kali ra khỏi cơ thể
+    line: "1st"
+    regimen:
+      - drug_generic: "sodium-polystyrene-sulfonate"
+        dose: "15g - 30g"
+        route: "PO"
+        frequency: "Uống pha cùng 100ml nước lọc (hoặc dùng Sodium Zirconium Cyclosilicate / Lokelma 10g)"
+      - drug_generic: "furosemide"
+        dose: "40mg - 80mg"
+        route: "IV"
+        frequency: "Tiêm tĩnh mạch nếu bệnh nhân còn chức năng bài tiết nước tiểu và thể tích dịch bình thường"
+
+nursing_monitoring_orders:
+  cardiac_monitoring: "Mắc monitor theo dõi nhịp tim và hình thái sóng điện tim liên tục 24/24"
+  medication_veto_alert: "Ngừng ngay lập tức mọi dịch truyền có chứa Kali (Ringer Lactate, KCl) và các thuốc làm tăng Kali máu (Spironolactone, Enalapril, Losartan, NSAIDs)"
+  repeat_k_schedule: "Lấy máu xét nghiệm kiểm tra lại nồng độ Kali huyết thanh mỗi 2 giờ cho đến khi K+ < 5.0 mmol/L và ECG ổn định"
+  red_flags_alert:
+    - "Phức bộ QRS giãn rộng dần hoặc xuất hiện nhịp tự thất"
+    - "Nhịp tim chậm < 45 lần/phút hoặc tụt huyết áp"
+    - "Bệnh nhân kêu tê bì quanh miệng, yếu liệt tứ chi"
+
+evidence:
+  - source_id: "SRC_ERC_RESUSCITATION_2021"
+    title: "European Resuscitation Council Guidelines: Cardiac arrest in special circumstances - Hyperkalaemia"
+    quote: "Protect the heart: 10 mL 10% calcium chloride (or 30 mL 10% calcium gluconate) IV over 2-5 min if ECG abnormalities are present."
+    status: "SOURCE_QUOTED"
+  - source_id: "SRC_BYT_CAPCUU_2015"
+    title: "Hướng dẫn chẩn đoán và xử trí Hồi sức - Cấp cứu - Chống độc - Bộ Y tế"
+    quote: "Tăng kali máu có biến đổi điện tâm đồ là một cấp cứu nội khoa tối khẩn cấp, phải tiêm Canxi tĩnh mạch ngay lập tức."
+    status: "SOURCE_QUOTED"
+
+daily_trajectory_rules:
+  day_1:
+    focus: "Đánh giá ban đầu, ổn định sinh hiệu và xét nghiệm nền (E87.5)"
+    expected_response: "Khởi trị phác đồ đích và kiểm soát triệu chứng cấp"
+  day_3_evaluation:
+    focus: "Đánh giá đáp ứng lâm sàng sau 48-72h điều trị"
+    step_down_eligible_if:
+      - "Sinh hiệu ổn định >= 24h (nhiệt độ < 37.8C, huyết động vững)"
+      - "Triệu chứng lâm sàng và chỉ số viêm/cận lâm sàng cải thiện rõ"
+      - "Bệnh nhân ăn uống được qua đường miệng (oral_tolerance = true)"
+  discharge_readiness:
+    criteria:
+      - "Lâm sàng ổn định, dung nạp tốt thuốc đường uống"
+      - "Không còn dấu hiệu cảnh báo đỏ (red_flags_alert)"

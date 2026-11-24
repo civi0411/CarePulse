@@ -1,0 +1,94 @@
+specialty_id: "geriatrics"
+alternate_ids: ["geriatric_medicine"]
+display_name_vi: "Khoa Lão Khoa & Đa Bệnh Nền"
+department_type: "MEDICAL_SPECIALTY"
+version: "2.1.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+
+lead_focus: >
+  Chăm sóc toàn diện người cao tuổi suy yếu, rà soát cắt giảm đa thuốc (Beers 2023 / STOPP-START v3),
+  phòng ngừa té ngã, mê sảng cấp (Delirium), bẫy kê đơn nối tiếp và điều chỉnh liều thuốc theo độ thanh thải thận Cockcroft-Gault.
+
+priority_icd10:
+  - "M17.9"  # Thoái hóa khớp gối
+  - "M54.5"  # Đau thắt lưng mạn
+  - "N18.3"  # Bệnh thận mạn giai đoạn 3
+  - "I48.0"  # Rung nhĩ
+  - "G30.9"  # Sa sút trí tuệ Alzheimer
+  - "F05.9"  # Mê sảng cấp
+  - "R26.8"  # Rối loạn dáng đi và thăng bằng
+  - "S72.0"  # Gãy cổ xương đùi do té ngã
+
+disease_clusters:
+  - cluster_id: "CLUSTER_GERIATRIC_POLYPHARMACY"
+    display_name_vi: "Hội chứng Đa thuốc Lão khoa & Suy yếu (Geriatric Polypharmacy & Frailty)"
+    primary_icd10_codes: ["M17.9", "M54.5", "N18.3", "I48.0", "G30.9"]
+    co_morbid_icd10_codes: ["F05.9", "R26.8", "S72.0"]
+    lead_department: "geriatrics"
+    collaborating_departments: ["internal_medicine", "orthopedics", "neurology", "pharmacist"]
+    links:
+      - source_icd10: "M17.9"
+        target_icd10: "N18.3"
+        link_type: "GERIATRIC_TRAP"
+        clinical_rationale: "Bệnh nhân thoái hóa khớp dùng NSAID kéo dài ức chế Prostaglandin tại tiểu động mạch đến thận gây hoại tử ống thận cấp trên nền CKD."
+        action_implication: "Cắt bỏ NSAID theo tiêu chí Beers 2023; thay bằng Paracetamol liều an toàn hoặc gel bôi tại chỗ."
+      - source_icd10: "M54.5"
+        target_icd10: "R26.8"
+        link_type: "GERIATRIC_TRAP"
+        clinical_rationale: "Dùng Pregabalin/Gabapentin liều chuẩn trên bệnh nhân suy thận gây tích lũy thuốc, chóng mặt, buồn ngủ và rối loạn thăng bằng."
+        action_implication: "Hiệu chỉnh giảm 50 - 75% liều Pregabalin theo CrCl Cockcroft-Gault; gắn cảnh báo nguy cơ ngã."
+    key_safety_traps:
+      - "Cắt bỏ toàn bộ NSAIDs (Meloxicam, Celecoxib) khi có bệnh thận CKD hoặc đang dùng thuốc chống đông (DOAC/Warfarin)"
+      - "Chỉnh giảm liều Pregabalin / Gabapentin theo CrCl Cockcroft-Gault để chống ngộ độc thần kinh và té ngã"
+      - "Tránh kê Benzodiazepine gây mê sảng và gãy cổ xương đùi"
+      - "Thận trọng gánh nặng kháng cholinergic (Anticholinergic Burden)"
+    family_education_focus:
+      - "Luôn có người hỗ trợ khi người bệnh bước ra khỏi giường hoặc đi vệ sinh vào ban đêm"
+      - "Bật đèn ngủ đủ sáng trong phòng và nhà vệ sinh, loại bỏ thảm trơn trượt"
+      - "Mang toàn bộ các loại thuốc người bệnh đang dùng ở nhà cho bác sĩ/dược sĩ xem"
+
+common_consult_partners:
+  - "internal_medicine"
+  - "neurology"
+  - "cardiology"
+  - "pharmacist"
+
+transfer_out_triggers:
+  - trigger: "ACUTE_HIP_FRACTURE"
+    target_dept: "surgery"
+    urgency: "URGENT"
+    criteria: "Gãy cổ xương đùi do té ngã cần kết hợp xương"
+  - trigger: "ACUTE_DELIRIUM_ICU"
+    target_dept: "icu_critical_care"
+    urgency: "STAT_EMERGENCY"
+    criteria: "Mê sảng cấp kích động nặng kèm suy hô hấp hoặc tụt HA"
+
+nursing_core_protocols:
+  - "MORSE_FALL_RISK"
+  - "BRADEN_PRESSURE_ULCER"
+  - "GERIATRIC_DELIRIUM_CAM"
+  - "NUTRITION_ASSESSMENT_MNA"
+
+caregiver_guidance_templates:
+  - "GERIATRIC_HOME_MEDICATION_SCHEDULE"
+  - "FALL_PREVENTION_HOME"
+  - "DELIRIUM_IDENTIFICATION_FAMILY"
+
+mounting_triggers:
+  conditions:
+    - "F03"    # Sa sút trí tuệ
+    - "M81.9"  # Loãng xương
+    - "R54"    # Lão suy
+  physiological_triggers:
+    - "age_ge_65"
+    - "polypharmacy_ge_5_drugs"
+    - "fall_risk_high"
+
+conflict_resolutions:
+  - conflict_id: "CONF-GERI-BEERS-SEDATIVE"
+    clinical_situation: "Kê an thần / thuốc ngủ cho người cao tuổi mê sảng hoặc mất ngủ"
+    priority: "GERIATRIC_COGNITIVE_SAFETY"
+    action: "AVOID_BENZODIAZEPINES_USE_NON_PHARM_SLEEP_HYGIENE"
+    source_id: "src-vn-duoc-thu-2022"
+

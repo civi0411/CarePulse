@@ -57,19 +57,22 @@ conditions:
     symptom_en: Do you feel pain somewhere?
     symptom_vi: Vị trí giải phẫu cơn đau
     weight: 0.8
+    criterion_role: CARDINAL
   - code: E_127
     symptom_en: Do you feel that your eyes produce excessive tears?
     symptom_vi: Chảy nước mắt sống quá mức
     weight: 0.8
+    criterion_role: CARDINAL
   - code: E_181
     symptom_en: Do you have nasal congestion or a clear runny nose?
     symptom_vi: Nghẹt mũi / Chảy nước mũi trong
     weight: 0.8
+    criterion_role: CARDINAL
+  red_flag_exclusions:
   - code: E_176
-    symptom_en: Did you previously, or do you currently, have any weakness/paralysis
-      in one or more of your limbs or in your face?
-    symptom_vi: Yếu liệt một hoặc nhiều chi / Liệt mặt
-    weight: 0.8
+    symptom_en: "Weakness or paralysis in limbs or face (Alert: Stroke / TIA / Intracranial pathology)"
+    symptom_vi: "Yếu liệt chi hoặc liệt mặt (Cảnh báo: Đột quỵ / TIA / Tổn thương nội sọ loại trừ)"
+    criterion_role: RED_FLAG_EXCLUSION
   indicated_lab_tests:
   - 6690-2
   - 1988-5

@@ -1,0 +1,142 @@
+specialty_id: "surgery"
+alternate_ids: ["general_surgery"]
+display_name_vi: "Khoa Ngoại Tổng Quát & Chu Phẫu"
+department_type: "SURGICAL"
+version: "2.1.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+
+lead_focus: >
+  Trung tâm quản lý phẫu thuật cấp cứu và chương trình, chu phẫu ERAS, an toàn phẫu thuật WHO,
+  chăm sóc vết mổ, theo dõi ống dẫn lưu, giảm đau đa mô thức và phát hiện sớm biến chứng hậu phẫu.
+
+priority_icd10:
+  - "K26.5"  # Thủng ổ loét dạ dày - tá tràng
+  - "K35.8"  # Viêm ruột thừa cấp
+  - "K56.6"  # Tắc ruột cơ học
+  - "K80.0"  # Sỏi túi mật kèm viêm túi mật cấp
+  - "K65.0"  # Viêm phúc mạc toàn thể cấp
+  - "A41.9"  # Nhiễm khuẩn huyết ngoại khoa
+
+disease_clusters:
+  - cluster_id: "CLUSTER_SURGICAL_EMERGENCY"
+    display_name_vi: "Cấp cứu Bụng Ngoại khoa (Acute Surgical Abdomen)"
+    primary_icd10_codes: ["K26.5", "K35.8", "K56.6", "K65.0"]
+    co_morbid_icd10_codes: ["A41.9", "K25.0"]
+    lead_department: "surgery"
+    collaborating_departments: ["emergency", "internal_medicine", "icu_critical_care"]
+    links:
+      - source_icd10: "K25.0"
+        target_icd10: "K26.5"
+        link_type: "ACUTE_EMERGENCY_PIVOT"
+        clinical_rationale: "Ổ loét dạ dày - tá tràng tiến triển ăn thủng thành tạng rỗng gây thoát khí và dịch tiêu hóa vào ổ phúc mạc."
+        action_implication: "Phát hiện liềm hơi dưới hoành -> Lật chẩn đoán sang Ngoại, khóa ngay y lệnh ăn uống, đặt sonde dạ dày, chuyển phòng mổ khẩn."
+      - source_icd10: "K26.5"
+        target_icd10: "K65.0"
+        link_type: "CAUSAL_PROGRESSION"
+        clinical_rationale: "Dịch dạ dày và thức ăn rò rỉ kích thích gây viêm phúc mạc hóa học sau đó bội nhiễm vi khuẩn toàn thể."
+        action_implication: "Kháng sinh phổ rộng bao phủ vi khuẩn Gram âm và kỵ khí (Ceftriaxone + Metronidazole) trong vòng 60 phút."
+    key_safety_traps:
+      - "Tuyệt đối không dùng Morphin liều cao làm lu mờ triệu chứng đề kháng thành bụng trước khi bác sĩ Ngoại khám"
+      - "Chống chỉ định ăn uống đường miệng (NPO hoàn toàn)"
+      - "Trì hoãn mổ quá 6 giờ làm tăng tỷ lệ tử vong do sốc nhiễm khuẩn"
+    family_education_focus:
+      - "Giải thích tình trạng thủng dạ dày cần phẫu thuật khẩn cấp để vá lỗ thủng và rửa sạch ổ bụng"
+      - "Người nhà đại diện ký cam kết phẫu thuật và chuẩn bị tâm lý cho người bệnh"
+      - "Tạm nhịn ăn uống tuyệt đối (kể cả uống nước lọc hay sữa)"
+
+common_consult_partners:
+  - "internal_medicine"
+  - "cardiology"
+  - "icu_critical_care"
+  - "pharmacist"
+
+transfer_out_triggers:
+  - trigger: "POST_OP_MULTIMORBID_GERIATRIC_STEP_DOWN"
+    target_dept: "internal_medicine"
+    urgency: "ROUTINE"
+    criteria: "Hậu phẫu ngày 3, bụng mềm, lưu thông ruột hồi phục, bệnh nhân có >= 3 bệnh nền"
+  - trigger: "POST_OP_RESPIRATORY_FAILURE"
+    target_dept: "icu_critical_care"
+    urgency: "STAT_EMERGENCY"
+    criteria: "Suy hô hấp cấp hậu phẫu cần đặt nội khí quản thở máy"
+
+nursing_core_protocols:
+  - "SURGICAL_SAFETY_CHECKLIST"
+  - "SURGICAL_WOUND_CARE"
+  - "DRAIN_TUBE_MONITORING"
+  - "MULTIMODAL_PAIN_VAS"
+
+caregiver_guidance_templates:
+  - "POST_OP_WOUND_CARE_HOME"
+  - "NUTRITION_AFTER_GASTRIC_SURGERY"
+
+mounting_triggers:
+  conditions:
+    - "K26.5"  # Thủng loét dạ dày - tá tràng
+    - "K35.8"  # Viêm ruột thừa cấp
+    - "K56.6"  # Tắc ruột cơ học
+    - "K80.0"  # Sỏi túi mật kèm viêm túi mật
+    - "K65.0"  # Viêm phúc mạc toàn thể
+  imaging_triggers:
+    - "FIND_PNEUMOPERITONEUM_FREE_AIR"
+    - "FIND_BOWEL_OBSTRUCTION_MECHANICAL"
+    - "FIND_APPENDICITIS_ACUTE"
+  lab_triggers:
+    - metric: "wbc"
+      operator: ">="
+      value: 15.0
+  physiological_triggers:
+    - "signs_of_peritonitis"
+    - "acute_abdominal_pain_rebound_tenderness"
+
+conflict_resolutions:
+  - conflict_id: "CONF-SURG-WARFARIN"
+    clinical_situation: "Cấp cứu ngoại khoa trên người bệnh đang dùng Warfarin (INR > 1.5)"
+    priority: "SURGICAL_HEMOSTASIS"
+    reversal_protocol:
+      target_agent: "Warfarin (B01AA03)"
+      antidotes: ["Phytomenadione (Vitamin K1)", "Phức hợp prothrombin cô đặc 4 yếu tố (4F-PCC)"]
+      dose_guideline: "4F-PCC 25-50 IU/kg IV kèm Vitamin K1 5-10mg IV chậm"
+      contraindicated_antidotes: ["Idarucizumab", "Andexanet alfa"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - conflict_id: "CONF-SURG-HEPARIN"
+    clinical_situation: "Cấp cứu ngoại khoa trên người bệnh đang dùng Heparin tiêu chuẩn (UFH) hoặc LMWH"
+    priority: "SURGICAL_HEMOSTASIS"
+    reversal_protocol:
+      target_agent: "Heparin / LMWH (B01AB01 / B01AB05)"
+      antidotes: ["Protamine sulfate"]
+      dose_guideline: "Protamine 1mg trung hòa 100 IU UFH hoặc 1mg mỗi 1mg Enoxaparin dùng trong 8 giờ qua"
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - conflict_id: "CONF-SURG-DABIGATRAN"
+    clinical_situation: "Cấp cứu ngoại khoa trên người bệnh đang dùng Dabigatran (DOAC ức chế Thrombin trực tiếp)"
+    priority: "SURGICAL_HEMOSTASIS"
+    reversal_protocol:
+      target_agent: "Dabigatran etexilate (B01AE07)"
+      antidotes: ["Idarucizumab (Praxbind)"]
+      dose_guideline: "Idarucizumab 5g IV (2 lọ 2.5g truyền liên tiếp)"
+      contraindicated_antidotes: ["Andexanet alfa", "Vitamin K1"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - conflict_id: "CONF-SURG-FACTOR-XA"
+    clinical_situation: "Cấp cứu ngoại khoa trên người bệnh đang dùng thuốc ức chế yếu tố Xa (Rivaroxaban / Apixaban)"
+    priority: "SURGICAL_HEMOSTASIS"
+    reversal_protocol:
+      target_agent: "Rivaroxaban / Apixaban (B01AF01 / B01AF02)"
+      antidotes: ["Andexanet alfa", "Phức hợp prothrombin cô đặc 4 yếu tố (4F-PCC)"]
+      dose_guideline: "4F-PCC 50 IU/kg IV nếu không có Andexanet alfa"
+      contraindicated_antidotes: ["Idarucizumab", "Vitamin K1", "Protamine"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - conflict_id: "CONF-SURG-DAPT"
+    clinical_situation: "Cấp cứu ngoại khoa trên người bệnh đang dùng Kháng kết tập tiểu cầu kép DAPT (Aspirin + Clopidogrel / Ticagrelor)"
+    priority: "SURGICAL_HEMOSTASIS_PLATELET"
+    reversal_protocol:
+      target_agent: "DAPT (Aspirin + Ticagrelor/Clopidogrel - B01AC)"
+      antidotes: ["Truyền khối tiểu cầu (Platelet transfusion)", "Hội chẩn liên chuyên khoa Tim mạch - Ngoại (MDT Hemostasis)"]
+      clinical_warning: "KHÔNG có chất giải độc đặc hiệu sẵn có tại cơ sở (NO antidote). Tuyệt đối KHÔNG dùng Idarucizumab, Andexanet alfa hay Protamine. Hội chẩn khẩn Tim mạch – Ngoại – Gây mê (MDT Hemostasis); cân nhắc truyền khối tiểu cầu nếu xuất huyết đe dọa tính mạng (lưu ý hiệu quả cầm máu của truyền tiểu cầu rất hạn chế đối với Ticagrelor do hoạt chất tự do trong huyết tương tiếp tục ức chế tiểu cầu mới truyền vào, khác với Aspirin và Clopidogrel là ức chế không hồi phục). Cần cân nhắc giữa nguy cơ chảy máu ngoại khoa và nguy cơ huyết khối stent mạch vành."
+      dose_guideline: "Truyền 1-2 kit gạn tiểu cầu đậm đặc khi đe dọa tính mạng hoặc chảy máu không kiểm soát được"
+    source_id: "src-vnha-acs"
+

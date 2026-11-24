@@ -1,121 +1,2201 @@
-# TỪ ĐIỂN ĐỒNG NGHĨA LÂM SÀNG & MÃ EVIDENCE CLINICAL NLP
-# Tham chiếu: CKG Evidence Bridge, DDXPlus, Hướng dẫn Bộ Y tế
-
 lexicon:
-  # 1. Triệu chứng Sốt / Viêm
-  "sốt cao": ["symp-fever", "E_91", "SYMPTOM"]
-  "sốt": ["symp-fever", "E_91", "SYMPTOM"]
-  "nóng sốt": ["symp-fever", "E_91", "SYMPTOM"]
-  "thân nhiệt tăng": ["symp-fever", "E_91", "SYMPTOM"]
-  "rét run": ["symp-fever", "E_91", "SYMPTOM"]
-  "ớn lạnh": ["symp-fever", "E_91", "SYMPTOM"]
-  "fever": ["symp-fever", "E_91", "SYMPTOM"]
-  "febrile": ["symp-fever", "E_91", "SYMPTOM"]
-  "chills": ["symp-fever", "E_91", "SYMPTOM"]
-
-  # 2. Triệu chứng Ho & Đờm
-  "ho khạc đờm mủ": ["symp-productive-cough", "E_77", "SYMPTOM"]
-  "ho khạc đờm đục": ["symp-productive-cough", "E_77", "SYMPTOM"]
-  "ho khạc đờm rỉ sắt": ["symp-productive-cough", "E_77", "SYMPTOM"]
-  "ho khạc đờm": ["symp-productive-cough", "E_77", "SYMPTOM"]
-  "ho có đờm": ["symp-productive-cough", "E_77", "SYMPTOM"]
-  "đờm mủ": ["symp-productive-cough", "E_77", "SYMPTOM"]
-  "đờm đục": ["symp-productive-cough", "E_77", "SYMPTOM"]
-  "đờm rỉ sắt": ["symp-productive-cough", "E_77", "SYMPTOM"]
-  "productive cough": ["symp-productive-cough", "E_77", "SYMPTOM"]
-  "purulent sputum": ["symp-productive-cough", "E_77", "SYMPTOM"]
-  "ho khan": ["symp-cough", "E_201", "SYMPTOM"]
-  "ho húng hắng": ["symp-cough", "E_201", "SYMPTOM"]
-  "ho thành cơn": ["symp-cough", "E_201", "SYMPTOM"]
-  "ho": ["symp-cough", "E_201", "SYMPTOM"]
-  "cough": ["symp-cough", "E_201", "SYMPTOM"]
-
-  # 3. Triệu chứng Hô hấp & Khó thở
-  "khó thở khi gắng sức": ["symp-dyspnea-hypoxemia", "E_66", "SYMPTOM"]
-  "khó thở khi nằm": ["symp-orthopnea-edema", "E_118", "SYMPTOM"]
-  "khó thở khi nằm đầu bằng": ["symp-orthopnea-edema", "E_118", "SYMPTOM"]
-  "khó thở kịch phát về đêm": ["symp-orthopnea-edema", "E_118", "SYMPTOM"]
-  "khó thở cấp": ["symp-dyspnea-hypoxemia", "E_66", "SYMPTOM"]
-  "khó thở": ["symp-dyspnea-hypoxemia", "E_66", "SYMPTOM"]
-  "thở dốc": ["symp-dyspnea-hypoxemia", "E_66", "SYMPTOM"]
-  "thở hụt hơi": ["symp-dyspnea-hypoxemia", "E_66", "SYMPTOM"]
-  "thở nhanh": ["symp-dyspnea-hypoxemia", "E_66", "SYMPTOM"]
-  "hụt hơi": ["symp-dyspnea-hypoxemia", "E_66", "SYMPTOM"]
-  "tím tái": ["symp-dyspnea-hypoxemia", "E_66", "SYMPTOM"]
-  "shortness of breath": ["symp-dyspnea-hypoxemia", "E_66", "SYMPTOM"]
-  "dyspnea": ["symp-dyspnea-hypoxemia", "E_66", "SYMPTOM"]
-  "orthopnea": ["symp-orthopnea-edema", "E_118", "SYMPTOM"]
-  "tachypnea": ["symp-dyspnea-hypoxemia", "E_66", "SYMPTOM"]
-
-  # 4. Triệu chứng Đau ngực & Tim mạch
-  "đau ngực tăng khi hít sâu": ["symp-pleuritic-pain", "E_220", "SYMPTOM"]
-  "đau ngực kiểu màng phổi": ["symp-pleuritic-pain", "E_220", "SYMPTOM"]
-  "đau nhói ngực khi hít sâu": ["symp-pleuritic-pain", "E_220", "SYMPTOM"]
-  "đau thắt ngực": ["symp-crushing-chest-pain", "E_53", "SYMPTOM"]
-  "đè nghẹt sau xương ức": ["symp-crushing-chest-pain", "E_53", "SYMPTOM"]
-  "đau đè nghẹt sau xương ức": ["symp-crushing-chest-pain", "E_53", "SYMPTOM"]
-  "đau tức ngực": ["symp-chest-pain", "E_53", "SYMPTOM"]
-  "đau ngực": ["symp-chest-pain", "E_53", "SYMPTOM"]
-  "tức ngực": ["symp-chest-pain", "E_53", "SYMPTOM"]
-  "nặng ngực": ["symp-chest-pain", "E_53", "SYMPTOM"]
-  "chest pain": ["symp-chest-pain", "E_53", "SYMPTOM"]
-  "chest tightness": ["symp-chest-pain", "E_53", "SYMPTOM"]
-  "angina": ["symp-crushing-chest-pain", "E_53", "SYMPTOM"]
-  "pleuritic chest pain": ["symp-pleuritic-pain", "E_220", "SYMPTOM"]
-
-  # 5. Triệu chứng Tuần hoàn & Phù
-  "hồi hộp": ["symp-palpitations", "E_144", "SYMPTOM"]
-  "đánh trống ngực": ["symp-palpitations", "E_144", "SYMPTOM"]
-  "tim đập nhanh": ["symp-palpitations", "E_144", "SYMPTOM"]
-  "mạch không đều": ["symp-palpitations", "E_144", "SYMPTOM"]
-  "loạn nhịp tim": ["symp-palpitations", "E_144", "SYMPTOM"]
-  "palpitations": ["symp-palpitations", "E_144", "SYMPTOM"]
-  "phù 2 chi dưới": ["symp-orthopnea-edema", "E_151", "SYMPTOM"]
-  "phù chân": ["symp-orthopnea-edema", "E_151", "SYMPTOM"]
-  "phù mắt cá": ["symp-orthopnea-edema", "E_151", "SYMPTOM"]
-  "sưng phù": ["symp-orthopnea-edema", "E_151", "SYMPTOM"]
-  "edema": ["symp-orthopnea-edema", "E_151", "SYMPTOM"]
-  "swelling": ["symp-orthopnea-edema", "E_151", "SYMPTOM"]
-
-  # 6. Triệu chứng Thần kinh & Toàn thân
-  "lú lẫn": ["symp-confusion-elderly", "E_159", "SYMPTOM"]
-  "mất định hướng": ["symp-confusion-elderly", "E_159", "SYMPTOM"]
-  "giảm tỉnh táo": ["symp-confusion-elderly", "E_159", "SYMPTOM"]
-  "mê sảng": ["symp-confusion-elderly", "E_159", "SYMPTOM"]
-  "confusion": ["symp-confusion-elderly", "E_159", "SYMPTOM"]
-  "mệt mỏi": ["symp-fatigue", "E_147", "SYMPTOM"]
-  "suy nhược": ["symp-fatigue", "E_147", "SYMPTOM"]
-  "kiệt sức": ["symp-fatigue", "E_147", "SYMPTOM"]
-  "fatigue": ["symp-fatigue", "E_147", "SYMPTOM"]
-  "khàn tiếng": ["symp-hoarseness", "E_49", "SYMPTOM"]
-  "mất giọng": ["symp-hoarseness", "E_49", "SYMPTOM"]
-  "đau họng": ["symp-sore-throat", "E_48", "SYMPTOM"]
-  "rát họng": ["symp-sore-throat", "E_48", "SYMPTOM"]
-  "sore throat": ["symp-sore-throat", "E_48", "SYMPTOM"]
-
-  # 7. Tiền sử Bệnh nền & Yếu tố nguy cơ (Antecedents)
-  "tiền sử hút thuốc": ["ant-smoking", "E_204", "ANTECEDENT_RISK"]
-  "hút thuốc lá": ["ant-smoking", "E_204", "ANTECEDENT_RISK"]
-  "hút thuốc lào": ["ant-smoking", "E_204", "ANTECEDENT_RISK"]
-  "smoking": ["ant-smoking", "E_204", "ANTECEDENT_RISK"]
-  "tiền sử copd": ["ant-copd", "E_78", "ANTECEDENT_RISK"]
-  "bệnh phổi tắc nghẽn mạn tính": ["ant-copd", "E_78", "ANTECEDENT_RISK"]
-  "copd": ["ant-copd", "E_78", "ANTECEDENT_RISK"]
-  "tiền sử hen": ["ant-asthma", "E_79", "ANTECEDENT_RISK"]
-  "hen suyễn": ["ant-asthma", "E_79", "ANTECEDENT_RISK"]
-  "hen phế quản": ["ant-asthma", "E_79", "ANTECEDENT_RISK"]
-  "asthma": ["ant-asthma", "E_79", "ANTECEDENT_RISK"]
-  "tiền sử tăng huyết áp": ["ant-htn", "E_95", "ANTECEDENT_RISK"]
-  "tăng huyết áp": ["ant-htn", "E_95", "ANTECEDENT_RISK"]
-  "hypertension": ["ant-htn", "E_95", "ANTECEDENT_RISK"]
-  "tiền sử đái tháo đường": ["ant-diabetes", "E_106", "ANTECEDENT_RISK"]
-  "đái tháo đường": ["ant-diabetes", "E_106", "ANTECEDENT_RISK"]
-  "tiểu đường": ["ant-diabetes", "E_106", "ANTECEDENT_RISK"]
-  "diabetes": ["ant-diabetes", "E_106", "ANTECEDENT_RISK"]
-  "tiền sử rung nhĩ": ["ant-afib", "I48", "ANTECEDENT_RISK"]
-  "rung nhĩ": ["ant-afib", "I48", "ANTECEDENT_RISK"]
-  "atrial fibrillation": ["ant-afib", "I48", "ANTECEDENT_RISK"]
-  "tiền sử suy tim": ["ant-heart-failure", "E_118", "ANTECEDENT_RISK"]
-  "suy tim": ["ant-heart-failure", "E_118", "ANTECEDENT_RISK"]
-  "heart failure": ["ant-heart-failure", "E_118", "ANTECEDENT_RISK"]
-
+  a cramp:
+  - symp-e_54
+  - E_54_V_182
+  - SYMPTOM
+  a knife stroke:
+  - symp-e_54
+  - E_54_V_179
+  - SYMPTOM
+  a pulse:
+  - symp-e_54
+  - E_54_V_184
+  - SYMPTOM
+  above the tongue:
+  - symp-e_55
+  - E_55_V_61
+  - SYMPTOM
+  angina:
+  - symp-crushing-chest-pain
+  - E_53
+  - SYMPTOM
+  ankle(l):
+  - symp-e_55
+  - E_55_V_35
+  - SYMPTOM
+  ankle(r):
+  - symp-e_55
+  - E_55_V_34
+  - SYMPTOM
+  anus:
+  - symp-e_55
+  - E_55_V_22
+  - SYMPTOM
+  asia:
+  - ant-e_204
+  - E_204_V_6
+  - ANTECEDENT
+  asthma:
+  - ant-asthma
+  - E_79
+  - ANTECEDENT_RISK
+  atrial fibrillation:
+  - ant-afib
+  - I48
+  - ANTECEDENT_RISK
+  axilla(l):
+  - symp-e_55
+  - E_55_V_19
+  - SYMPTOM
+  axilla(r):
+  - symp-e_55
+  - E_55_V_18
+  - SYMPTOM
+  back of head:
+  - symp-e_55
+  - E_55_V_25
+  - SYMPTOM
+  back of the neck:
+  - symp-e_55
+  - E_55_V_26
+  - SYMPTOM
+  belly:
+  - symp-e_55
+  - E_55_V_187
+  - SYMPTOM
+  biceps(l):
+  - symp-e_55
+  - E_55_V_31
+  - SYMPTOM
+  biceps(r):
+  - symp-e_55
+  - E_55_V_30
+  - SYMPTOM
+  big toe(l):
+  - symp-e_55
+  - E_55_V_98
+  - SYMPTOM
+  big toe(r):
+  - symp-e_55
+  - E_55_V_97
+  - SYMPTOM
+  bmi thấp (<18,5) hoặc thiếu cân:
+  - ant-e_208
+  - E_208
+  - ANTECEDENT
+  bottom lip(r):
+  - symp-e_55
+  - E_55_V_116
+  - SYMPTOM
+  breast(l):
+  - symp-e_55
+  - E_55_V_160
+  - SYMPTOM
+  breast(r):
+  - symp-e_55
+  - E_55_V_159
+  - SYMPTOM
+  burning:
+  - symp-e_54
+  - E_54_V_181
+  - SYMPTOM
+  buttock(l):
+  - symp-e_55
+  - E_55_V_83
+  - SYMPTOM
+  buttock(r):
+  - symp-e_55
+  - E_55_V_82
+  - SYMPTOM
+  buồn nôn:
+  - symp-e_148
+  - E_148
+  - SYMPTOM
+  bệnh crohn hoặc viêm loét đại tràng:
+  - ant-e_47
+  - E_47
+  - ANTECEDENT
+  bệnh lây truyền qua đường tình dục:
+  - ant-e_27
+  - E_27
+  - ANTECEDENT
+  bệnh nội tiết hoặc rối loạn hormone:
+  - ant-e_158
+  - E_158
+  - ANTECEDENT
+  bệnh parkinson:
+  - ant-e_95
+  - E_95
+  - ANTECEDENT
+  bệnh phổi tắc nghẽn mãn tính (copd):
+  - ant-e_123
+  - E_123
+  - ANTECEDENT
+  bệnh phổi tắc nghẽn mạn tính:
+  - ant-copd
+  - E_78
+  - ANTECEDENT_RISK
+  bệnh thận gây mất protein:
+  - ant-e_197
+  - E_197
+  - ANTECEDENT
+  bệnh tim bẩm sinh:
+  - ant-e_139
+  - E_139
+  - ANTECEDENT
+  bệnh tim mạch gia đình dưới 50 tuổi:
+  - ant-e_225
+  - E_225
+  - ANTECEDENT
+  bệnh van tim:
+  - ant-e_22
+  - E_22
+  - ANTECEDENT
+  bệnh xơ nang:
+  - ant-e_18
+  - E_18
+  - ANTECEDENT
+  calf(l):
+  - symp-e_55
+  - E_55_V_120
+  - SYMPTOM
+  calf(r):
+  - symp-e_55
+  - E_55_V_119
+  - SYMPTOM
+  cao huyết áp / dùng thuốc điều trị:
+  - ant-e_104
+  - E_104
+  - ANTECEDENT
+  caraibes:
+  - ant-e_204
+  - E_204_V_8
+  - ANTECEDENT
+  central america:
+  - ant-e_204
+  - E_204_V_3
+  - ANTECEDENT
+  cervical spine:
+  - symp-e_55
+  - E_55_V_38
+  - SYMPTOM
+  cheek(l):
+  - symp-e_55
+  - E_55_V_109
+  - SYMPTOM
+  cheek(r):
+  - symp-e_55
+  - E_55_V_108
+  - SYMPTOM
+  chest pain:
+  - symp-chest-pain
+  - E_53
+  - SYMPTOM
+  chest tightness:
+  - symp-chest-pain
+  - E_53
+  - SYMPTOM
+  chi lạnh ẩm:
+  - sign-cold-clammy-skin
+  - E_180
+  - SYMPTOM
+  chills:
+  - symp-fever
+  - E_91
+  - SYMPTOM
+  chin:
+  - symp-e_55
+  - E_55_V_118
+  - SYMPTOM
+  cholesterol cao / dùng thuốc điều trị:
+  - ant-e_71
+  - E_71
+  - ANTECEDENT
+  choáng nhẹ hoặc chóng mặt:
+  - symp-e_76
+  - E_76
+  - SYMPTOM
+  choáng váng, chóng mặt:
+  - symp-e_82
+  - E_82
+  - SYMPTOM
+  chán ăn:
+  - symp-e_161
+  - E_161
+  - SYMPTOM
+  chạy thận:
+  - ant-e_8
+  - E_8
+  - ANTECEDENT
+  chảy máu bất thường:
+  - symp-e_178
+  - E_178
+  - SYMPTOM
+  chảy nước mắt nhiều:
+  - symp-e_127
+  - E_127
+  - SYMPTOM
+  chấn thương đầu:
+  - ant-e_185
+  - E_185
+  - ANTECEDENT
+  chế độ ăn uống kém:
+  - ant-e_7
+  - E_7
+  - ANTECEDENT
+  chứng ợ nóng, nóng rát thượng vị:
+  - symp-e_173
+  - E_173
+  - SYMPTOM
+  clitoris:
+  - symp-e_55
+  - E_55_V_36
+  - SYMPTOM
+  co giật hoặc vắng ý thức:
+  - symp-e_43
+  - E_43
+  - SYMPTOM
+  co thắt cơ gây khó chịu:
+  - symp-e_193
+  - E_193
+  - SYMPTOM
+  coccyx:
+  - symp-e_55
+  - E_55_V_37
+  - SYMPTOM
+  commissure(l):
+  - symp-e_55
+  - E_55_V_42
+  - SYMPTOM
+  commissure(r):
+  - symp-e_55
+  - E_55_V_41
+  - SYMPTOM
+  confusion:
+  - symp-confusion-elderly
+  - E_159
+  - SYMPTOM
+  copd:
+  - ant-copd
+  - E_78
+  - ANTECEDENT_RISK
+  copd nặng:
+  - ant-e_31
+  - E_31
+  - ANTECEDENT
+  cough:
+  - symp-cough
+  - E_201
+  - SYMPTOM
+  cáu kỉnh, thay đổi tâm trạng:
+  - symp-e_114
+  - E_114
+  - SYMPTOM
+  có kinh lần đầu sớm (<12 tuổi):
+  - ant-e_141
+  - E_141
+  - ANTECEDENT
+  có máu trong phân:
+  - symp-e_179
+  - E_179
+  - SYMPTOM
+  cơn cấp tính copd:
+  - ant-e_72
+  - E_72
+  - ANTECEDENT
+  cơn nghẹn thở:
+  - symp-e_128
+  - E_128
+  - SYMPTOM
+  cường giáp:
+  - ant-e_19
+  - E_19
+  - ANTECEDENT
+  cường độ ngứa:
+  - symp-e_136
+  - E_136
+  - SYMPTOM
+  cường độ đau:
+  - symp-e_56
+  - E_56
+  - SYMPTOM
+  cường độ đau do phát ban:
+  - symp-e_134
+  - E_134
+  - SYMPTOM
+  cảm giác nghẹn thở:
+  - symp-e_75
+  - E_75
+  - SYMPTOM
+  cảm giác sắp chết / lo sợ tử vong:
+  - symp-e_111
+  - E_111
+  - SYMPTOM
+  cảm giác tách rời cơ thể / môi trường:
+  - symp-e_171
+  - E_171
+  - SYMPTOM
+  cảm lạnh:
+  - ant-e_116
+  - E_116
+  - ANTECEDENT
+  cứng cổ hạn chế quay đầu:
+  - symp-e_192
+  - E_192
+  - SYMPTOM
+  da nhợt nhạt:
+  - symp-e_154
+  - E_154
+  - SYMPTOM
+  dark:
+  - symp-e_130
+  - E_130_V_86
+  - SYMPTOM
+  diabetes:
+  - ant-diabetes
+  - E_106
+  - ANTECEDENT_RISK
+  dorsal aspect of the foot(l):
+  - symp-e_55
+  - E_55_V_73
+  - SYMPTOM
+  dorsal aspect of the foot(r):
+  - symp-e_55
+  - E_55_V_72
+  - SYMPTOM
+  dorsal aspect of the hand(l):
+  - symp-e_55
+  - E_55_V_77
+  - SYMPTOM
+  dorsal aspect of the hand(r):
+  - symp-e_55
+  - E_55_V_76
+  - SYMPTOM
+  dorsal aspect of the wrist(l):
+  - symp-e_55
+  - E_55_V_75
+  - SYMPTOM
+  dorsal aspect of the wrist(r):
+  - symp-e_55
+  - E_55_V_74
+  - SYMPTOM
+  du lịch nước ngoài:
+  - ant-e_204
+  - E_204
+  - ANTECEDENT
+  dyspnea:
+  - symp-dyspnea-hypoxemia
+  - E_66
+  - SYMPTOM
+  dùng thuốc thông mũi/kích thích:
+  - ant-e_213
+  - E_213
+  - ANTECEDENT
+  dị ứng thức ăn:
+  - ant-e_12
+  - E_12
+  - ANTECEDENT
+  dịch mũi màu xanh/vàng:
+  - symp-e_182
+  - E_182
+  - SYMPTOM
+  ear(l):
+  - symp-e_55
+  - E_55_V_130
+  - SYMPTOM
+  ear(r):
+  - symp-e_55
+  - E_55_V_129
+  - SYMPTOM
+  edema:
+  - symp-orthopnea-edema
+  - E_151
+  - SYMPTOM
+  elbow(l):
+  - symp-e_55
+  - E_55_V_46
+  - SYMPTOM
+  elbow(r):
+  - symp-e_55
+  - E_55_V_45
+  - SYMPTOM
+  epigastric:
+  - symp-e_55
+  - E_55_V_197
+  - SYMPTOM
+  europe:
+  - ant-e_204
+  - E_204_V_9
+  - ANTECEDENT
+  exhausting:
+  - symp-e_54
+  - E_54_V_198
+  - SYMPTOM
+  eye(l):
+  - symp-e_55
+  - E_55_V_126
+  - SYMPTOM
+  eye(r):
+  - symp-e_55
+  - E_55_V_125
+  - SYMPTOM
+  fatigue:
+  - symp-fatigue
+  - E_147
+  - SYMPTOM
+  febrile:
+  - symp-fever
+  - E_91
+  - SYMPTOM
+  fever:
+  - symp-fever
+  - E_91
+  - SYMPTOM
+  finger (index)(l):
+  - symp-e_55
+  - E_55_V_68
+  - SYMPTOM
+  finger (index)(r):
+  - symp-e_55
+  - E_55_V_67
+  - SYMPTOM
+  finger (little finger)(l):
+  - symp-e_55
+  - E_55_V_66
+  - SYMPTOM
+  finger (little finger)(r):
+  - symp-e_55
+  - E_55_V_65
+  - SYMPTOM
+  finger (middle)(l):
+  - symp-e_55
+  - E_55_V_70
+  - SYMPTOM
+  finger (middle)(r):
+  - symp-e_55
+  - E_55_V_69
+  - SYMPTOM
+  finger (ring finger)(l):
+  - symp-e_55
+  - E_55_V_64
+  - SYMPTOM
+  finger (ring finger)(r):
+  - symp-e_55
+  - E_55_V_63
+  - SYMPTOM
+  flank(l):
+  - symp-e_55
+  - E_55_V_85
+  - SYMPTOM
+  flank(r):
+  - symp-e_55
+  - E_55_V_84
+  - SYMPTOM
+  forearm(l):
+  - symp-e_55
+  - E_55_V_28
+  - SYMPTOM
+  forearm(r):
+  - symp-e_55
+  - E_55_V_27
+  - SYMPTOM
+  forehead:
+  - symp-e_55
+  - E_55_V_89
+  - SYMPTOM
+  giảm tỉnh táo:
+  - symp-confusion-elderly
+  - E_159
+  - SYMPTOM
+  glans:
+  - symp-e_55
+  - E_55_V_94
+  - SYMPTOM
+  groin(l):
+  - symp-e_55
+  - E_55_V_17
+  - SYMPTOM
+  groin(r):
+  - symp-e_55
+  - E_55_V_16
+  - SYMPTOM
+  haunting:
+  - symp-e_54
+  - E_54_V_112
+  - SYMPTOM
+  heart failure:
+  - ant-heart-failure
+  - E_118
+  - ANTECEDENT_RISK
+  heartbreaking:
+  - symp-e_54
+  - E_54_V_71
+  - SYMPTOM
+  heavy:
+  - symp-e_54
+  - E_54_V_183
+  - SYMPTOM
+  heel(l):
+  - symp-e_55
+  - E_55_V_165
+  - SYMPTOM
+  heel(r):
+  - symp-e_55
+  - E_55_V_164
+  - SYMPTOM
+  hen phế quản:
+  - ant-asthma
+  - E_79
+  - ANTECEDENT_RISK
+  hen suyễn:
+  - ant-asthma
+  - E_79
+  - ANTECEDENT_RISK
+  hen suyễn nhập viện:
+  - ant-e_101
+  - E_101
+  - ANTECEDENT
+  hen suyễn tái phát ≥2 lần:
+  - ant-e_46
+  - E_46
+  - ANTECEDENT
+  hip(l):
+  - symp-e_55
+  - E_55_V_100
+  - SYMPTOM
+  hip(r):
+  - symp-e_55
+  - E_55_V_99
+  - SYMPTOM
+  ho:
+  - symp-cough
+  - E_201
+  - SYMPTOM
+  ho có đờm:
+  - symp-productive-cough
+  - E_77
+  - SYMPTOM
+  ho dữ dội:
+  - symp-e_203
+  - E_203
+  - SYMPTOM
+  ho gà:
+  - symp-e_202
+  - E_202
+  - SYMPTOM
+  ho húng hắng:
+  - symp-cough
+  - E_201
+  - SYMPTOM
+  ho khan:
+  - symp-cough
+  - E_201
+  - SYMPTOM
+  ho khạc đờm:
+  - symp-productive-cough
+  - E_77
+  - SYMPTOM
+  ho khạc đờm màu/ nhiều:
+  - symp-e_77
+  - E_77
+  - SYMPTOM
+  ho khạc đờm mủ:
+  - symp-productive-cough
+  - E_77
+  - SYMPTOM
+  ho khạc đờm rỉ sắt:
+  - symp-productive-cough
+  - E_77
+  - SYMPTOM
+  ho khạc đờm đục:
+  - symp-productive-cough
+  - E_77
+  - SYMPTOM
+  ho ra máu:
+  - symp-e_45
+  - E_45
+  - SYMPTOM
+  ho thành cơn:
+  - symp-cough
+  - E_201
+  - SYMPTOM
+  huyết khối tĩnh mạch sâu:
+  - ant-e_109
+  - E_109
+  - ANTECEDENT
+  hymen:
+  - symp-e_55
+  - E_55_V_102
+  - SYMPTOM
+  hypertension:
+  - ant-htn
+  - E_95
+  - ANTECEDENT_RISK
+  hypochondrium(l):
+  - symp-e_55
+  - E_55_V_104
+  - SYMPTOM
+  hypochondrium(r):
+  - symp-e_55
+  - E_55_V_103
+  - SYMPTOM
+  hút thuốc lào:
+  - ant-smoking
+  - E_204
+  - ANTECEDENT_RISK
+  hút thuốc lá:
+  - ant-smoking
+  - E_204
+  - ANTECEDENT_RISK
+  hơi thở mùi aceton:
+  - symp-fruity-breath
+  - E_150
+  - SYMPTOM
+  hơi thở mùi táo thối:
+  - symp-fruity-breath
+  - E_150
+  - SYMPTOM
+  hồi hộp:
+  - symp-palpitations
+  - E_144
+  - SYMPTOM
+  hội chứng ngưng thở khi ngủ tắc nghẽn (osa):
+  - ant-e_186
+  - E_186
+  - ANTECEDENT
+  hụt hơi:
+  - symp-dyspnea-hypoxemia
+  - E_66
+  - SYMPTOM
+  iliac crest(l):
+  - symp-e_55
+  - E_55_V_50
+  - SYMPTOM
+  iliac crest(r):
+  - symp-e_55
+  - E_55_V_49
+  - SYMPTOM
+  iliac fossa(l):
+  - symp-e_55
+  - E_55_V_88
+  - SYMPTOM
+  iliac fossa(r):
+  - symp-e_55
+  - E_55_V_87
+  - SYMPTOM
+  iliac wing(l):
+  - symp-e_55
+  - E_55_V_15
+  - SYMPTOM
+  iliac wing(r):
+  - symp-e_55
+  - E_55_V_14
+  - SYMPTOM
+  internal cheek(l):
+  - symp-e_55
+  - E_55_V_111
+  - SYMPTOM
+  internal cheek(r):
+  - symp-e_55
+  - E_55_V_110
+  - SYMPTOM
+  ischio jambier(l):
+  - symp-e_55
+  - E_55_V_106
+  - SYMPTOM
+  ischio jambier(r):
+  - symp-e_55
+  - E_55_V_105
+  - SYMPTOM
+  khàn tiếng:
+  - symp-hoarseness
+  - E_49
+  - SYMPTOM
+  khò khè:
+  - symp-e_112
+  - E_112
+  - SYMPTOM
+  khò khè khi thở ra:
+  - symp-e_214
+  - E_214
+  - SYMPTOM
+  khó giữ lưỡi trong miệng:
+  - symp-e_168
+  - E_168
+  - SYMPTOM
+  khó mở miệng hoặc đau hàm khi mở miệng:
+  - symp-e_205
+  - E_205
+  - SYMPTOM
+  khó mở mí mắt:
+  - symp-e_172
+  - E_172
+  - SYMPTOM
+  khó nuốt hoặc cảm giác nghẹn:
+  - symp-e_65
+  - E_65
+  - SYMPTOM
+  khó nói:
+  - symp-e_63
+  - E_63
+  - SYMPTOM
+  khó thở:
+  - symp-dyspnea-hypoxemia
+  - E_66
+  - SYMPTOM
+  khó thở cấp:
+  - symp-dyspnea-hypoxemia
+  - E_66
+  - SYMPTOM
+  khó thở khi gắng sức:
+  - symp-dyspnea-hypoxemia
+  - E_66
+  - SYMPTOM
+  khó thở khi nằm:
+  - symp-orthopnea-edema
+  - E_118
+  - SYMPTOM
+  khó thở khi nằm đầu bằng:
+  - symp-orthopnea-edema
+  - E_118
+  - SYMPTOM
+  khó thở kịch phát về đêm:
+  - symp-orthopnea-edema
+  - E_118
+  - SYMPTOM
+  khó vận động kéo dài:
+  - ant-e_110
+  - E_110
+  - ANTECEDENT
+  khó đi tiêu/trung tiện:
+  - symp-e_150
+  - E_150
+  - SYMPTOM
+  không kiểm soát được hướng nhìn của mắt:
+  - symp-e_180
+  - E_180
+  - SYMPTOM
+  kinh nguyệt ra nhiều/ kéo dài:
+  - symp-e_145
+  - E_145
+  - SYMPTOM
+  kiệt sức:
+  - symp-fatigue
+  - E_147
+  - SYMPTOM
+  knee(l):
+  - symp-e_55
+  - E_55_V_93
+  - SYMPTOM
+  knee(r):
+  - symp-e_55
+  - E_55_V_92
+  - SYMPTOM
+  kích thước tổn thương >1cm:
+  - symp-e_135
+  - E_135
+  - SYMPTOM
+  labia majora(l):
+  - symp-e_55
+  - E_55_V_96
+  - SYMPTOM
+  labia majora(r):
+  - symp-e_55
+  - E_55_V_95
+  - SYMPTOM
+  labia minora(l):
+  - symp-e_55
+  - E_55_V_147
+  - SYMPTOM
+  labia minora(r):
+  - symp-e_55
+  - E_55_V_146
+  - SYMPTOM
+  lan lên cằm:
+  - symp-radiating-left-arm-jaw
+  - E_57
+  - SYMPTOM
+  lan lên cằm và tay trái:
+  - symp-radiating-left-arm-jaw
+  - E_57
+  - SYMPTOM
+  lan tay trái:
+  - symp-radiating-left-arm-jaw
+  - E_57
+  - SYMPTOM
+  lateral side of the foot(l):
+  - symp-e_55
+  - E_55_V_44
+  - SYMPTOM
+  lateral side of the foot(r):
+  - symp-e_55
+  - E_55_V_43
+  - SYMPTOM
+  little toe (4)(l):
+  - symp-e_55
+  - E_55_V_145
+  - SYMPTOM
+  little toe (4)(r):
+  - symp-e_55
+  - E_55_V_144
+  - SYMPTOM
+  lo âu:
+  - ant-e_16
+  - E_16
+  - ANTECEDENT
+  lo âu mãn tính:
+  - ant-e_81
+  - E_81
+  - ANTECEDENT
+  lower chest:
+  - symp-e_55
+  - E_55_V_29
+  - SYMPTOM
+  lower gum:
+  - symp-e_55
+  - E_55_V_90
+  - SYMPTOM
+  lower teeth(l):
+  - symp-e_55
+  - E_55_V_58
+  - SYMPTOM
+  lower teeth(r):
+  - symp-e_55
+  - E_55_V_57
+  - SYMPTOM
+  loãng xương:
+  - ant-e_153
+  - E_153
+  - ANTECEDENT
+  loét miệng:
+  - symp-e_206
+  - E_206
+  - SYMPTOM
+  loạn nhịp tim:
+  - symp-palpitations
+  - E_144
+  - SYMPTOM
+  lumbar spine:
+  - symp-e_55
+  - E_55_V_40
+  - SYMPTOM
+  lú lẫn:
+  - symp-confusion-elderly
+  - E_159
+  - SYMPTOM
+  lơ mơ tiếp xúc chậm:
+  - sign-altered-mental-status
+  - E_182
+  - SYMPTOM
+  mang thai:
+  - ant-e_167
+  - E_167
+  - ANTECEDENT
+  mouth:
+  - symp-e_55
+  - E_55_V_32
+  - SYMPTOM
+  màu phát ban:
+  - symp-e_130
+  - E_130
+  - SYMPTOM
+  mê sảng:
+  - symp-confusion-elderly
+  - E_159
+  - SYMPTOM
+  mạch không đều:
+  - symp-palpitations
+  - E_144
+  - SYMPTOM
+  mất giọng:
+  - symp-hoarseness
+  - E_49
+  - SYMPTOM
+  mất khứu giác:
+  - symp-e_103
+  - E_103
+  - SYMPTOM
+  mất ý thức:
+  - symp-e_159
+  - E_159
+  - SYMPTOM
+  mất định hướng:
+  - symp-confusion-elderly
+  - E_159
+  - SYMPTOM
+  mặt đỏ bừng đột ngột:
+  - symp-e_92
+  - E_92
+  - SYMPTOM
+  mẹ bị hen:
+  - ant-e_142
+  - E_142
+  - ANTECEDENT
+  mệt lả, không thể hoạt động thường ngày:
+  - symp-e_88
+  - E_88
+  - SYMPTOM
+  mệt mỏi:
+  - symp-fatigue
+  - E_147
+  - SYMPTOM
+  mệt mỏi toàn thân, khó chịu, đau cơ lan tỏa:
+  - symp-e_175
+  - E_175
+  - SYMPTOM
+  nghẹn thở ban đêm:
+  - symp-e_67
+  - E_67
+  - SYMPTOM
+  nghề khai thác mỏ:
+  - ant-e_200
+  - E_200
+  - ANTECEDENT
+  nghề nông nghiệp:
+  - ant-e_198
+  - E_198
+  - ANTECEDENT
+  nghề xây dựng:
+  - ant-e_199
+  - E_199
+  - ANTECEDENT
+  nguồn gốc dân tộc á:
+  - ant-e_17
+  - E_17
+  - ANTECEDENT
+  ngạt mũi hoặc chảy mũi trong:
+  - symp-e_181
+  - E_181
+  - SYMPTOM
+  ngứa mũi và vòm họng:
+  - symp-e_169
+  - E_169
+  - SYMPTOM
+  ngứa mắt dữ dội:
+  - symp-e_170
+  - E_170
+  - SYMPTOM
+  ngừng thở trong lúc ngủ:
+  - symp-e_23
+  - E_23
+  - SYMPTOM
+  nhiễm hiv:
+  - ant-e_2
+  - E_2
+  - ANTECEDENT
+  nhiễm virus:
+  - ant-e_0
+  - E_0
+  - ANTECEDENT
+  nhìn đôi:
+  - symp-e_52
+  - E_52
+  - SYMPTOM
+  nhược cơ:
+  - ant-e_28
+  - E_28
+  - ANTECEDENT
+  nhịp tim không đều:
+  - symp-e_164
+  - E_164
+  - SYMPTOM
+  nhồi máu cơ tim / đau thắt ngực:
+  - ant-e_105
+  - E_105
+  - ANTECEDENT
+  north africa:
+  - ant-e_204
+  - E_204_V_0
+  - ANTECEDENT
+  north america:
+  - ant-e_204
+  - E_204_V_4
+  - ANTECEDENT
+  nose:
+  - symp-e_55
+  - E_55_V_122
+  - SYMPTOM
+  nowhere:
+  - symp-e_55
+  - E_55_V_123
+  - SYMPTOM
+  nóng rát khi đi tiểu:
+  - symp-dysuria
+  - E_41
+  - SYMPTOM
+  nóng rát sau xương ức:
+  - symp-heartburn
+  - E_130
+  - SYMPTOM
+  nóng sốt:
+  - symp-fever
+  - E_91
+  - SYMPTOM
+  nôn mửa liên tục:
+  - symp-vomiting
+  - E_148
+  - SYMPTOM
+  nôn nhiều lần:
+  - symp-e_211
+  - E_211
+  - SYMPTOM
+  nôn ra máu:
+  - symp-e_210
+  - E_210
+  - SYMPTOM
+  nôn sau ho:
+  - symp-e_166
+  - E_166
+  - SYMPTOM
+  nặng ngực:
+  - symp-chest-pain
+  - E_53
+  - SYMPTOM
+  occiput:
+  - symp-e_55
+  - E_55_V_124
+  - SYMPTOM
+  oceania:
+  - ant-e_204
+  - E_204_V_13
+  - ANTECEDENT
+  orthopnea:
+  - symp-orthopnea-edema
+  - E_118
+  - SYMPTOM
+  palace:
+  - symp-e_55
+  - E_55_V_137
+  - SYMPTOM
+  pale:
+  - symp-e_130
+  - E_130_V_138
+  - SYMPTOM
+  palm(l):
+  - symp-e_55
+  - E_55_V_143
+  - SYMPTOM
+  palm(r):
+  - symp-e_55
+  - E_55_V_142
+  - SYMPTOM
+  palmar face of the wrist(l):
+  - symp-e_55
+  - E_55_V_81
+  - SYMPTOM
+  palmar face of the wrist(r):
+  - symp-e_55
+  - E_55_V_80
+  - SYMPTOM
+  palmar side of the forearm(l):
+  - symp-e_55
+  - E_55_V_79
+  - SYMPTOM
+  palmar side of the forearm(r):
+  - symp-e_55
+  - E_55_V_78
+  - SYMPTOM
+  palpitations:
+  - symp-palpitations
+  - E_144
+  - SYMPTOM
+  penis:
+  - symp-e_55
+  - E_55_V_155
+  - SYMPTOM
+  pharynx:
+  - symp-e_55
+  - E_55_V_148
+  - SYMPTOM
+  phát ban sưng:
+  - symp-e_132
+  - E_132
+  - SYMPTOM
+  phân nhạt màu và nước tiểu sẫm màu:
+  - symp-e_188
+  - E_188
+  - SYMPTOM
+  phân đen như hắc ín:
+  - symp-e_140
+  - E_140
+  - SYMPTOM
+  phù 2 chi dưới:
+  - symp-orthopnea-edema
+  - E_151
+  - SYMPTOM
+  phù 2 cẳng chân:
+  - symp-pedal-edema
+  - E_118
+  - SYMPTOM
+  phù chân:
+  - symp-orthopnea-edema
+  - E_151
+  - SYMPTOM
+  phù mắt cá:
+  - symp-orthopnea-edema
+  - E_151
+  - SYMPTOM
+  phẫu thuật cắt bỏ hạch bạch huyết:
+  - ant-e_137
+  - E_137
+  - ANTECEDENT
+  phẫu thuật gần đây:
+  - ant-e_196
+  - E_196
+  - ANTECEDENT
+  pink:
+  - symp-e_130
+  - E_130_V_156
+  - SYMPTOM
+  pleuritic chest pain:
+  - symp-pleuritic-pain
+  - E_220
+  - SYMPTOM
+  polyp mũi:
+  - ant-e_120
+  - E_120
+  - ANTECEDENT
+  popliteal fossa(l):
+  - symp-e_55
+  - E_55_V_48
+  - SYMPTOM
+  popliteal fossa(r):
+  - symp-e_55
+  - E_55_V_47
+  - SYMPTOM
+  posterior aspect of the ankle(l):
+  - symp-e_55
+  - E_55_V_24
+  - SYMPTOM
+  posterior aspect of the ankle(r):
+  - symp-e_55
+  - E_55_V_23
+  - SYMPTOM
+  posterior chest wall(l):
+  - symp-e_55
+  - E_55_V_171
+  - SYMPTOM
+  posterior chest wall(r):
+  - symp-e_55
+  - E_55_V_170
+  - SYMPTOM
+  productive cough:
+  - symp-productive-cough
+  - E_77
+  - SYMPTOM
+  pubis:
+  - symp-e_55
+  - E_55_V_153
+  - SYMPTOM
+  purulent sputum:
+  - symp-productive-cough
+  - E_77
+  - SYMPTOM
+  quan hệ tình dục không an toàn:
+  - ant-e_115
+  - E_115
+  - ANTECEDENT
+  quan hệ tình dục với bạn tình nhiễm hiv:
+  - ant-e_189
+  - E_189
+  - ANTECEDENT
+  ra dịch âm đạo:
+  - symp-e_163
+  - E_163
+  - SYMPTOM
+  ra mồ hôi nhiều:
+  - symp-e_50
+  - E_50
+  - SYMPTOM
+  renal fossa(l):
+  - symp-e_55
+  - E_55_V_114
+  - SYMPTOM
+  renal fossa(r):
+  - symp-e_55
+  - E_55_V_113
+  - SYMPTOM
+  rung nhĩ:
+  - ant-afib
+  - I48
+  - ANTECEDENT_RISK
+  rát họng:
+  - symp-sore-throat
+  - E_48
+  - SYMPTOM
+  rét run:
+  - symp-fever
+  - E_91
+  - SYMPTOM
+  scapula(l):
+  - symp-e_55
+  - E_55_V_128
+  - SYMPTOM
+  scapula(r):
+  - symp-e_55
+  - E_55_V_127
+  - SYMPTOM
+  scary:
+  - symp-e_54
+  - E_54_V_196
+  - SYMPTOM
+  scrotum:
+  - symp-e_55
+  - E_55_V_158
+  - SYMPTOM
+  sensitive:
+  - symp-e_54
+  - E_54_V_161
+  - SYMPTOM
+  sharp:
+  - symp-e_54
+  - E_54_V_192
+  - SYMPTOM
+  shortness of breath:
+  - symp-dyspnea-hypoxemia
+  - E_66
+  - SYMPTOM
+  shoulder(l):
+  - symp-e_55
+  - E_55_V_195
+  - SYMPTOM
+  shoulder(r):
+  - symp-e_55
+  - E_55_V_194
+  - SYMPTOM
+  sickening:
+  - symp-e_54
+  - E_54_V_193
+  - SYMPTOM
+  side of the chest(l):
+  - symp-e_55
+  - E_55_V_56
+  - SYMPTOM
+  side of the chest(r):
+  - symp-e_55
+  - E_55_V_55
+  - SYMPTOM
+  side of the neck(l):
+  - symp-e_55
+  - E_55_V_54
+  - SYMPTOM
+  side of the neck(r):
+  - symp-e_55
+  - E_55_V_53
+  - SYMPTOM
+  sinh non hoặc biến chứng khi sinh:
+  - ant-e_160
+  - E_160
+  - ANTECEDENT
+  smoking:
+  - ant-smoking
+  - E_204
+  - ANTECEDENT_RISK
+  sole(l):
+  - symp-e_55
+  - E_55_V_150
+  - SYMPTOM
+  sole(r):
+  - symp-e_55
+  - E_55_V_149
+  - SYMPTOM
+  sore throat:
+  - symp-sore-throat
+  - E_48
+  - SYMPTOM
+  south africa:
+  - ant-e_204
+  - E_204_V_2
+  - ANTECEDENT
+  south america:
+  - ant-e_204
+  - E_204_V_5
+  - ANTECEDENT
+  south east asia:
+  - ant-e_204
+  - E_204_V_7
+  - ANTECEDENT
+  suy giảm miễn dịch:
+  - ant-e_227
+  - E_227
+  - ANTECEDENT
+  suy nhược:
+  - symp-fatigue
+  - E_147
+  - SYMPTOM
+  suy thận mãn tính:
+  - ant-e_113
+  - E_113
+  - ANTECEDENT
+  suy tim:
+  - ant-heart-failure
+  - E_118
+  - ANTECEDENT_RISK
+  swelling:
+  - symp-orthopnea-edema
+  - E_151
+  - SYMPTOM
+  sưng:
+  - symp-e_152
+  - E_152
+  - SYMPTOM
+  sưng hạch bạch huyết hoặc đau hạch:
+  - symp-e_9
+  - E_9
+  - SYMPTOM
+  sưng phù:
+  - symp-orthopnea-edema
+  - E_151
+  - SYMPTOM
+  sống chung với 4 người trở lên:
+  - ant-e_48
+  - E_48
+  - ANTECEDENT
+  sống ngoại ô:
+  - ant-e_195
+  - E_195
+  - ANTECEDENT
+  sống nông thôn:
+  - ant-e_183
+  - E_183
+  - ANTECEDENT
+  sống ở thành phố lớn:
+  - ant-e_207
+  - E_207
+  - ANTECEDENT
+  sốt:
+  - symp-fever
+  - E_91
+  - SYMPTOM
+  sốt cao:
+  - symp-fever
+  - E_91
+  - SYMPTOM
+  sụt cân không chủ ý:
+  - symp-e_162
+  - E_162
+  - SYMPTOM
+  sụt cân không chủ ý, chán ăn:
+  - symp-e_174
+  - E_174
+  - SYMPTOM
+  sử dụng chất kích thích:
+  - ant-e_62
+  - E_62
+  - ANTECEDENT
+  sử dụng corticosteroid:
+  - ant-e_44
+  - E_44
+  - ANTECEDENT
+  sử dụng hormone:
+  - ant-e_100
+  - E_100
+  - ANTECEDENT
+  sử dụng ma túy qua đường tĩnh mạch:
+  - ant-e_61
+  - E_61
+  - ANTECEDENT
+  sử dụng nsaids:
+  - ant-e_10
+  - E_10
+  - ANTECEDENT
+  sử dụng thuốc antipsychotic trong 7 ngày:
+  - ant-e_15
+  - E_15
+  - ANTECEDENT
+  sử dụng thuốc chống đông đường uống mới:
+  - ant-e_146
+  - E_146
+  - ANTECEDENT
+  sử dụng thuốc giãn mạch:
+  - ant-e_184
+  - E_184
+  - ANTECEDENT
+  sử dụng thuốc ức chế kênh canxi:
+  - ant-e_149
+  - E_149
+  - ANTECEDENT
+  tachypnea:
+  - symp-dyspnea-hypoxemia
+  - E_66
+  - SYMPTOM
+  tedious:
+  - symp-e_54
+  - E_54_V_154
+  - SYMPTOM
+  temple(l):
+  - symp-e_55
+  - E_55_V_167
+  - SYMPTOM
+  temple(r):
+  - symp-e_55
+  - E_55_V_166
+  - SYMPTOM
+  testicle(l):
+  - symp-e_55
+  - E_55_V_169
+  - SYMPTOM
+  testicle(r):
+  - symp-e_55
+  - E_55_V_168
+  - SYMPTOM
+  thigh(l):
+  - symp-e_55
+  - E_55_V_52
+  - SYMPTOM
+  thigh(r):
+  - symp-e_55
+  - E_55_V_51
+  - SYMPTOM
+  thiếu máu:
+  - ant-e_24
+  - E_24
+  - ANTECEDENT
+  thiếu máu trong gia đình:
+  - ant-e_26
+  - E_26
+  - ANTECEDENT
+  thoracic spine:
+  - symp-e_55
+  - E_55_V_39
+  - SYMPTOM
+  thoát vị khe hở cơ hoành:
+  - ant-e_98
+  - E_98
+  - ANTECEDENT
+  thumb(l):
+  - symp-e_55
+  - E_55_V_152
+  - SYMPTOM
+  thumb(r):
+  - symp-e_55
+  - E_55_V_151
+  - SYMPTOM
+  thyroid cartilage:
+  - symp-e_55
+  - E_55_V_33
+  - SYMPTOM
+  thân nhiệt tăng:
+  - symp-fever
+  - E_91
+  - SYMPTOM
+  thắt nghẹt sau xương ức:
+  - symp-retrosternal-chest-pain
+  - E_53
+  - SYMPTOM
+  thời gian cho con bú >9 tháng:
+  - ant-e_11
+  - E_11
+  - ANTECEDENT
+  thở dốc:
+  - symp-dyspnea-hypoxemia
+  - E_66
+  - SYMPTOM
+  thở hụt hơi:
+  - symp-dyspnea-hypoxemia
+  - E_66
+  - SYMPTOM
+  thở kussmaul:
+  - symp-kussmaul-breathing
+  - E_66
+  - SYMPTOM
+  thở nhanh:
+  - symp-dyspnea-hypoxemia
+  - E_66
+  - SYMPTOM
+  thừa cân:
+  - ant-e_70
+  - E_70
+  - ANTECEDENT
+  tibia(l):
+  - symp-e_55
+  - E_55_V_173
+  - SYMPTOM
+  tibia(r):
+  - symp-e_55
+  - E_55_V_172
+  - SYMPTOM
+  tim đập nhanh:
+  - symp-palpitations
+  - E_144
+  - SYMPTOM
+  tim đập nhanh/không đều:
+  - symp-e_155
+  - E_155
+  - SYMPTOM
+  tiêu chảy:
+  - symp-e_51
+  - E_51
+  - SYMPTOM
+  tiếp xúc khói thuốc lá thụ động hàng ngày:
+  - ant-e_222
+  - E_222
+  - ANTECEDENT
+  tiếp xúc với chất gây dị ứng:
+  - symp-e_42
+  - E_42
+  - SYMPTOM
+  tiếp xúc với ebola:
+  - ant-e_73
+  - E_73
+  - ANTECEDENT
+  tiếp xúc với ho gà:
+  - ant-e_40
+  - E_40
+  - ANTECEDENT
+  tiếp xúc với người có triệu chứng tương tự:
+  - ant-e_41
+  - E_41
+  - ANTECEDENT
+  tiếp xúc với trẻ:
+  - ant-e_49
+  - E_49
+  - ANTECEDENT
+  tiền sử bệnh tâm thần trong gia đình:
+  - ant-e_29
+  - E_29
+  - ANTECEDENT
+  tiền sử copd:
+  - ant-copd
+  - E_78
+  - ANTECEDENT_RISK
+  tiền sử dị ứng:
+  - ant-e_226
+  - E_226
+  - ANTECEDENT
+  tiền sử dị ứng trong gia đình:
+  - ant-e_86
+  - E_86
+  - ANTECEDENT
+  tiền sử hen:
+  - ant-asthma
+  - E_79
+  - ANTECEDENT_RISK
+  tiền sử hen trong gia đình:
+  - ant-e_87
+  - E_87
+  - ANTECEDENT
+  tiền sử hút thuốc:
+  - ant-smoking
+  - E_204
+  - ANTECEDENT_RISK
+  tiền sử rung nhĩ:
+  - ant-afib
+  - I48
+  - ANTECEDENT_RISK
+  tiền sử suy tim:
+  - ant-heart-failure
+  - E_118
+  - ANTECEDENT_RISK
+  tiền sử tăng huyết áp:
+  - ant-htn
+  - E_95
+  - ANTECEDENT_RISK
+  tiền sử đái tháo đường:
+  - ant-diabetes
+  - E_106
+  - ANTECEDENT_RISK
+  tiểu buốt:
+  - symp-dysuria
+  - E_41
+  - SYMPTOM
+  tiểu lắt nhắt:
+  - symp-urinary-frequency
+  - E_42
+  - SYMPTOM
+  tiểu rắt:
+  - symp-urinary-frequency
+  - E_42
+  - SYMPTOM
+  tiểu ít:
+  - symp-oliguria
+  - E_183
+  - SYMPTOM
+  tiểu đường:
+  - ant-diabetes
+  - E_106
+  - ANTECEDENT_RISK
+  toe (1)(l):
+  - symp-e_55
+  - E_55_V_132
+  - SYMPTOM
+  toe (1)(r):
+  - symp-e_55
+  - E_55_V_131
+  - SYMPTOM
+  toe (2)(l):
+  - symp-e_55
+  - E_55_V_134
+  - SYMPTOM
+  toe (2)(r):
+  - symp-e_55
+  - E_55_V_133
+  - SYMPTOM
+  toe (3)(l):
+  - symp-e_55
+  - E_55_V_136
+  - SYMPTOM
+  toe (3)(r):
+  - symp-e_55
+  - E_55_V_135
+  - SYMPTOM
+  tonsil(l):
+  - symp-e_55
+  - E_55_V_21
+  - SYMPTOM
+  tonsil(r):
+  - symp-e_55
+  - E_55_V_20
+  - SYMPTOM
+  top of the head:
+  - symp-e_55
+  - E_55_V_62
+  - SYMPTOM
+  trachea:
+  - symp-e_55
+  - E_55_V_174
+  - SYMPTOM
+  trapezius(l):
+  - symp-e_55
+  - E_55_V_176
+  - SYMPTOM
+  trapezius(r):
+  - symp-e_55
+  - E_55_V_175
+  - SYMPTOM
+  triceps(l):
+  - symp-e_55
+  - E_55_V_178
+  - SYMPTOM
+  triceps(r):
+  - symp-e_55
+  - E_55_V_177
+  - SYMPTOM
+  triệu chứng nặng hơn khi nằm, giảm khi ngồi:
+  - symp-e_217
+  - E_217
+  - SYMPTOM
+  triệu chứng nặng hơn sau ăn:
+  - symp-e_215
+  - E_215
+  - SYMPTOM
+  triệu chứng nặng hơn về đêm:
+  - symp-e_219
+  - E_219
+  - SYMPTOM
+  triệu chứng tiến triển nặng hơn, ít gắng sức hơn gây triệu chứng:
+  - symp-e_13
+  - E_13
+  - SYMPTOM
+  triệu chứng tăng khi gắng sức:
+  - symp-e_218
+  - E_218
+  - SYMPTOM
+  tràn dịch phổi:
+  - ant-e_5
+  - E_5
+  - ANTECEDENT
+  tràn khí màng phổi:
+  - ant-e_165
+  - E_165
+  - ANTECEDENT
+  tràn khí màng phổi tự spontaneus:
+  - ant-e_21
+  - E_21
+  - ANTECEDENT
+  trào ngược dạ dày thực quản:
+  - ant-e_125
+  - E_125
+  - ANTECEDENT
+  trướng bụng:
+  - symp-e_30
+  - E_30
+  - SYMPTOM
+  trầm cảm:
+  - ant-e_80
+  - E_80
+  - ANTECEDENT
+  tugging:
+  - symp-e_54
+  - E_54_V_180
+  - SYMPTOM
+  tuần hoàn máu kém:
+  - ant-e_108
+  - E_108
+  - ANTECEDENT
+  tê bì tứ chi và quanh miệng:
+  - symp-e_157
+  - E_157
+  - SYMPTOM
+  tê bì/ kiến bò toàn thân:
+  - symp-e_177
+  - E_177
+  - SYMPTOM
+  tê chân:
+  - symp-e_93
+  - E_93
+  - SYMPTOM
+  tình trạng tiêm chủng:
+  - ant-e_209
+  - E_209
+  - ANTECEDENT
+  tím tái:
+  - symp-dyspnea-hypoxemia
+  - E_66
+  - SYMPTOM
+  tăng cân gần đây:
+  - symp-e_96
+  - E_96
+  - SYMPTOM
+  tăng huyết áp:
+  - ant-htn
+  - E_95
+  - ANTECEDENT_RISK
+  tăng tiết nước bọt:
+  - symp-e_190
+  - E_190
+  - SYMPTOM
+  tập thể dục đều đặn:
+  - ant-e_143
+  - E_143
+  - ANTECEDENT
+  tốc độ xuất hiện đau:
+  - symp-e_59
+  - E_59
+  - SYMPTOM
+  tổn thương bong tróc:
+  - symp-e_131
+  - E_131
+  - SYMPTOM
+  tổn thương da:
+  - symp-e_129
+  - E_129
+  - SYMPTOM
+  tụt huyết áp:
+  - sign-hypotension
+  - E_181
+  - SYMPTOM
+  tức ngực:
+  - symp-chest-pain
+  - E_53
+  - SYMPTOM
+  từng hút thuốc lá:
+  - ant-e_191
+  - E_191
+  - ANTECEDENT
+  under the jaw:
+  - symp-e_55
+  - E_55_V_163
+  - SYMPTOM
+  under the tongue:
+  - symp-e_55
+  - E_55_V_162
+  - SYMPTOM
+  ung thư:
+  - ant-e_34
+  - E_34
+  - ANTECEDENT
+  ung thư di căn:
+  - ant-e_37
+  - E_37
+  - ANTECEDENT
+  ung thư phổi trong gia đình:
+  - ant-e_224
+  - E_224
+  - ANTECEDENT
+  ung thư tụy trong gia đình:
+  - ant-e_223
+  - E_223
+  - ANTECEDENT
+  upper chest:
+  - symp-e_55
+  - E_55_V_101
+  - SYMPTOM
+  upper gum:
+  - symp-e_55
+  - E_55_V_91
+  - SYMPTOM
+  upper lip(r):
+  - symp-e_55
+  - E_55_V_117
+  - SYMPTOM
+  upper teeth(l):
+  - symp-e_55
+  - E_55_V_60
+  - SYMPTOM
+  upper teeth(r):
+  - symp-e_55
+  - E_55_V_59
+  - SYMPTOM
+  urethra:
+  - symp-e_55
+  - E_55_V_185
+  - SYMPTOM
+  uvula:
+  - symp-e_55
+  - E_55_V_115
+  - SYMPTOM
+  uống cà phê/trà:
+  - ant-e_35
+  - E_35
+  - ANTECEDENT
+  uống nước uống năng lượng:
+  - ant-e_60
+  - E_60
+  - ANTECEDENT
+  uống rượu bia quá mức / nghiện rượu:
+  - ant-e_78
+  - E_78
+  - ANTECEDENT
+  vagina:
+  - symp-e_55
+  - E_55_V_186
+  - SYMPTOM
+  vaginal wall:
+  - symp-e_55
+  - E_55_V_139
+  - SYMPTOM
+  vaginal wall(l):
+  - symp-e_55
+  - E_55_V_141
+  - SYMPTOM
+  vaginal wall(r):
+  - symp-e_55
+  - E_55_V_140
+  - SYMPTOM
+  vermilion(l):
+  - symp-e_55
+  - E_55_V_189
+  - SYMPTOM
+  vermilion(r):
+  - symp-e_55
+  - E_55_V_188
+  - SYMPTOM
+  violent:
+  - symp-e_54
+  - E_54_V_191
+  - SYMPTOM
+  viêm khớp dạng thấp:
+  - ant-e_20
+  - E_20
+  - ANTECEDENT
+  viêm màng ngoài tim:
+  - ant-e_3
+  - E_3
+  - ANTECEDENT
+  viêm phổi:
+  - ant-e_118
+  - E_118
+  - ANTECEDENT
+  viêm tụy mãn tính:
+  - ant-e_6
+  - E_6
+  - ANTECEDENT
+  viêm xoang mãn tính:
+  - ant-e_119
+  - E_119
+  - ANTECEDENT
+  vulval vestibule:
+  - symp-e_55
+  - E_55_V_190
+  - SYMPTOM
+  vã mồ hôi:
+  - symp-diaphoresis
+  - E_124
+  - SYMPTOM
+  vã mồ hôi lạnh:
+  - symp-diaphoresis
+  - E_124
+  - SYMPTOM
+  vẹo vách ngăn mũi:
+  - ant-e_121
+  - E_121
+  - ANTECEDENT
+  vị trí tổn thương:
+  - symp-e_133
+  - E_133
+  - SYMPTOM
+  vị trí đau:
+  - symp-e_58
+  - E_58
+  - SYMPTOM
+  west africa:
+  - ant-e_204
+  - E_204_V_1
+  - ANTECEDENT
+  xơ gan:
+  - ant-e_126
+  - E_126
+  - ANTECEDENT
+  yellow:
+  - symp-e_130
+  - E_130_V_107
+  - SYMPTOM
+  yếu cơ mặt và mắt:
+  - symp-e_83
+  - E_83
+  - SYMPTOM
+  yếu cơ tăng khi mệt mỏi:
+  - symp-e_90
+  - E_90
+  - SYMPTOM
+  yếu cơ tứ chi:
+  - symp-e_84
+  - E_84
+  - SYMPTOM
+  yếu hoặc liệt một bên mặt:
+  - symp-e_156
+  - E_156
+  - SYMPTOM
+  yếu liệt chi hoặc mặt:
+  - symp-e_176
+  - E_176
+  - SYMPTOM
+  ăn cá thịt sẫm màu hoặc phô mai thụy sĩ trước phản ứng:
+  - ant-e_187
+  - E_187
+  - ANTECEDENT
+  đau:
+  - symp-e_55
+  - E_55
+  - SYMPTOM
+  đau (liên quan đến lý do khám):
+  - symp-e_53
+  - E_53
+  - SYMPTOM
+  đau cơ toàn thân:
+  - symp-e_144
+  - E_144
+  - SYMPTOM
+  đau cơ xơ hóa:
+  - ant-e_138
+  - E_138
+  - ANTECEDENT
+  đau giảm khi cúi người:
+  - symp-e_33
+  - E_33
+  - SYMPTOM
+  đau hàm:
+  - symp-e_38
+  - E_38
+  - SYMPTOM
+  đau họng:
+  - symp-sore-throat
+  - E_48
+  - SYMPTOM
+  đau lan tỏa:
+  - symp-e_57
+  - E_57
+  - SYMPTOM
+  đau ngực:
+  - symp-chest-pain
+  - E_53
+  - SYMPTOM
+  đau ngực dữ dội:
+  - symp-crushing-chest-pain
+  - E_53
+  - SYMPTOM
+  đau ngực khi nghỉ ngơi:
+  - symp-e_14
+  - E_14
+  - SYMPTOM
+  đau ngực kiểu màng phổi:
+  - symp-pleuritic-pain
+  - E_220
+  - SYMPTOM
+  đau ngực tăng khi hít sâu:
+  - symp-pleuritic-pain
+  - E_220
+  - SYMPTOM
+  đau nhói ngực khi hít sâu:
+  - symp-pleuritic-pain
+  - E_220
+  - SYMPTOM
+  đau nửa đầu:
+  - ant-e_99
+  - E_99
+  - ANTECEDENT
+  đau thắt ngực:
+  - symp-crushing-chest-pain
+  - E_53
+  - SYMPTOM
+  đau tăng khi cử động:
+  - symp-e_216
+  - E_216
+  - SYMPTOM
+  đau tăng khi ho, gắng sức, rặn:
+  - symp-e_221
+  - E_221
+  - SYMPTOM
+  đau tăng khi hít sâu:
+  - symp-e_220
+  - E_220
+  - SYMPTOM
+  đau tức ngực:
+  - symp-chest-pain
+  - E_53
+  - SYMPTOM
+  đau đè nghẹt sau xương ức:
+  - symp-crushing-chest-pain
+  - E_53
+  - SYMPTOM
+  đau đè ép:
+  - symp-crushing-chest-pain
+  - E_53
+  - SYMPTOM
+  đau đầu theo cụm:
+  - ant-e_25
+  - E_25
+  - ANTECEDENT
+  điều trị kháng sinh uống do nhiễm trùng tai:
+  - ant-e_1
+  - E_1
+  - ANTECEDENT
+  điều trị nội trú vì buồn nôn, kích động, ngộ độc hoặc hung hăng với dùng thuốc tĩnh mạch/cơ:
+  - ant-e_147
+  - E_147
+  - ANTECEDENT
+  đái tháo đường:
+  - ant-diabetes
+  - E_106
+  - ANTECEDENT_RISK
+  đánh trống ngực:
+  - symp-palpitations
+  - E_144
+  - SYMPTOM
+  đè nghẹt sau xương ức:
+  - symp-retrosternal-chest-pain
+  - E_53
+  - SYMPTOM
+  đặc điểm đau:
+  - symp-e_54
+  - E_54
+  - SYMPTOM
+  đỏ mắt lan tỏa:
+  - symp-e_74
+  - E_74
+  - SYMPTOM
+  đột quỵ:
+  - ant-e_107
+  - E_107
+  - ANTECEDENT
+  đờm mủ:
+  - symp-productive-cough
+  - E_77
+  - SYMPTOM
+  đờm rỉ sắt:
+  - symp-productive-cough
+  - E_77
+  - SYMPTOM
+  đờm đục:
+  - symp-productive-cough
+  - E_77
+  - SYMPTOM
+  ớn lạnh:
+  - symp-fever
+  - E_91
+  - SYMPTOM
+  ợ chua:
+  - symp-acid-regurgitation
+  - E_173
+  - SYMPTOM
+  ợ nóng:
+  - symp-heartburn
+  - E_173
+  - SYMPTOM
+  lượng nước tiểu giảm:
+  - symp-oliguria
+  - E_206
+  - SYMPTOM
+  tiểu ít:
+  - symp-oliguria
+  - E_206
+  - SYMPTOM
+  thiểu niệu:
+  - symp-oliguria
+  - E_206
+  - SYMPTOM
+  vô niệu:
+  - symp-anuria
+  - E_206
+  - SYMPTOM
+  nghiệm pháp dung nạp glucose:
+  - symp-gestational-diabetes
+  - E_106
+  - SYMPTOM
+  dung nạp glucose:
+  - symp-gestational-diabetes
+  - E_106
+  - SYMPTOM
+  đường huyết đói cao:
+  - symp-hyperglycemia
+  - E_106
+  - SYMPTOM
+  đường huyết cao:
+  - symp-hyperglycemia
+  - E_106
+  - SYMPTOM
+  hơi thở mùi táo thối:
+  - symp-fruity-breath
+  - E_150
+  - SYMPTOM
+  mùi táo thối:
+  - symp-fruity-breath
+  - E_150
+  - SYMPTOM
+  thở nhanh sâu kussmaul:
+  - symp-kussmaul-breathing
+  - E_66
+  - SYMPTOM
+  thở kussmaul:
+  - symp-kussmaul-breathing
+  - E_66
+  - SYMPTOM
+  li bì tiếp xúc chậm:
+  - symp-lethargy
+  - E_182
+  - SYMPTOM
+  li bì:
+  - symp-lethargy
+  - E_182
+  - SYMPTOM
+  sốt cao rét run:
+  - symp-rigors
+  - E_91
+  - SYMPTOM
+  rét run:
+  - symp-rigors
+  - E_91
+  - SYMPTOM
+  đau tức ngực kiểu màng phổi:
+  - symp-pleuritic-chest-pain
+  - E_53
+  - SYMPTOM
+  phù 2 cẳng chân:
+  - symp-edema
+  - E_118
+  - SYMPTOM
+  phù cẳng chân:
+  - symp-edema
+  - E_118
+  - SYMPTOM
+  chi lạnh ẩm tím tái:
+  - sign-cold-clammy-skin
+  - E_180
+  - SYMPTOM
+  chi lạnh ẩm:
+  - sign-cold-clammy-skin
+  - E_180
+  - SYMPTOM
+  tụt huyết áp:
+  - sign-hypotension
+  - E_181
+  - SYMPTOM
+  nóng rát khi đi tiểu:
+  - symp-dysuria
+  - E_41
+  - SYMPTOM
+  nóng rát sau xương ức:
+  - symp-heartburn
+  - E_173
+  - SYMPTOM

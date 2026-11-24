@@ -1,65 +1,108 @@
-# PHẢ HỆ DỊ ỨNG THUỐC VÀ MA TRẬN DỊ ỨNG CHÉO (ALLERGY TAXONOMY & CROSS-REACTIVITY)
-# Graph Edges: (Drug) ──BELONGS_TO──► (DrugClass) & (DrugClass) ──CROSS_REACTS_WITH──► (DrugClass)
-# Tầng an toàn Deterministic - Chống dị ứng chéo và sốc phản vệ
+# PHẢ HỆ DỊ ỨNG THUỐC & CHUỖI NHÁNH R1 (R1 SIDE-CHAIN ALLERGY TAXONOMY)
+# Tầng an toàn Deterministic v4.1 — Phân biệt chuỗi nhánh R1 và cơ chế (IgE_immediate vs severe_delayed_SCAR)
+# Nguồn tham chiếu: AAAAI/ACAAI Drug Allergy Practice Parameter 2022, Dược thư Quốc gia VN 2022
+
+version: "2.0.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
 
 classes:
   # Nhóm Penicillin
   - drug: "amoxicillin"
     drug_class: "penicillin"
+    r1_group: "aminopenicillin_r1"
     relation: "BELONGS_TO"
   - drug: "ampicillin"
     drug_class: "penicillin"
+    r1_group: "aminopenicillin_r1"
     relation: "BELONGS_TO"
   - drug: "penicillin"
     drug_class: "penicillin"
+    r1_group: "benzylpenicillin_r1"
     relation: "BELONGS_TO"
 
-  # Nhóm Cephalosporin
+  # Nhóm Cephalosporin (Phân tách theo chuỗi nhánh R1 — KHÔNG gộp chung cả thế hệ)
   - drug: "ceftriaxone"
     drug_class: "cephalosporin"
-    relation: "BELONGS_TO"
-  - drug: "cefazolin"
-    drug_class: "cephalosporin"
-    relation: "BELONGS_TO"
-  - drug: "cefuroxime"
-    drug_class: "cephalosporin"
+    r1_group: "aminothiazolyl_methoxyimino_r1"
     relation: "BELONGS_TO"
   - drug: "cefotaxime"
     drug_class: "cephalosporin"
+    r1_group: "aminothiazolyl_methoxyimino_r1"
+    relation: "BELONGS_TO"
+  - drug: "cefepime"
+    drug_class: "cephalosporin"
+    r1_group: "aminothiazolyl_methoxyimino_r1"
+    relation: "BELONGS_TO"
+  - drug: "cefazolin"
+    drug_class: "cephalosporin"
+    r1_group: "tetrazolyl_r1_unique"
+    relation: "BELONGS_TO"
+  - drug: "cefuroxime"
+    drug_class: "cephalosporin"
+    r1_group: "furanyl_methoxyimino_r1"
+    relation: "BELONGS_TO"
+  - drug: "ceftazidime"
+    drug_class: "cephalosporin"
+    r1_group: "carboxypropyl_oxyimino_r1"
+    relation: "BELONGS_TO"
+  - drug: "cephalexin"
+    drug_class: "cephalosporin"
+    r1_group: "aminopenicillin_r1"
     relation: "BELONGS_TO"
 
   # Nhóm Carbapenem
   - drug: "meropenem"
     drug_class: "carbapenem"
+    r1_group: "carbapenem_r1"
     relation: "BELONGS_TO"
   - drug: "imipenem"
     drug_class: "carbapenem"
+    r1_group: "carbapenem_r1"
     relation: "BELONGS_TO"
 
   # Nhóm Fluoroquinolone
   - drug: "levofloxacin"
     drug_class: "fluoroquinolone"
+    r1_group: "fluoroquinolone_core"
     relation: "BELONGS_TO"
   - drug: "ciprofloxacin"
     drug_class: "fluoroquinolone"
+    r1_group: "fluoroquinolone_core"
     relation: "BELONGS_TO"
   - drug: "moxifloxacin"
     drug_class: "fluoroquinolone"
+    r1_group: "fluoroquinolone_core"
     relation: "BELONGS_TO"
 
   # Nhóm Macrolide
   - drug: "azithromycin"
     drug_class: "macrolide"
+    r1_group: "macrolide_core"
     relation: "BELONGS_TO"
   - drug: "clarithromycin"
     drug_class: "macrolide"
+    r1_group: "macrolide_core"
     relation: "BELONGS_TO"
   - drug: "erythromycin"
     drug_class: "macrolide"
+    r1_group: "macrolide_core"
     relation: "BELONGS_TO"
 
+# Quy tắc cơ chế phản ứng dị ứng
+mechanism_rules:
+  severe_delayed_SCAR:
+    keywords: ["sjs", "ten", "dress", "agep", "stevens-johnson", "hoại tử thượng bì", "scar"]
+    action: "ABSOLUTE_CLASS_CONTRAINDICATION"
+    escalate_to: "Immunology / Allergy Consult"
+    clinical_note: "Tiền sử phản ứng nặng muộn trên da (SCAR: SJS/TEN/DRESS/AGEP) — CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI cả nhóm cấu trúc liên quan, không thử test da."
+  IgE_immediate:
+    keywords: ["phản vệ", "anaphylaxis", "mày đay cấp", "phù mạch", "co thắt phế quản", "ige"]
+    action: "EVALUATE_R1_SIDE_CHAIN"
+    clinical_note: "Phản ứng tức thì qua trung gian IgE — đánh giá dị ứng chéo dựa trên độ tương đồng chuỗi nhánh R1."
+
+# Quy tắc dị ứng chéo giữa các nhóm (tương thích ngược + tích hợp R1)
 cross_reactions:
-  # 1. Trùng nhóm (Cùng DrugClass -> Dị ứng trực tiếp 100% -> HARD BLOCK)
   - source_class: "penicillin"
     target_class: "penicillin"
     relation: "CROSS_REACTS_WITH"
@@ -71,10 +114,13 @@ cross_reactions:
   - source_class: "cephalosporin"
     target_class: "cephalosporin"
     relation: "CROSS_REACTS_WITH"
+    r1_dependent: true
+    same_r1_risk: 0.40
+    different_r1_risk: 0.01
     risk_percentage: 1.00
     severity: "CRITICAL"
-    clinical_note: "Trùng nhóm kháng sinh Cephalosporin."
-    advice: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI."
+    clinical_note: "Cùng nhóm Cephalosporin: nếu trùng chuỗi nhánh R1 (vd: Ceftriaxone-Cefotaxime) -> CHẶN TUYỆT ĐỐI; nếu khác R1 hoàn toàn (vd: Cefazolin-Ceftriaxone) -> nguy cơ chéo < 1%."
+    advice: "Kiểm tra chuỗi nhánh R1: cùng R1 thì chống chỉ định tuyệt đối; khác R1 (như Cefazolin vs Ceftriaxone) có thể cân nhắc dùng kèm theo dõi."
 
   - source_class: "macrolide"
     target_class: "macrolide"
@@ -92,13 +138,12 @@ cross_reactions:
     clinical_note: "Trùng nhóm Fluoroquinolone."
     advice: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI."
 
-  # 2. Dị ứng chéo qua cấu trúc vòng Beta-lactam tương tự
   - source_class: "penicillin"
     target_class: "cephalosporin"
     relation: "CROSS_REACTS_WITH"
     risk_percentage: 0.02
     severity: "WARNING"
-    clinical_note: "Nguy cơ dị ứng chéo giữa Penicillin (Type IV) và Cephalosporin thế hệ 3 (Ceftriaxone) chỉ khoảng 1 - 2% do chuỗi nhánh R1 khác biệt."
+    clinical_note: "Nguy cơ dị ứng chéo giữa Penicillin và Cephalosporin khác chuỗi nhánh R1 (như Ceftriaxone) chỉ khoảng 1 - 2%."
     advice: "Cho phép dùng Ceftriaxone nhưng tự động thêm task điều dưỡng giám sát 30 phút đầu sau truyền."
 
   - source_class: "penicillin"

@@ -1,0 +1,140 @@
+schema_version: "1.0.0"
+version: "1.0.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+condition_icd10: "N17.9"
+condition_name_vi: "Tổn thương thận cấp (AKI)"
+condition_name_en: "Acute kidney injury, unspecified"
+must_not_miss: true
+
+population:
+  age_min: 0
+  sex: "ALL"
+  high_risk_comorbidities: ["N18", "I50", "E11", "I10", "A41.9"]
+
+supporting_findings:
+  symptoms:
+    - "symp-oliguria"
+    - "symp-anuria"
+    - "symp-edema"
+    - "symp-nausea"
+    - "symp-fatigue"
+    - "symp-dyspnea"
+    - "E_206"
+    - "E_51"
+    - "symp-diarrhea"
+    - "symp-vomiting"
+  physical_signs: ["sign-fluid-overload", "sign-pulmonary-crackles", "sign-asterixis", "sign-pericardial-friction-rub"]
+
+lab_patterns:
+  - loinc: "2160-0" # Creatinine huyết thanh
+    direction: "HIGH"
+    threshold_value: 130.0
+    unit: "umol/L"
+    clinical_significance: "Tăng >= 26.5 umol/L (0.3 mg/dL) trong 48h hoặc tăng >= 1.5 lần mốc nền trong 7 ngày (Tiêu chuẩn KDIGO)"
+  - loinc: "3094-0" # Urea máu (BUN)
+    direction: "HIGH"
+    threshold_value: 10.0
+    unit: "mmol/L"
+  - loinc: "2823-3" # Kali máu
+    direction: "HIGH"
+    threshold_value: 5.5
+    unit: "mmol/L"
+    clinical_significance: "Tăng Kali máu là biến chứng đe dọa ngừng tim hàng đầu trong AKI"
+
+disposition_criteria:
+  outpatient:
+    conditions: "Chỉ xem xét ngoại trú với AKI giai đoạn 1 rất nhẹ, nguyên nhân mất nước rõ ràng đã được bù dịch đầy đủ và chức năng thận phục hồi"
+  inpatient_ward:
+    kdigo_stage: [1, 2]
+    conditions: "AKI tiến triển, cần tìm nguyên nhân (trước thận, tại thận, sau thận), ngừng thuốc độc thận và truyền dịch kiểm soát"
+  icu_admission:
+    kdigo_stage: 3
+    criteria:
+      - "Tăng Kali máu nặng (K+ >= 6.5 mmol/L) trơ với điều trị nội khoa hoặc có biến đổi ECG"
+      - "Nhiễm toan chuyển hóa nặng (pH < 7.15, HCO3- < 10 mmol/L)"
+      - "Phù phổi cấp hoặc quá tải dịch trơ với lợi tiểu quai"
+      - "Hội chứng Ure huyết cao nghiêm trọng: viêm màng ngoài tim, bệnh não ure huyết (lơ mơ, giật cơ, co giật)"
+      - "Có chỉ định lọc máu cấp cứu (RRT / CRRT)"
+
+prerequisite_workup:
+  stat_before_intervention:
+    - order_code: "ORD-LAB-RENAL-PANEL"
+      name: "Bộ xét nghiệm chức năng thận & Điện giải đồ máu (Creatinine, Urea, Na+, K+, Cl-, Ca2+)"
+      loinc: "2160-0"
+      priority: "STAT"
+      rationale: "Đánh giá mức độ suy thận theo KDIGO và tầm soát tăng Kali máu cấp tính"
+    - order_code: "ORD-LAB-URINE-SEDIMENT"
+      name: "Tổng phân tích nước tiểu & Soi cặn lắng nước tiểu (Urine Sediment)"
+      loinc: "24357-6"
+      priority: "STAT"
+      rationale: "Phân biệt nguyên nhân tại thận (hoại tử ống thận cấp có trụ hạt màu nâu bùn, viêm thận kẽ có bạch cầu ái toan, viêm cầu thận có trụ hồng cầu)"
+  renal_imaging:
+    - order_code: "ORD-IMG-US-KUB"
+      name: "Siêu âm hệ tiết niệu (Thận - Niệu quản - Bàng quang) tại giường"
+      priority: "STAT"
+      rationale: "Loại trừ nguyên nhân tắc nghẽn sau thận (ứ nước đài bể thận, sỏi kẹt, u chèn ép, cầu bàng quang)"
+
+candidate_orders:
+  immediate_safety_veto:
+    line: "1st"
+    action: "STOP_NEPHROTOXIC_AGENTS"
+    medications_to_hold_immediately:
+      - "nsaids" # Ibuprofen, Meloxicam, Diclofenac...
+      - "ace_inhibitors" # Captopril, Enalapril, Lisinopril...
+      - "angiotensin_receptor_blockers" # Losartan, Valsartan...
+      - "aminoglycosides" # Gentamicin, Amikacin...
+      - "metformin" # Nguy cơ nhiễm toan Lactic nặng
+      - "potassium_sparing_diuretics" # Spironolactone (gây tăng Kali tử vong)
+  fluid_resuscitation: # Nếu nguyên nhân trước thận (thiếu thể tích tuần hoàn)
+    line: "1st"
+    regimen:
+      - drug_generic: "sodium-chloride-0.9"
+        dose: "500 - 1000ml"
+        route: "IV"
+        frequency: "Truyền tĩnh mạch trong 1-2 giờ, đánh giá lại đáp ứng nước tiểu và tình trạng ứ dịch phổi"
+  hyperkalemia_management: # Nếu Kali >= 6.0
+    line: "1st"
+    regimen:
+      - drug_generic: "calcium-gluconate"
+        dose: "1g (10ml dung dịch 10%)"
+        route: "IV"
+        frequency: "Tiêm tĩnh mạch chậm trong 2-3 phút (bảo vệ màng tế bào cơ tim)"
+      - drug_generic: "insulin-regular"
+        dose: "10 UI"
+        route: "IV"
+        frequency: "Pha cùng 50ml Glucose 20% (hoặc 25g Glucose) tiêm tĩnh mạch trong 15-30 phút để đẩy Kali vào tế bào"
+
+nursing_monitoring_orders:
+  hourly_urine_output: "Đặt sonde tiểu bàng quang lưu có túi đo nước tiểu chia vạch: Ghi nhận thể tích nước tiểu MỖI 1 GIỜ (mục tiêu >= 0.5 ml/kg/h)"
+  daily_weight: "Cân bệnh nhân mỗi sáng cùng một thời điểm để đánh giá tình trạng giữ nước"
+  fluid_balance_sheet: "Ghi chép bảng cân bằng dịch vào - ra nghiêm ngặt (tổng dịch truyền, uống, ăn vs nước tiểu, phân, nôn, dẫn lưu)"
+  red_flags_alert:
+    - "Vô niệu hoàn toàn (< 50ml trong 6 giờ liên tiếp)"
+    - "Khó thở tăng dần, SpO2 giảm, nghe phổi nhiều ran ẩm dâng nhanh (phù phổi cấp)"
+    - "Nhịp tim không đều, chậm < 50 bpm hoặc loạn nhịp (dấu hiệu tăng Kali máu nguy kịch)"
+
+evidence:
+  - source_id: "SRC_KDIGO_AKI_2012"
+    title: "KDIGO Clinical Practice Guideline for Acute Kidney Injury"
+    quote: "We recommend that patients with AKI are managed in an environment with access to urgent kidney replacement therapy when stage 3 criteria or life-threatening complications occur."
+    status: "SOURCE_QUOTED"
+  - source_id: "SRC_BYT_THAN_2015"
+    title: "Hướng dẫn chẩn đoán và điều trị bệnh lý Thận - Tiết niệu - Bộ Y tế"
+    quote: "Phải ngừng ngay các thuốc có độc tính với thận, điều chỉnh liều các thuốc thải trừ qua thận theo mức lọc cầu thận."
+    status: "SOURCE_QUOTED"
+
+daily_trajectory_rules:
+  day_1:
+    focus: "Đánh giá ban đầu, ổn định sinh hiệu và xét nghiệm nền (N17.9)"
+    expected_response: "Khởi trị phác đồ đích và kiểm soát triệu chứng cấp"
+  day_3_evaluation:
+    focus: "Đánh giá đáp ứng lâm sàng sau 48-72h điều trị"
+    step_down_eligible_if:
+      - "Sinh hiệu ổn định >= 24h (nhiệt độ < 37.8C, huyết động vững)"
+      - "Triệu chứng lâm sàng và chỉ số viêm/cận lâm sàng cải thiện rõ"
+      - "Bệnh nhân ăn uống được qua đường miệng (oral_tolerance = true)"
+  discharge_readiness:
+    criteria:
+      - "Lâm sàng ổn định, dung nạp tốt thuốc đường uống"
+      - "Không còn dấu hiệu cảnh báo đỏ (red_flags_alert)"

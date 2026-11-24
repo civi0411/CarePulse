@@ -197,7 +197,9 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                         must=[models.FieldCondition(key="domain", match=models.MatchValue(value=domain))]
                     )
                 res = self._client.count(collection_name=self.collection_name, count_filter=filt)
-                return int(res.count)
+                cnt = int(res.count)
+                if cnt > 0:
+                    return cnt
             except Exception as e:
                 logger.debug(f"Qdrant count error: {e}")
 
@@ -638,8 +640,10 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             combined = f"{title} {text}"
             overlap = sum(1 for tok in tokens if tok in combined)
             if overlap > 0:
-                score = overlap / (len(tokens) + 1e-5)
-                scored.append((score, c))
+                score = round(overlap / (len(tokens) + 1e-5), 4)
+                c_copy = dict(c)
+                c_copy["score"] = score
+                scored.append((score, c_copy))
 
         scored.sort(key=lambda x: x[0], reverse=True)
         return [item[1] for item in scored[:limit]]

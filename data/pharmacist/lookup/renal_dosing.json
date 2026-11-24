@@ -1,0 +1,573 @@
+{
+ "source_id": "S-BYT-2147-2026",
+ "doc_title": "Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn (QĐ 2147/QĐ-BYT, 15/7/2026)",
+ "section": "Phụ lục 1. Liều thường dùng và hiệu chỉnh liều kháng sinh ở người bệnh suy thận",
+ "url": "https://kcb.vn/upload/2005611/20260723/Huong_dan_CD_v__DT_VPMPCD_singed_5fa4c.pdf#page=70",
+ "retrieved_at": "2026-11-16",
+ "license": "văn bản hành chính nhà nước, công khai",
+ "note": "Tách tự động từ PDF theo toạ độ ô; cần dược sĩ rà. Cột tính theo Clcr (ml/phút).",
+ "rows": [
+  {
+   "tt": "1",
+   "name": "Penicilin G",
+   "route": "Tĩnh mạch",
+   "usual": "2 MIU (hoặc 1,2 g) mỗi 4h",
+   "clcr_50_90": "2 MIU mỗi 4h",
+   "clcr_10_50": "2 MIU mỗi 8h",
+   "clcr_lt10": "2 MIU mỗi 12h",
+   "page": 70,
+   "drug_keys": []
+  },
+  {
+   "tt": "2",
+   "name": "Ampicilin",
+   "route": "Tĩnh mạch",
+   "usual": "2 g mỗi 6h",
+   "clcr_50_90": "2 g mỗi 6h",
+   "clcr_10_50": "30-50: 2 g mỗi 6-8h; 10-30: 2 g mỗi 8-12h",
+   "clcr_lt10": "2 g mỗi 12h",
+   "page": 70,
+   "drug_keys": []
+  },
+  {
+   "tt": "3",
+   "name": "Amoxicillin",
+   "route": "Uống",
+   "usual": "1 g mỗi 8h",
+   "clcr_50_90": "500 mg mỗi 8h",
+   "clcr_10_50": "500 mg mỗi 12 h",
+   "clcr_lt10": "500 mg mỗi 24 h",
+   "page": 70,
+   "drug_keys": [
+    "amoxicillin"
+   ]
+  },
+  {
+   "tt": "4",
+   "name": "Amoxicillin/acid clavulanic (tính theo liều amoxicilin)",
+   "route": "Uống",
+   "usual": "875 mg mỗi 12h",
+   "clcr_50_90": "875mg mỗi 12h",
+   "clcr_10_50": "30-50: 875 mg mỗi 12h 10-30: 500 mg mỗi 12h",
+   "clcr_lt10": "500 mg mỗi 24h",
+   "page": 70,
+   "drug_keys": [
+    "amoxicillin-clavulanate"
+   ]
+  },
+  {
+   "tt": "4",
+   "name": "Amoxicillin/acid clavulanic (tính theo liều amoxicilin)",
+   "route": "Tĩnh mạch",
+   "usual": "1g mỗi 8h",
+   "clcr_50_90": "1g mỗi 8h",
+   "clcr_10_50": "30-50: 1 g mỗi 8h 10-30: 1 g x 1 lần, sau đó, 500 mg mỗi 12h",
+   "clcr_lt10": "1 g x 1 lần, sau đó, 500 mg mỗi 24h",
+   "page": 70,
+   "drug_keys": [
+    "amoxicillin-clavulanate"
+   ]
+  },
+  {
+   "tt": "5",
+   "name": "Ampicillin/ sulbactam",
+   "route": "Tĩnh mạch",
+   "usual": "1,5-3 g mỗi 6h",
+   "clcr_50_90": "1,5-3 g mỗi 6h",
+   "clcr_10_50": "1,5-3 g mỗi 8- 12h",
+   "clcr_lt10": "1,5-3 g mỗi 24h",
+   "page": 70,
+   "drug_keys": [
+    "ampicillin-sulbactam"
+   ]
+  },
+  {
+   "tt": "6",
+   "name": "Oxacilin",
+   "route": "Tĩnh mạch",
+   "usual": "2 g mỗi 4h",
+   "clcr_50_90": "Cân nhắc giảm liều ở người bệnh suy thận nặng",
+   "clcr_10_50": "Cân nhắc giảm liều ở người bệnh suy thận nặng",
+   "clcr_lt10": "Cân nhắc giảm liều ở người bệnh suy thận nặng",
+   "page": 70,
+   "drug_keys": []
+  },
+  {
+   "tt": "7",
+   "name": "Cefazolin",
+   "route": "Tĩnh mạch",
+   "usual": "2 g mỗi 8h",
+   "clcr_50_90": "2 g mỗi 8h",
+   "clcr_10_50": "2 g mỗi 12h",
+   "clcr_lt10": "2 g mỗi 24-48h",
+   "page": 70,
+   "drug_keys": []
+  },
+  {
+   "tt": "8",
+   "name": "Cefalexin",
+   "route": "Uống",
+   "usual": "500 mg mỗi 6h",
+   "clcr_50_90": "500 mg mỗi 6h",
+   "clcr_10_50": "500 mg mỗi 12h",
+   "clcr_lt10": "250 mg mỗi 12h",
+   "page": 70,
+   "drug_keys": []
+  },
+  {
+   "tt": "9",
+   "name": "Cefuroxim",
+   "route": "Uống",
+   "usual": "500 mg mỗi 12h",
+   "clcr_50_90": "500 mg mỗi 12h",
+   "clcr_10_50": "500 mg mỗi 12h",
+   "clcr_lt10": "250 mg mỗi 24h",
+   "page": 70,
+   "drug_keys": [
+    "cefuroxime"
+   ]
+  },
+  {
+   "tt": "10",
+   "name": "Cefprozil",
+   "route": "Uống",
+   "usual": "500 mg mỗi 12h",
+   "clcr_50_90": "500 mg mỗi 12h",
+   "clcr_10_50": "500 mg mỗi 24h",
+   "clcr_lt10": "250 mg mỗi 12h",
+   "page": 70,
+   "drug_keys": []
+  },
+  {
+   "tt": "11",
+   "name": "Cefpodoxim",
+   "route": "Uống",
+   "usual": "200 mg mỗi 12h",
+   "clcr_50_90": "200 mg mỗi 12h",
+   "clcr_10_50": "200 mg mỗi 12h",
+   "clcr_lt10": "200 mg mỗi 24h",
+   "page": 70,
+   "drug_keys": []
+  },
+  {
+   "tt": "12",
+   "name": "Cefdinir",
+   "route": "Uống",
+   "usual": "300 mg mỗi 12h",
+   "clcr_50_90": "300 mg mỗi 12h",
+   "clcr_10_50": "300 mg mỗi 12h",
+   "clcr_lt10": "300 mg mỗi 24h",
+   "page": 70,
+   "drug_keys": []
+  },
+  {
+   "tt": "13",
+   "name": "Cefditoren",
+   "route": "Uống",
+   "usual": "400 mg mỗi 12h",
+   "clcr_50_90": "400 mg mỗi 12 h",
+   "clcr_10_50": "200 mg mỗi 12h",
+   "clcr_lt10": "200 mg mỗi 24h",
+   "page": 70,
+   "drug_keys": []
+  },
+  {
+   "tt": "14",
+   "name": "Cefotaxim",
+   "route": "Tĩnh mạch",
+   "usual": "1-2 g mỗi 8h",
+   "clcr_50_90": "1-2 g mỗi 8-12h",
+   "clcr_10_50": "1-2 g mỗi 12-24h",
+   "clcr_lt10": "1-2 g mỗi 24h",
+   "page": 70,
+   "drug_keys": [
+    "cefotaxime"
+   ]
+  },
+  {
+   "tt": "15",
+   "name": "Ceftriaxon",
+   "route": "Tĩnh mạch",
+   "usual": "1-2 g mỗi 24h",
+   "clcr_50_90": "",
+   "clcr_10_50": "Không cần hiệu chỉnh liều",
+   "clcr_lt10": "Không cần hiệu chỉnh liều",
+   "page": 70,
+   "drug_keys": [
+    "ceftriaxone"
+   ]
+  },
+  {
+   "tt": "16",
+   "name": "Ceftazidim",
+   "route": "Tĩnh mạch",
+   "usual": "2 g mỗi 8h",
+   "clcr_50_90": "2 g mỗi 8-12h",
+   "clcr_10_50": "2 g mỗi 12-24h",
+   "clcr_lt10": "2 g mỗi 24-48h",
+   "page": 70,
+   "drug_keys": [
+    "ceftazidime"
+   ]
+  },
+  {
+   "tt": "17",
+   "name": "Cefoperazon",
+   "route": "Tĩnh mạch",
+   "usual": "2g mỗi 12h",
+   "clcr_50_90": "Không cần hiệu chỉnh liều",
+   "clcr_10_50": "Không cần hiệu chỉnh liều",
+   "clcr_lt10": "Không cần hiệu chỉnh liều",
+   "page": 71,
+   "drug_keys": []
+  },
+  {
+   "tt": "18",
+   "name": "Cefoperazon/sulbac tam",
+   "route": "Tĩnh mạch",
+   "usual": "1-2g cefoperazon mỗi 12h, có thể tăng lên 2-4g mỗi 12h",
+   "clcr_50_90": "1-2g cefoperazon mỗi 12h, có thể tăng lên 2-4g mỗi 12h",
+   "clcr_10_50": "30-50: 1-2g cefoperazon mỗi 12h, có thể tăng lên 2-4g mỗi 12h 15-30: tối đa 1g sulbactam mỗi 12h",
+   "clcr_lt10": "<15: tối đa 500 mg sulbactam mỗi 12h",
+   "page": 71,
+   "drug_keys": []
+  },
+  {
+   "tt": "19",
+   "name": "Cefepim",
+   "route": "Tĩnh mạch",
+   "usual": "2 g mỗi 8h",
+   "clcr_50_90": ">60 ml/ph: 2 g mỗi 8-12h",
+   "clcr_10_50": "30-60 ml/ph: 2 g mỗi 12h",
+   "clcr_lt10": "11-29 ml/ph: 2 g mỗi 24h <10 ml/ph: 1 g mỗi 24h",
+   "page": 71,
+   "drug_keys": [
+    "cefepime"
+   ]
+  },
+  {
+   "tt": "20",
+   "name": "Ceftarolin",
+   "route": "Tĩnh mạch",
+   "usual": "600 mg mỗi 12h",
+   "clcr_50_90": "600 mg mỗi 12h",
+   "clcr_10_50": "30-50: 400 mg mỗi 12h; 15-30: 300 mg mỗi 12h",
+   "clcr_lt10": "<15: 200 mg mỗi 12h",
+   "page": 71,
+   "drug_keys": [
+    "ceftaroline"
+   ]
+  },
+  {
+   "tt": "21",
+   "name": "Piperacillin/ tazobactam",
+   "route": "Tĩnh mạch",
+   "usual": "4,5 g mỗi 6h",
+   "clcr_50_90": ">40 ml/ph: 4,5 g mỗi 6h",
+   "clcr_10_50": "20-40 ml/ph: 3,375 g mỗi 6h",
+   "clcr_lt10": "<20 ml/ph 2,25 g /6h",
+   "page": 71,
+   "drug_keys": [
+    "piperacillin-tazobactam"
+   ]
+  },
+  {
+   "tt": "22",
+   "name": "Imipenem",
+   "route": "Tĩnh mạch",
+   "usual": "500 mg mỗi 6h (trường họp nặng cân nhắc 1 g mỗi 8 h, tối đa 1 g mỗi 6 h)",
+   "clcr_50_90": "250-500 mg mỗi 6-8h",
+   "clcr_10_50": "250 mg mỗi 8- 12h",
+   "clcr_lt10": "125-250 mg mỗi 12h",
+   "page": 71,
+   "drug_keys": []
+  },
+  {
+   "tt": "23",
+   "name": "Meropenem",
+   "route": "Tĩnh mạch",
+   "usual": "1 g mỗi 8h (trường hợp nặng, nhiễm Pseudomonas aeruginosae giảm nhạy cảm, cân nhắc 2 g mỗi 8 h)",
+   "clcr_50_90": "1 g mỗi 8h",
+   "clcr_10_50": "25-50 ml/ph: 1 g mỗi 12h 10-25 ml/ph: 500 mg mỗi 12h",
+   "clcr_lt10": "<10 ml/ph: 500 mg mỗi 24h",
+   "page": 71,
+   "drug_keys": [
+    "meropenem"
+   ]
+  },
+  {
+   "tt": "24",
+   "name": "Ertapenem",
+   "route": "Tĩnh mạch",
+   "usual": "1 g mỗi 24h",
+   "clcr_50_90": "1 g mỗi 24h",
+   "clcr_10_50": "< 30 ml/ph: 500 mg mỗi 24h",
+   "clcr_lt10": "500 mg mỗi 24h",
+   "page": 71,
+   "drug_keys": [
+    "ertapenem"
+   ]
+  },
+  {
+   "tt": "độ",
+   "name": "Aminoglycosid (theo dõi thuốc trong máu nếu",
+   "route": "chức năng điều kiện",
+   "usual": "thận thường xuyên, cho phép)",
+   "clcr_50_90": "cân nhắc hiệu chỉnh liều thông qua định lượng nồng",
+   "clcr_10_50": "cân nhắc hiệu chỉnh liều thông qua định lượng nồng",
+   "clcr_lt10": "cân nhắc hiệu chỉnh liều thông qua định lượng nồng",
+   "page": 71,
+   "drug_keys": []
+  },
+  {
+   "tt": "25",
+   "name": "Amikacin",
+   "route": "Tĩnh mạch",
+   "usual": "15-20 mg/kg mỗi 24h",
+   "clcr_50_90": "60-80 ml/ph: 12 mg/kg mỗi 24h 40-60 ml/ph: 7,5 mg/kg mỗi 24h",
+   "clcr_10_50": "30-40 ml/ph: 4 mg/kg mỗi 24h 20-30 ml/ph: 7,5 mg/kg mỗi 48h",
+   "clcr_lt10": "10-20 ml/ph: 4 mg/kg mỗi 48h 0-10 ml/ph 3 mg/kg mỗi 72 giờ (sau lọc máu)",
+   "page": 71,
+   "drug_keys": [
+    "amikacin"
+   ]
+  },
+  {
+   "tt": "26",
+   "name": "Gentamicin",
+   "route": "Tĩnh mạch",
+   "usual": "5-7 mg/kg mỗi 24h",
+   "clcr_50_90": "60-80 ml/ph: 4 mg/kg mỗi 24h 40-60 ml/ph: 3,5 mg/kg mỗi 24h",
+   "clcr_10_50": "30-40 ml/ph: 2,5 mg/kg mỗi 24h 20-30 ml/ph: 4 mg/kg mỗi 48h",
+   "clcr_lt10": "10-20 ml/ph: 3 mg/kg mỗi 48h 0-10 ml/ph: 2 mg/kg mỗi 72 giờ (sau lọc máu)",
+   "page": 72,
+   "drug_keys": [
+    "gentamicin"
+   ]
+  },
+  {
+   "tt": "27",
+   "name": "Tobramycin",
+   "route": "Tĩnh mạch",
+   "usual": "5-7 mg/kg mỗi 24h",
+   "clcr_50_90": "60-80 ml/ph: 4 mg/kg mỗi 24h 40-60 ml/ph: 3,5 mg/kg mỗi 24h",
+   "clcr_10_50": "30-40 ml/ph: 2,5 mg/kg mỗi 24h 20-30 ml/ph: 4 mg/kg mỗi 48h",
+   "clcr_lt10": "10-20 ml/ph: 3 mg/kg mỗi 48h 0-10 ml/ph: 2 mg/kg mỗi 72 giờ (sau lọc máu)",
+   "page": 72,
+   "drug_keys": []
+  },
+  {
+   "tt": "28",
+   "name": "Ciprofloxacin",
+   "route": "Tĩnh mạch",
+   "usual": "400 mg mỗi 8-12h",
+   "clcr_50_90": "400 mg mỗi 8- 12h",
+   "clcr_10_50": "30-50 ml/ph 400 mg mỗi 12h <30 ml/ph: 400mg mỗi 24h",
+   "clcr_lt10": "400 mg mỗi 24h",
+   "page": 72,
+   "drug_keys": [
+    "ciprofloxacin"
+   ]
+  },
+  {
+   "tt": "28",
+   "name": "Ciprofloxacin",
+   "route": "Uống",
+   "usual": "500-750 mg/12h",
+   "clcr_50_90": "500-750 mg/12h",
+   "clcr_10_50": "250-500 mg/12h",
+   "clcr_lt10": "250-500 mg/24h",
+   "page": 72,
+   "drug_keys": [
+    "ciprofloxacin"
+   ]
+  },
+  {
+   "tt": "29",
+   "name": "Moxiflloxacin",
+   "route": "Uống, Tĩnh mạch",
+   "usual": "400 mg mỗi 24h",
+   "clcr_50_90": "400 mg mỗi 24h",
+   "clcr_10_50": "400 mg mỗi 24h",
+   "clcr_lt10": "400 mg mỗi 24h",
+   "page": 72,
+   "drug_keys": []
+  },
+  {
+   "tt": "30",
+   "name": "Levofloxacin",
+   "route": "Uống, Tĩnh mạch",
+   "usual": "750 mg mỗi 24h hoặc 500 mg mỗi 12h",
+   "clcr_50_90": ">50 ml/ph: 750 mg mỗi 24h hoặc liều đầu 500 mg, các liều sau 250 mg mỗi 12h",
+   "clcr_10_50": "20-49 ml/ph: 750 mg mỗi 48h hoặc liều đầu 500 mg, các liều sau 125 mg mỗi 12h",
+   "clcr_lt10": "<20 ml/ph: 750 mg x 1 liều sau đó 500mg mỗi 48h hoặc liều đầu 500 mg, các liều sau 250 mg mỗi 12h",
+   "page": 72,
+   "drug_keys": [
+    "levofloxacin"
+   ]
+  },
+  {
+   "tt": "31",
+   "name": "Erythromycin",
+   "route": "Uống",
+   "usual": "500 mg mỗi 6h, tối đa 4g/ngày",
+   "clcr_50_90": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_10_50": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_lt10": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "page": 72,
+   "drug_keys": []
+  },
+  {
+   "tt": "32",
+   "name": "Clarithromycin",
+   "route": "Uống, Tĩnh mạch",
+   "usual": "500 mg mỗi 12h",
+   "clcr_50_90": "500 mg mỗi 12h",
+   "clcr_10_50": "500 mg mỗi 12- 24h",
+   "clcr_lt10": "500 mg mỗi 24h",
+   "page": 72,
+   "drug_keys": [
+    "clarithromycin"
+   ]
+  },
+  {
+   "tt": "33",
+   "name": "Azithromycin",
+   "route": "Uống, Tĩnh mạch",
+   "usual": "250-500 mg mỗi 24h",
+   "clcr_50_90": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_10_50": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_lt10": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "page": 73,
+   "drug_keys": [
+    "azithromycin"
+   ]
+  },
+  {
+   "tt": "Các định",
+   "name": "nhóm khác (với lượng nồng độ thuốc",
+   "route": "vancomycin: trong máu",
+   "usual": "theo dõi chức năng nếu điều kiện cho",
+   "clcr_50_90": "thận thường xuyên, cân nhắc hiệu chỉnh liều thông qua phép)",
+   "clcr_10_50": "thận thường xuyên, cân nhắc hiệu chỉnh liều thông qua phép)",
+   "clcr_lt10": "thận thường xuyên, cân nhắc hiệu chỉnh liều thông qua phép)",
+   "page": 73,
+   "drug_keys": []
+  },
+  {
+   "tt": "34",
+   "name": "Vancomycin",
+   "route": "Tĩnh mạch",
+   "usual": "15-30 mg/kg mỗi 12h (không quá 2 g/lần) (cân nhắc liều nạp 25-30mg/kg trong trường hợp nặng)",
+   "clcr_50_90": "15-30 mg/kg mỗi 12h",
+   "clcr_10_50": "15 mg/kg mỗi 24-96h",
+   "clcr_lt10": "7,5 mg/kg mỗi 48- 72h",
+   "page": 73,
+   "drug_keys": [
+    "vancomycin"
+   ]
+  },
+  {
+   "tt": "35",
+   "name": "Teicoplanin",
+   "route": "Tĩnh mạch",
+   "usual": "Liều tải: 12 mg/kg mỗi 12h x 3 liều Liều duy trì:12 mg/kg mỗi 24h",
+   "clcr_50_90": "Liều duy trì: 12 mg/kg mỗi 24h",
+   "clcr_10_50": "Liều duy trì: 12 mg/kg mỗi 48h",
+   "clcr_lt10": "Liều duy trì: 12 mg/kg mỗi 72h",
+   "page": 73,
+   "drug_keys": []
+  },
+  {
+   "tt": "36",
+   "name": "Linezolid",
+   "route": "Uống, Tĩnh mạch",
+   "usual": "600 mg mỗi 12h",
+   "clcr_50_90": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_10_50": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_lt10": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "page": 73,
+   "drug_keys": [
+    "linezolid"
+   ]
+  },
+  {
+   "tt": "37",
+   "name": "Doxycyclin",
+   "route": "Uống",
+   "usual": "100 mg mỗi 12h",
+   "clcr_50_90": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_10_50": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_lt10": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "page": 73,
+   "drug_keys": [
+    "doxycycline"
+   ]
+  },
+  {
+   "tt": "38",
+   "name": "Metronidazol",
+   "route": "Tĩnh mạch",
+   "usual": "500 mg mỗi 8h",
+   "clcr_50_90": "500 mg mỗi 8h",
+   "clcr_10_50": "500 mg mỗi 8h",
+   "clcr_lt10": "500 mg mỗi 24h",
+   "page": 73,
+   "drug_keys": [
+    "metronidazole"
+   ]
+  },
+  {
+   "tt": "38",
+   "name": "Metronidazol",
+   "route": "Uống",
+   "usual": "500 mg mỗi 8h",
+   "clcr_50_90": "500 mg mỗi 8h",
+   "clcr_10_50": "500 mg mỗi 8h",
+   "clcr_lt10": "250 mg mỗi 12h",
+   "page": 73,
+   "drug_keys": [
+    "metronidazole"
+   ]
+  },
+  {
+   "tt": "39",
+   "name": "Clindamycin",
+   "route": "Tĩnh mạch",
+   "usual": "600 mg mỗi 8h",
+   "clcr_50_90": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_10_50": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_lt10": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "page": 73,
+   "drug_keys": [
+    "clindamycin"
+   ]
+  },
+  {
+   "tt": "39",
+   "name": "Clindamycin",
+   "route": "Uống",
+   "usual": "300-450 mg mỗi 6h",
+   "clcr_50_90": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_10_50": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "clcr_lt10": "Không cần hiệu chỉnh liều cho người bệnh suy thận",
+   "page": 73,
+   "drug_keys": [
+    "clindamycin"
+   ]
+  },
+  {
+   "tt": "40",
+   "name": "Sulfamethoxazol/tri methoprim (liều tính theo trimethoprim)",
+   "route": "Uống, Tĩnh mạch",
+   "usual": "5-20 mg/kg/ngày (chia liều mỗi 6- 12h)",
+   "clcr_50_90": "5-20 mg/kg/ngày (chia liều mỗi 6- 12h)",
+   "clcr_10_50": "30-50: 5-20 mg/kg/ngày (chia liều mỗi 6-12h) 10-29: 5-10 mg/kg/ngày (chia liều mỗi 12h)",
+   "clcr_lt10": "Không khuyến cáo (nhưng nếu sử dụng, 5-10 mg/kg mỗi 24h)",
+   "page": 73,
+   "drug_keys": [
+    "sulfamethoxazole-trimethoprim"
+   ]
+  }
+ ]
+}

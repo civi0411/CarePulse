@@ -17,7 +17,7 @@ gates:
   GATE_4:
     name: "treatment_approval"
     description: "Đồng thuận 3 bên duyệt y lệnh dùng thuốc nội trú"
-    approvers: ["attending_physician", "charge_nurse"]
+    approvers: ["attending_physician", "clinical_pharmacist", "charge_nurse"]
     timeout_hours: 4
     auto_approve: false
     on_timeout: "escalate_to_head"

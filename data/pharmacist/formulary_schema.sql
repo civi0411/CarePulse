@@ -33,18 +33,7 @@ CREATE TABLE IF NOT EXISTS bhyt_reimbursement (
     notes TEXT
 );
 
--- 3. BẢNG TRA CỨU CẶP TƯƠNG TÁC THUỐC MỞ RỘNG (DDINTER EXTENDED LOOKUP)
-CREATE TABLE IF NOT EXISTS ddinter_interactions (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    drug_a TEXT NOT NULL,                    -- Tên hoạt chất A
-    drug_b TEXT NOT NULL,                    -- Tên hoạt chất B
-    severity TEXT NOT NULL,                  -- Major, Moderate, Minor, Unknown
-    mechanism TEXT,                          -- Cơ chế tương tác
-    management_advice TEXT,                  -- Khuyến cáo xử trí lâm sàng
-    source_ref TEXT DEFAULT 'DDInter v1.0'
-);
-
--- 4. BẢNG TRA CỨU CHỐNG CHỈ ĐỊNH PHỐI HỢP THUỐC (QĐ 5948/QĐ-BYT)
+-- 3. BẢNG TRA CỨU CHỐNG CHỈ ĐỊNH PHỐI HỢP THUỐC (QĐ 5948/QĐ-BYT)
 CREATE TABLE IF NOT EXISTS qd5948_contraindications (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     pair_id TEXT UNIQUE,
@@ -59,5 +48,4 @@ CREATE TABLE IF NOT EXISTS qd5948_contraindications (
 CREATE INDEX IF NOT EXISTS idx_formulary_atc ON hospital_formulary(atc_code);
 CREATE INDEX IF NOT EXISTS idx_formulary_generic ON hospital_formulary(generic_name);
 CREATE INDEX IF NOT EXISTS idx_bhyt_atc ON bhyt_reimbursement(atc_code);
-CREATE INDEX IF NOT EXISTS idx_ddinter_pair ON ddinter_interactions(drug_a, drug_b);
 

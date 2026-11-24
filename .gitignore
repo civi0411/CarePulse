@@ -66,6 +66,8 @@ data/patients/seeds/*
 data/pharmacist/*
 !data/pharmacist/formulary_schema.sql
 !data/pharmacist/gold/
+!data/pharmacist/lookup/
+!data/pharmacist/lookup/*
 
 data/doctor/*
 !data/doctor/gold/
@@ -80,6 +82,7 @@ data/ai_state/*
 # Tệp cơ sở dữ liệu & chỉ mục vector cục bộ
 *.faiss
 *.sqlite
+!data/pharmacist/lookup/ddinter.sqlite
 *.sqlite-wal
 *.sqlite-shm
 *.db

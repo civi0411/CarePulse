@@ -13,7 +13,7 @@ EXEMPT = re.compile(r"(^|[\\/])tests[\\/]|[\\/]\.claude[\\/]hooks[\\/]|\.lock$|-
 RULES = [
     # số phải đứng riêng: không dính chữ/số hai bên (tránh bắt nhầm dãy số trong mã băm SHA-256, UUID)
     ("số điện thoại", re.compile(r"(?<![0-9A-Za-z])0\d{9,10}(?![0-9A-Za-z])")),
-    ("số CCCD", re.compile(r"(?<![0-9A-Za-z])\d{12}(?![0-9A-Za-z])")),
+    ("số CCCD", re.compile(r"(?<![0-9A-Za-z\-_])\d{12}(?![0-9A-Za-z\-_])")),
     ("mã người bệnh", re.compile(r"(?:mã\s*(?:bn|nb|bệnh nhân|người bệnh|hồ sơ)|số bệnh án)\s*[:#]?\s*[A-Za-z]*\d[\w\-]*",
                                  re.IGNORECASE)),
     ("ngày sinh", re.compile(r"(?:sinh ngày|ngày sinh|dob)\s*:?\s*\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}", re.IGNORECASE)),
@@ -25,7 +25,11 @@ def find_phi(text: str) -> list[str]:
     hits = [label for label, rx in RULES if rx.search(text)]
     for m in NAME.finditer(text):
         words = m.group(1).split()
-        if len(words) >= 2 and all(w[0].isupper() for w in words[:2]):
+        if (
+            len(words) >= 2
+            and all(w[0].isupper() for w in words[:2])
+            and not any(w.isupper() and len(w) > 1 for w in words[:2])
+        ):
             hits.append("họ tên")
             break
     return hits

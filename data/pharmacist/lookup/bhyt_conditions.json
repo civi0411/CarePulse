@@ -1,0 +1,10977 @@
+{
+ "source_id": "S-VBHN15-BYT",
+ "doc_title": "Văn bản hợp nhất 15/VBHN-BYT (16/12/2024): danh mục, tỷ lệ, điều kiện thanh toán thuốc BHYT",
+ "url": "https://vanban.chinhphu.vn/?classid=2629&docid=212091&pageid=27160",
+ "published_date": "2024-12-16",
+ "license": "văn bản quy phạm pháp luật, công khai",
+ "note": "Chữ lấy từ bản Word gõ lại, có lỗi gõ; đối chiếu bản có chữ ký trên Cổng văn bản Chính phủ.",
+ "generated_at": "2026-11-22",
+ "count": 1037,
+ "with_condition": 210,
+ "check": {
+  "missing_stt": [],
+  "extra_stt": [],
+  "name_differs": [
+   {
+    "stt": 14,
+    "tt20": "Lidocain + prilocain",
+    "vbhn15": "Lidocain+ prilocain"
+   },
+   {
+    "stt": 49,
+    "tt20": "Methyl salicylat + dl- camphor + thymol + l- menthol + glycol salicylat + tocopherol acetat",
+    "vbhn15": "Methyl salicylat + dl-camphor + thymol + l-menthol + glycol salicylat + tocopherol acetat"
+   },
+   {
+    "stt": 270,
+    "tt20": "Lamivudine+ zidovudin",
+    "vbhn15": "Lamivudien+ zidovudin"
+   },
+   {
+    "stt": 430,
+    "tt20": "Lipidosterol serenoarepense (Lipid-sterol của Serenoa repens)",
+    "vbhn15": "Lipidosterol serenoarepense (Lipid-sterol của Sercnoa repens)"
+   },
+   {
+    "stt": 512,
+    "tt20": "Bisoprolol + hydrochlorothiazid",
+    "vbhn15": "Bisoprolol + hydroclorothiazid"
+   },
+   {
+    "stt": 516,
+    "tt20": "Captopril + hydrochlorothiazid",
+    "vbhn15": "Captopril + hydroclorothiazid"
+   },
+   {
+    "stt": 529,
+    "tt20": "Irbesartan + hydrochlorothiazid",
+    "vbhn15": "Irbesartan + hydroclorothiazid"
+   },
+   {
+    "stt": 533,
+    "tt20": "Lisinopril + hydrochlorothiazid",
+    "vbhn15": "Lisinopril + hydroclorothiazid"
+   },
+   {
+    "stt": 559,
+    "tt20": "Acetylsalicylic acid (DL-lysin-acetylsalicylat)",
+    "vbhn15": "Acetylsalicylic acid\n(DL-lysin-acetylsalicylat)"
+   },
+   {
+    "stt": 563,
+    "tt20": "Clopidogrel",
+    "vbhn15": "Ciopidogrel"
+   },
+   {
+    "stt": 619,
+    "tt20": "Dexpanthenol (panthenol, vitamin B5)",
+    "vbhn15": "Dexpanthenol\n(panthenol, vitamin B5)"
+   },
+   {
+    "stt": 620,
+    "tt20": "Diethylphthalat",
+    "vbhn15": "Diethylphtalat"
+   },
+   {
+    "stt": 635,
+    "tt20": "Recombinant human Epidermal Growth Factor (rhEGF)",
+    "vbhn15": "Recombinant human\nEpidermal Growth Factor (rhEGF)"
+   },
+   {
+    "stt": 653,
+    "tt20": "Iobitridol",
+    "vbhn15": "lobitridol"
+   },
+   {
+    "stt": 656,
+    "tt20": "Iopamidol",
+    "vbhn15": "lopamidol"
+   },
+   {
+    "stt": 657,
+    "tt20": "Iopromid acid",
+    "vbhn15": "lopromid acid"
+   },
+   {
+    "stt": 672,
+    "tt20": "Attapulgit mormoiron hoạt hóa + hỗn hợp magnesi carbonat-nhôm hydroxyd",
+    "vbhn15": "Attapulgit mormoiron hoạt hóa + hỗn hợp magnesi carbonat- nhôm hydroxyd"
+   },
+   {
+    "stt": 697,
+    "tt20": "Alverin citrat + simethicon",
+    "vbhn15": "Alverin cifrat + simethicon"
+   },
+   {
+    "stt": 736,
+    "tt20": "L-Ornithin - L- aspartat",
+    "vbhn15": "L-Omithin - L- aspartat"
+   },
+   {
+    "stt": 786,
+    "tt20": "Insulin analog tác dụng nhanh, ngắn (Aspart, Lispro, Glulisine)",
+    "vbhn15": "Insulin analog tác dụng nhanh, ngắn\n(Aspart, Lispro, Glulisine)"
+   },
+   {
+    "stt": 840,
+    "tt20": "Fluorometholon",
+    "vbhn15": "FluoromethoIon"
+   },
+   {
+    "stt": 876,
+    "tt20": "Naphazolin",
+    "vbhn15": "Sfaphazolin"
+   },
+   {
+    "stt": 878,
+    "tt20": "Phenazon + lidocain hydroclorid",
+    "vbhn15": "Phenazon + lidocain lydroclorid"
+   },
+   {
+    "stt": 896,
+    "tt20": "Dung dịch lọc máu dùng trong thận nhân tạo (bicarbonat hoặc acetat)",
+    "vbhn15": "Dung dịch lọc máu dùng trong thận nhân tạo\n(bicarbonat hoặc acetat)"
+   },
+   {
+    "stt": 907,
+    "tt20": "Acid thioctic (Meglumin thioctat)",
+    "vbhn15": "Acid thioctic\n(Meglumin thioctat)"
+   },
+   {
+    "stt": 958,
+    "tt20": "Indacaterol+ glycopyrronium",
+    "vbhn15": "lndacaterol+ glycopyrronium"
+   },
+   {
+    "stt": 977,
+    "tt20": "N-acetylcystein",
+    "vbhn15": "N-acetyIcystein"
+   },
+   {
+    "stt": 1002,
+    "tt20": "Natri clorid + natri lactat + kali clorid + calcium clorid + glucose (Ringer lactat + glucose)",
+    "vbhn15": "Natri clorid + natri lactat + kali clorid + calcium clorid + glucose\n(Ringer lactat + glucose)"
+   },
+   {
+    "stt": 1014,
+    "tt20": "Calci-3-methyl-2-oxovalerat + calci-4-methyl-2-oxovalerat + calci-2-oxo-3-phenylpropionat + calci-3-methyl-2-oxobutyrat + calci-DL-2-hydroxy-4-methylthiobutyrat + L-lysin acetat + L-threonin + L-tryptophan + L-histidin + L-tyrosin (*)",
+    "vbhn15": "Calci-3-methyl-2-oxovalerat + calci-4-methyl-2- oxovalerat + calci-2-oxo-3- phenylpropionat + calci-3- methyl-2-oxobutyrat + calci-DL-2-hydroxy-4- methylthiobutyrat + L-lysin acetat + L-threonin + L-tryptophan + L-histidin + L- tyrosin (*)"
+   },
+   {
+    "stt": 1022,
+    "tt20": "Vitamin A + D2 (Vitamin A + D3)",
+    "vbhn15": "Vitamin A + D2\n(Vitamin A + D3)"
+   },
+   {
+    "stt": 1030,
+    "tt20": "Vitamin B12 (cyanocobalamin, hydroxocobalamin)",
+    "vbhn15": "Vitamin B12\n(cyanocobalamin, hydroxocobalamin)"
+   }
+  ],
+  "condition_differs": [
+   {
+    "stt": 683,
+    "name": "Esomeprazol",
+    "tt20": false,
+    "vbhn15": true
+   },
+   {
+    "stt": 685,
+    "name": "Rabeprazol",
+    "tt20": false,
+    "vbhn15": true
+   },
+   {
+    "stt": 941,
+    "name": "Choline alfoscerat",
+    "tt20": false,
+    "vbhn15": true
+   },
+   {
+    "stt": 942,
+    "name": "Citicolin",
+    "tt20": false,
+    "vbhn15": true
+   },
+   {
+    "stt": 943,
+    "name": "Panax notoginseng saponins",
+    "tt20": false,
+    "vbhn15": true
+   },
+   {
+    "stt": 1037,
+    "name": "Vitamin PP",
+    "tt20": true,
+    "vbhn15": false
+   }
+  ]
+ },
+ "rows": {
+  "1": {
+   "stt": 1,
+   "name": "Atropin sulfat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "2": {
+   "stt": 2,
+   "name": "Bupivacain hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "3": {
+   "stt": 3,
+   "name": "Desfluran",
+   "routes": [
+    {
+     "route": "Dạng hít",
+     "condition": null
+    }
+   ]
+  },
+  "4": {
+   "stt": 4,
+   "name": "Dexmedetomidin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "5": {
+   "stt": 5,
+   "name": "Diazepam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Đối với phòng khám đa khoa và trạm y tế xã: Quỹ bảo hiểm y tế thanh toán điều trị cấp cứu."
+    }
+   ]
+  },
+  "6": {
+   "stt": 6,
+   "name": "Etomidat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "7": {
+   "stt": 7,
+   "name": "Fentanyl",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "8": {
+   "stt": 8,
+   "name": "Halothan",
+   "routes": [
+    {
+     "route": "Đường hô hấp",
+     "condition": null
+    }
+   ]
+  },
+  "9": {
+   "stt": 9,
+   "name": "Isofluran",
+   "routes": [
+    {
+     "route": "Đường hô hấp",
+     "condition": null
+    }
+   ]
+  },
+  "10": {
+   "stt": 10,
+   "name": "Ketamin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "11": {
+   "stt": 11,
+   "name": "Levobupivacain",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "12": {
+   "stt": 12,
+   "name": "Lidocain hydroclodrid",
+   "routes": [
+    {
+     "route": "Tiêm, dùng ngoài",
+     "condition": null
+    },
+    {
+     "route": "Khí dung",
+     "condition": null
+    }
+   ]
+  },
+  "13": {
+   "stt": 13,
+   "name": "Lidocain + epinephrin (adrenalin)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "14": {
+   "stt": 14,
+   "name": "Lidocain+ prilocain",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "15": {
+   "stt": 15,
+   "name": "Midazolam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "16": {
+   "stt": 16,
+   "name": "Morphin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "17": {
+   "stt": 17,
+   "name": "Oxy dược dụng",
+   "routes": [
+    {
+     "route": "Đường hô hấp, dạng khí lỏng hoặc nén",
+     "condition": null
+    }
+   ]
+  },
+  "18": {
+   "stt": 18,
+   "name": "Pethidin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "19": {
+   "stt": 19,
+   "name": "Procain hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "20": {
+   "stt": 20,
+   "name": "Proparacain hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm, nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "21": {
+   "stt": 21,
+   "name": "Propofol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "22": {
+   "stt": 22,
+   "name": "Ropivacain hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "23": {
+   "stt": 23,
+   "name": "Sevofluran",
+   "routes": [
+    {
+     "route": "Đường hô hấp, khí dung",
+     "condition": null
+    }
+   ]
+  },
+  "24": {
+   "stt": 24,
+   "name": "Sufentanil",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "25": {
+   "stt": 25,
+   "name": "Thiopental (muối natri)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "26": {
+   "stt": 26,
+   "name": "Atracurium besylat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "27": {
+   "stt": 27,
+   "name": "Neostigmin metylsulfat (bromid)",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "28": {
+   "stt": 28,
+   "name": "Pancuronium bromid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "29": {
+   "stt": 29,
+   "name": "Pipecuronium bromid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "30": {
+   "stt": 30,
+   "name": "Rocuronium bromid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "31": {
+   "stt": 31,
+   "name": "Suxamethonium clorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "32": {
+   "stt": 32,
+   "name": "Vecuronium bromid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "33": {
+   "stt": 33,
+   "name": "Aceclofenac",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "34": {
+   "stt": 34,
+   "name": "Aescin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "35": {
+   "stt": 35,
+   "name": "Celecoxib",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "36": {
+   "stt": 36,
+   "name": "Dexibuprofen",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "37": {
+   "stt": 37,
+   "name": "Diclofenac",
+   "routes": [
+    {
+     "route": "Tiêm, nhỏ mắt",
+     "condition": null
+    },
+    {
+     "route": "Uống, dùng ngoài, đặt hậu môn",
+     "condition": null
+    }
+   ]
+  },
+  "38": {
+   "stt": 38,
+   "name": "Etodolac",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "39": {
+   "stt": 39,
+   "name": "Etoricoxib",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "40": {
+   "stt": 40,
+   "name": "Fentanyl",
+   "routes": [
+    {
+     "route": "Dán ngoài da",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị giảm đau do ung thư."
+    }
+   ]
+  },
+  "41": {
+   "stt": 41,
+   "name": "Floctafenin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "42": {
+   "stt": 42,
+   "name": "Flurbiprofen natri",
+   "routes": [
+    {
+     "route": "Uống, đặt",
+     "condition": null
+    }
+   ]
+  },
+  "43": {
+   "stt": 43,
+   "name": "Ibuprofen",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "44": {
+   "stt": 44,
+   "name": "Ibuprofen + codein",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "45": {
+   "stt": 45,
+   "name": "Ketoprofen",
+   "routes": [
+    {
+     "route": "Tiêm, dán ngoài da",
+     "condition": null
+    },
+    {
+     "route": "Uống, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "46": {
+   "stt": 46,
+   "name": "Ketorolac",
+   "routes": [
+    {
+     "route": "Tiêm, uống, nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "47": {
+   "stt": 47,
+   "name": "Loxoprofen",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "48": {
+   "stt": 48,
+   "name": "Meloxicam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "49": {
+   "stt": 49,
+   "name": "Methyl salicylat + dl-camphor + thymol + l-menthol + glycol salicylat + tocopherol acetat",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "50": {
+   "stt": 50,
+   "name": "Morphin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Phòng khám đa khoa và trạm y tế xã: Quỹ bảo hiểm y tế thanh toán điều trị cấp cứu."
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "51": {
+   "stt": 51,
+   "name": "Nabumeton",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "52": {
+   "stt": 52,
+   "name": "Naproxen",
+   "routes": [
+    {
+     "route": "Uống, đặt",
+     "condition": null
+    }
+   ]
+  },
+  "53": {
+   "stt": 53,
+   "name": "Naproxen + esomeprazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "54": {
+   "stt": 54,
+   "name": "Nefopam hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "55": {
+   "stt": 55,
+   "name": "Oxycodone",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị giảm đau do ung thư; thanh toán 50%."
+    }
+   ]
+  },
+  "56": {
+   "stt": 56,
+   "name": "Paracetamol (acetaminophen)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, đặt",
+     "condition": null
+    }
+   ]
+  },
+  "57": {
+   "stt": 57,
+   "name": "Paracetamol + chlorpheniramin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "58": {
+   "stt": 58,
+   "name": "Paracetamol + codein phosphat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "59": {
+   "stt": 59,
+   "name": "Paracetamol + diphenhydramin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "60": {
+   "stt": 60,
+   "name": "Paracetamol + ibuprofen",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "61": {
+   "stt": 61,
+   "name": "Paracetamol + methocarbamol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "62": {
+   "stt": 62,
+   "name": "Paracetamol + phenylephrin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "63": {
+   "stt": 63,
+   "name": "Paracetamol + pseudoephedrin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "64": {
+   "stt": 64,
+   "name": "Paracetamol + tramadol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "65": {
+   "stt": 65,
+   "name": "Paracetamol + chlorpheniramin + dextromethorphan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "66": {
+   "stt": 66,
+   "name": "Paracetamol + chlorpheniramin + phenylephrin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "67": {
+   "stt": 67,
+   "name": "Paracetamol + chlorpheniramin + pseudoephedrin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "68": {
+   "stt": 68,
+   "name": "Paracetamol + diphenhydramin + phenylephrin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "69": {
+   "stt": 69,
+   "name": "Paracetamol + phenylephrin + dextromethorphan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "70": {
+   "stt": 70,
+   "name": "Paracetamol + chlorpheniramin + phenylephrine + dextromethorphan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "71": {
+   "stt": 71,
+   "name": "Pethidin hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "72": {
+   "stt": 72,
+   "name": "Piroxicam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "73": {
+   "stt": 73,
+   "name": "Tenoxicam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "74": {
+   "stt": 74,
+   "name": "Tiaprofenic acid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "75": {
+   "stt": 75,
+   "name": "Tramadol",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "76": {
+   "stt": 76,
+   "name": "Allopurinol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "77": {
+   "stt": 77,
+   "name": "Colchicin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "78": {
+   "stt": 78,
+   "name": "Probenecid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "79": {
+   "stt": 79,
+   "name": "Diacerein",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị thoái hóa khớp hông hoặc gối."
+    }
+   ]
+  },
+  "80": {
+   "stt": 80,
+   "name": "Glucosamin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị thoái hóa khớp gối mức độ nhẹ và trung bình."
+    }
+   ]
+  },
+  "81": {
+   "stt": 81,
+   "name": "Adalimumab",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "82": {
+   "stt": 82,
+   "name": "Alendronat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị loãng xương, sử dụng tại Bệnh viện Lão khoa Trung ương và khoa cơ xương khớp của bệnh viện hạng đặc biệt, hạng I."
+    }
+   ]
+  },
+  "83": {
+   "stt": 83,
+   "name": "Alendronat natri + cholecalciferol (Vitamin D3)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị loãng xương, sử dụng tại Bệnh viện Lão khoa Trung ương và khoa cơ xương khớp của bệnh viện hạng đặc biệt, hạng I."
+    }
+   ]
+  },
+  "84": {
+   "stt": 84,
+   "name": "Alpha chymotrypsin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị phù nề sau phẫu thuật, chấn thương, bỏng."
+    }
+   ]
+  },
+  "85": {
+   "stt": 85,
+   "name": "Calcitonin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán:\n- Phòng ngừa mất xương cấp tính do bất động đột ngột như trường hợp bệnh nhân bị gãy xương do loãng xương;\n- Điều trị bệnh Paget cho người bệnh không đáp ứng các phương pháp điều trị khác hoặc không phù hợp với các phương pháp điều trị khác, như người bệnh có suy giảm chức năng thận nghiêm trọng;\n- Tăng calci máu ác tính."
+    }
+   ]
+  },
+  "86": {
+   "stt": 86,
+   "name": "Etanercept",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 30%."
+    }
+   ]
+  },
+  "87": {
+   "stt": 87,
+   "name": "Golimumab",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "88": {
+   "stt": 88,
+   "name": "Infliximab",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "89": {
+   "stt": 89,
+   "name": "Leflunomid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "90": {
+   "stt": 90,
+   "name": "Methocarbamol",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "91": {
+   "stt": 91,
+   "name": "Risedronat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "92": {
+   "stt": 92,
+   "name": "Tocilizumab",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán theo chỉ định của một trong các trường hợp sau:\n- Tờ hướng dẫn sử dụng tại bệnh viện hạng đặc biệt, hạng I và khoa cơ xương khớp của Bệnh viện hạng II; thanh toán 60%;\n- Điều trị COVID-19 theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế."
+    }
+   ]
+  },
+  "93": {
+   "stt": 93,
+   "name": "Zoledronic acid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán:\n- Điều trị ung thư di căn xương tại Bệnh viện hạng đặc biệt, hạng I, II;\n- Điều trị loãng xương tại Bệnh viện Lão khoa Trung ương và khoa cơ xương khớp của bệnh viện hạng đặc biệt, hạng I."
+    }
+   ]
+  },
+  "94": {
+   "stt": 94,
+   "name": "Alimemazin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "95": {
+   "stt": 95,
+   "name": "Bilastine",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "96": {
+   "stt": 96,
+   "name": "Cetirizin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "97": {
+   "stt": 97,
+   "name": "Cinnarizin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "98": {
+   "stt": 98,
+   "name": "Chlorpheniramin (hydrogen maleat)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "99": {
+   "stt": 99,
+   "name": "Chlorpheniramin + dextromethorphan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "100": {
+   "stt": 100,
+   "name": "Chlorpheniramin + phenylephrin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "101": {
+   "stt": 101,
+   "name": "Desloratadin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "102": {
+   "stt": 102,
+   "name": "Dexchlorpheniramin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "103": {
+   "stt": 103,
+   "name": "Diphenhydramin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "104": {
+   "stt": 104,
+   "name": "Ebastin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "105": {
+   "stt": 105,
+   "name": "Epinephrin (adrenalin)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "106": {
+   "stt": 106,
+   "name": "Fexofenadin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "107": {
+   "stt": 107,
+   "name": "Ketotifen",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "108": {
+   "stt": 108,
+   "name": "Levocetirizin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "109": {
+   "stt": 109,
+   "name": "Loratadin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "110": {
+   "stt": 110,
+   "name": "Loratadin + pseudoephedrin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "111": {
+   "stt": 111,
+   "name": "Mequitazin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "112": {
+   "stt": 112,
+   "name": "Promethazin hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm, uống, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "113": {
+   "stt": 113,
+   "name": "Rupatadine",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "114": {
+   "stt": 114,
+   "name": "Acetylcystein",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "115": {
+   "stt": 115,
+   "name": "Atropin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "116": {
+   "stt": 116,
+   "name": "Calci gluconat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "117": {
+   "stt": 117,
+   "name": "Dantrolen",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "118": {
+   "stt": 118,
+   "name": "Deferoxamin",
+   "routes": [
+    {
+     "route": "Uống, tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "119": {
+   "stt": 119,
+   "name": "Dimercaprol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "120": {
+   "stt": 120,
+   "name": "Edetat natri calci (EDTA Ca- Na)",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "121": {
+   "stt": 121,
+   "name": "Ephedrin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "122": {
+   "stt": 122,
+   "name": "Esmolol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "123": {
+   "stt": 123,
+   "name": "Flumazenil",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "124": {
+   "stt": 124,
+   "name": "Fomepizol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "125": {
+   "stt": 125,
+   "name": "Glucagon",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "126": {
+   "stt": 126,
+   "name": "Glutathion",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán cho bệnh nhân sau xạ trị, bệnh nhân điều trị ung thư bằng cisplatin hoặc carboplatin; thanh toán 50%."
+    }
+   ]
+  },
+  "127": {
+   "stt": 127,
+   "name": "Hydroxocobalamin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "128": {
+   "stt": 128,
+   "name": "Calci folinat (folinic acid, leucovorin)",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "129": {
+   "stt": 129,
+   "name": "Naloxon hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "130": {
+   "stt": 130,
+   "name": "Naltrexon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "131": {
+   "stt": 131,
+   "name": "Natri hydrocarbonat (natri bicarbonat)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "132": {
+   "stt": 132,
+   "name": "Natri nitrit",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị ngộ độc cyanua."
+    }
+   ]
+  },
+  "133": {
+   "stt": 133,
+   "name": "Natri thiosulfat",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "134": {
+   "stt": 134,
+   "name": "Nor-epinephrin (Nor- adrenalin)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "135": {
+   "stt": 135,
+   "name": "Penicilamin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "136": {
+   "stt": 136,
+   "name": "Phenylephrin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "137": {
+   "stt": 137,
+   "name": "Polystyren",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Thụt hậu môn",
+     "condition": null
+    }
+   ]
+  },
+  "138": {
+   "stt": 138,
+   "name": "Pralidoxim",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "139": {
+   "stt": 139,
+   "name": "Protamin sulfat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "140": {
+   "stt": 140,
+   "name": "Meglumin natri succinat",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "141": {
+   "stt": 141,
+   "name": "Sorbitol",
+   "routes": [
+    {
+     "route": "Dung dịch rửa",
+     "condition": null
+    }
+   ]
+  },
+  "142": {
+   "stt": 142,
+   "name": "Silibinin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị ngộ độc nấm."
+    }
+   ]
+  },
+  "143": {
+   "stt": 143,
+   "name": "Succimer",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị ngộ độc chì."
+    }
+   ]
+  },
+  "144": {
+   "stt": 144,
+   "name": "Sugammadex",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong các trường hợp:\n1. Trường hợp đã tiêm thuốc giãn cơ mà không đặt được ống nội khí quản;\n2. Bệnh nhân mắc bệnh phổi tắc nghẽn mạn tính (COPD), hen phế quản;\n3. Bệnh nhân suy tim, loạn nhịp tim, bệnh van tim, mạch vành;\n4. Bệnh nhân béo phì (BMI > 30);\n5. Bệnh nhân có bệnh lý thần kinh-cơ (loạn dưỡng cơ, nhược cơ);\n6. Bệnh nhân có chống chỉ định với neostigmine và atropin."
+    }
+   ]
+  },
+  "145": {
+   "stt": 145,
+   "name": "Than hoạt",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "146": {
+   "stt": 146,
+   "name": "Than hoạt + sorbitol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "147": {
+   "stt": 147,
+   "name": "Xanh methylen",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "148": {
+   "stt": 148,
+   "name": "Carbamazepin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "149": {
+   "stt": 149,
+   "name": "Gabapentin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "150": {
+   "stt": 150,
+   "name": "Lamotrigine",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "151": {
+   "stt": 151,
+   "name": "Levetiracetam",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại Bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    }
+   ]
+  },
+  "152": {
+   "stt": 152,
+   "name": "Oxcarbazepin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "153": {
+   "stt": 153,
+   "name": "Phenobarbital",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "154": {
+   "stt": 154,
+   "name": "Phenytoin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "155": {
+   "stt": 155,
+   "name": "Pregabalin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "156": {
+   "stt": 156,
+   "name": "Topiramat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "157": {
+   "stt": 157,
+   "name": "Valproat natri",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "158": {
+   "stt": 158,
+   "name": "Valproat natri + valproic acid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "159": {
+   "stt": 159,
+   "name": "Valproic acid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "160": {
+   "stt": 160,
+   "name": "Albendazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "161": {
+   "stt": 161,
+   "name": "Diethylcarbamazin (dihydrogen citrat)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "162": {
+   "stt": 162,
+   "name": "Ivermectin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "163": {
+   "stt": 163,
+   "name": "Mebendazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "164": {
+   "stt": 164,
+   "name": "Niclosamid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "165": {
+   "stt": 165,
+   "name": "Praziquantel",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "166": {
+   "stt": 166,
+   "name": "Pyrantel",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "167": {
+   "stt": 167,
+   "name": "Triclabendazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "168": {
+   "stt": 168,
+   "name": "Amoxicilin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "169": {
+   "stt": 169,
+   "name": "Amoxicilin + acid clavulanic",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "170": {
+   "stt": 170,
+   "name": "Amoxicilin + sulbactam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị viêm tai giữa hoặc viêm phổi cộng đồng."
+    }
+   ]
+  },
+  "171": {
+   "stt": 171,
+   "name": "Ampicilin (muối natri)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "172": {
+   "stt": 172,
+   "name": "Ampicilin + sulbactam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "173": {
+   "stt": 173,
+   "name": "Benzathin benzylpenicilin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "174": {
+   "stt": 174,
+   "name": "Benzylpenicilin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "175": {
+   "stt": 175,
+   "name": "Cefaclor",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "176": {
+   "stt": 176,
+   "name": "Cefadroxil",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "177": {
+   "stt": 177,
+   "name": "Cefalexin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "178": {
+   "stt": 178,
+   "name": "Cefalothin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "179": {
+   "stt": 179,
+   "name": "Cefamandol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "180": {
+   "stt": 180,
+   "name": "Cefazolin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "181": {
+   "stt": 181,
+   "name": "Cefdinir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "182": {
+   "stt": 182,
+   "name": "Cefepim",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại Bệnh viện hạng đặc biệt, hạng I, II, bệnh viện chuyên khoa lao và bệnh phổi."
+    }
+   ]
+  },
+  "183": {
+   "stt": 183,
+   "name": "Cefixim",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "184": {
+   "stt": 184,
+   "name": "Cefmetazol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "185": {
+   "stt": 185,
+   "name": "Cefoperazon",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "186": {
+   "stt": 186,
+   "name": "Cefoperazon + sulbactam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "187": {
+   "stt": 187,
+   "name": "Cefotaxim",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "188": {
+   "stt": 188,
+   "name": "Cefotiam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "189": {
+   "stt": 189,
+   "name": "Cefoxitin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "190": {
+   "stt": 190,
+   "name": "Cefpirom",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại Bệnh viện hạng đặc biệt, hạng I, II, bệnh viện chuyên khoa lao và bệnh phổi."
+    }
+   ]
+  },
+  "191": {
+   "stt": 191,
+   "name": "Cefpodoxim",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "192": {
+   "stt": 192,
+   "name": "Cefradin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "193": {
+   "stt": 193,
+   "name": "Ceftazidim",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "194": {
+   "stt": 194,
+   "name": "Ceftazidim + avibactam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị COVID-19 theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế."
+    }
+   ]
+  },
+  "195": {
+   "stt": 195,
+   "name": "Ceftibuten",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "196": {
+   "stt": 196,
+   "name": "Ceftizoxim",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "197": {
+   "stt": 197,
+   "name": "Ceftolozan + tazobactam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị COVID-19 theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế."
+    }
+   ]
+  },
+  "198": {
+   "stt": 198,
+   "name": "Ceftriaxon",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "199": {
+   "stt": 199,
+   "name": "Cefuroxim",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "200": {
+   "stt": 200,
+   "name": "Cloxacilin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "201": {
+   "stt": 201,
+   "name": "Doripenem*",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "202": {
+   "stt": 202,
+   "name": "Ertapenem*",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "203": {
+   "stt": 203,
+   "name": "Imipenem + cilastatin*",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại Bệnh viện hạng đặc biệt, hạng I, II; bệnh viện chuyên khoa lao và bệnh phổi."
+    }
+   ]
+  },
+  "204": {
+   "stt": 204,
+   "name": "Meropenem*",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại Bệnh viện hạng đặc biệt, hạng I, II; bệnh viện chuyên khoa lao và bệnh phổi."
+    }
+   ]
+  },
+  "205": {
+   "stt": 205,
+   "name": "Oxacilin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "206": {
+   "stt": 206,
+   "name": "Piperacilin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "207": {
+   "stt": 207,
+   "name": "Piperacilin + tazobactam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại Bệnh viện hạng đặc biệt, hạng I, II, bệnh viện chuyên khoa lao và bệnh phổi."
+    }
+   ]
+  },
+  "208": {
+   "stt": 208,
+   "name": "Phenoxy methylpenicilin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "209": {
+   "stt": 209,
+   "name": "Procain benzylpenicilin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "210": {
+   "stt": 210,
+   "name": "Sultamicillin (Ampicilin + sulbactam)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "211": {
+   "stt": 211,
+   "name": "Ticarcillin + acid clavulanic",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại Bệnh viện hạng đặc biệt, hạng I, II; bệnh viện chuyên khoa lao và bệnh phổi."
+    }
+   ]
+  },
+  "212": {
+   "stt": 212,
+   "name": "Amikacin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "213": {
+   "stt": 213,
+   "name": "Gentamicin",
+   "routes": [
+    {
+     "route": "Tiêm, tra mắt, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "214": {
+   "stt": 214,
+   "name": "Neomycin (sulfat)",
+   "routes": [
+    {
+     "route": "Uống, nhỏ mắt, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "215": {
+   "stt": 215,
+   "name": "Neomycin + polymyxin B",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "216": {
+   "stt": 216,
+   "name": "Neomycin + polymyxin B + dexamethason",
+   "routes": [
+    {
+     "route": "Nhỏ mắt, nhỏ tai",
+     "condition": null
+    }
+   ]
+  },
+  "217": {
+   "stt": 217,
+   "name": "Netilmicin sulfat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "218": {
+   "stt": 218,
+   "name": "Tobramycin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "219": {
+   "stt": 219,
+   "name": "Tobramycin + dexamethason",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "220": {
+   "stt": 220,
+   "name": "Cloramphenicol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "221": {
+   "stt": 221,
+   "name": "Metronidazol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, dùng ngoài, đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "222": {
+   "stt": 222,
+   "name": "Metronidazol + neomycin + nystatin",
+   "routes": [
+    {
+     "route": "Đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "223": {
+   "stt": 223,
+   "name": "Secnidazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "224": {
+   "stt": 224,
+   "name": "Tinidazol",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "225": {
+   "stt": 225,
+   "name": "Clindamycin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "226": {
+   "stt": 226,
+   "name": "Azithromycin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "227": {
+   "stt": 227,
+   "name": "Clarithromycin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "228": {
+   "stt": 228,
+   "name": "Erythromycin",
+   "routes": [
+    {
+     "route": "Uống, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "229": {
+   "stt": 229,
+   "name": "Roxithromycin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "230": {
+   "stt": 230,
+   "name": "Spiramycin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "231": {
+   "stt": 231,
+   "name": "Spiramycin + metronidazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "232": {
+   "stt": 232,
+   "name": "Tretinoin + erythromycin",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "233": {
+   "stt": 233,
+   "name": "Ciprofloxacin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, nhỏ mắt, nhỏ tai",
+     "condition": null
+    }
+   ]
+  },
+  "234": {
+   "stt": 234,
+   "name": "Levofloxacin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, nhỏ mắt",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "235": {
+   "stt": 235,
+   "name": "Lomefloxacin",
+   "routes": [
+    {
+     "route": "Uống, nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "236": {
+   "stt": 236,
+   "name": "Moxifloxacin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, nhỏ mắt",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "237": {
+   "stt": 237,
+   "name": "Nalidixic acid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "238": {
+   "stt": 238,
+   "name": "Norfloxacin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "239": {
+   "stt": 239,
+   "name": "Ofloxacin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, nhỏ mắt, nhỏ tai",
+     "condition": null
+    }
+   ]
+  },
+  "240": {
+   "stt": 240,
+   "name": "Pefloxacin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "241": {
+   "stt": 241,
+   "name": "Sulfadiazin bạc",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "242": {
+   "stt": 242,
+   "name": "Sulfadimidin (muối natri)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "243": {
+   "stt": 243,
+   "name": "Sulfadoxin + pyrimethamin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "244": {
+   "stt": 244,
+   "name": "Sulfaguanidin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "245": {
+   "stt": 245,
+   "name": "Sulfamethoxazol + trimethoprim",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "246": {
+   "stt": 246,
+   "name": "Sulfasalazin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "247": {
+   "stt": 247,
+   "name": "Doxycyclin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "248": {
+   "stt": 248,
+   "name": "Minocyclin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "249": {
+   "stt": 249,
+   "name": "Tigecyclin*",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán khi phác đồ sử dụng kháng sinh ban đầu không có hiệu quả trong nhiễm khuẩn ổ bụng, nhiễm khuẩn da, mô mềm biến chứng."
+    }
+   ]
+  },
+  "250": {
+   "stt": 250,
+   "name": "Tetracyclin hydroclorid",
+   "routes": [
+    {
+     "route": "Uống, tra mắt",
+     "condition": null
+    }
+   ]
+  },
+  "251": {
+   "stt": 251,
+   "name": "Argyrol",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "252": {
+   "stt": 252,
+   "name": "Colistin*",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "253": {
+   "stt": 253,
+   "name": "Daptomycin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "254": {
+   "stt": 254,
+   "name": "Fosfomycin*",
+   "routes": [
+    {
+     "route": "Tiêm, uống, nhỏ tai",
+     "condition": null
+    }
+   ]
+  },
+  "255": {
+   "stt": 255,
+   "name": "Linezolid*",
+   "routes": [
+    {
+     "route": "Uống, tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "256": {
+   "stt": 256,
+   "name": "Nitrofurantoin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "257": {
+   "stt": 257,
+   "name": "Rifampicin",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    },
+    {
+     "route": "Nhỏ mắt, nhỏ tai",
+     "condition": null
+    }
+   ]
+  },
+  "258": {
+   "stt": 258,
+   "name": "Teicoplanin*",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "259": {
+   "stt": 259,
+   "name": "Vancomycin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại Bệnh viện hạng đặc biệt, hạng I, II, bệnh viện chuyên khoa lao và bệnh phổi."
+    }
+   ]
+  },
+  "260": {
+   "stt": 260,
+   "name": "Abacavir (ABC)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "261": {
+   "stt": 261,
+   "name": "Darunavir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị HIV/AIDS: thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "262": {
+   "stt": 262,
+   "name": "Efavirenz (EFV hoặc EFZ)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "263": {
+   "stt": 263,
+   "name": "Lamivudin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "264": {
+   "stt": 264,
+   "name": "Nevirapin (NVP)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "265": {
+   "stt": 265,
+   "name": "Raltegravir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị HIV/AIDS: thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "266": {
+   "stt": 266,
+   "name": "Ritonavir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "267": {
+   "stt": 267,
+   "name": "Tenofovir (TDF)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "268": {
+   "stt": 268,
+   "name": "Zidovudin (ZDV hoặc AZT)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "269": {
+   "stt": 269,
+   "name": "Lamivudin + tenofovir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "270": {
+   "stt": 270,
+   "name": "Lamivudien+ zidovudin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "271": {
+   "stt": 271,
+   "name": "Lopinavir + ritonavir (LPV/r)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "272": {
+   "stt": 272,
+   "name": "Tenofovir + lamivudin + efavirenz",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "273": {
+   "stt": 273,
+   "name": "Tenoforvir + lamivudine + dolutegravir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "274": {
+   "stt": 274,
+   "name": "Zidovudin (ZDV hoặc AZT) + lamivudin + nevirapin (NVP)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với điều trị HIV/AIDS: Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn quản lý, điều trị và chăm sóc của Bộ Y tế."
+    }
+   ]
+  },
+  "275": {
+   "stt": 275,
+   "name": "Daclatasvir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "276": {
+   "stt": 276,
+   "name": "Sofosbuvir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "277": {
+   "stt": 277,
+   "name": "Sofosbuvir + ledipasvir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "278": {
+   "stt": 278,
+   "name": "Sofosbuvir + velpatasvir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "279": {
+   "stt": 279,
+   "name": "Pegylated interferon (peginterferon) alpha (2a hoặc 2b)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị viêm gan C theo hướng dẫn chẩn đoán và điều trị của Bộ Y tế trong trường hợp không sử dụng được các thuốc kháng vi rút trực tiếp (Direct acting antivirals - DAAs); thanh toán 30%."
+    }
+   ]
+  },
+  "280": {
+   "stt": 280,
+   "name": "Aciclovir",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, tra mắt, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "281": {
+   "stt": 281,
+   "name": "Entecavir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "282": {
+   "stt": 282,
+   "name": "Gancyclovir*",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "283": {
+   "stt": 283,
+   "name": "Oseltamivir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị nhiễm vi rút cúm."
+    }
+   ]
+  },
+  "284": {
+   "stt": 284,
+   "name": "Ribavirin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "285": {
+   "stt": 285,
+   "name": "Valganciclovir*",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị các bệnh do vi rút cự bào (Cytomegalovirus - CMV) tái hoạt động trên bệnh nhân ghép tạng hoặc ghép tế bào gốc; thanh toán 50%."
+    }
+   ]
+  },
+  "286": {
+   "stt": 286,
+   "name": "Zanamivir",
+   "routes": [
+    {
+     "route": "Dạng hít",
+     "condition": null
+    }
+   ]
+  },
+  "287": {
+   "stt": 287,
+   "name": "Molnupiravir",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị COVID-19 theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế."
+    }
+   ]
+  },
+  "288": {
+   "stt": 288,
+   "name": "Amphotericin B*",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Phức hợp lipid",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong trường hợp:\n- Nhiễm nấm Candida xâm lấn nặng;\n- Điều trị nhiễm nấm toàn thân nặng trên những bệnh nhân không đáp ứng với Amphotericin B dạng thông thường hoặc không đáp ứng với thuốc kháng nấm toàn thân khác, hoặc trên bệnh nhân suy thận, hoặc trên bệnh nhân đang dùng dạng quy ước có tiến triển suy thận, hoặc chống chỉ định khác với dạng thông thường."
+    }
+   ]
+  },
+  "289": {
+   "stt": 289,
+   "name": "Anidulafungin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị COVID-19 theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế."
+    }
+   ]
+  },
+  "290": {
+   "stt": 290,
+   "name": "Butoconazol nitrat",
+   "routes": [
+    {
+     "route": "Bôi âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "291": {
+   "stt": 291,
+   "name": "Caspofungin*",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong trường hợp:\n- Điều trị theo kinh nghiệm nhiễm nấm xâm lấn (Candida hoặc Aspergilus) ở bệnh nhân nguy cơ cao có sốt, giảm bạch cầu trung tính;\n- Điều trị nhiễm nấm Candida xâm lấn;\n- Điều trị nhiễm nấm Aspergillus xâm lấn ở bệnh nhân kháng trị hoặc không dung nạp với các trị liệu khác."
+    }
+   ]
+  },
+  "292": {
+   "stt": 292,
+   "name": "Ciclopiroxolamin",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "293": {
+   "stt": 293,
+   "name": "Clotrimazol",
+   "routes": [
+    {
+     "route": "Đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "294": {
+   "stt": 294,
+   "name": "Dequalinium clorid",
+   "routes": [
+    {
+     "route": "Đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "295": {
+   "stt": 295,
+   "name": "Econazol",
+   "routes": [
+    {
+     "route": "Dùng ngoài, đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "296": {
+   "stt": 296,
+   "name": "Fluconazol",
+   "routes": [
+    {
+     "route": "Tiêm truyền, nhỏ mắt",
+     "condition": null
+    },
+    {
+     "route": "Uống, đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "297": {
+   "stt": 297,
+   "name": "Fenticonazol nitrat",
+   "routes": [
+    {
+     "route": "Đặt âm đạo, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "298": {
+   "stt": 298,
+   "name": "Flucytosin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "299": {
+   "stt": 299,
+   "name": "Griseofulvin",
+   "routes": [
+    {
+     "route": "Uống, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "300": {
+   "stt": 300,
+   "name": "Itraconazol",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "301": {
+   "stt": 301,
+   "name": "Ketoconazol",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    },
+    {
+     "route": "Dùng ngoài, đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "302": {
+   "stt": 302,
+   "name": "Micafungin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị COVID-19 theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế."
+    }
+   ]
+  },
+  "303": {
+   "stt": 303,
+   "name": "Miconazol",
+   "routes": [
+    {
+     "route": "Dùng ngoài, đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "304": {
+   "stt": 304,
+   "name": "Natamycin",
+   "routes": [
+    {
+     "route": "Nhỏ mắt, dùng ngoài, đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "305": {
+   "stt": 305,
+   "name": "Nystatin",
+   "routes": [
+    {
+     "route": "Uống, đặt âm đạo, bột đánh tưa lưỡi",
+     "condition": null
+    }
+   ]
+  },
+  "306": {
+   "stt": 306,
+   "name": "Policresulen",
+   "routes": [
+    {
+     "route": "Đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "307": {
+   "stt": 307,
+   "name": "Posaconazol*",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% trong trường hợp:\n- Nhiễm nấm Fusarium, nhiễm nấm Zygomycetes, bệnh nấm Cryptococcus, bệnh nấm màu và u nấm ở những bệnh nhân mắc bệnh kháng trị với các thuốc khác hoặc những bệnh nhân không dung nạp với các thuốc khác;\n- Bệnh nấm Coccidioides immitis, bệnh nấm Coccidioides immitis đã thất bại hoặc không dung nạp với các thuốc chống nấm khác."
+    }
+   ]
+  },
+  "308": {
+   "stt": 308,
+   "name": "Terbinafin (hydroclorid)",
+   "routes": [
+    {
+     "route": "Uống, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "309": {
+   "stt": 309,
+   "name": "Voriconazol*",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% trong điều trị:\n- Nhiễm Asperillus nấm xâm lấn;\n- Nhiễm Candida huyết trên bệnh nhân không giảm bạch cầu;\n- Nhiễm nấm Candida xâm lấn nặng kháng fluconazol;\n- Điều trị nhiễm nấm nặng gây ra bởi Scedosporium spp. và Fusarium spp. cho những bệnh nhân không đáp ứng các điều trị khác."
+    }
+   ]
+  },
+  "310": {
+   "stt": 310,
+   "name": "Clotrimazol + betamethason",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "311": {
+   "stt": 311,
+   "name": "Clorquinaldol + promestrien",
+   "routes": [
+    {
+     "route": "Đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "312": {
+   "stt": 312,
+   "name": "Miconazol + hydrocortison",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "313": {
+   "stt": 313,
+   "name": "Nystatin + metronidazol + neomycin",
+   "routes": [
+    {
+     "route": "Đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "314": {
+   "stt": 314,
+   "name": "Nystatin + neomycin + polymyxin B",
+   "routes": [
+    {
+     "route": "Đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "315": {
+   "stt": 315,
+   "name": "Diiodohydroxyquinolin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "316": {
+   "stt": 316,
+   "name": "Hydroxy cloroquin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "317": {
+   "stt": 317,
+   "name": "Metronidazol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "318": {
+   "stt": 318,
+   "name": "Ethambutol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "319": {
+   "stt": 319,
+   "name": "Isoniazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "320": {
+   "stt": 320,
+   "name": "Isoniazid + ethambutol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "321": {
+   "stt": 321,
+   "name": "Pyrazinamid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "322": {
+   "stt": 322,
+   "name": "Rifampicin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "323": {
+   "stt": 323,
+   "name": "Rifampicin + isoniazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "324": {
+   "stt": 324,
+   "name": "Rifampicin + isoniazid + pyrazinamid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "325": {
+   "stt": 325,
+   "name": "Rifampicin + isoniazid + pyrazinamid + ethambutol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "326": {
+   "stt": 326,
+   "name": "Streptomycin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "327": {
+   "stt": 327,
+   "name": "Amikacin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "328": {
+   "stt": 328,
+   "name": "Bedaquiline",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị lao kháng thuốc; thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "329": {
+   "stt": 329,
+   "name": "Capreomycin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "330": {
+   "stt": 330,
+   "name": "Clofazimine",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị lao kháng thuốc; thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "331": {
+   "stt": 331,
+   "name": "Cycloserin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "332": {
+   "stt": 332,
+   "name": "Delamanid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị lao kháng thuốc; thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "333": {
+   "stt": 333,
+   "name": "Ethionamid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "334": {
+   "stt": 334,
+   "name": "Kanamycin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "335": {
+   "stt": 335,
+   "name": "PAS- Na",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị lao kháng thuốc; thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "336": {
+   "stt": 336,
+   "name": "Prothionamid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị lao kháng thuốc; thuốc được cấp phát tại trạm y tế xã theo hướng dẫn chẩn đoán, điều trị và dự phòng bệnh lao của Bộ Y tế."
+    }
+   ]
+  },
+  "337": {
+   "stt": 337,
+   "name": "Artesunat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "338": {
+   "stt": 338,
+   "name": "Cloroquin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "339": {
+   "stt": 339,
+   "name": "Piperaquin + dihydroartemisinin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "340": {
+   "stt": 340,
+   "name": "Primaquin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "341": {
+   "stt": 341,
+   "name": "Quinin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "342": {
+   "stt": 342,
+   "name": "Dihydro ergotamin mesylat",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "343": {
+   "stt": 343,
+   "name": "Ergotamin (tartrat)",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "344": {
+   "stt": 344,
+   "name": "Flunarizin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị dự phòng cơn đau nửa đầu trong trường hợp các biện pháp điều trị khác không có hiệu quả hoặc kém dung nạp."
+    }
+   ]
+  },
+  "345": {
+   "stt": 345,
+   "name": "Sumatriptan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "346": {
+   "stt": 346,
+   "name": "Arsenic trioxid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "347": {
+   "stt": 347,
+   "name": "Bendamustine",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị bệnh bạch cầu lymphô mạn binet B/C không phù hợp hóa trị với Fludarabin; U lymphô không Hodgkin, diễn tiến chậm, tiến triển sau điều trị với Rituximab; thanh toán 50%."
+    }
+   ]
+  },
+  "348": {
+   "stt": 348,
+   "name": "Bleomycin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "349": {
+   "stt": 349,
+   "name": "Bortezomib",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "350": {
+   "stt": 350,
+   "name": "Busulfan",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "351": {
+   "stt": 351,
+   "name": "Capecitabin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "352": {
+   "stt": 352,
+   "name": "Carboplatin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "353": {
+   "stt": 353,
+   "name": "Carmustin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "354": {
+   "stt": 354,
+   "name": "Cisplatin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "355": {
+   "stt": 355,
+   "name": "Cyclophosphamid",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "356": {
+   "stt": 356,
+   "name": "Cytarabin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "357": {
+   "stt": 357,
+   "name": "Dacarbazin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "358": {
+   "stt": 358,
+   "name": "Dactinomycin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "359": {
+   "stt": 359,
+   "name": "Daunorubicin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "360": {
+   "stt": 360,
+   "name": "Decitabin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "361": {
+   "stt": 361,
+   "name": "Docetaxel",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "362": {
+   "stt": 362,
+   "name": "Doxorubicin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% đối với dạng liposome; thanh toán 100% đối với các dạng khác."
+    }
+   ]
+  },
+  "363": {
+   "stt": 363,
+   "name": "Epirubicin hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "364": {
+   "stt": 364,
+   "name": "Etoposid",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "365": {
+   "stt": 365,
+   "name": "Everolimus",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% đối với điều trị ung thư; thanh toán 100% đối với các trường hợp khác."
+    }
+   ]
+  },
+  "366": {
+   "stt": 366,
+   "name": "Fludarabin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "367": {
+   "stt": 367,
+   "name": "Fluorouracil (5-FU)",
+   "routes": [
+    {
+     "route": "Tiêm, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "368": {
+   "stt": 368,
+   "name": "Gemcitabin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "369": {
+   "stt": 369,
+   "name": "Hydroxyurea (Hydroxycarbamid)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "370": {
+   "stt": 370,
+   "name": "Idarubicin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "371": {
+   "stt": 371,
+   "name": "Ifosfamid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "372": {
+   "stt": 372,
+   "name": "Irinotecan",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "373": {
+   "stt": 373,
+   "name": "L-asparaginase",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% đối với dạng L-asparaginase erwinia; thanh toán 100% đối với các dạng khác."
+    }
+   ]
+  },
+  "374": {
+   "stt": 374,
+   "name": "Melphalan",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "375": {
+   "stt": 375,
+   "name": "Mercaptopurin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "376": {
+   "stt": 376,
+   "name": "Mesna",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "377": {
+   "stt": 377,
+   "name": "Methotrexat",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "378": {
+   "stt": 378,
+   "name": "Mitomycin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "379": {
+   "stt": 379,
+   "name": "Mitoxantron",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "380": {
+   "stt": 380,
+   "name": "Oxaliplatin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "381": {
+   "stt": 381,
+   "name": "Paclitaxel",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% đối với dạng liposome và dạng polymeric micelle; thanh toán 100% đối với các dạng khác."
+    }
+   ]
+  },
+  "382": {
+   "stt": 382,
+   "name": "Pemetrexed",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán ung thư phổi không tế bào nhỏ, ung thư trung biểu mô màng phổi ác tính; thanh toán 50%."
+    }
+   ]
+  },
+  "383": {
+   "stt": 383,
+   "name": "Procarbazin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "384": {
+   "stt": 384,
+   "name": "Tegafur-uracil (UFT hoặc UFUR)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "385": {
+   "stt": 385,
+   "name": "Tegafur + gimeracil + oteracil kali",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị ung thư dạ dày di căn; thanh toán 70%."
+    }
+   ]
+  },
+  "386": {
+   "stt": 386,
+   "name": "Temozolomid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "387": {
+   "stt": 387,
+   "name": "Tretinoin (All-trans retinoic acid)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "388": {
+   "stt": 388,
+   "name": "Vinblastin sulfat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "389": {
+   "stt": 389,
+   "name": "Vincristin sulfat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "390": {
+   "stt": 390,
+   "name": "Vinorelbin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "391": {
+   "stt": 391,
+   "name": "Afatinib dimaleate",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "392": {
+   "stt": 392,
+   "name": "Bevacizumab",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I và bệnh viện chuyên khoa ung bướu hạng II; thanh toán 50%."
+    }
+   ]
+  },
+  "393": {
+   "stt": 393,
+   "name": "Cetuximab",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị ung thư đại trực tràng di căn thuộc type RAS tự nhiên; ung thư tế bào vảy vùng đầu. cổ. Sử dụng tại Bệnh viện hạng đặc biệt, hạng I và bệnh viện chuyên khoa ung bướu hạng II. Thanh toán 50%."
+    }
+   ]
+  },
+  "394": {
+   "stt": 394,
+   "name": "Erlotinib",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị ung thư phổi thể không phải tế bào nhỏ (non-­small cell lung cancer) có EGFR dương tính (epidermall growth factor receptor); thanh toán 50%."
+    }
+   ]
+  },
+  "395": {
+   "stt": 395,
+   "name": "Gefitinib",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị ung thư phổi thể không phải tế bào nhỏ (non­-small cell lung cancer) có EGFR dương tính (epidermall growth factor receptor); thanh toán 50%."
+    }
+   ]
+  },
+  "396": {
+   "stt": 396,
+   "name": "Imatinib",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị bệnh bạch cầu tủy mạn (CML); u mô đệm dạ dày ruột (GIST). Thanh toán 80%."
+    }
+   ]
+  },
+  "397": {
+   "stt": 397,
+   "name": "Nilotinib",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán khi điều trị bệnh bạch cầu tủy mạn (CML) không dung nạp hoặc kháng lại với thuốc Imatinib; thanh toán 80%."
+    }
+   ]
+  },
+  "398": {
+   "stt": 398,
+   "name": "Nimotuzumab",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "399": {
+   "stt": 399,
+   "name": "Pazopanib",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "400": {
+   "stt": 400,
+   "name": "Rituximab",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị u lympho không phải Hodgkin (non-Hodgkin lymphoma) tế bào B có CD20 dương tính."
+    }
+   ]
+  },
+  "401": {
+   "stt": 401,
+   "name": "Sorafenib",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% đối với điều trị ung thư tế bào biểu mô gan, ung thư biểu mô tuyến giáp biệt hóa tiến triển tại chỗ hoặc di căn đã thất bại điều trị với iod phóng xạ; thanh toán 30% đối với điều trị ung thư tế bào biểu mô thận tiến triển."
+    }
+   ]
+  },
+  "402": {
+   "stt": 402,
+   "name": "Trastuzumab",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I và bệnh viện chuyên khoa ung bướu hạng II. Thanh toán 60% đối với ung thư vú có HER2 dương tính; thanh toán 50% đối với ung thư dạ dày tiến xa hoặc di căn có HER2 dương tính."
+    }
+   ]
+  },
+  "403": {
+   "stt": 403,
+   "name": "Abiraterone acetate",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị ung thư tiền liệt tuyến sau khi thất bại với điều trị nội tiết, hoặc sau khi thất bại với điều trị hóa trị; thanh toán 30%."
+    }
+   ]
+  },
+  "404": {
+   "stt": 404,
+   "name": "Anastrozol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "405": {
+   "stt": 405,
+   "name": "Bicalutamid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "406": {
+   "stt": 406,
+   "name": "Degarelix",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "407": {
+   "stt": 407,
+   "name": "Exemestan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "408": {
+   "stt": 408,
+   "name": "Flutamid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "409": {
+   "stt": 409,
+   "name": "Fulvestrant",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "410": {
+   "stt": 410,
+   "name": "Goserelin acetat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "411": {
+   "stt": 411,
+   "name": "Letrozol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "412": {
+   "stt": 412,
+   "name": "Leuprorelin acetat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "413": {
+   "stt": 413,
+   "name": "Tamoxifen",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "414": {
+   "stt": 414,
+   "name": "Triptorelin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "415": {
+   "stt": 415,
+   "name": "Anti thymocyte globulin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "416": {
+   "stt": 416,
+   "name": "Azathioprin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "417": {
+   "stt": 417,
+   "name": "Các kháng thể gắn với interferon ở người",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán cho trẻ em dưới 6 tuổi nhiễm trùng đường hô hấp trên cấp tính điều trị nội trú."
+    }
+   ]
+  },
+  "418": {
+   "stt": 418,
+   "name": "Ciclosporin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "419": {
+   "stt": 419,
+   "name": "Basiliximab",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "420": {
+   "stt": 420,
+   "name": "Glycyl funtumin (hydroclorid)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán cho chỉ định bổ trợ trong điều trị ung thư."
+    }
+   ]
+  },
+  "421": {
+   "stt": 421,
+   "name": "Lenalidomid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "422": {
+   "stt": 422,
+   "name": "Mycophenolat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "423": {
+   "stt": 423,
+   "name": "Tacrolimus",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán theo chỉ định của một trong các trường hợp sau:\n- Tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép;\n- Hướng dẫn chẩn đoán điều trị huyết học, ghép tạng của Bộ Y tế;\n- Đối với người bệnh: ghép tim, ghép phổi, ghép tụy, ghép chi thể, ghép ruột; viêm thận Lupus ở người lớn hoặc trẻ em không đáp ứng đầy đủ hoặc kháng với corticoids; hội chứng thận hư ở người lớn hoặc trẻ em không đáp ứng đầy đủ hoặc kháng với corticoids hoặc không dung nạp corticoids."
+    }
+   ]
+  },
+  "424": {
+   "stt": 424,
+   "name": "Thalidomid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "425": {
+   "stt": 425,
+   "name": "Clodronat disodium",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "426": {
+   "stt": 426,
+   "name": "Pamidronat",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "427": {
+   "stt": 427,
+   "name": "Alfuzosin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "428": {
+   "stt": 428,
+   "name": "Dutasterid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "429": {
+   "stt": 429,
+   "name": "Flavoxat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "430": {
+   "stt": 430,
+   "name": "Lipidosterol serenoarepense (Lipid-sterol của Sercnoa repens)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "431": {
+   "stt": 431,
+   "name": "Pinene + camphene + cineol + fenchone + borneol + anethol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị sau tán sỏi; hoặc điều trị sỏi niệu quản <7mm."
+    }
+   ]
+  },
+  "432": {
+   "stt": 432,
+   "name": "Solifenacin succinate",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 70%."
+    }
+   ]
+  },
+  "433": {
+   "stt": 433,
+   "name": "Tamsulosin hydroclorid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "434": {
+   "stt": 434,
+   "name": "Levodopa + carbidopa",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "435": {
+   "stt": 435,
+   "name": "Levodopa + carbidopa monohydrat + entacapone",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "436": {
+   "stt": 436,
+   "name": "Levodopa + benserazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "437": {
+   "stt": 437,
+   "name": "Piribedil",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "438": {
+   "stt": 438,
+   "name": "Pramipexol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "439": {
+   "stt": 439,
+   "name": "Tolcapon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "440": {
+   "stt": 440,
+   "name": "Rotigotine",
+   "routes": [
+    {
+     "route": "Dán ngoài da",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "441": {
+   "stt": 441,
+   "name": "Trihexyphenidyl hydroclorid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "442": {
+   "stt": 442,
+   "name": "Acid folic (vitamin B9)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "443": {
+   "stt": 443,
+   "name": "Sắt fumarat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "444": {
+   "stt": 444,
+   "name": "Sắt (III) hydroxyd polymaltose",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "445": {
+   "stt": 445,
+   "name": "Sắt protein succinylat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "446": {
+   "stt": 446,
+   "name": "Sắt sucrose (hay dextran)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "447": {
+   "stt": 447,
+   "name": "Sắt sulfat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "448": {
+   "stt": 448,
+   "name": "Sắt ascorbat + acid folic",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "449": {
+   "stt": 449,
+   "name": "Sắt fumarat + acid folic",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "450": {
+   "stt": 450,
+   "name": "Sắt (III) hydroxyd polymaltose + acid folic",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "451": {
+   "stt": 451,
+   "name": "Sắt sulfat + acid folic",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "452": {
+   "stt": 452,
+   "name": "Carbazochrom",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "453": {
+   "stt": 453,
+   "name": "Cilostazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "454": {
+   "stt": 454,
+   "name": "Enoxaparin (natri)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "455": {
+   "stt": 455,
+   "name": "Etamsylat",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "456": {
+   "stt": 456,
+   "name": "Heparin (natri)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "457": {
+   "stt": 457,
+   "name": "Nadroparin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "458": {
+   "stt": 458,
+   "name": "Phytomenadion (vitamin K1)",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "459": {
+   "stt": 459,
+   "name": "Protamin sulfat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "460": {
+   "stt": 460,
+   "name": "Tranexamic acid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "461": {
+   "stt": 461,
+   "name": "Triflusal",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "462": {
+   "stt": 462,
+   "name": "Warfarin (muối natri)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "463": {
+   "stt": 463,
+   "name": "Albumin",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong trường hợp: Nồng độ albumin máu ≤ 2,5 g/dl hoặc sốc hoặc hội chứng suy hô hấp tiến triển; thanh toán 70%."
+    }
+   ]
+  },
+  "464": {
+   "stt": 464,
+   "name": "Albumin + immuno globulin",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong những trường hợp sốc do nguyên nhân: bỏng, chấn thương, mất nước, nhiễm trùng nặng."
+    }
+   ]
+  },
+  "465": {
+   "stt": 465,
+   "name": "Huyết tương",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "466": {
+   "stt": 466,
+   "name": "Khối bạch cầu",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "467": {
+   "stt": 467,
+   "name": "Khối hồng cầu",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "468": {
+   "stt": 468,
+   "name": "Khối tiểu cầu",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "469": {
+   "stt": 469,
+   "name": "Máu toàn phần",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "470": {
+   "stt": 470,
+   "name": "Phức hợp kháng yếu tố ức chế yếu tố VIII bắc cầu (Factor Eight Inhibitor Bypassing Activity - FEIBA)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong trường hợp:\n- Điều trị chảy máu trên người bệnh ưa chảy máu nhóm A có kèm theo yếu tố ức chế yếu tố VIII;\n- Điều trị chảy máu trên người bệnh ưa chảy máu nhóm B có kèm theo yếu tố ức chế yếu tố IX;\n- Điều trị chảy máu trên người bệnh khác (không phải bệnh nhân hemophilia) mà có yếu tố ức chế yếu tố VIII mắc phải hoặc yếu tố ức chế yếu tố IX mắc phải;\n- Điều trị chảy máu phẫu thuật trên người bệnh có kèm theo yếu tố ức chế cần được phẫu thuật."
+    }
+   ]
+  },
+  "471": {
+   "stt": 471,
+   "name": "Yếu tố VIIa",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "472": {
+   "stt": 472,
+   "name": "Yếu tố VIII",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "473": {
+   "stt": 473,
+   "name": "Yếu tố IX",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "474": {
+   "stt": 474,
+   "name": "Yếu tố VIII + yếu tố von Willebrand",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "475": {
+   "stt": 475,
+   "name": "Dextran 40",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "476": {
+   "stt": 476,
+   "name": "Dextran 60",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "477": {
+   "stt": 477,
+   "name": "Dextran 70",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "478": {
+   "stt": 478,
+   "name": "Gelatin",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "479": {
+   "stt": 479,
+   "name": "Gelatin succinyl + natri clorid + natri hydroxyd",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "480": {
+   "stt": 480,
+   "name": "Tinh bột este hóa (hydroxyethyl starch)",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị giảm thể tích tuần hoàn do mất máu cấp khi sử dụng dịch truyền đơn thuần không cải thiện lâm sàng; điều trị sốt xuất huyết Dengue nặng theo Hướng dẫn chẩn đoán và điều trị sốt xuất huyết Dengue của Bộ Y tế."
+    }
+   ]
+  },
+  "481": {
+   "stt": 481,
+   "name": "Deferasirox",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "482": {
+   "stt": 482,
+   "name": "Deferipron",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "483": {
+   "stt": 483,
+   "name": "Eltrombopag",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán khi điều trị xuất huyết giảm tiểu cầu miễn dịch mạn tính ở người lớn kháng trị với cắt lách."
+    }
+   ]
+  },
+  "484": {
+   "stt": 484,
+   "name": "Erythropoietin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "485": {
+   "stt": 485,
+   "name": "Filgrastim",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "486": {
+   "stt": 486,
+   "name": "Methoxy polyethylene glycol epoetin beta",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "487": {
+   "stt": 487,
+   "name": "Pegfilgrastim",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "488": {
+   "stt": 488,
+   "name": "Diltiazem",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "489": {
+   "stt": 489,
+   "name": "Glyceryl trinitrat (Nitroglycerin)",
+   "routes": [
+    {
+     "route": "Tiêm, phun mù, dán ngoài da",
+     "condition": null
+    },
+    {
+     "route": "Đặt dưới lưỡi",
+     "condition": null
+    }
+   ]
+  },
+  "490": {
+   "stt": 490,
+   "name": "Isosorbid (dinitrat hoặc mononitrat)",
+   "routes": [
+    {
+     "route": "Tiêm, khí dung, dạng xịt",
+     "condition": null
+    },
+    {
+     "route": "Uống, đặt dưới lưỡi",
+     "condition": null
+    }
+   ]
+  },
+  "491": {
+   "stt": 491,
+   "name": "Nicorandil",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "492": {
+   "stt": 492,
+   "name": "Trimetazidin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị triệu chứng ở người bệnh đau thắt ngực ổn định không được kiểm soát đầy đủ hoặc người bệnh không dung nạp với các liệu pháp điều trị khác."
+    }
+   ]
+  },
+  "493": {
+   "stt": 493,
+   "name": "Adenosin triphosphat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "494": {
+   "stt": 494,
+   "name": "Amiodaron hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "495": {
+   "stt": 495,
+   "name": "Isoprenalin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị cấp cứu trụy tim mạch, block tim, co thắt phế quản trong gây mê."
+    }
+   ]
+  },
+  "496": {
+   "stt": 496,
+   "name": "Propranolol hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "497": {
+   "stt": 497,
+   "name": "Sotalol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "498": {
+   "stt": 498,
+   "name": "Verapamil hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "499": {
+   "stt": 499,
+   "name": "Acebutolol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "500": {
+   "stt": 500,
+   "name": "Amlodipin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "501": {
+   "stt": 501,
+   "name": "Amlodipin + atorvastatin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "502": {
+   "stt": 502,
+   "name": "Amlodipin + losartan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "503": {
+   "stt": 503,
+   "name": "Amlodipin + lisinopril",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "504": {
+   "stt": 504,
+   "name": "Amlodipin + indapamid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế."
+    }
+   ]
+  },
+  "505": {
+   "stt": 505,
+   "name": "Amlodipin + indapamid + perindopril",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế."
+    }
+   ]
+  },
+  "506": {
+   "stt": 506,
+   "name": "Amlodipin + telmisartan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế."
+    }
+   ]
+  },
+  "507": {
+   "stt": 507,
+   "name": "Amlodipin + valsartan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "508": {
+   "stt": 508,
+   "name": "Amlodipin + valsartan + hydrochlorothiazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo Hướng dẫn chẩn đoán, điều trị của Bộ Y tế."
+    }
+   ]
+  },
+  "509": {
+   "stt": 509,
+   "name": "Atenolol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "510": {
+   "stt": 510,
+   "name": "Benazepril hydroclorid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "511": {
+   "stt": 511,
+   "name": "Bisoprolol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "512": {
+   "stt": 512,
+   "name": "Bisoprolol + hydroclorothiazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "513": {
+   "stt": 513,
+   "name": "Candesartan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "514": {
+   "stt": 514,
+   "name": "Candesartan + hydrochlorothiazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "515": {
+   "stt": 515,
+   "name": "Captopril",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "516": {
+   "stt": 516,
+   "name": "Captopril + hydroclorothiazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "517": {
+   "stt": 517,
+   "name": "Carvedilol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "518": {
+   "stt": 518,
+   "name": "Cilnidipin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "519": {
+   "stt": 519,
+   "name": "Clonidin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "520": {
+   "stt": 520,
+   "name": "Doxazosin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "521": {
+   "stt": 521,
+   "name": "Enalapril",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "522": {
+   "stt": 522,
+   "name": "Enalapril + hydrochlorothiazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "523": {
+   "stt": 523,
+   "name": "Felodipin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "524": {
+   "stt": 524,
+   "name": "Felodipin + metoprolol tartrat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "525": {
+   "stt": 525,
+   "name": "Hydralazin",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "526": {
+   "stt": 526,
+   "name": "Imidapril",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "527": {
+   "stt": 527,
+   "name": "Indapamid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "528": {
+   "stt": 528,
+   "name": "Irbesartan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "529": {
+   "stt": 529,
+   "name": "Irbesartan + hydroclorothiazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "530": {
+   "stt": 530,
+   "name": "Lacidipin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "531": {
+   "stt": 531,
+   "name": "Lercanidipin hydroclorid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "532": {
+   "stt": 532,
+   "name": "Lisinopril",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "533": {
+   "stt": 533,
+   "name": "Lisinopril + hydroclorothiazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "534": {
+   "stt": 534,
+   "name": "Losartan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "535": {
+   "stt": 535,
+   "name": "Losartan + hydroclorothiazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "536": {
+   "stt": 536,
+   "name": "Methyldopa",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "537": {
+   "stt": 537,
+   "name": "Metoprolol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "538": {
+   "stt": 538,
+   "name": "Nebivolol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "539": {
+   "stt": 539,
+   "name": "Nicardipin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "540": {
+   "stt": 540,
+   "name": "Nifedipin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "541": {
+   "stt": 541,
+   "name": "Perindopril",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "542": {
+   "stt": 542,
+   "name": "Perindopril + amlodipin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "543": {
+   "stt": 543,
+   "name": "Perindopril + indapamid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "544": {
+   "stt": 544,
+   "name": "Quinapril",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "545": {
+   "stt": 545,
+   "name": "Ramipril",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "546": {
+   "stt": 546,
+   "name": "Rilmenidin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "547": {
+   "stt": 547,
+   "name": "Telmisartan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "548": {
+   "stt": 548,
+   "name": "Telmisartan + hydroclorothiazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "549": {
+   "stt": 549,
+   "name": "Valsartan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "550": {
+   "stt": 550,
+   "name": "Valsartan + hydroclorothiazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "551": {
+   "stt": 551,
+   "name": "Heptaminol hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "552": {
+   "stt": 552,
+   "name": "Carvedilol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "553": {
+   "stt": 553,
+   "name": "Digoxin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": "Đối với phòng khám đa khoa và trạm y tế xã: Quỹ bảo hiểm y tế thanh toán điều trị cấp cứu."
+    }
+   ]
+  },
+  "554": {
+   "stt": 554,
+   "name": "Dobutamin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "555": {
+   "stt": 555,
+   "name": "Dopamin hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "556": {
+   "stt": 556,
+   "name": "Ivabradin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "557": {
+   "stt": 557,
+   "name": "Milrinon",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "558": {
+   "stt": 558,
+   "name": "Acenocoumarol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "559": {
+   "stt": 559,
+   "name": "Acetylsalicylic acid\n(DL-lysin-acetylsalicylat)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "560": {
+   "stt": 560,
+   "name": "Acetylsalicylic acid + clopidogrel",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "561": {
+   "stt": 561,
+   "name": "Alteplase",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "562": {
+   "stt": 562,
+   "name": "Apixaban",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị COVID-19 theo hướng dẫn chẩn đoán và điều trị COVID-19 của Bộ Y tế."
+    }
+   ]
+  },
+  "563": {
+   "stt": 563,
+   "name": "Ciopidogrel",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "564": {
+   "stt": 564,
+   "name": "Dabigatran",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "565": {
+   "stt": 565,
+   "name": "Dipyridamol + acetylsalicylic acid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "566": {
+   "stt": 566,
+   "name": "Eptifibatid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "567": {
+   "stt": 567,
+   "name": "Fondaparinux sodium",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "568": {
+   "stt": 568,
+   "name": "Rivaroxaban",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "569": {
+   "stt": 569,
+   "name": "Streptokinase",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán khi dùng để tiêm; hoặc sử dụng để bơm rửa khoang màng phổi trong trường hợp viêm màng phổi hoặc mủ màng phổi."
+    }
+   ]
+  },
+  "570": {
+   "stt": 570,
+   "name": "Tenecteplase",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "571": {
+   "stt": 571,
+   "name": "Ticagrelor",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 70%."
+    }
+   ]
+  },
+  "572": {
+   "stt": 572,
+   "name": "Urokinase",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán khi dùng để tiêm; hoặc sử dụng để bơm rửa khoang màng phổi trong trường hợp viêm màng phổi hoặc mủ màng phổi."
+    }
+   ]
+  },
+  "573": {
+   "stt": 573,
+   "name": "Atorvastatin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với trạm y tế xã, quỹ bảo hiểm y tế thanh toán trong điều trị rối loạn lipid máu theo hướng dẫn chẩn đoán điều trị của Bộ Y tế."
+    }
+   ]
+  },
+  "574": {
+   "stt": 574,
+   "name": "Atorvastatin + ezetimibe",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "575": {
+   "stt": 575,
+   "name": "Bezafibrat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "576": {
+   "stt": 576,
+   "name": "Ciprofibrat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "577": {
+   "stt": 577,
+   "name": "Ezetimibe",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "578": {
+   "stt": 578,
+   "name": "Fenofibrat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với trạm y tế xã, quỹ bảo hiểm y tế thanh toán trong điều trị rối loạn lipid máu theo hướng dẫn chẩn đoán của Bộ Y tế."
+    }
+   ]
+  },
+  "579": {
+   "stt": 579,
+   "name": "Fluvastatin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "580": {
+   "stt": 580,
+   "name": "Gemfibrozil",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "581": {
+   "stt": 581,
+   "name": "Lovastatin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "582": {
+   "stt": 582,
+   "name": "Pravastatin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "583": {
+   "stt": 583,
+   "name": "Rosuvastatin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "584": {
+   "stt": 584,
+   "name": "Simvastatin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Đối với trạm y tế xã, quỹ bảo hiểm y tế thanh toán trong điều trị rối loạn lipid máu theo hướng dẫn chẩn đoán điều trị của Bộ Y tế."
+    }
+   ]
+  },
+  "585": {
+   "stt": 585,
+   "name": "Simvastatin + ezetimibe",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "586": {
+   "stt": 586,
+   "name": "Bosentan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị tăng áp lực động mạch phổi; thanh toán 50%."
+    }
+   ]
+  },
+  "587": {
+   "stt": 587,
+   "name": "Iloprost",
+   "routes": [
+    {
+     "route": "Tiêm, dạng hít, nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "588": {
+   "stt": 588,
+   "name": "Prostaglandin E1",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị cấp cứu trường hợp mở ống động mạch cho trẻ sơ sinh mắc dị tật tim bẩm sinh còn ống động mạch."
+    }
+   ]
+  },
+  "589": {
+   "stt": 589,
+   "name": "Fructose 1,6 diphosphat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong các trường hợp:\n- Thiếu máu cơ tim cục bộ, nhồi máu cơ tim diện rộng giai đoạn sớm, phẫu thuật tim thời gian tuần hoàn ngoài cơ thể;\n- Sốc do tai biến tim, do chấn thương, do chảy máu, do đột quỵ hoặc nhiễm trùng nặng;\n- Sau phẫu thuật gan hoặc bị bỏng nặng."
+    }
+   ]
+  },
+  "590": {
+   "stt": 590,
+   "name": "Indomethacin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị đóng chứng còn ống động mạch ở trẻ đẻ non."
+    }
+   ]
+  },
+  "591": {
+   "stt": 591,
+   "name": "Magnesi clorid + kali clorid + procain hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "592": {
+   "stt": 592,
+   "name": "Naftidrofuryl",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "593": {
+   "stt": 593,
+   "name": "Nimodipin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị xuất huyết màng não do phình mạch não hoặc do chấn thương."
+    }
+   ]
+  },
+  "594": {
+   "stt": 594,
+   "name": "Nitric oxid (nitrogen monoxid) (NO)",
+   "routes": [
+    {
+     "route": "Khí nén",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị tăng áp lực động mạch phổi ở trẻ em; sử dụng trong và sau phẫu thuật, can thiệp tim mạch."
+    }
+   ]
+  },
+  "595": {
+   "stt": 595,
+   "name": "Succinic acid + nicotinamid + inosine + riboflavin natri phosphat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị đột quỵ thiếu máu cục bộ giai đoạn cấp tính."
+    }
+   ]
+  },
+  "596": {
+   "stt": 596,
+   "name": "Sulbutiamin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "597": {
+   "stt": 597,
+   "name": "Tolazolin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "598": {
+   "stt": 598,
+   "name": "Acitretin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "599": {
+   "stt": 599,
+   "name": "Adapalen",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "600": {
+   "stt": 600,
+   "name": "Alpha - terpineol",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "601": {
+   "stt": 601,
+   "name": "Amorolfin",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "602": {
+   "stt": 602,
+   "name": "Azelaic acid",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "603": {
+   "stt": 603,
+   "name": "Benzoic acid + salicylic acid",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "604": {
+   "stt": 604,
+   "name": "Benzoyl peroxid",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "605": {
+   "stt": 605,
+   "name": "Bột talc",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "606": {
+   "stt": 606,
+   "name": "Calcipotriol",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "607": {
+   "stt": 607,
+   "name": "Calcipotriol + betamethason dipropionat",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "608": {
+   "stt": 608,
+   "name": "Capsaicin",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "609": {
+   "stt": 609,
+   "name": "Clotrimazol",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "610": {
+   "stt": 610,
+   "name": "Clobetasol propionat",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "611": {
+   "stt": 611,
+   "name": "Clobetasol butyrat",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "612": {
+   "stt": 612,
+   "name": "Cortison",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "613": {
+   "stt": 613,
+   "name": "Cồn A.S.A",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "614": {
+   "stt": 614,
+   "name": "Cồn boric",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "615": {
+   "stt": 615,
+   "name": "Cồn BSI",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "616": {
+   "stt": 616,
+   "name": "Crotamiton",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "617": {
+   "stt": 617,
+   "name": "Dapson",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "618": {
+   "stt": 618,
+   "name": "Desonid",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "619": {
+   "stt": 619,
+   "name": "Dexpanthenol\n(panthenol, vitamin B5)",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "620": {
+   "stt": 620,
+   "name": "Diethylphtalat",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "621": {
+   "stt": 621,
+   "name": "S-bioallethrin + piperonyl butoxid",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "622": {
+   "stt": 622,
+   "name": "Flumethason + clioquinol",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "623": {
+   "stt": 623,
+   "name": "Fusidic acid",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "624": {
+   "stt": 624,
+   "name": "Fusidic acid + betamethason",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "625": {
+   "stt": 625,
+   "name": "Fusidic acid + hydrocortison",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "626": {
+   "stt": 626,
+   "name": "Isotretinoin",
+   "routes": [
+    {
+     "route": "Uống, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "627": {
+   "stt": 627,
+   "name": "Kẽm oxid",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "628": {
+   "stt": 628,
+   "name": "Mometason furoat",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "629": {
+   "stt": 629,
+   "name": "Mometason furoat + salicylic acid",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "630": {
+   "stt": 630,
+   "name": "Mupirocin",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "631": {
+   "stt": 631,
+   "name": "Natri hydrocarbonat",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "632": {
+   "stt": 632,
+   "name": "Nepidermin",
+   "routes": [
+    {
+     "route": "Xịt ngoài da",
+     "condition": null
+    }
+   ]
+  },
+  "633": {
+   "stt": 633,
+   "name": "Nước oxy già",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "634": {
+   "stt": 634,
+   "name": "Para aminobenzoic acid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "635": {
+   "stt": 635,
+   "name": "Recombinant human\nEpidermal Growth Factor (rhEGF)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị tổn thương loét nặng do đái tháo đường độ 3, độ 4."
+    }
+   ]
+  },
+  "636": {
+   "stt": 636,
+   "name": "Salicylic acid",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "637": {
+   "stt": 637,
+   "name": "Salicylic acid + betamethason dipropionat",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "638": {
+   "stt": 638,
+   "name": "Secukinumab",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "639": {
+   "stt": 639,
+   "name": "Tacrolimus",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "640": {
+   "stt": 640,
+   "name": "Tretinoin",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "641": {
+   "stt": 641,
+   "name": "Trolamin",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "642": {
+   "stt": 642,
+   "name": "Tyrothricin",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "643": {
+   "stt": 643,
+   "name": "Urea",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "644": {
+   "stt": 644,
+   "name": "Ustekinumab",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "645": {
+   "stt": 645,
+   "name": "Fluorescein (natri)",
+   "routes": [
+    {
+     "route": "Tiêm, nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "646": {
+   "stt": 646,
+   "name": "Adipiodon (meglumin)",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "647": {
+   "stt": 647,
+   "name": "Amidotrizoat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "648": {
+   "stt": 648,
+   "name": "Bari sulfat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "649": {
+   "stt": 649,
+   "name": "Ethyl ester của acid béo iod hóa trong dầu hạt thuốc phiện",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "650": {
+   "stt": 650,
+   "name": "Gadobenic acid (dimeglumin)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tiêm tĩnh mạch trong chụp chiếu gan."
+    }
+   ]
+  },
+  "651": {
+   "stt": 651,
+   "name": "Gadobutrol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "652": {
+   "stt": 652,
+   "name": "Gadoteric acid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "653": {
+   "stt": 653,
+   "name": "lobitridol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "654": {
+   "stt": 654,
+   "name": "Iodixanol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50%."
+    }
+   ]
+  },
+  "655": {
+   "stt": 655,
+   "name": "Iohexol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "656": {
+   "stt": 656,
+   "name": "lopamidol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "657": {
+   "stt": 657,
+   "name": "lopromid acid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "658": {
+   "stt": 658,
+   "name": "Ioxitalamat natri + ioxitalamat meglumin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "659": {
+   "stt": 659,
+   "name": "Muối natri và meglumin của acid ioxaglic",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "660": {
+   "stt": 660,
+   "name": "Polidocanol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "661": {
+   "stt": 661,
+   "name": "Cồn 70°",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "662": {
+   "stt": 662,
+   "name": "Cồn iod",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "663": {
+   "stt": 663,
+   "name": "Đồng sulfat",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "664": {
+   "stt": 664,
+   "name": "Povidon iodin",
+   "routes": [
+    {
+     "route": "Dùng ngoài, đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "665": {
+   "stt": 665,
+   "name": "Natri hypoclorid đậm đặc",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "666": {
+   "stt": 666,
+   "name": "Natri clorid",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "667": {
+   "stt": 667,
+   "name": "Furosemid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Đối với phòng khám đa khoa và trạm y tế xã: Quỹ bảo hiểm y tế thanh toán điều trị cấp cứu."
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "668": {
+   "stt": 668,
+   "name": "Furosemid + spironolacton",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "669": {
+   "stt": 669,
+   "name": "Hydroclorothiazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "670": {
+   "stt": 670,
+   "name": "Spironolacton",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "671": {
+   "stt": 671,
+   "name": "Aluminum phosphat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "672": {
+   "stt": 672,
+   "name": "Attapulgit mormoiron hoạt hóa + hỗn hợp magnesi carbonat- nhôm hydroxyd",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "673": {
+   "stt": 673,
+   "name": "Bismuth",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "674": {
+   "stt": 674,
+   "name": "Cimetidin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "675": {
+   "stt": 675,
+   "name": "Famotidin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "676": {
+   "stt": 676,
+   "name": "Guaiazulen + dimethicon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "677": {
+   "stt": 677,
+   "name": "Lansoprazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép hoặc hướng dẫn chẩn đoán và điều trị của Bộ Y tế hoặc chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực."
+    }
+   ]
+  },
+  "678": {
+   "stt": 678,
+   "name": "Magnesi hydroxyd + nhôm hydroxyd",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "679": {
+   "stt": 679,
+   "name": "Magnesi hydroxyd + nhôm hydroxyd + simethicon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "680": {
+   "stt": 680,
+   "name": "Magnesi trisilicat + nhôm hydroxyd",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "681": {
+   "stt": 681,
+   "name": "Nizatidin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "682": {
+   "stt": 682,
+   "name": "Omeprazol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép hoặc hướng dẫn chẩn đoán và điều trị của Bộ Y tế hoặc chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực."
+    },
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép hoặc hướng dẫn chẩn đoán và điều trị của Bộ Y tế hoặc chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực.",
+     "merged_from": 682
+    }
+   ]
+  },
+  "683": {
+   "stt": 683,
+   "name": "Esomeprazol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép hoặc hướng dẫn chẩn đoán và điều trị của Bộ Y tế hoặc chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực.",
+     "merged_from": 682
+    },
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép hoặc hướng dẫn chẩn đoán và điều trị của Bộ Y tế hoặc chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực.",
+     "merged_from": 682
+    }
+   ]
+  },
+  "684": {
+   "stt": 684,
+   "name": "Pantoprazol",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép hoặc hướng dẫn chẩn đoán và điều trị của Bộ Y tế hoặc chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực.",
+     "merged_from": 682
+    }
+   ]
+  },
+  "685": {
+   "stt": 685,
+   "name": "Rabeprazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép hoặc hướng dẫn chẩn đoán và điều trị của Bộ Y tế hoặc chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực.",
+     "merged_from": 682
+    },
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán theo chỉ định trong tờ hướng dẫn sử dụng thuốc kèm theo hồ sơ đăng ký thuốc đã được cấp phép hoặc hướng dẫn chẩn đoán và điều trị của Bộ Y tế hoặc chỉ định dự phòng loét dạ dày tá tràng, xuất huyết tiêu hóa tại dạ dày, tá tràng do stress ở bệnh nhân hồi sức tích cực.",
+     "merged_from": 682
+    }
+   ]
+  },
+  "686": {
+   "stt": 686,
+   "name": "Ranitidin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "687": {
+   "stt": 687,
+   "name": "Ranitidin + bismuth + sucralfat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "688": {
+   "stt": 688,
+   "name": "Rebamipid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "689": {
+   "stt": 689,
+   "name": "Sucralfat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "690": {
+   "stt": 690,
+   "name": "Dimenhydrinat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "691": {
+   "stt": 691,
+   "name": "Domperidon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "692": {
+   "stt": 692,
+   "name": "Granisetron hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "693": {
+   "stt": 693,
+   "name": "Metoclopramid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, đặt hậu môn",
+     "condition": null
+    }
+   ]
+  },
+  "694": {
+   "stt": 694,
+   "name": "Ondansetron",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "695": {
+   "stt": 695,
+   "name": "Palonosetron hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "696": {
+   "stt": 696,
+   "name": "Alverin citrat",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "697": {
+   "stt": 697,
+   "name": "Alverin cifrat + simethicon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "698": {
+   "stt": 698,
+   "name": "Atropin sulfat",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "699": {
+   "stt": 699,
+   "name": "Drotaverin clohydrat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "700": {
+   "stt": 700,
+   "name": "Hyoscin butylbromid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "701": {
+   "stt": 701,
+   "name": "Mebeverin hydroclorid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "702": {
+   "stt": 702,
+   "name": "Papaverin hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "703": {
+   "stt": 703,
+   "name": "Phloroglucinol hydrat + trimethyl phloroglucinol",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "704": {
+   "stt": 704,
+   "name": "Tiemonium methylsulfat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "705": {
+   "stt": 705,
+   "name": "Tiropramid hydroclorid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "706": {
+   "stt": 706,
+   "name": "Bisacodyl",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "707": {
+   "stt": 707,
+   "name": "Docusate natri",
+   "routes": [
+    {
+     "route": "Uống, thụt hậu môn/ trực tràng",
+     "condition": null
+    }
+   ]
+  },
+  "708": {
+   "stt": 708,
+   "name": "Glycerol",
+   "routes": [
+    {
+     "route": "Thụt hậu môn/ trực tràng",
+     "condition": null
+    }
+   ]
+  },
+  "709": {
+   "stt": 709,
+   "name": "Lactulose",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "710": {
+   "stt": 710,
+   "name": "Macrogol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "711": {
+   "stt": 711,
+   "name": "Macrogol + natri sulfat + natri bicarbonat + natri clorid + kali clorid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "712": {
+   "stt": 712,
+   "name": "Magnesi sulfat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "713": {
+   "stt": 713,
+   "name": "Monobasic natri phosphat + dibasic natri phosphat",
+   "routes": [
+    {
+     "route": "Uống, thụt hậu môn/ trực tràng, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "714": {
+   "stt": 714,
+   "name": "Sorbitol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "715": {
+   "stt": 715,
+   "name": "Sorbitol + natri citrat",
+   "routes": [
+    {
+     "route": "Thụt hậu môn/ trực tràng",
+     "condition": null
+    }
+   ]
+  },
+  "716": {
+   "stt": 716,
+   "name": "Attapulgit mormoiron hoạt hóa",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "717": {
+   "stt": 717,
+   "name": "Bacillus subtilis",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "718": {
+   "stt": 718,
+   "name": "Bacillus clausii",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "719": {
+   "stt": 719,
+   "name": "Berberin (hydroclorid)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "720": {
+   "stt": 720,
+   "name": "Dioctahedral smectit",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "721": {
+   "stt": 721,
+   "name": "Diosmectit",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "722": {
+   "stt": 722,
+   "name": "Gelatin tannat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "723": {
+   "stt": 723,
+   "name": "Kẽm sulfat",
+   "routes": [
+    {
+     "route": "Uống, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "724": {
+   "stt": 724,
+   "name": "Kẽm gluconat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "725": {
+   "stt": 725,
+   "name": "Lactobacillus acidophilus",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "726": {
+   "stt": 726,
+   "name": "Loperamid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "727": {
+   "stt": 727,
+   "name": "Nifuroxazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "728": {
+   "stt": 728,
+   "name": "Racecadotril",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "729": {
+   "stt": 729,
+   "name": "Saccharomyces boulardii",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "730": {
+   "stt": 730,
+   "name": "Cao ginkgo biloba + heptaminol clohydrat + troxerutin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "731": {
+   "stt": 731,
+   "name": "Diosmin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "732": {
+   "stt": 732,
+   "name": "Diosmin + hesperidin",
+   "routes": [
+    {
+     "route": "uống",
+     "condition": null
+    }
+   ]
+  },
+  "733": {
+   "stt": 733,
+   "name": "Amylase + lipase + protease",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "734": {
+   "stt": 734,
+   "name": "Citrullin malat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "735": {
+   "stt": 735,
+   "name": "Itoprid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "736": {
+   "stt": 736,
+   "name": "L-Omithin - L- aspartat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị bệnh não do gan từ giai đoạn 2 trở lên theo hệ thống phân loại West Haven."
+    }
+   ]
+  },
+  "737": {
+   "stt": 737,
+   "name": "Mesalazin (mesalamin)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Thụt hậu môn, đặt hậu môn",
+     "condition": null
+    }
+   ]
+  },
+  "738": {
+   "stt": 738,
+   "name": "Octreotid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "739": {
+   "stt": 739,
+   "name": "Simethicon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "740": {
+   "stt": 740,
+   "name": "Silymarin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "741": {
+   "stt": 741,
+   "name": "Somatostatin",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "742": {
+   "stt": 742,
+   "name": "Terlipressin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "743": {
+   "stt": 743,
+   "name": "Trimebutin maleat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "744": {
+   "stt": 744,
+   "name": "Ursodeoxycholic acid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "745": {
+   "stt": 745,
+   "name": "Otilonium bromide",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "746": {
+   "stt": 746,
+   "name": "Beclometason (dipropionat)",
+   "routes": [
+    {
+     "route": "Xịt mũi, xịt họng",
+     "condition": null
+    }
+   ]
+  },
+  "747": {
+   "stt": 747,
+   "name": "Betamethason",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    },
+    {
+     "route": "Nhỏ mắt, nhỏ tai, nhỏ mũi, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "748": {
+   "stt": 748,
+   "name": "Danazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "749": {
+   "stt": 749,
+   "name": "Dexamethason",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế không thanh toán trường hợp tiêm trong dịch kính, tiêm nội nhãn."
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "750": {
+   "stt": 750,
+   "name": "Dexamethason phosphat + neomycin",
+   "routes": [
+    {
+     "route": "Nhỏ mắt, nhỏ mũi",
+     "condition": null
+    }
+   ]
+  },
+  "751": {
+   "stt": 751,
+   "name": "Betamethasone + dexchlorpheniramin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "752": {
+   "stt": 752,
+   "name": "Fludrocortison acetat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "753": {
+   "stt": 753,
+   "name": "Fluocinolon acetonid",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "754": {
+   "stt": 754,
+   "name": "Hydrocortison",
+   "routes": [
+    {
+     "route": "Tiêm, uống, tra mắt",
+     "condition": null
+    },
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "755": {
+   "stt": 755,
+   "name": "Methyl prednisolon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": "Đối với phòng khám đa khoa và trạm y tế xã, quỹ bảo hiểm y tế thanh toán điều trị cấp cứu phản vệ."
+    }
+   ]
+  },
+  "756": {
+   "stt": 756,
+   "name": "Prednisolon acetat (natri phosphate)",
+   "routes": [
+    {
+     "route": "Tiêm, Nhỏ mắt",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "757": {
+   "stt": 757,
+   "name": "Prednison",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "758": {
+   "stt": 758,
+   "name": "Triamcinolon acetonid",
+   "routes": [
+    {
+     "route": "Tiêm, dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "759": {
+   "stt": 759,
+   "name": "Triamcinolon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "760": {
+   "stt": 760,
+   "name": "Triamcinolon + econazol",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "761": {
+   "stt": 761,
+   "name": "Cyproteron acetat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "762": {
+   "stt": 762,
+   "name": "Somatropin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị thiếu hụt hormon tăng trưởng, trẻ em sinh ra nhỏ hơn so với tuổi thai, hội chứng Turner, chậm tăng trưởng do suy thận mãn và hội chứng Prader-Willi. Đối với trẻ em dưới 16 tuổi thanh toán 70%; các đối tượng còn lại thanh toán 50%."
+    }
+   ]
+  },
+  "763": {
+   "stt": 763,
+   "name": "Dydrogesteron",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "764": {
+   "stt": 764,
+   "name": "Estradiol valerate",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "765": {
+   "stt": 765,
+   "name": "Estriol",
+   "routes": [
+    {
+     "route": "Uống, đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "766": {
+   "stt": 766,
+   "name": "Estrogen + norgestrel",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "767": {
+   "stt": 767,
+   "name": "Ethinyl estradiol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "768": {
+   "stt": 768,
+   "name": "Ethinyl estradiol + cyproterone acetate",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "769": {
+   "stt": 769,
+   "name": "Lynestrenol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "770": {
+   "stt": 770,
+   "name": "Nandrolon decanoat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "771": {
+   "stt": 771,
+   "name": "Norethisteron",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "772": {
+   "stt": 772,
+   "name": "Nomegestrol acetat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "773": {
+   "stt": 773,
+   "name": "Promestrien",
+   "routes": [
+    {
+     "route": "Dùng ngoài, đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "774": {
+   "stt": 774,
+   "name": "Progesteron",
+   "routes": [
+    {
+     "route": "Tiêm, uống, dùng ngoài, đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "775": {
+   "stt": 775,
+   "name": "Raloxifen",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "776": {
+   "stt": 776,
+   "name": "Testosteron (acetat, propionat, undecanoat)",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "777": {
+   "stt": 777,
+   "name": "Acarbose",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "778": {
+   "stt": 778,
+   "name": "Dapagliflozin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 70%."
+    }
+   ]
+  },
+  "779": {
+   "stt": 779,
+   "name": "Empagliflozin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 70%."
+    }
+   ]
+  },
+  "780": {
+   "stt": 780,
+   "name": "Glibenclamid + metformin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "781": {
+   "stt": 781,
+   "name": "Gliclazid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "782": {
+   "stt": 782,
+   "name": "Gliclazid + metformin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "783": {
+   "stt": 783,
+   "name": "Glimepirid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "784": {
+   "stt": 784,
+   "name": "Glimepirid + metformin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "785": {
+   "stt": 785,
+   "name": "Glipizid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "786": {
+   "stt": 786,
+   "name": "Insulin analog tác dụng nhanh, ngắn\n(Aspart, Lispro, Glulisine)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế."
+    }
+   ]
+  },
+  "787": {
+   "stt": 787,
+   "name": "Insulin analog tác dụng chậm, kéo dài (Glargine, Detemir, Degludec)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế."
+    }
+   ]
+  },
+  "788": {
+   "stt": 788,
+   "name": "Insulin analog trộn, hỗn hợp",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% đối với dạng trộn, hỗn hợp giữa insulin Degludec và insulin Aspart; thanh toán 100% đối với các dạng còn lại.\nThuốc được cấp phát tại trạm y tế xã theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế."
+    }
+   ]
+  },
+  "789": {
+   "stt": 789,
+   "name": "Insulin người tác dụng nhanh, ngắn",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế."
+    }
+   ]
+  },
+  "790": {
+   "stt": 790,
+   "name": "Insulin người tác dụng trung bình, trung gian",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế."
+    }
+   ]
+  },
+  "791": {
+   "stt": 791,
+   "name": "Insulin người trộn, hỗn hợp",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Thuốc được cấp phát tại trạm y tế xã theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế."
+    }
+   ]
+  },
+  "792": {
+   "stt": 792,
+   "name": "Linagliptin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "793": {
+   "stt": 793,
+   "name": "Linagliptin + metformin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "794": {
+   "stt": 794,
+   "name": "Liraglutide",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 30% cho người bệnh đái tháo đường típ 2 đáp ứng đồng thời các tiêu chí sau:\n- Trên 40 tuổi, BMI > 23, mắc đái tháo đường típ 2, có bệnh lý tim mạch hoặc tăng huyết áp;\n- Không kiểm soát đường huyết (HbAlC>9) sau thời gian 3 tháng;\n- Suy thận nồng độ CrCl <59 ml/phút."
+    }
+   ]
+  },
+  "795": {
+   "stt": 795,
+   "name": "Metformin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "796": {
+   "stt": 796,
+   "name": "Repaglinid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "797": {
+   "stt": 797,
+   "name": "Saxagliptin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "798": {
+   "stt": 798,
+   "name": "Saxagliptin + metformin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "799": {
+   "stt": 799,
+   "name": "Sitagliptin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "800": {
+   "stt": 800,
+   "name": "Sitagliptin + metformin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "801": {
+   "stt": 801,
+   "name": "Vildagliptin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "802": {
+   "stt": 802,
+   "name": "Vildagliptin + metformin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "803": {
+   "stt": 803,
+   "name": "Carbimazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "804": {
+   "stt": 804,
+   "name": "Levothyroxin (muối natri)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "805": {
+   "stt": 805,
+   "name": "Propylthiouracil (PTU)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "806": {
+   "stt": 806,
+   "name": "Thiamazol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "807": {
+   "stt": 807,
+   "name": "Desmopressin",
+   "routes": [
+    {
+     "route": "Tiêm, uống, xịt mũi",
+     "condition": null
+    }
+   ]
+  },
+  "808": {
+   "stt": 808,
+   "name": "Vasopressin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "809": {
+   "stt": 809,
+   "name": "Alglucosidase alfa",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 30%."
+    }
+   ]
+  },
+  "810": {
+   "stt": 810,
+   "name": "Immune globulin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị xuất huyết giảm tiểu cầu tự miễn không đáp ứng với corticoid, hội chứng Guillain Barre, bệnh Kawasaki; điều trị nhiễm trùng nặng có giảm IgG; điều trị thay thế cho bệnh nhân thiếu hụt IgG; điều trị bệnh tay-chân-miệng; điều trị phơi nhiễm sởi, điều trị sởi khi có tình trạng nhiễm trùng nặng hoặc tình trạng suy hô hấp tiến triển nhanh hoặc viêm não theo hướng dẫn chẩn đoán và điều trị sởi của Bộ Y tế; điều trị Hội chứng viêm đa hệ thống liên quan COVID-19 ở trẻ em (MIS-C) theo hướng dẫn chẩn đoán và điều trị COVID-19 ở trẻ em của Bộ Y tế; điều trị hội chứng giảm tiểu cầu, huyết khối sau tiêm vắc xin COVID-19 theo hướng dẫn chẩn đoán và điều trị hội chứng giảm tiểu cầu, huyết khối sau tiêm vắc xin COVID-19 của Bộ Y tế."
+    }
+   ]
+  },
+  "811": {
+   "stt": 811,
+   "name": "Huyết thanh kháng bạch hầu",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "812": {
+   "stt": 812,
+   "name": "Huyết thanh kháng dại",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "813": {
+   "stt": 813,
+   "name": "Huyết thanh kháng nọc rắn",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "814": {
+   "stt": 814,
+   "name": "Huyết thanh kháng uốn ván",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "815": {
+   "stt": 815,
+   "name": "Baclofen",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "816": {
+   "stt": 816,
+   "name": "Botulinum toxin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "817": {
+   "stt": 817,
+   "name": "Eperison",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "818": {
+   "stt": 818,
+   "name": "Mephenesin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "819": {
+   "stt": 819,
+   "name": "Pyridostigmin bromid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "820": {
+   "stt": 820,
+   "name": "Rivastigmine",
+   "routes": [
+    {
+     "route": "Uống, dán ngoài da",
+     "condition": null
+    }
+   ]
+  },
+  "821": {
+   "stt": 821,
+   "name": "Tizanidin hydroclorid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "822": {
+   "stt": 822,
+   "name": "Thiocolchicosid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "823": {
+   "stt": 823,
+   "name": "Tolperison",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị co cứng cơ sau đột quỵ."
+    }
+   ]
+  },
+  "824": {
+   "stt": 824,
+   "name": "Acetazolamid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "825": {
+   "stt": 825,
+   "name": "Atropin sulfat",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "826": {
+   "stt": 826,
+   "name": "Besifloxacin",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị nhiễm khuẩn do tụ cầu vàng trong trường hợp đã kháng kháng sinh khác; sử dụng tại bệnh viện hạng đặc biệt, hạng I và bệnh viện chuyên khoa mắt hạng II."
+    }
+   ]
+  },
+  "827": {
+   "stt": 827,
+   "name": "Betaxolol",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "828": {
+   "stt": 828,
+   "name": "Bimatoprost",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa mắt hạng III."
+    }
+   ]
+  },
+  "829": {
+   "stt": 829,
+   "name": "Bimatoprost + timolol",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "830": {
+   "stt": 830,
+   "name": "Brimonidin tartrat",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "831": {
+   "stt": 831,
+   "name": "Brimonidin tartrat + timolol",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "832": {
+   "stt": 832,
+   "name": "Brinzolamid",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "833": {
+   "stt": 833,
+   "name": "Brinzolamid + timolol",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "834": {
+   "stt": 834,
+   "name": "Bromfenac",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị viêm sau phẫu thuật đục thủy tinh thể; sử dụng tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa mắt hạng III."
+    }
+   ]
+  },
+  "835": {
+   "stt": 835,
+   "name": "Carbomer",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "836": {
+   "stt": 836,
+   "name": "Cyclosporin",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "837": {
+   "stt": 837,
+   "name": "Dexamethason + framycetin",
+   "routes": [
+    {
+     "route": "Nhô mắt",
+     "condition": null
+    }
+   ]
+  },
+  "838": {
+   "stt": 838,
+   "name": "Dexpanthenol",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "839": {
+   "stt": 839,
+   "name": "Dinatri inosin monophosphat",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "840": {
+   "stt": 840,
+   "name": "FluoromethoIon",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "841": {
+   "stt": 841,
+   "name": "Glycerin",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "842": {
+   "stt": 842,
+   "name": "Hexamidine di-isetionat",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "843": {
+   "stt": 843,
+   "name": "Hyaluronidase",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "844": {
+   "stt": 844,
+   "name": "Hydroxypropylmethylcellulose",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "845": {
+   "stt": 845,
+   "name": "Indomethacin",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "846": {
+   "stt": 846,
+   "name": "Kali iodid + natri iodid",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "847": {
+   "stt": 847,
+   "name": "Latanoprost",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "848": {
+   "stt": 848,
+   "name": "Latanoprost + Timolol maleat",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "849": {
+   "stt": 849,
+   "name": "Loteprednol etabonat",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "850": {
+   "stt": 850,
+   "name": "Moxifloxacin + dexamethason",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "851": {
+   "stt": 851,
+   "name": "Natamycin",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "852": {
+   "stt": 852,
+   "name": "Natri carboxymethylcellulose (natri CMC)",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "853": {
+   "stt": 853,
+   "name": "Natri carboxymethylcellulose + glycerin",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "854": {
+   "stt": 854,
+   "name": "Natri clorid",
+   "routes": [
+    {
+     "route": "Nhỏ mắt, nhỏ mũi",
+     "condition": null
+    }
+   ]
+  },
+  "855": {
+   "stt": 855,
+   "name": "Natri diquafosol",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa mắt hạng III."
+    }
+   ]
+  },
+  "856": {
+   "stt": 856,
+   "name": "Natri hyaluronat",
+   "routes": [
+    {
+     "route": "Tiêm, nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "857": {
+   "stt": 857,
+   "name": "Nepafenac",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị viêm sau phẫu thuật đục thủy tinh thể trên bệnh nhân đái tháo đường; sử dụng tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa mắt hạng III."
+    }
+   ]
+  },
+  "858": {
+   "stt": 858,
+   "name": "Olopatadin hydroclorid",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "859": {
+   "stt": 859,
+   "name": "Pemirolast kali",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "860": {
+   "stt": 860,
+   "name": "Pilocarpin",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "861": {
+   "stt": 861,
+   "name": "Pirenoxin",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "862": {
+   "stt": 862,
+   "name": "Polyethylen glycol + propylen glycol",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "863": {
+   "stt": 863,
+   "name": "Ranibizumab",
+   "routes": [
+    {
+     "route": "Tiêm trong dịch kính",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị tại khoa mắt của các bệnh viện hạng đặc biệt; bệnh viện chuyên khoa mắt hạng I, II; bệnh viện Hữu Nghị, Thống Nhất và C Đà Nẵng đối với đối tượng theo Hướng dẫn số 52-HD/BTCTW ngày 02 tháng 12 năm 2005 của Ban Tổ chức Trung ương đăng ký khám bệnh, chữa bệnh bảo hiểm y tế ban đầu tại bệnh viện."
+    }
+   ]
+  },
+  "864": {
+   "stt": 864,
+   "name": "Tafluprost",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa mắt hạng III."
+    }
+   ]
+  },
+  "865": {
+   "stt": 865,
+   "name": "Tetracain",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "866": {
+   "stt": 866,
+   "name": "Tetryzolin",
+   "routes": [
+    {
+     "route": "Nhỏ mắt, nhỏ mũi",
+     "condition": null
+    }
+   ]
+  },
+  "867": {
+   "stt": 867,
+   "name": "Timolol",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "868": {
+   "stt": 868,
+   "name": "Travoprost",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa mắt hạng III."
+    }
+   ]
+  },
+  "869": {
+   "stt": 869,
+   "name": "Travoprost + timolol",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "870": {
+   "stt": 870,
+   "name": "Tropicamid",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "871": {
+   "stt": 871,
+   "name": "Tropicamide + phenylephrine hydroclorid",
+   "routes": [
+    {
+     "route": "Nhỏ mắt",
+     "condition": null
+    }
+   ]
+  },
+  "872": {
+   "stt": 872,
+   "name": "Betahistin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "873": {
+   "stt": 873,
+   "name": "Cồn boric",
+   "routes": [
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "874": {
+   "stt": 874,
+   "name": "Fluticason furoat",
+   "routes": [
+    {
+     "route": "Xịt mũi",
+     "condition": null
+    }
+   ]
+  },
+  "875": {
+   "stt": 875,
+   "name": "Fluticason propionat",
+   "routes": [
+    {
+     "route": "Dùng ngoài, khí dung, xịt mũi, xịt họng",
+     "condition": null
+    }
+   ]
+  },
+  "876": {
+   "stt": 876,
+   "name": "Sfaphazolin",
+   "routes": [
+    {
+     "route": "Nhỏ mũi",
+     "condition": null
+    }
+   ]
+  },
+  "877": {
+   "stt": 877,
+   "name": "Natri borat",
+   "routes": [
+    {
+     "route": "Nhỏ tai",
+     "condition": null
+    }
+   ]
+  },
+  "878": {
+   "stt": 878,
+   "name": "Phenazon + lidocain lydroclorid",
+   "routes": [
+    {
+     "route": "Nhỏ tai",
+     "condition": null
+    }
+   ]
+  },
+  "879": {
+   "stt": 879,
+   "name": "Rifamycin",
+   "routes": [
+    {
+     "route": "Nhỏ tai",
+     "condition": null
+    }
+   ]
+  },
+  "880": {
+   "stt": 880,
+   "name": "Tixocortol pivalat",
+   "routes": [
+    {
+     "route": "Dùng ngoài, phun mù",
+     "condition": null
+    }
+   ]
+  },
+  "881": {
+   "stt": 881,
+   "name": "Triprolidin hydroclorid + pseudoephedrin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "882": {
+   "stt": 882,
+   "name": "Tyrothricin + benzocain+ benzalkonium",
+   "routes": [
+    {
+     "route": "Ngậm",
+     "condition": null
+    }
+   ]
+  },
+  "883": {
+   "stt": 883,
+   "name": "Xylometazolin",
+   "routes": [
+    {
+     "route": "Nhỏ mũi, phun mù",
+     "condition": null
+    }
+   ]
+  },
+  "884": {
+   "stt": 884,
+   "name": "Carbetocin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "885": {
+   "stt": 885,
+   "name": "Carboprost tromethamin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "886": {
+   "stt": 886,
+   "name": "Dinoproston",
+   "routes": [
+    {
+     "route": "Đặt âm đạo",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt hạng I và bệnh viện chuyên khoa sản hạng II."
+    }
+   ]
+  },
+  "887": {
+   "stt": 887,
+   "name": "Levonorgestrel",
+   "routes": [
+    {
+     "route": "Đặt tử cung",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị chứng rong kinh vô căn."
+    }
+   ]
+  },
+  "888": {
+   "stt": 888,
+   "name": "Methyl ergometrin maleat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "889": {
+   "stt": 889,
+   "name": "Oxytocin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "890": {
+   "stt": 890,
+   "name": "Ergometrin (hydrogen maleat)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "891": {
+   "stt": 891,
+   "name": "Misoprostol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Đặt âm đạo",
+     "condition": null
+    }
+   ]
+  },
+  "892": {
+   "stt": 892,
+   "name": "Atosiban",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "893": {
+   "stt": 893,
+   "name": "Papaverin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "894": {
+   "stt": 894,
+   "name": "Salbutamol sulfat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "895": {
+   "stt": 895,
+   "name": "Dung dịch lọc màng bụng",
+   "routes": [
+    {
+     "route": "Tại chỗ (ngâm vào khoang màng bụng)",
+     "condition": null
+    }
+   ]
+  },
+  "896": {
+   "stt": 896,
+   "name": "Dung dịch lọc máu dùng trong thận nhân tạo\n(bicarbonat hoặc acetat)",
+   "routes": [
+    {
+     "route": "Dung dịch thẩm phân",
+     "condition": null
+    }
+   ]
+  },
+  "897": {
+   "stt": 897,
+   "name": "Dung dịch lọc máu liên tục (có hoặc không có chống đông bằng citrat; có hoặc không có chứa lactat)",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "898": {
+   "stt": 898,
+   "name": "Bromazepam",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "899": {
+   "stt": 899,
+   "name": "Clorazepat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "900": {
+   "stt": 900,
+   "name": "Diazepam",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": "Dạng tiêm: Đối với phòng khám đa khoa và trạm y tế xã, quỹ bảo hiểm y tế thanh toán điều trị cấp cứu."
+    }
+   ]
+  },
+  "901": {
+   "stt": 901,
+   "name": "Etifoxin chlohydrat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "902": {
+   "stt": 902,
+   "name": "Hydroxyzin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "903": {
+   "stt": 903,
+   "name": "Lorazepam",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "904": {
+   "stt": 904,
+   "name": "Rotundin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "905": {
+   "stt": 905,
+   "name": "Zolpidem",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "906": {
+   "stt": 906,
+   "name": "Zopiclon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "907": {
+   "stt": 907,
+   "name": "Acid thioctic\n(Meglumin thioctat)",
+   "routes": [
+    {
+     "route": "Uống, tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị rối loạn cảm giác do bệnh viêm đa dây thần kinh đái tháo đường."
+    }
+   ]
+  },
+  "908": {
+   "stt": 908,
+   "name": "Alprazolam",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "909": {
+   "stt": 909,
+   "name": "Amisulprid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "910": {
+   "stt": 910,
+   "name": "Clorpromazin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "911": {
+   "stt": 911,
+   "name": "Clozapin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    }
+   ]
+  },
+  "912": {
+   "stt": 912,
+   "name": "Clonazepam",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    }
+   ]
+  },
+  "913": {
+   "stt": 913,
+   "name": "Donepezil",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "914": {
+   "stt": 914,
+   "name": "Flupentixol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    }
+   ]
+  },
+  "915": {
+   "stt": 915,
+   "name": "Fluphenazin decanoat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    }
+   ]
+  },
+  "916": {
+   "stt": 916,
+   "name": "Haloperidol",
+   "routes": [
+    {
+     "route": "Tiêm\n(dạng dung dịch tiêm)",
+     "condition": null
+    },
+    {
+     "route": "Tiêm\n(dạng dầu tiêm)",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "917": {
+   "stt": 917,
+   "name": "Levomepromazin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "918": {
+   "stt": 918,
+   "name": "Levosulpirid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    }
+   ]
+  },
+  "919": {
+   "stt": 919,
+   "name": "Meclophenoxat",
+   "routes": [
+    {
+     "route": "Uống, tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "920": {
+   "stt": 920,
+   "name": "Olanzapin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "921": {
+   "stt": 921,
+   "name": "Quetiapin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    }
+   ]
+  },
+  "922": {
+   "stt": 922,
+   "name": "Risperidon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "923": {
+   "stt": 923,
+   "name": "Sulpirid",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "924": {
+   "stt": 924,
+   "name": "Thioridazin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "925": {
+   "stt": 925,
+   "name": "Tofisopam",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "926": {
+   "stt": 926,
+   "name": "Ziprasidon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "927": {
+   "stt": 927,
+   "name": "Zuclopenthixol",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    }
+   ]
+  },
+  "928": {
+   "stt": 928,
+   "name": "Amitriptylin hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "929": {
+   "stt": 929,
+   "name": "Citalopram",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    }
+   ]
+  },
+  "930": {
+   "stt": 930,
+   "name": "Clomipramin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "931": {
+   "stt": 931,
+   "name": "Fluoxetin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "932": {
+   "stt": 932,
+   "name": "Fluvoxamin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "933": {
+   "stt": 933,
+   "name": "Methylphenidate hydrochloride",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán cho trẻ em dưới 16 tuổi, tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    }
+   ]
+  },
+  "934": {
+   "stt": 934,
+   "name": "Mirtazapin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "935": {
+   "stt": 935,
+   "name": "Paroxetin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán tại bệnh viện hạng đặc biệt, hạng I, II và bệnh viện chuyên khoa tâm thần."
+    }
+   ]
+  },
+  "936": {
+   "stt": 936,
+   "name": "Sertralin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "937": {
+   "stt": 937,
+   "name": "Tianeptin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "938": {
+   "stt": 938,
+   "name": "Venlafaxin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "939": {
+   "stt": 939,
+   "name": "Acetyl leucin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "940": {
+   "stt": 940,
+   "name": "Peptid (Cerebrolysin concentrate)",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% trong các trường hợp:\n- Đột quỵ cấp tính;\n- Sau chấn thương sọ não;\n- Sau phẫu thuật chấn thương sọ não;\n- Sau phẫu thuật thần kinh sọ não."
+    }
+   ]
+  },
+  "941": {
+   "stt": 941,
+   "name": "Choline alfoscerat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% trong các trường hợp:\n- Đột quỵ cấp tính;\n- Sau chấn thương sọ não;\n- Sau phẫu thuật chấn thương sọ não;\n- Sau phẫu thuật thần kinh sọ não.",
+     "merged_from": 940
+    }
+   ]
+  },
+  "942": {
+   "stt": 942,
+   "name": "Citicolin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% trong các trường hợp:\n- Đột quỵ cấp tính;\n- Sau chấn thương sọ não;\n- Sau phẫu thuật chấn thương sọ não;\n- Sau phẫu thuật thần kinh sọ não.",
+     "merged_from": 940
+    }
+   ]
+  },
+  "943": {
+   "stt": 943,
+   "name": "Panax notoginseng saponins",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán 50% trong các trường hợp:\n- Đột quỵ cấp tính;\n- Sau chấn thương sọ não;\n- Sau phẫu thuật chấn thương sọ não;\n- Sau phẫu thuật thần kinh sọ não.",
+     "merged_from": 940
+    }
+   ]
+  },
+  "944": {
+   "stt": 944,
+   "name": "Cytidin-5monophosphat disodium + uridin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị tổn thương thần kinh ngoại biên."
+    }
+   ]
+  },
+  "945": {
+   "stt": 945,
+   "name": "Galantamin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị chứng sa sút trí tuệ từ nhẹ đến trung bình trong bệnh Alzheimer."
+    },
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị:\n- Bệnh lý thần kinh ngoại vi liên quan đến rối loạn vận động trong trường hợp người bệnh nội trú;\n- Liệt vận động sau khi mắc bệnh tủy sống;\n- Mất khả năng vận động sau đột quỵ, liệt não ở trẻ em;\n- Liệt ruột và bàng quang sau phẫu thuật;\n- Giải độc Atropin và chất tương tự Atropin."
+    }
+   ]
+  },
+  "946": {
+   "stt": 946,
+   "name": "Ginkgo biloba",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị đau do viêm động mạch (đau thắt khi đi); rối loạn thị giác (bệnh võng mạc do tiểu đường); tai mũi họng (chóng mặt, ù tai, giảm thính lực), rối loạn tuần hoàn thần kinh cảm giác do thiếu máu cục bộ; hội chứng Raynaud."
+    }
+   ]
+  },
+  "947": {
+   "stt": 947,
+   "name": "Mecobalamin",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị thiếu máu hồng cầu khổng lồ, bệnh lý thần kinh ngoại biên do thiếu vitamin B12."
+    }
+   ]
+  },
+  "948": {
+   "stt": 948,
+   "name": "Pentoxifyllin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị rối loạn mạch máu ngoại vi."
+    },
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị rối loạn mạch máu ngoại vi.",
+     "merged_from": 948
+    }
+   ]
+  },
+  "949": {
+   "stt": 949,
+   "name": "Piracetam",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị giật rung cơ có nguồn gốc vỏ não."
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "950": {
+   "stt": 950,
+   "name": "Vinpocetin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị triệu chứng thần kinh của chứng sa sút trí tuệ do nguyên nhân mạch."
+    },
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán trong điều trị triệu chứng thần kinh của chứng sa sút trí tuệ do nguyên nhân mạch.",
+     "merged_from": 950
+    }
+   ]
+  },
+  "951": {
+   "stt": 951,
+   "name": "Aminophylin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "952": {
+   "stt": 952,
+   "name": "Bambuterol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "953": {
+   "stt": 953,
+   "name": "Budesonid",
+   "routes": [
+    {
+     "route": "Xịt mũi, xịt họng",
+     "condition": null
+    },
+    {
+     "route": "Đường hô hấp",
+     "condition": null
+    }
+   ]
+  },
+  "954": {
+   "stt": 954,
+   "name": "Budesonid + formoterol",
+   "routes": [
+    {
+     "route": "Dạng hít",
+     "condition": null
+    }
+   ]
+  },
+  "955": {
+   "stt": 955,
+   "name": "Fenoterol + ipratropium",
+   "routes": [
+    {
+     "route": "Xịt mũi, xịt họng, khí dung",
+     "condition": null
+    }
+   ]
+  },
+  "956": {
+   "stt": 956,
+   "name": "Formoterol fumarat",
+   "routes": [
+    {
+     "route": "Khí dung",
+     "condition": null
+    }
+   ]
+  },
+  "957": {
+   "stt": 957,
+   "name": "Indacaterol",
+   "routes": [
+    {
+     "route": "Dạng hít",
+     "condition": null
+    }
+   ]
+  },
+  "958": {
+   "stt": 958,
+   "name": "lndacaterol+ glycopyrronium",
+   "routes": [
+    {
+     "route": "Dạng hít",
+     "condition": null
+    }
+   ]
+  },
+  "959": {
+   "stt": 959,
+   "name": "Ipratropium",
+   "routes": [
+    {
+     "route": "Uống, khí dung",
+     "condition": null
+    }
+   ]
+  },
+  "960": {
+   "stt": 960,
+   "name": "Natri montelukast",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "961": {
+   "stt": 961,
+   "name": "Omalizumab",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": "Quỹ bảo hiểm y tế thanh toán với chỉ định điều trị cho người bệnh từ 12 tuổi trở lên bị hen do dị ứng dai dẳng kéo dài với mức độ nặng (bậc 5 GINA), có test da hoặc phản ứng dị nguyên dương tính (in vitro) và không đáp ứng đầy đủ bằng corticoid liều cao và kết hợp LABA; thanh toán 50%."
+    }
+   ]
+  },
+  "962": {
+   "stt": 962,
+   "name": "Salbutamol sulfat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, xịt mũi, đường hô hấp",
+     "condition": null
+    }
+   ]
+  },
+  "963": {
+   "stt": 963,
+   "name": "Salbutamol + ipratropium",
+   "routes": [
+    {
+     "route": "Khí dung",
+     "condition": null
+    }
+   ]
+  },
+  "964": {
+   "stt": 964,
+   "name": "Salmeterol + fluticason propionat",
+   "routes": [
+    {
+     "route": "Khí dung, dạng hít",
+     "condition": null
+    }
+   ]
+  },
+  "965": {
+   "stt": 965,
+   "name": "Terbutalin",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống, đường hô hấp",
+     "condition": null
+    }
+   ]
+  },
+  "966": {
+   "stt": 966,
+   "name": "Theophylin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "967": {
+   "stt": 967,
+   "name": "Tiotropium",
+   "routes": [
+    {
+     "route": "Dạng hít",
+     "condition": null
+    }
+   ]
+  },
+  "968": {
+   "stt": 968,
+   "name": "Ambroxol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "969": {
+   "stt": 969,
+   "name": "Bromhexin hydroclorid",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "970": {
+   "stt": 970,
+   "name": "Carbocistein",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "971": {
+   "stt": 971,
+   "name": "Carbocistein + promethazin",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "972": {
+   "stt": 972,
+   "name": "Codein camphosulphonat + sulfogaiacol + cao mềm grindelia",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "973": {
+   "stt": 973,
+   "name": "Codein + terpin hydrat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "974": {
+   "stt": 974,
+   "name": "Dextromethorphan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "975": {
+   "stt": 975,
+   "name": "Eprazinon",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "976": {
+   "stt": 976,
+   "name": "Fenspirid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "977": {
+   "stt": 977,
+   "name": "N-acetyIcystein",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "978": {
+   "stt": 978,
+   "name": "Chất ly giải vi khuẩn đông khô của Haemophilus influenzae + Diplococcus pneumoniae + Klebsiella pneumoniae and ozaenae + Staphylococcus aureus + Streptococcus pyogenes and viridans + Neisseria catarrhalis",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "979": {
+   "stt": 979,
+   "name": "Bột talc",
+   "routes": [
+    {
+     "route": "Bom vào khoang màng phổi",
+     "condition": null
+    }
+   ]
+  },
+  "980": {
+   "stt": 980,
+   "name": "Cafein citrat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "981": {
+   "stt": 981,
+   "name": "Mometason furoat",
+   "routes": [
+    {
+     "route": "Xịt mũi",
+     "condition": null
+    }
+   ]
+  },
+  "982": {
+   "stt": 982,
+   "name": "Surfactant (Phospholipid chiết xuất từ phổi lợn hoặc phổi bò; hoặc chất diện hoạt chiết xuất từ phổi bò (Bovine lung surfactant))",
+   "routes": [
+    {
+     "route": "Đường nội khí quản",
+     "condition": null
+    }
+   ]
+  },
+  "983": {
+   "stt": 983,
+   "name": "Kali clorid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "984": {
+   "stt": 984,
+   "name": "Magnesi aspartat + kali aspartat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "985": {
+   "stt": 985,
+   "name": "Natri clorid + kali clorid + natri citrat + glucose khan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán: Natri clorid + kali clorid+ natri citrat + glucose khan; Natri clorid + kali clorid + natri citrat + glucose khan + kẽm."
+    }
+   ]
+  },
+  "986": {
+   "stt": 986,
+   "name": "Natri clorid + natri bicarbonat + kali clorid + dextrose khan",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "987": {
+   "stt": 987,
+   "name": "Acid amin*",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "988": {
+   "stt": 988,
+   "name": "Acid amin + điện giải (*)",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "989": {
+   "stt": 989,
+   "name": "Acid amin + glucose + điện giải (*)",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "990": {
+   "stt": 990,
+   "name": "Acid amin + glucose + lipid (*)",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": "Quỹ bảo hiểm y tế thanh toán: Acid amin + glucose + lipid (*); Acid amin + glucose + lipid + điện giải (*); đối với trường hợp bệnh nặng không nuôi dưỡng được bằng đường tiêu hóa hoặc qua ống xông mà phải nuôi dưỡng đường tĩnh mạch trong: hồi sức, cấp cứu, ung thư, bệnh đường tiêu hóa, suy dinh dưỡng nặng; thanh toán 50%."
+    }
+   ]
+  },
+  "991": {
+   "stt": 991,
+   "name": "Calci clorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "992": {
+   "stt": 992,
+   "name": "Glucose",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "993": {
+   "stt": 993,
+   "name": "Kali clorid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "994": {
+   "stt": 994,
+   "name": "Magnesi sulfat",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "995": {
+   "stt": 995,
+   "name": "Magnesi aspartat + kali aspartat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "996": {
+   "stt": 996,
+   "name": "Manitol",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "997": {
+   "stt": 997,
+   "name": "Natri clorid",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "998": {
+   "stt": 998,
+   "name": "Natri clorid + dextrose/glucose",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "999": {
+   "stt": 999,
+   "name": "Nhũ dịch lipid",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": "Đối với Bệnh viện hạng III, IV: quỹ bảo hiểm y tế thanh toán điều trị ngộ độc thuốc tê."
+    }
+   ]
+  },
+  "1000": {
+   "stt": 1000,
+   "name": "Natri clorid + kali clorid + monobasic kali phosphat + natri acetat + magnesi sulfat + kẽm sulfat + dextrose",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "1001": {
+   "stt": 1001,
+   "name": "Ringer lactat",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": "Quỹ bảo hiểm y tế thanh toán: Ringer lactat; Ringer acetat; Ringerfundin."
+    }
+   ]
+  },
+  "1002": {
+   "stt": 1002,
+   "name": "Natri clorid + natri lactat + kali clorid + calcium clorid + glucose\n(Ringer lactat + glucose)",
+   "routes": [
+    {
+     "route": "Tiêm truyền",
+     "condition": null
+    }
+   ]
+  },
+  "1003": {
+   "stt": 1003,
+   "name": "Nước cất pha tiêm",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "1004": {
+   "stt": 1004,
+   "name": "Calci acetat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1005": {
+   "stt": 1005,
+   "name": "Calci carbonat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1006": {
+   "stt": 1006,
+   "name": "Calci carbonat + calci gluconolactat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1007": {
+   "stt": 1007,
+   "name": "Calci carbonat + vitamin D3",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1008": {
+   "stt": 1008,
+   "name": "Calci lactat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1009": {
+   "stt": 1009,
+   "name": "Calci gluconat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1010": {
+   "stt": 1010,
+   "name": "Calci glubionat",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "1011": {
+   "stt": 1011,
+   "name": "Calci glucoheptonate + vitamin D3",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1012": {
+   "stt": 1012,
+   "name": "Calci gluconolactat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1013": {
+   "stt": 1013,
+   "name": "Calci glycerophosphat + magnesi gluconat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1014": {
+   "stt": 1014,
+   "name": "Calci-3-methyl-2-oxovalerat + calci-4-methyl-2- oxovalerat + calci-2-oxo-3- phenylpropionat + calci-3- methyl-2-oxobutyrat + calci-DL-2-hydroxy-4- methylthiobutyrat + L-lysin acetat + L-threonin + L-tryptophan + L-histidin + L- tyrosin (*)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị suy thận mãn, tăng ure máu."
+    }
+   ]
+  },
+  "1015": {
+   "stt": 1015,
+   "name": "Calcitriol",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1016": {
+   "stt": 1016,
+   "name": "Dibencozid",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1017": {
+   "stt": 1017,
+   "name": "Lysin + Vitamin + Khoáng chất",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": "Quỹ bảo hiểm y tế thanh toán điều trị cho trẻ em dưới 6 tuổi suy dinh dưỡng."
+    }
+   ]
+  },
+  "1018": {
+   "stt": 1018,
+   "name": "Sắt gluconat + mangan gluconat + đồng gluconat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1019": {
+   "stt": 1019,
+   "name": "Sắt clorid + kẽm clorid + mangan clorid + đồng clorid + crôm clorid + natri molypdat dihydrat + natri selenid pentahydrat + natri fluorid + kali iodid",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "1020": {
+   "stt": 1020,
+   "name": "Tricalcium phosphat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1021": {
+   "stt": 1021,
+   "name": "Vitamin A",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1022": {
+   "stt": 1022,
+   "name": "Vitamin A + D2\n(Vitamin A + D3)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1023": {
+   "stt": 1023,
+   "name": "Vitamin B1",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "1024": {
+   "stt": 1024,
+   "name": "Vitamin B1 + B6 + B12",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "1025": {
+   "stt": 1025,
+   "name": "Vitamin B2",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1026": {
+   "stt": 1026,
+   "name": "Vitamin B3",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1027": {
+   "stt": 1027,
+   "name": "Vitamin B5",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    },
+    {
+     "route": "Dùng ngoài",
+     "condition": null
+    }
+   ]
+  },
+  "1028": {
+   "stt": 1028,
+   "name": "Vitamin B6",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "1029": {
+   "stt": 1029,
+   "name": "Vitamin B6 + magnesi lactat",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1030": {
+   "stt": 1030,
+   "name": "Vitamin B12\n(cyanocobalamin, hydroxocobalamin)",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "1031": {
+   "stt": 1031,
+   "name": "Vitamin C",
+   "routes": [
+    {
+     "route": "Tiêm",
+     "condition": null
+    },
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1032": {
+   "stt": 1032,
+   "name": "Vitamin D2",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1033": {
+   "stt": 1033,
+   "name": "Vitamin D3",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "1034": {
+   "stt": 1034,
+   "name": "Vitamin E",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  },
+  "1035": {
+   "stt": 1035,
+   "name": "Vitamin H (B8)",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    }
+   ]
+  },
+  "1036": {
+   "stt": 1036,
+   "name": "Vitamin K",
+   "routes": [
+    {
+     "route": "Tiêm, uống",
+     "condition": null
+    }
+   ]
+  },
+  "1037": {
+   "stt": 1037,
+   "name": "Vitamin PP",
+   "routes": [
+    {
+     "route": "Uống",
+     "condition": null
+    },
+    {
+     "route": "Tiêm",
+     "condition": null
+    }
+   ]
+  }
+ }
+}

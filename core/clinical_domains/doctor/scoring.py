@@ -3,9 +3,14 @@ Emergency Red Flag Rules & Clinical Scoring Engine.
 Bao gồm: CURB-65, CRB-65, PSI (Fine Score 20 biến số), SMART-COP (8 biến số), qSOFA và Cờ đỏ cấp cứu.
 100% Deterministic — Không hallucination, chuẩn Bộ Y tế Việt Nam.
 """
+import logging
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 import yaml
+
+from core.domain.scoring import calculate_curb65
+
+logger = logging.getLogger(__name__)
 
 _CRITERIA_CACHE: Optional[Dict[str, Any]] = None
 
@@ -20,68 +25,11 @@ def _get_criteria() -> Dict[str, Any]:
                     _CRITERIA_CACHE = yaml.safe_load(f) or {}
             else:
                 _CRITERIA_CACHE = {}
-        except Exception:
+        except Exception as e:
+            logger.debug("Failed loading criteria: %s", e)
             _CRITERIA_CACHE = {}
     return _CRITERIA_CACHE
 
-def calculate_curb65(
-    confusion: bool,
-    urea_high: bool,
-    rr_high: bool,
-    bp_low: bool,
-    age: int
-) -> Dict[str, Any]:
-    """
-    Tính thang điểm CURB-65 cho viêm phổi mắc phải cộng đồng (CAP).
-    - C: Confusion (Lú lẫn)
-    - U: Urea > 7 mmol/L (hoặc BUN > 19 mg/dL)
-    - R: Respiratory rate >= 30 lần/phút
-    - B: Blood pressure (SBP < 90 hoặc DBP <= 60 mmHg)
-    - 65: Tuổi >= 65
-    """
-    score = 0
-    factors = []
-    if confusion:
-        score += 1
-        factors.append("Confusion (C)")
-    if urea_high:
-        score += 1
-        factors.append("BUN/Urea > 7 mmol/L (U)")
-    if rr_high:
-        score += 1
-        factors.append("Nhịp thở >= 30 lần/phút (R)")
-    if bp_low:
-        score += 1
-        factors.append("Huyết áp thấp: SBP < 90 hoặc DBP <= 60 (B)")
-    if age >= 65:
-        score += 1
-        factors.append("Tuổi >= 65 (65)")
-
-    crit = _get_criteria().get("curb65_definition", {})
-    action_plan = crit.get("action_plan", [])
-    action_details = ""
-    if score <= 1:
-        recommendation = "Ngoại trú"
-        severity = "LOW"
-        if action_plan and len(action_plan) > 0:
-            action_details = action_plan[0].get("management", "")
-    elif score == 2:
-        recommendation = "Nội trú thông thường"
-        severity = "MODERATE"
-        if action_plan and len(action_plan) > 1:
-            action_details = action_plan[1].get("management", "")
-    else:
-        recommendation = "Nội trú nặng / Cân nhắc ICU"
-        severity = "HIGH"
-        if action_plan and len(action_plan) > 2:
-            action_details = action_plan[2].get("management", "")
-
-    return {
-        "score": score,
-        "factors": factors,
-        "recommendation": recommendation,
-        "severity": severity
-    }
 
 def calculate_psi(
     age: int,
@@ -270,11 +218,12 @@ def calculate_qsofa(
 def check_red_flags(
     symptoms: List[str],
     vitals: Dict[str, Any],
-    labs: Optional[Dict[str, Any]] = None
+    labs: Optional[Dict[str, Any]] = None,
+    is_pregnant: bool = False
 ) -> List[Dict[str, str]]:
     """
     Kiểm tra các cờ đỏ nguy kịch tính mạng từ Sinh hiệu và Cận lâm sàng.
-    Chuẩn Báo động đỏ (Panic Values) Bệnh viện Việt Nam.
+    Chuẩn Báo động đỏ (Panic Values) Bệnh viện Việt Nam & An toàn Sản khoa.
     """
     red_flags = []
     labs = labs or {}
@@ -287,7 +236,7 @@ def check_red_flags(
             "message": f"Cờ đỏ: SpO2 giảm nguy hiểm ({spo2}% < 90%). Nguy cơ suy hô hấp cấp."
         })
 
-    rr = vitals.get("rr")
+    rr = vitals.get("rr") or vitals.get("respiratory_rate")
     if rr is not None and (rr >= 30 or rr < 8):
         red_flags.append({
             "code": "RESP_RATE_CRITICAL",
@@ -295,19 +244,29 @@ def check_red_flags(
         })
 
     # 2. Huyết động & Tuần hoàn
-    sbp = vitals.get("sbp")
+    sbp = vitals.get("sbp") or vitals.get("systolic_bp")
     if sbp is not None and sbp < 90:
         red_flags.append({
             "code": "SHOCK_HYPOTENSION",
             "message": f"Cờ đỏ: Huyết áp tâm thu tụt ({sbp} mmHg < 90 mmHg). Dấu hiệu sốc."
         })
 
-    hr = vitals.get("heart_rate") or vitals.get("pulse")
+    hr = vitals.get("heart_rate") or vitals.get("hr") or vitals.get("pulse")
     if hr is not None and (hr >= 130 or hr < 40):
         red_flags.append({
             "code": "HEART_RATE_CRITICAL",
             "message": f"Cờ đỏ: Nhịp tim báo động đỏ ({hr} bpm). Nguy cơ loạn nhịp thất hoặc suy tuần hoàn."
         })
+
+    # 2b. Chỉ số sốc Shock Index (SI = HR / SBP)
+    if sbp is not None and hr is not None and float(sbp) > 0:
+        si_res = calculate_shock_index(float(hr), float(sbp))
+        if si_res.get("status") in ("SEVERE_SHOCK", "IMPENDING_SHOCK"):
+            red_flags.append({
+                "code": "SHOCK_INDEX_CRITICAL" if si_res["status"] == "SEVERE_SHOCK" else "SHOCK_INDEX_WARNING",
+                "message": f"Cờ đỏ: {si_res['message']}",
+                "shock_index": si_res.get("si"),
+            })
 
     # 3. Thần kinh & Thân nhiệt
     gcs = vitals.get("gcs")
@@ -353,4 +312,179 @@ def check_red_flags(
             "message": f"Báo động xét nghiệm: Toan kiềm máu nghiêm trọng (pH {ph}). Cần can thiệp hồi sức cấp cứu."
         })
 
+    # 5. Cờ đỏ Chuyên biệt Sản khoa & Thận thai kỳ
+    if is_pregnant:
+        sbp_val = vitals.get("sbp") or vitals.get("systolic_bp")
+        dbp_val = vitals.get("dbp") or vitals.get("diastolic_bp")
+        if (sbp_val is not None and sbp_val >= 140) or (dbp_val is not None and dbp_val >= 90):
+            red_flags.append({
+                "code": "OBSTETRIC_HYPERTENSION_ALERT",
+                "message": f"Cảnh báo Tiền sản giật: Huyết áp cao ở thai phụ ({sbp_val or '?'}/{dbp_val or '?'} mmHg >= 140/90 mmHg). Cần tầm soát khẩn cấp Tiền sản giật (Protein niệu, Men gan, Tiểu cầu)."
+            })
+
+        creat = labs.get("creatinine") or labs.get("creat")
+        if creat is not None and creat >= 80.0:
+            red_flags.append({
+                "code": "OBSTETRIC_CREATININE_ELEVATED",
+                "message": f"Cảnh báo Suy thận thai kỳ: Creatinine máu tăng ở thai phụ ({creat} µmol/L >= 80 µmol/L). Lưu ý: Công thức eGFR CKD-EPI không áp dụng cho thai kỳ do thay đổi huyết động sinh lý."
+            })
+
     return red_flags
+
+
+def calculate_egfr_ckd_epi(
+    creatinine_umol_l: float,
+    age: int,
+    is_male: bool,
+    is_pregnant: bool = False,
+) -> Dict[str, Any]:
+    """
+    Tính mức lọc cầu thận ước tính eGFR theo phương trình CKD-EPI 2021 (Refit without race).
+    Đặc biệt: Nếu bệnh nhân mang thai (is_pregnant == True), trả về cảnh báo lâm sàng
+    rằng công thức CKD-EPI không hợp lệ trong thai kỳ do hiện tượng tăng lọc sinh lý.
+    """
+    if is_pregnant:
+        is_impaired = creatinine_umol_l >= 80.0
+        return {
+            "egfr": None,
+            "is_valid": False,
+            "is_pregnant": True,
+            "warning": (
+                "Công thức eGFR CKD-EPI KHÔNG ÁP DỤNG cho phụ nữ mang thai do thay đổi huyết động học thai kỳ. "
+                "Đánh giá chức năng thận dựa trên Creatinine huyết thanh thực tế (bình thường thai kỳ: 40-65 µmol/L; "
+                f">= 80 µmol/L là bất thường/suy thận thai kỳ) hoặc thu thập nước tiểu 24 giờ."
+            ),
+            "is_renal_impaired": is_impaired,
+            "clinical_advice": "Hội chẩn Chuyên khoa Sản - Thận và kiểm tra Protein niệu định lượng." if is_impaired else "Chức năng thận thai kỳ trong giới hạn sinh lý.",
+        }
+
+    scr_mg_dl = creatinine_umol_l / 88.4 if creatinine_umol_l > 15 else creatinine_umol_l
+
+    kappa = 0.9 if is_male else 0.7
+    alpha = -0.302 if is_male else -0.241
+    gender_factor = 1.0 if is_male else 1.012
+
+    ratio = scr_mg_dl / kappa
+    egfr = 142 * (min(ratio, 1.0) ** alpha) * (max(ratio, 1.0) ** -1.200) * (0.9938 ** age) * gender_factor
+    egfr = round(egfr, 1)
+
+    stage = "G1 (Bình thường hoặc cao)"
+    if egfr < 15:
+        stage = "G5 (Suy thận giai đoạn cuối)"
+    elif egfr < 30:
+        stage = "G4 (Suy thận nặng)"
+    elif egfr < 60:
+        stage = "G3 (Suy thận trung bình)"
+    elif egfr < 90:
+        stage = "G2 (Giảm nhẹ)"
+
+    return {
+        "egfr": egfr,
+        "is_valid": True,
+        "is_pregnant": False,
+        "stage": stage,
+        "is_renal_impaired": egfr < 60.0,
+        "warning": None,
+    }
+
+
+def calculate_cockcroft_gault_crcl(
+    creatinine_umol_l: float,
+    age: int,
+    weight_kg: float,
+    is_male: bool,
+    height_cm: Optional[float] = None,
+) -> Dict[str, Any]:
+    """
+    Tính độ thanh thải Creatinine ước tính theo phương trình Cockcroft-Gault (CrCl).
+    Tiêu chuẩn vàng bắt buộc của FDA & Dược thư Quốc gia Việt Nam trong hiệu chỉnh liều thuốc kháng sinh & tim mạch.
+    Công thức:
+      CrCl (mL/phút) = [(140 - Tuổi) * Cân nặng (kg)] / [72 * SCr (mg/dL)] * (0.85 nếu là Nữ)
+      Với SCr (mg/dL) = SCr (µmol/L) / 88.4
+    """
+    if age <= 0 or weight_kg <= 0 or creatinine_umol_l <= 0:
+        return {"crcl": None, "is_valid": False, "warning": "Thông số tuổi, cân nặng hoặc creatinine không hợp lệ"}
+
+    scr_mg_dl = creatinine_umol_l / 88.4 if creatinine_umol_l > 15 else creatinine_umol_l
+    if scr_mg_dl <= 0:
+        return {"crcl": None, "is_valid": False, "warning": "Nồng độ Creatinine không hợp lệ"}
+
+    # Tính cân nặng lý tưởng (Ideal Body Weight - IBW) nếu có chiều cao
+    ibw = None
+    actual_wt = float(weight_kg)
+    wt_used = actual_wt
+    if height_cm and height_cm > 100:
+        ht_inches = height_cm / 2.54
+        if ht_inches > 60:
+            if is_male:
+                ibw = 50.0 + 2.3 * (ht_inches - 60)
+            else:
+                ibw = 45.5 + 2.3 * (ht_inches - 60)
+            # Nếu béo phì (Actual Weight > 120% IBW), dùng Cân nặng hiệu chỉnh (Adjusted Body Weight - ABW)
+            if actual_wt > 1.2 * ibw:
+                wt_used = ibw + 0.4 * (actual_wt - ibw)
+
+    crcl_raw = ((140.0 - float(age)) * wt_used) / (72.0 * scr_mg_dl)
+    if not is_male:
+        crcl_raw *= 0.85
+
+    crcl = round(crcl_raw, 1)
+
+    stage = "Bình thường (>= 90 mL/phút)"
+    if crcl < 15:
+        stage = "Suy thận nặng / giai đoạn cuối (< 15 mL/phút)"
+    elif crcl < 30:
+        stage = "Suy thận nặng (15 - 29 mL/phút)"
+    elif crcl < 60:
+        stage = "Suy thận trung bình (30 - 59 mL/phút)"
+    elif crcl < 90:
+        stage = "Giảm nhẹ (60 - 89 mL/phút)"
+
+    return {
+        "crcl": crcl,
+        "is_valid": True,
+        "stage": stage,
+        "is_renal_impaired": crcl < 60.0,
+        "requires_dose_adjustment": crcl < 50.0,
+        "weight_used_kg": round(wt_used, 1),
+        "ibw_kg": round(ibw, 1) if ibw else None,
+        "warning": None,
+    }
+
+
+def calculate_shock_index(hr: float, sbp: float) -> Dict[str, Any]:
+    """
+    Tính chỉ số sốc (Shock Index - SI = HR / SBP).
+    Giá trị sinh lý bình thường: 0.5 - 0.7.
+    - SI >= 0.9: Nghi ngờ sốc tiềm tàng (Occult / Impending Shock) ngay cả khi SBP chưa tụt < 90 mmHg.
+    - SI >= 1.2: Sốc nặng tiến triển (Severe Decompensated Shock), nguy cơ suy sụp tuần hoàn và tử vong cao.
+    Căn cứ: Hướng dẫn Hồi sức cấp cứu & Surviving Sepsis Campaign.
+    """
+    if sbp <= 0:
+        return {"si": None, "status": "INVALID", "warning": "Huyết áp tâm thu không hợp lệ"}
+    si = round(float(hr) / float(sbp), 2)
+    if si >= 1.2:
+        return {
+            "si": si,
+            "status": "SEVERE_SHOCK",
+            "severity": "CRITICAL",
+            "message": f"Shock Index = {si:.2f} (>= 1.2): Sốc nặng tiến triển! Nguy cơ suy tuần hoàn cấp và tử vong cao.",
+            "action": "Kích hoạt hồi sức sốc khẩn cấp, thiết lập 2 đường truyền lớn, đo Lactate máu động mạch và chuẩn bị vận mạch.",
+        }
+    elif si >= 0.9:
+        return {
+            "si": si,
+            "status": "IMPENDING_SHOCK",
+            "severity": "WARNING",
+            "message": f"Shock Index = {si:.2f} (>= 0.9): Cảnh báo sốc tiềm tàng dù SBP có thể chưa tụt < 90 mmHg.",
+            "action": "Theo dõi sát sinh hiệu mỗi 15-30 phút, bù dịch sớm nếu có chỉ định, tầm soát ổ nhiễm trùng hoặc xuất huyết.",
+        }
+    else:
+        return {
+            "si": si,
+            "status": "NORMAL",
+            "severity": "NORMAL",
+            "message": f"Shock Index = {si:.2f}: Huyết động trong giới hạn ổn định.",
+            "action": None,
+        }
+

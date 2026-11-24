@@ -28,7 +28,8 @@ def _csv(path: Path) -> list[dict]:
 
 @lru_cache(maxsize=1)
 def sources() -> dict[str, dict]:
-    return {s["id"]: s for s in _yaml(K / "sources.yaml").get("sources", [])}
+    src_file = (K / "shared_standards" / "sources.yaml") if (K / "shared_standards" / "sources.yaml").exists() else (K / "sources.yaml")
+    return {s["id"]: s for s in _yaml(src_file).get("sources", [])}
 
 
 @lru_cache(maxsize=1)
@@ -86,12 +87,18 @@ def allergy_taxonomy() -> tuple[dict[str, str], list[dict]]:
 
 @lru_cache(maxsize=1)
 def high_alert() -> list[dict]:
-    return _csv(K / "pharmacist" / "thuoc_nguy_co_cao.csv")
+    p = K / "pharmacist" / "high_alert_medications.csv"
+    if not p.exists():
+        p = K / "pharmacist" / "thuoc_nguy_co_cao.csv"
+    return _csv(p)
 
 
 @lru_cache(maxsize=1)
 def look_alike() -> list[dict]:
-    return _csv(K / "pharmacist" / "thuoc_de_nham.csv")
+    p = K / "pharmacist" / "lasa_medications.csv"
+    if not p.exists():
+        p = K / "pharmacist" / "thuoc_de_nham.csv"
+    return _csv(p)
 
 
 def source_brief(source_id: str) -> dict:

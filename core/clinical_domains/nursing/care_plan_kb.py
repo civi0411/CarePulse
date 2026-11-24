@@ -19,7 +19,7 @@ class CarePlanKnowledgeBase:
 
     def __init__(self, base_path: Optional[Path] = None):
         self.base_path = base_path or DEFAULT_KB_PATH
-        self.nanda_path = (
+        cp03_nanda = (
             self.base_path
             / "nurse"
             / "cp03_database"
@@ -27,6 +27,8 @@ class CarePlanKnowledgeBase:
             / "02_cau_truc"
             / "nanda_nic_noc"
         )
+        canonical_nanda = self.base_path / "nurse" / "care_plans" / "nanda_nic_noc"
+        self.nanda_path = cp03_nanda if cp03_nanda.exists() else canonical_nanda
         self.chunks_path = (
             self.base_path
             / "nurse"
@@ -185,6 +187,7 @@ class CarePlanKnowledgeBase:
 
         results = []
         q_lower = query.lower()
+        data_gold = self.base_path.parent / "data" / "nurse" / "gold"
         chunk_files = [
             self.chunks_path / "chunks_qt01.jsonl",
             self.chunks_path / "chunks_qt03.jsonl",
@@ -193,9 +196,10 @@ class CarePlanKnowledgeBase:
         ]
 
         for cf in chunk_files:
-            if not cf.exists():
+            target_file = cf if cf.exists() else (data_gold / cf.name)
+            if not target_file.exists():
                 continue
-            with open(cf, mode="r", encoding="utf-8") as f:
+            with open(target_file, mode="r", encoding="utf-8") as f:
                 for line in f:
                     if not line.strip():
                         continue

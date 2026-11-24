@@ -137,15 +137,16 @@ def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
     try:
         parsed = json.loads(text)
         return parsed if isinstance(parsed, dict) else None
-    except Exception:
-        pass
+    except Exception as e:
+        logger.debug("Failed parsing clean JSON: %s", e)
     match = re.search(r"\{.*\}", text, flags=re.S)
     if not match:
         return None
     try:
         parsed = json.loads(match.group(0))
         return parsed if isinstance(parsed, dict) else None
-    except Exception:
+    except Exception as e:
+        logger.debug("Failed parsing regex-matched JSON: %s", e)
         return None
 
 
@@ -156,12 +157,14 @@ def _load_sample_phieu_data(knowledge_root_str: str = "") -> dict[str, Any]:
     if not base.is_absolute():
         base = (REPO_ROOT / base).resolve()
 
-    sample_path = base / "nurse" / "care_plans" / "mau_phieu_cham_soc_gia.json"
+    sample_path = REPO_ROOT / "evals" / "datasets" / "nursing_fake_care_notes.json"
+    if not sample_path.is_file():
+        sample_path = base / "nurse" / "care_plans" / "mau_phieu_cham_soc_gia.json"
     if sample_path.is_file():
         try:
             return json.loads(sample_path.read_text(encoding="utf-8"))
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug("Failed reading sample phieu data: %s", e)
     return {}
 
 

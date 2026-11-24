@@ -11,7 +11,7 @@ from core.agents.base import ClinicalAgent
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult
 from core.clinical_domains.nursing.assistant.agent import NurseAssistant
-from core.clinical_domains.nursing.routing import GENERAL
+from core.infrastructure.routing import GENERAL
 
 
 class NurseAssistantAgent(ClinicalAgent):

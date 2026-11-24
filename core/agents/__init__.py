@@ -24,6 +24,13 @@ from core.agents.pipeline import (
     default_pipeline,
 )
 from core.agents.registry import AgentRegistry, AgentSpec, agent_registry
+from core.agents.turn_engine import (
+    CLSEvent,
+    CLSTriggerResult,
+    ClinicalTurnEngine,
+    DiagnosisDiff,
+    OrderDiffItem,
+)
 
 __all__ = [
     "AgentInterceptor",
@@ -37,12 +44,17 @@ __all__ = [
     "ClinicalAgent",
     "ClinicalContext",
     "ClinicalOrchestrator",
+    "ClinicalTurnEngine",
+    "CLSEvent",
+    "CLSTriggerResult",
     "DeltaMonitoringAgent",
     "DiagnosticAgent",
+    "DiagnosisDiff",
     "DischargeAgent",
     "EncounterBlackboard",
     "NursingPlannerAgent",
     "OrderBuilderAgent",
+    "OrderDiffItem",
     "ProvenanceInterceptor",
     "SafetyGridInterceptor",
     "SanitizationInterceptor",

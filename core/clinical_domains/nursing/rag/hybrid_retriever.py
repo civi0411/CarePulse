@@ -343,16 +343,33 @@ class HybridRRFStrategy(BaseNursingRetriever):
 class NursingCarePlanRetriever(BaseKnowledgeRetriever):
     """
     Adapter kết nối HybridRRFStrategy với cổng chuẩn BaseKnowledgeRetriever (Hexagonal Architecture).
-    Cho phép CompositeHybridRetriever gọi chung với KG và Pharma RAG.
+    Ưu tiên truy xuất từ UnifiedQdrantStore (domain='nursing'), giữ FAISS/BM25 làm fallback an toàn.
     """
 
     retriever_id = "nursing.cp03_hybrid_rag"
     domain_scope = "nurse"
 
     def __init__(self, strategy: HybridRRFStrategy | None = None):
-        self.strategy = strategy or HybridRRFStrategy(CP03KnowledgeRepository())
+        self.strategy = strategy
 
     def _do_retrieve(self, clean_query: str, top_k: int = 5, **filters: Any) -> list[DomainRetrievedChunk]:
+        # 1. Ưu tiên truy vấn UnifiedQdrantStore (collection carepulse_clinical_v1, domain="nursing")
+        try:
+            from core.infrastructure.vector import get_unified_vector_store
+            q_store = get_unified_vector_store()
+            qdrant_res = q_store.retrieve(clean_query, top_k=top_k, domain="nursing")
+            if qdrant_res:
+                return qdrant_res
+        except Exception as e:
+            logger.debug("UnifiedQdrantStore retrieve failed in NursingCarePlanRetriever: %s", e)
+
+        # 2. Fallback sang FAISS/BM25 nếu Qdrant chưa khả dụng
+        if self.strategy is None:
+            try:
+                self.strategy = HybridRRFStrategy(CP03KnowledgeRepository())
+            except Exception:
+                return []
+
         res = self.strategy.retrieve(clean_query, top_k=top_k, **filters)
         out: list[DomainRetrievedChunk] = []
         for d in res.get("llm_ordered", []):

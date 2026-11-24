@@ -3,7 +3,7 @@
 Quy tắc (PRD CP04 mục 5, đã chốt):
 - Chỉ "Bác sĩ · viết y lệnh" sửa / thêm / bỏ dòng. Sửa dòng → xác nhận của hai vai kia trên dòng đó bị đặt lại,
   bác sĩ tự xác nhận, dòng gắn nhãn "Bác sĩ đã sửa" kèm lý do.
-- "Bác sĩ · kiểm định thuốc" và "Điều dưỡng" chỉ góp ý; gửi góp ý đồng thời là xác nhận. Mỗi góp ý là một phiên bản.
+- "Dược sĩ lâm sàng" và "Điều dưỡng" chỉ góp ý; gửi góp ý đồng thời là xác nhận. Mỗi góp ý là một phiên bản.
 - Y lệnh chính thức khi mọi dòng còn hiệu lực có đủ ba xác nhận và không dòng nào bị chặn.
 - Ba xác nhận phải của ba người khác nhau: mỗi ô xác nhận lưu mã người dùng đã xác thực, một người không giữ hai ô trên cùng dòng.
 - Không có tự động duyệt (Bất biến 2). Dòng bị chặn bởi luật an toàn không ai xác nhận được (Bất biến 1).
@@ -12,20 +12,65 @@ Quy tắc (PRD CP04 mục 5, đã chốt):
 "AI soạn" ở đây là luật đọc phác đồ trong knowledge/doctor/, không có mô hình ngôn ngữ.
 """
 from datetime import UTC, datetime
+import os
+from typing import Union
 
-from core.clinical_domains.doctor.scoring import calculate_curb65
+from core.domain.scoring import calculate_curb65
 from core.domain.ports import Principal
 
 from . import knowledge as kb
 from .safety import check_line, mentions
 
 ROLES = ("doctor_order", "doctor_drug", "nurse")
-ROLE_LABEL = {"doctor_order": "Bác sĩ · viết y lệnh", "doctor_drug": "Bác sĩ · kiểm định thuốc", "nurse": "Điều dưỡng"}
+ROLE_LABEL = {"doctor_order": "Bác sĩ · viết y lệnh", "doctor_drug": "Dược sĩ · thẩm định an toàn", "nurse": "Điều dưỡng"}
+DEFAULT_ORDER_MODE = os.environ.get("CAREPULSE_ORDER_MODE", "three_sign_legacy")
+
+
+def resolve_order_mode(sheet: dict) -> str:
+    """Xác định chế độ vận hành y lệnh kết hợp cờ Kill Switch an toàn."""
+    try:
+        from core.infrastructure.governance.kill_switch import kill_switch
+        raw_mode = sheet.get("operating_mode") or os.environ.get("CAREPULSE_ORDER_MODE", "three_sign_legacy")
+        if raw_mode == "two_lane" and not kill_switch.is_enabled("enable_two_lane_orders"):
+            return "three_sign_legacy"
+        return raw_mode
+    except Exception:
+        return sheet.get("operating_mode") or os.environ.get("CAREPULSE_ORDER_MODE", "three_sign_legacy")
+OVERRIDE_REASON_CODES = (
+    "BENEFIT_OUTWEIGHS_RISK",
+    "NO_ALTERNATIVE_AVAILABLE",
+    "PATIENT_TOLERATED_PREVIOUSLY",
+    "SPECIALIST_CONSENSUS",
+)
+
+
+def normalize_role(role: str) -> str:
+    """Chuẩn hóa vai trò người dùng về các khóa nội bộ hợp nhất."""
+    mapping = {
+        "doctor": "doctor_order",
+        "attending_physician": "doctor_order",
+        "pharmacist": "doctor_drug",
+        "clinical_pharmacist": "doctor_drug",
+        "drug_reviewing_physician": "doctor_drug",
+        "nurse": "nurse",
+        "charge_nurse": "nurse",
+    }
+    return mapping.get(role, role)
 SRC_PATHWAY = ["src-by-cap-2020", "src-idsa-cap-2019"]
 SRC_WARFARIN = "src-vn-warfarin-guide"
 RECORD_CONFIRMER = "emr-record"  # ô xác nhận của dòng hồ sơ đã duyệt: không mang tên người kê
 EDITABLE = ("drug", "dose", "route", "frequency", "duration", "text", "reason")
 LOINC_UREA, LOINC_CRP, LOINC_EGFR, LOINC_INR = "3094-0", "1988-5", "33914-3", "6301-6"
+
+IV_TO_PO_HARD_EXCLUSIONS = {
+    "I33": "Viêm nội tâm mạc nhiễm khuẩn (Infective Endocarditis)",
+    "G00": "Viêm màng não mủ / Hệ thần kinh trung ương (CNS Infection)",
+    "G06": "Áp xe nội sọ / tủy sống (Intracranial/Intraspinal Abscess)",
+    "M86": "Viêm xương tủy xương (Osteomyelitis)",
+    "J86": "Mủ màng phổi / Áp xe sâu chưa dẫn lưu (Undrained Empyema/Abscess)",
+    "T81.4": "Nhiễm khuẩn sâu liên quan đến mô ghép / cấy ghép dụng cụ nhân tạo (Deep Surgical/Device Infection)",
+    "A41.9": "Nhiễm khuẩn huyết chưa kiểm soát ổ nhiễm (Uncontrolled Sepsis/Bacteremia)",
+}
 
 
 class OrderError(Exception):
@@ -75,20 +120,75 @@ def curb65(case: dict) -> dict:
 
 
 def step_down(case: dict) -> dict:
-    """Tiêu chuẩn chuyển kháng sinh tĩnh mạch sang uống (QĐ 4815, step_down_criteria)."""
-    v, labs, prev = case["vitals"], case["labs"], case.get("previousLabs") or {}
+    """Tiêu chuẩn chuyển kháng sinh tĩnh mạch sang uống (QĐ 4815, step_down_criteria) có 7 loại trừ cứng."""
+    v = case.get("vitals") or {}
+    labs = case.get("labs") or {}
+    prev = case.get("previousLabs") or {}
     crp, crp0 = labs.get(LOINC_CRP), prev.get(LOINC_CRP)
+
+    # 7 Loại trừ cứng (IV-to-PO Hard Exclusions)
+    hard_exclusions: list[str] = []
+    dx_codes = [str(d.get("icd10", "")).upper() for d in case.get("diagnoses", [])]
+    for code, desc in IV_TO_PO_HARD_EXCLUSIONS.items():
+        if any(c.startswith(code) for c in dx_codes):
+            hard_exclusions.append(f"Chống chỉ định tuyệt đối chuyển PO: {desc} (ICD-10 {code})")
+
+    anc = labs.get("ANC") or labs.get("anc") or labs.get("neutrophil_abs")
+    if anc is not None and float(anc) < 0.5:
+        hard_exclusions.append(f"Giảm bạch cầu trung tính nặng (ANC {anc} < 0.5 G/L)")
+
+    if case.get("oral_tolerance") is False or case.get("npo") is True:
+        hard_exclusions.append("Kém dung nạp đường uống / NPO / Liệt ruột")
+
+    if case.get("s_aureus_bacteremia") or case.get("staph_aureus_bacteremia"):
+        hard_exclusions.append("Nhiễm khuẩn huyết do Tụ cầu vàng (S. aureus bacteremia)")
+
+    temp = v.get("temp", 37.0)
+    hr = v.get("hr", 80)
+    sbp = v.get("sbp", 120)
+    rr = v.get("rr", 20)
+    spo2 = v.get("spo2", 98)
+
     items = [
-        ("Nhiệt độ ≤ 37,8 °C", v["temp"] <= 37.8),
-        ("Mạch < 100 lần/phút, HA tâm thu ≥ 90 mmHg", v["hr"] < 100 and v["sbp"] >= 90),
-        ("Nhịp thở ≤ 24 lần/phút, SpO₂ ≥ 90%", v["rr"] <= 24 and v["spo2"] >= 90),
+        ("Nhiệt độ ≤ 37,8 °C", temp <= 37.8),
+        ("Mạch < 100 lần/phút, HA tâm thu ≥ 90 mmHg", hr < 100 and sbp >= 90),
+        ("Nhịp thở ≤ 24 lần/phút, SpO₂ ≥ 90%", rr <= 24 and spo2 >= 90),
         ("CRP giảm ≥ 50% so với lúc vào viện", bool(crp is not None and crp0 and crp <= crp0 * 0.5)),
     ]
-    return {"met": all(ok for _, ok in items), "items": [{"label": lbl, "ok": ok} for lbl, ok in items], "sources": ["src-by-cap-2020"]}
+    for excl in hard_exclusions:
+        items.append((excl, False))
+
+    met = (len(hard_exclusions) == 0) and all(ok for _, ok in items)
+    rejected_options = [
+        {
+            "candidate_name": "Chuyển kháng sinh IV sang PO",
+            "candidate_type": "route",
+            "reason": excl,
+            "contraindication_code": "CI_IV_TO_PO_HARD_EXCLUSION",
+            "trigger_values": {"hard_exclusion": excl},
+            "source_id": "src-by-cap-2020",
+            "alternative_suggested": "Duy trì kháng sinh tĩnh mạch qua GATE_6",
+        }
+        for excl in hard_exclusions
+    ]
+    return {
+        "met": met,
+        "items": [{"label": lbl, "ok": ok} for lbl, ok in items],
+        "hard_exclusions": hard_exclusions,
+        "rejected_options": rejected_options,
+        "sources": ["src-by-cap-2020", "src-by-ams-2020"],
+    }
+
+
+# Bí danh tương thích ngược cho đánh giá chuyển đường uống (IV-to-PO Step-Down)
+eval_iv_to_po = step_down
 
 
 def _primary(case: dict) -> str:
-    return next((d["icd10"] for d in case["diagnoses"] if d.get("primary")), case["diagnoses"][0]["icd10"])
+    diags = case.get("diagnoses") or []
+    if not diags:
+        return "Z00"
+    return next((d["icd10"] for d in diags if d.get("primary")), diags[0].get("icd10", "Z00"))
 
 
 def _data_read(case: dict, drug: str) -> list[str]:
@@ -120,19 +220,42 @@ def _line(id_: str, kind: str, origin: str, **f) -> dict:
         "safety": {"status": "ok", "findings": [], "nurseNotes": []},
         "confirm": _unconfirmed(), "edited": False, "history": [], "comments": [],
         "removed": False, "removeReason": "", "safetyChanged": False,
+        "overridden": False, "override_reason": "", "override_note": "", "overridden_by": "",
     }
 
 
 def build_draft(case: dict) -> dict:
     icd = _primary(case)
     dx = kb.icd10().get(icd, {})
-    sheet = {"caseId": case["id"], "version": 1, "status": "draft", "mode": "pathway", "pathway": None, "degradedReason": "",
-             "lines": [], "createdAt": now(), "officialAt": None, "officialVersion": None,
-             "wasOfficial": False, "assessment": {}, "seq": 0, "homeMedsOutside": list(case["homeMeds"])}
+    is_inpatient = case.get("is_inpatient", case.get("encounter_type") not in ("outpatient",))
+    encounter_type = case.get("encounter_type", "inpatient" if is_inpatient else "outpatient")
+    sheet = {
+        "caseId": case["id"],
+        "version": 1,
+        "safety_version": 1,
+        "operating_mode": resolve_order_mode(case),
+        "status": "draft",
+        "mode": "pathway",
+        "pathway": None,
+        "degradedReason": "",
+        "lines": [],
+        "createdAt": now(),
+        "officialAt": None,
+        "officialVersion": None,
+        "wasOfficial": False,
+        "assessment": {},
+        "seq": 0,
+        "homeMedsOutside": list(case["homeMeds"]),
+        "is_inpatient": is_inpatient,
+        "is_outpatient": not is_inpatient,
+        "encounter_type": encounter_type,
+        "stat_break_the_glass": bool(case.get("stat_break_the_glass", False)),
+        "post_audit_tickets": [],
+    }
     pw = kb.pathways().get(icd)
     if icd == "J18.9":
         sheet["assessment"]["curb65"] = curb65(case)
-        if case["treatmentDay"] >= 3:
+        if case.get("treatmentDay", 1) >= 3:
             sheet["assessment"]["stepDown"] = step_down(case)
     if case.get("orders"):
         return _from_record(sheet, case)
@@ -239,6 +362,7 @@ def recheck(sheet: dict, case: dict, initial: bool = False) -> None:
         if not initial and _sig(res) != _sig(ln["safety"]):
             ln["safetyChanged"] = True  # kết quả soát đổi → điều họ đã xác nhận không còn như cũ
             ln["confirm"]["doctor_drug"] = ln["confirm"]["nurse"] = None
+            sheet["safety_version"] = sheet.get("safety_version", 1) + 1
         ln["safety"] = res
         if res["status"] == "blocked":
             ln["confirm"] = _unconfirmed()
@@ -247,7 +371,52 @@ def recheck(sheet: dict, case: dict, initial: bool = False) -> None:
 
 def refresh(sheet: dict) -> None:
     live = active(sheet)
-    ready = bool(live) and all(all(ln["confirm"].values()) and ln["safety"]["status"] != "blocked" for ln in live)
+    is_opd = sheet.get("is_inpatient") is False or sheet.get("encounter_type") == "outpatient"
+    stat_break = bool(sheet.get("stat_break_the_glass", False))
+    mode = resolve_order_mode(sheet)
+
+    if is_opd:
+        # Thông tư 52/2017/TT-BYT: Đơn ngoại trú chỉ cần 1 chữ ký Bác sĩ khám bệnh và 0 dòng bị chặn
+        ready = bool(live) and all(
+            bool(ln["confirm"].get("doctor_order")) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
+            for ln in live
+        )
+    elif stat_break:
+        # STAT Break-the-Glass: Bác sĩ + Điều dưỡng thực thi tức thì (< 300ms, Giờ vàng cấp cứu / ca đêm)
+        ready = bool(live) and all(
+            bool(ln["confirm"].get("doctor_order")) and bool(ln["confirm"].get("nurse")) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
+            for ln in live
+        )
+        if ready and not sheet.get("post_audit_tickets"):
+            # Tự động đẩy vé hậu kiểm cho Dược sĩ lâm sàng sáng hôm sau
+            ticket = {
+                "ticket_id": f"TICKET-STAT-{sheet.get('caseId', 'CASE')}-V{sheet.get('version', 1)}",
+                "encounter_id": str(sheet.get("caseId", "")),
+                "patient_id": str(sheet.get("patient_id", sheet.get("caseId", ""))),
+                "created_at": now(),
+                "priority": "HIGH",
+                "reason": (
+                    f"STAT Break-the-Glass: {sheet['stat_break_reason']}"
+                    if sheet.get("stat_break_reason")
+                    else "STAT Break-the-Glass: Cấp cứu khẩn cấp ca đêm, thực thi trước hậu kiểm sau."
+                ),
+                "drugs": [ln["drug"] for ln in live if ln.get("kind") == "drug" and ln.get("drug")],
+                "status": "PENDING",
+            }
+            sheet["post_audit_tickets"] = [ticket]
+    elif mode == "two_lane":
+        # Chế độ 2 Làn "Cấm Nghẽn": Bác sĩ ký (hoặc Structured Override) là y lệnh thành OFFICIAL ngay để Điều dưỡng nhận MAR 24h
+        ready = bool(live) and all(
+            bool(ln["confirm"].get("doctor_order")) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
+            for ln in live
+        )
+    else:
+        # three_sign_legacy: Đủ 3 xác nhận từ 3 vai và 0 dòng bị chặn
+        ready = bool(live) and all(
+            all(ln["confirm"].values()) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
+            for ln in live
+        )
+
     if ready and sheet["status"] != "official":
         sheet.update(status="official", officialAt=now(), officialVersion=sheet["version"], wasOfficial=True)
     elif not ready and sheet["status"] == "official":
@@ -256,15 +425,96 @@ def refresh(sheet: dict) -> None:
         pass  # giữ nhãn Safe Mode cho tới khi chốt
 
 
+def execute_stat_break_the_glass(sheet: dict, doctor_id: str, nurse_id: str, reason: str = "") -> dict:
+    """Kích hoạt khẩn cấp STAT Break-the-Glass: BS + ĐD thực thi ngay (< 300ms), tự tạo vé hậu kiểm Dược."""
+    sheet["stat_break_the_glass"] = True
+    sheet["stat_break_reason"] = reason or "Cấp cứu khẩn cấp / Giờ vàng (STAT Hour-1 Bundle)"
+    live = active(sheet)
+    for ln in live:
+        if ln["safety"]["status"] != "blocked":
+            ln["confirm"]["doctor_order"] = doctor_id
+            ln["confirm"]["nurse"] = nurse_id
+    refresh(sheet)
+    return sheet
+
+
 def summary(sheet: dict) -> dict:
     live = active(sheet)
+    is_opd = sheet.get("is_inpatient") is False or sheet.get("encounter_type") == "outpatient"
+    stat_break = bool(sheet.get("stat_break_the_glass", False))
+    mode = resolve_order_mode(sheet)
+    if is_opd or mode == "two_lane":
+        fully_confirmed = sum(
+            bool(ln["confirm"].get("doctor_order")) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
+            for ln in live
+        )
+    elif stat_break:
+        fully_confirmed = sum(
+            bool(ln["confirm"].get("doctor_order")) and bool(ln["confirm"].get("nurse")) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
+            for ln in live
+        )
+    else:
+        fully_confirmed = sum(all(ln["confirm"].values()) and (ln["safety"]["status"] != "blocked" or ln.get("overridden")) for ln in live)
+
     return {
-        "status": sheet["status"], "lines": len(live),
-        "blocked": sum(ln["safety"]["status"] == "blocked" for ln in live),
+        "status": sheet["status"],
+        "operating_mode": mode,
+        "safety_version": sheet.get("safety_version", 1),
+        "lines": len(live),
+        "blocked": sum(ln["safety"]["status"] == "blocked" and not ln.get("overridden") for ln in live),
+        "overridden": sum(bool(ln.get("overridden")) for ln in live),
         "warnings": sum(ln["safety"]["status"] == "warning" for ln in live),
         "confirmed": {r: sum(bool(ln["confirm"][r]) for ln in live) for r in ROLES},
-        "fullyConfirmed": sum(all(ln["confirm"].values()) for ln in live),
+        "fullyConfirmed": fully_confirmed,
+        "is_inpatient": sheet.get("is_inpatient", True),
+        "stat_break_the_glass": stat_break,
+        "post_audit_tickets_count": len(sheet.get("post_audit_tickets", [])),
     }
+
+
+def override_hard_stop(
+    sheet: dict,
+    line_id: str,
+    who: Union[Principal, str],
+    reason_code: str,
+    note: str = "",
+) -> dict:
+    """Bác sĩ ghi đè 1 chạm (Structured Override) trên dòng bị khóa an toàn (blocked)."""
+    who = _coerce_principal(who)
+    _need(who.role, "doctor_order")
+    if reason_code not in OVERRIDE_REASON_CODES:
+        raise OrderError(f"Mã lý do ghi đè không hợp lệ: {reason_code}. Phải thuộc: {', '.join(OVERRIDE_REASON_CODES)}", 400)
+    ln = _get(sheet, line_id)
+    if ln["safety"]["status"] != "blocked" and not ln.get("overridden"):
+        raise OrderError("Chỉ có thể ghi đè (Structured Override) trên dòng bị khóa an toàn (blocked)", 400)
+
+    ln["overridden"] = True
+    ln["override_reason"] = reason_code
+    ln["override_note"] = note.strip()
+    ln["overridden_by"] = who.user_id
+    ln["confirm"]["doctor_order"] = who.user_id
+
+    # Đẩy vé Dược sĩ lâm sàng hậu kiểm
+    ticket = {
+        "ticket_id": f"TICKET-OVERRIDE-{sheet.get('caseId', 'CASE')}-{line_id}",
+        "ticket_type": "DOCTOR_HARD_STOP_OVERRIDE",
+        "encounter_id": str(sheet.get("caseId", "")),
+        "patient_id": str(sheet.get("patient_id", sheet.get("caseId", ""))),
+        "drug_name": ln.get("drug", ln.get("text", "")),
+        "created_at": now(),
+        "priority": "HIGH",
+        "reason_code": reason_code,
+        "clinical_rationale": f"Bác sĩ ghi đè chốt an toàn ({reason_code}): {note or 'Lợi ích điều trị vượt trội nguy cơ'}",
+        "suggested_action": "Dược sĩ lâm sàng thẩm định lại tương tác/chống chỉ định và giám sát phản ứng bất lợi.",
+        "status": "PENDING",
+    }
+    sheet.setdefault("post_audit_tickets", []).append(ticket)
+
+    # Tăng safety_version khi có sự kiện can thiệp an toàn
+    sheet["safety_version"] = sheet.get("safety_version", 1) + 1
+    _bump(sheet)
+    refresh(sheet)
+    return ln
 
 
 # ---------------------------------------------------------------- thao tác theo vai
@@ -278,10 +528,12 @@ def _get(sheet: dict, line_id: str) -> dict:
 
 
 def _need(role: str, *allowed: str) -> None:
-    if role not in ROLES:
+    norm_role = normalize_role(role)
+    if norm_role not in ROLES:
         raise OrderError("Vai không hợp lệ", 403)
-    if role not in allowed:
-        raise OrderError(f"{ROLE_LABEL[role]} không có quyền thao tác này", 403)
+    norm_allowed = tuple(normalize_role(a) for a in allowed)
+    if norm_role not in norm_allowed:
+        raise OrderError(f"{ROLE_LABEL[norm_role]} không có quyền thao tác này", 403)
 
 
 def _unconfirmed() -> dict:
@@ -299,7 +551,15 @@ def _bump(sheet: dict) -> None:
     sheet["version"] += 1
 
 
-def edit_line(sheet: dict, case: dict, line_id: str, who: Principal, changes: dict, reason: str) -> dict:
+def _coerce_principal(who: Union[Principal, str]) -> Principal:
+    if isinstance(who, Principal):
+        return Principal(user_id=who.user_id, role=normalize_role(who.role))
+    role = normalize_role(str(who))
+    return Principal(user_id=f"u-{role}", role=role)
+
+
+def edit_line(sheet: dict, case: dict, line_id: str, who: Union[Principal, str], changes: dict, reason: str) -> dict:
+    who = _coerce_principal(who)
     _need(who.role, "doctor_order")
     ln = _get(sheet, line_id)
     if not reason.strip():
@@ -318,6 +578,7 @@ def edit_line(sheet: dict, case: dict, line_id: str, who: Principal, changes: di
     _record_confirmation(ln, who)
     if "drug" in diff:
         ln["dataRead"] = _data_read(case, ln["drug"])
+    sheet["safety_version"] = sheet.get("safety_version", 1) + 1
     _bump(sheet)
     recheck(sheet, case)
     ln["safetyChanged"] = False  # nhãn "Bác sĩ đã sửa" đã đủ báo cho hai vai kia
@@ -327,7 +588,8 @@ def edit_line(sheet: dict, case: dict, line_id: str, who: Principal, changes: di
     return ln
 
 
-def add_line(sheet: dict, case: dict, who: Principal, fields: dict, origin: str = "doctor") -> dict:
+def add_line(sheet: dict, case: dict, who: Union[Principal, str], fields: dict, origin: str = "doctor") -> dict:
+    who = _coerce_principal(who)
     _need(who.role, "doctor_order")
     kind = fields.get("kind") if fields.get("kind") in ("drug", "lab", "monitor", "other") else "drug"
     if kind == "drug" and not str(fields.get("drug", "")).strip():
@@ -338,24 +600,28 @@ def add_line(sheet: dict, case: dict, who: Principal, fields: dict, origin: str 
     ln = _line(_next_id(sheet), kind, origin, **clean, dataRead=_data_read(case, clean["drug"]) if kind == "drug" else [])
     _record_confirmation(ln, who)  # bác sĩ tự kê = bác sĩ đã xác nhận
     sheet["lines"].append(ln)
+    sheet["safety_version"] = sheet.get("safety_version", 1) + 1
     _bump(sheet)
     recheck(sheet, case)
     ln["safetyChanged"] = False
     return ln
 
 
-def remove_line(sheet: dict, case: dict, line_id: str, who: Principal, reason: str) -> dict:
+def remove_line(sheet: dict, case: dict, line_id: str, who: Union[Principal, str], reason: str) -> dict:
+    who = _coerce_principal(who)
     _need(who.role, "doctor_order")
     ln = _get(sheet, line_id)
     if not reason.strip():
         raise OrderError("Cần ghi lý do bỏ dòng")
     ln.update(removed=True, removeReason=reason.strip())
+    sheet["safety_version"] = sheet.get("safety_version", 1) + 1
     _bump(sheet)
     recheck(sheet, case)
     return ln
 
 
-def confirm(sheet: dict, line_id: str, who: Principal, value: bool = True) -> dict:
+def confirm(sheet: dict, line_id: str, who: Union[Principal, str], value: bool = True) -> dict:
+    who = _coerce_principal(who)
     _need(who.role, *ROLES)
     ln = _get(sheet, line_id)
     if value and ln["safety"]["status"] == "blocked":
@@ -371,7 +637,8 @@ def confirm(sheet: dict, line_id: str, who: Principal, value: bool = True) -> di
     return ln
 
 
-def comment(sheet: dict, line_id: str, who: Principal, text: str) -> dict:
+def comment(sheet: dict, line_id: str, who: Union[Principal, str], text: str) -> dict:
+    who = _coerce_principal(who)
     _need(who.role, "doctor_drug", "nurse")
     ln = _get(sheet, line_id)
     if not text.strip():

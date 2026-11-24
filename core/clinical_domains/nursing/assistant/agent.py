@@ -10,7 +10,7 @@ import uuid
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 
-from core.clinical_domains.nursing.routing import CASE, GENERAL, TaskRouter
+from core.infrastructure.routing import CASE, GENERAL, TaskRouter
 from core.domain.ports import BaseKnowledgeRetriever, RetrievedChunk
 from core.infrastructure.governance.pii_redactor import pii_redactor
 from core.infrastructure.governance.rbac import knowledge_scopes
@@ -88,7 +88,8 @@ class NurseAssistant:
         for c in r.document(top.chunk.doc_code):  # gợi ý hỏi tiếp: mục khác cùng tài liệu, chỉ khi tra được đúng mục đó
             if c.id in used:
                 continue
-            fq = f"{re.sub(r'^[0-9.]+\s*', '', c.section)}?"
+            clean_sec = re.sub(r'^[0-9.]+\s*', '', c.section)
+            fq = f"{clean_sec}?"
             got = r.search(fq)
             if r.confident(got) and got[0].chunk.id == c.id:
                 follow.append(fq)
@@ -196,12 +197,28 @@ class NurseAssistant:
                 rec.source_ids = [c["sourceId"] for c in answer.get("citations", [])]
             elif intent == "med_order":
                 answer = {"kind": "not_linked", "source": MED_ORDER_SOURCE}
+            elif intent == "drug_interaction_check":
+                answer = {"kind": "not_linked", "source": {"key": "drug_interaction", "label": "Tra cứu an toàn dược và tương tác thuốc", "usedBy": "Module Dược lâm sàng", "linked": True, "fallback": "Đã tích hợp Safety Grid"}}
             elif intent == "greeting":
                 answer = {"kind": "intro"}
             elif intent == "out_of_scope":
                 answer = {"kind": "out_of_scope"}
             else:
                 raise ValueError(f"Chức năng '{intent}' trong config/nurse_routing.yaml chưa có xử lý")
+
+            # MultiStagePostLLMVerifier verification hook for synthesized output
+            if answer.get("note") or answer.get("answer"):
+                try:
+                    from core.infrastructure.llm.verifier import post_llm_verifier
+                    target_text = str(answer.get("note") or answer.get("answer") or "")
+                    rep = post_llm_verifier.verify(target_text, fact_catalog={})
+                    if not rep.passed and rep.v0_phi_violations:
+                        if "note" in answer:
+                            answer["note"] = rep.final_text or "[NỘI DUNG ĐÃ ĐƯỢC BẢO VỆ PHI]"
+                        if "answer" in answer:
+                            answer["answer"] = rep.final_text or "[NỘI DUNG ĐÃ ĐƯỢC BẢO VỆ PHI]"
+                except Exception as e:
+                    log.debug("Verifier check failed in NurseAssistantAgent: %s", e)
 
             answer = sanitize_output({**answer, "module": module, "moduleName": answer.get("moduleName") or MODULES.get(module)})
             yield _ev("TEXT_MESSAGE_START", messageId=msg, role="assistant")

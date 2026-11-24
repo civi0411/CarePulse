@@ -82,3 +82,15 @@ tasks:
     description: "Soạn phiếu chăm sóc, ghi diễn biến, nhận bệnh hoặc bàn giao ca cho ca đang gắn"
     contexts: [case]
     clarifiable: true
+  - id: case_diagnosis
+    label: "Chẩn đoán & Phân tầng ca"
+    view: diagnosis
+    description: "Đánh giá chẩn đoán, phân tầng nguy cơ điều trị CURB-65/PSI, chỉ định tiên quyết cho ca đang gắn"
+    contexts: [case]
+    clarifiable: true
+  - id: case_paraclinical
+    label: "Cận lâm sàng của ca"
+    view: paraclinical
+    description: "Xem kết quả cận lâm sàng, X-quang, xét nghiệm vi sinh, khí máu của ca đang gắn"
+    contexts: [case]
+    clarifiable: true

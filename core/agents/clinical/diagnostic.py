@@ -12,6 +12,8 @@ from core.agents.registry import AgentSpec, agent_registry
 from core.clinical_domains.doctor.nlp import clinical_nlp_extractor
 from core.clinical_domains.doctor.hybrid_pipeline import FilterContext, get_hybrid_pipeline
 from core.clinical_domains.doctor.scoring import calculate_curb65, check_red_flags
+from core.clinical_domains.scoring_registry import scoring_registry
+from core.domain.intake import ClinicalIntakeNormalizer
 
 
 class DiagnosticAgent(BaseClinicalAgent):
@@ -27,26 +29,29 @@ class DiagnosticAgent(BaseClinicalAgent):
         ))
 
     def execute(self, context: ClinicalContext) -> AgentResult:
-        vitals = context.vitals
-        raw_symps = list(context.symptoms)
+        intake = ClinicalIntakeNormalizer.normalize(context, nlp_extractor=clinical_nlp_extractor)
+        vitals = intake.vitals
+        raw_symps = list(intake.positive_symptoms)
+        parsed_labs = dict(intake.numeric_labs)
 
-        # 1. Bóc tách triệu chứng bổ sung từ Clinical NLP nếu có chief_complaint
-        if context.chief_complaint:
-            nlp_res = clinical_nlp_extractor.extract(context.chief_complaint)
-            for s in nlp_res.positive_symptoms:
-                if s not in raw_symps:
-                    raw_symps.append(s)
-
-        # 2. Xây dựng FilterContext và kích hoạt Hybrid RAG Pipeline F0 -> F7
         filter_ctx = FilterContext(
-            patient_id=context.patient_id,
-            age=context.age,
-            sex="M" if context.gender.lower() in ["m", "male", "nam"] else ("F" if context.gender.lower() in ["f", "female", "nu"] else "ALL"),
+            patient_id=intake.patient_id,
+            age=intake.age,
+            sex=intake.sex,
+            is_pregnant=intake.is_pregnant,
+            trimester=intake.trimester,
+            is_lactating=intake.is_lactating,
+            comorbidities=intake.comorbidities,
+            allergy_details=intake.allergy_details,
+            genetic_traits=intake.genetic_traits,
             symptoms=raw_symps,
+            negated_symptoms=intake.negated_symptoms,
             vitals=vitals,
-            lab_results={k: float(v) for k, v in context.lab_results.items() if isinstance(v, (int, float))},
-            active_meds=context.active_medications,
-            allergies=context.allergies
+            lab_results=parsed_labs,
+            qualitative_labs=intake.qualitative_labs,
+            imaging_findings=intake.imaging_findings,
+            active_meds=intake.active_medications,
+            allergies=intake.allergies,
         )
 
         pipeline = get_hybrid_pipeline()
@@ -58,43 +63,125 @@ class DiagnosticAgent(BaseClinicalAgent):
         smart_cop_res = pipeline_res.get("smart_cop")
         qsofa_res = pipeline_res.get("qsofa")
 
-        if not curb_res:
-            bun = context.lab_results.get("bun", context.lab_results.get("urea", 5.0))
-            curb_res = calculate_curb65(
-                confusion=False,
-                urea_high=bun > 7.0,
-                rr_high=vitals.get("rr", 20) >= 30,
-                bp_low=(vitals.get("sbp", 120) < 90 or vitals.get("dbp", 80) <= 60),
-                age=context.age
-            )
-
-        red_flags = pipeline_res.get("red_flags") or check_red_flags(context.symptoms, vitals, labs=context.lab_results)
-
         # 4. Trích xuất ứng viên DDx và Đề xuất Workup từ Knowledge Graph
         primary_diag = pipeline_res.get("primary_diagnosis", {})
         ddx_candidates = pipeline_res.get("differential_diagnoses", [])
         if not ddx_candidates and primary_diag:
             ddx_candidates = [primary_diag]
 
+        prim_icd = primary_diag.get("icd10", "")
+        prim_title = primary_diag.get("condition_name_vi", "").upper()
+        is_pulmonary = (
+            prim_icd.startswith("J")
+            or "PHỔI" in prim_title
+            or "HÔ HẤP" in prim_title
+            or any(s in str(raw_symps).lower() for s in ("cough", "đờm", "khó thở", "ho ", "sputum", "phổi"))
+        )
+
+        # 3b. Phân tầng nguy cơ chuyên biệt: CURB-65 chỉ áp dụng cho bệnh lý hô hấp / viêm phổi
+        if not curb_res and is_pulmonary:
+            bun_val = parsed_labs.get("bun", parsed_labs.get("urea"))
+            rr_val = vitals.get("rr")
+            sbp_val = vitals.get("sbp")
+            dbp_val = vitals.get("dbp")
+            curb_res = calculate_curb65(
+                confusion=bool(vitals.get("avpu") in ("V", "P", "U") or (vitals.get("gcs") is not None and vitals.get("gcs", 15) < 15)),
+                urea_high=(bun_val > 7.0) if bun_val is not None else False,
+                rr_high=(rr_val >= 30) if rr_val is not None else False,
+                bp_low=((sbp_val is not None and sbp_val < 90) or (dbp_val is not None and dbp_val <= 60)),
+                age=context.age
+            )
+
+        # 3c. Đánh giá Thang điểm Lâm sàng Đa chuyên khoa (Unified Scoring Registry: NEWS2, HEART, Wells, ...)
+        clinical_scores = scoring_registry.evaluate_all(
+            vitals=vitals,
+            labs=parsed_labs,
+            context={
+                "age": context.age,
+                "gender": context.gender,
+                "is_male": context.gender.lower() in ["m", "male", "nam"],
+                "is_pregnant": context.is_pregnant,
+                "active_meds": context.active_medications,
+                "comorbidities": context.comorbidities,
+                "symptoms": raw_symps,
+            },
+            icd10=prim_icd,
+            role="doctor",
+        )
+        scores_dict = {s.score_id: s.model_dump() for s in clinical_scores}
+        news2_score = scores_dict.get("NEWS2")
+
+        red_flags = pipeline_res.get("red_flags") or check_red_flags(
+            context.symptoms, vitals, labs=parsed_labs, is_pregnant=context.is_pregnant
+        )
+
         workup_orders = pipeline_res.get("suggested_workup", [])
         if not workup_orders:
+            from core.infrastructure.kg.service import kg_service
+            tier_c = kg_service.get_tier_c_chapter_fallback(prim_icd)
             workup_orders = [
-                {"test_name": "Công thức máu tổng quát (CBC)", "reason": "Đánh giá số lượng bạch cầu và thiếu máu"},
-                {"test_name": "Định lượng CRP", "reason": "Dấu ấn phản ứng viêm cấp tính theo dõi kháng sinh"},
-                {"test_name": "eGFR & Điện giải đồ", "reason": "Đánh giá chức năng thận trước khi dùng kháng sinh"},
-                {"test_name": "X-quang ngực thẳng", "reason": "Xác định tổn thương thâm nhiễm nhu mô phổi"}
+                {"test_name": w.get("name", ""), "loinc": w.get("code", ""), "reason": w.get("rationale", "")}
+                for w in tier_c.get("baseline_workup", [])
             ]
 
-        # 5. Đính kèm Provenance bắt buộc (Bất biến số 3)
+        # 5. Đính kèm Provenance bắt buộc (Bất biến số 3) qua KG động
+        from core.infrastructure.kg.service import kg_service
         guideline = pipeline_res.get("guideline", {})
-        source_id = guideline.get("source_id", "src-by-cap-2020")
+        source_id = guideline.get("source_id") or kg_service.get_guideline_source_for_icd(prim_icd)
         source_ids = [source_id]
         if source_id == "src-by-cap-2020":
             source_ids.append("src-idsa-cap-2019")
 
+        # 5b. Truy xuất bằng chứng ngữ nghĩa 4D từ Dual-Vector Qdrant v3
+        retrieved_evidence: list[dict] = []
+        retrieval_trace: dict | None = None
+        try:
+            from core.infrastructure.vector.qdrant_store import get_unified_vector_store
+            clusters = kg_service.resolve_syndrome_clusters(raw_symps, icd10_hint=prim_icd)
+            top_cluster = clusters[0]["cluster_id"] if clusters else None
+            q_text = f"{context.chief_complaint or ''} {prim_title} {' '.join(raw_symps[:5])}".strip() or "chẩn đoán phân biệt"
+            chunks, trace = get_unified_vector_store().retrieve_with_filter_engine(
+                query=q_text,
+                role="doctor",
+                task="ddx",
+                runtime_overrides={"icd10": prim_icd, "syndrome_cluster": top_cluster, "limit": 3},
+            )
+            retrieved_evidence = [{"chunk_id": c.get("chunk_id"), "source_id": c.get("source_id"), "title": c.get("title"), "score": c.get("score")} for c in chunks[:3]]
+            retrieval_trace = trace.model_dump()
+        except (ImportError, OSError, RuntimeError, ValueError) as exc:
+            import logging
+            logging.getLogger("DiagnosticAgent").debug("Vector retrieval skipped: %s", exc)
+
         warnings = [rf["message"] for rf in red_flags]
         for anomaly in pipeline_res.get("f0_anomalies", []):
             warnings.append(f"Cảnh báo sinh lý: {anomaly}")
+
+        # 4b. Phân tích tính liên tục điều trị đa đợt khám (Longitudinal Continuity Engine)
+        continuity_insights = None
+        prior_encs = context.metadata.get("prior_encounters", [])
+        if prior_encs:
+            from core.clinical_domains.doctor.continuity import ContinuityEngine
+            from core.domain.encounter import Encounter
+            curr_enc = Encounter(
+                encounter_id=context.encounter_id or "curr-enc",
+                patient_id=context.patient_id,
+                patient_name=context.patient_name or "Bệnh nhân",
+                age=context.age or 50,
+                vitals=vitals,
+                labs=parsed_labs,
+            )
+            continuity_insights = ContinuityEngine.analyze_longitudinal_continuity(curr_enc, prior_encs)
+            if continuity_insights.is_30d_readmission:
+                warnings.append("Cảnh báo tái nhập viện trong 30 ngày (30-day readmission risk).")
+            if continuity_insights.prior_antibiotics_90d:
+                warnings.append(
+                    f"Tiền sử dùng kháng sinh trong 90 ngày: {', '.join(continuity_insights.prior_antibiotics_90d)} "
+                    f"(cân nhắc nguy cơ vi khuẩn đa kháng theo QĐ 5631/QĐ-BYT)."
+                )
+            if continuity_insights.inherited_baseline_creatinine:
+                warnings.append(
+                    f"Kế thừa Creatinine nền: {continuity_insights.inherited_baseline_creatinine} umol/L từ đợt khám trước."
+                )
 
         return AgentResult(
             agent_id=self.agent_id,
@@ -104,12 +191,22 @@ class DiagnosticAgent(BaseClinicalAgent):
                 "psi": psi_res,
                 "smart_cop": smart_cop_res,
                 "qsofa": qsofa_res,
+                "news2": news2_score,
+                "clinical_scores": scores_dict,
+                "bayesian_belief_state": pipeline_res.get("bayesian_belief_state"),
+                "system_entropy": pipeline_res.get("system_entropy", 0.0),
                 "red_flags": red_flags,
                 "primary_diagnosis": primary_diag,
                 "differential_diagnoses": ddx_candidates,
+                "falsifications": pipeline_res.get("falsifications", []),
                 "active_questions": pipeline_res.get("active_questions", []),
                 "workup_panel": pipeline_res.get("workup_panel", {}),
                 "suggested_workup": workup_orders,
+                "disposition": pipeline_res.get("disposition"),
+                "prerequisite_orders": pipeline_res.get("prerequisite_orders"),
+                "continuity_insights": continuity_insights.model_dump() if continuity_insights else None,
+                "retrieved_evidence_chunks": retrieved_evidence,
+                "retrieval_trace": retrieval_trace,
                 "requires_gate": "GATE_3"
             },
             provenance={

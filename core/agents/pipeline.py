@@ -6,6 +6,7 @@ thành các Interceptor độc lập, thay thế cho God Object `BaseClinicalAge
 from __future__ import annotations
 
 import logging
+import re
 import time
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -34,22 +35,42 @@ class AgentInterceptor(ABC):
         return result
 
 
+_SENSITIVE_META_KEYS = frozenset({"patient_name", "full_name", "phone", "cccd", "cmnd", "address", "email", "dob", "bhyt"})
+
+
 class SanitizationInterceptor(AgentInterceptor):
     """Tiền kiểm: Quét Prompt Injection và khử định danh PII (Bất biến số 4)."""
 
     def before_process(self, agent: Any, blackboard: EncounterBlackboard) -> None:
         text_payload = {
             "chief_complaint": blackboard.chief_complaint,
-            "symptoms": " ".join(blackboard.symptoms)
+            "symptoms": " ".join(blackboard.symptoms),
         }
         pre_check = pre_execution_check(text_payload)
         if not pre_check.allowed:
             raise ValueError(f"Pre-execution Guardrail Blocked: {pre_check.reason}")
 
+        raw_name = (blackboard.patient_name or "").strip()
+        if raw_name and raw_name != "Bệnh nhân ẩn danh":
+            name_pat = re.compile(re.escape(raw_name), re.IGNORECASE)
+        else:
+            name_pat = None
+
         if blackboard.chief_complaint:
-            blackboard.chief_complaint = pii_redactor.redact_text(blackboard.chief_complaint)
+            cc = name_pat.sub("[TÊN]", blackboard.chief_complaint) if name_pat else blackboard.chief_complaint
+            blackboard.chief_complaint = pii_redactor.redact_text(cc)
         if blackboard.patient_name:
             blackboard.patient_name = "Bệnh nhân ẩn danh"
+        for ord_item in blackboard.proposed_orders or []:
+            if isinstance(ord_item, dict):
+                for key in ("thuoc", "text", "reason"):
+                    if isinstance(ord_item.get(key), str) and ord_item[key]:
+                        val = name_pat.sub("[TÊN]", ord_item[key]) if name_pat else ord_item[key]
+                        ord_item[key] = pii_redactor.redact_text(val)
+        if blackboard.metadata:
+            for k in list(blackboard.metadata.keys()):
+                if k.lower() in _SENSITIVE_META_KEYS:
+                    blackboard.metadata.pop(k, None)
 
 
 _REGISTERED_SOURCES: Optional[Set[str]] = None

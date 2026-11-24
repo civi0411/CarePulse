@@ -8,7 +8,7 @@ import httpx
 import pytest
 
 from core.clinical_domains.nursing.assistant.agent import NurseAssistant
-from core.clinical_domains.nursing.routing import (
+from core.infrastructure.routing import (
     CASE, GENERAL, ClassifierUnavailable, JevTaskClassifier, Prediction, TaskClassifier, TaskRouter, load_routing_config,
 )
 from core.clinical_domains.nursing.ward.chat import VIEW_MODULE, CaseTools

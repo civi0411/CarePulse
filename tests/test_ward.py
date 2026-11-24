@@ -320,6 +320,7 @@ CASE_ROUTES = {
     "Soát an toàn thuốc": "case_safety",
     "Lập kế hoạch chăm sóc": "case_plan",
     "Ghi phiếu chăm sóc": "case_note",
+    "Đánh giá phân tầng điều trị và chẩn đoán ca này": "case_diagnosis",
     "Rửa tay bao lâu là đủ?": "lookup",
 }
 
@@ -333,6 +334,9 @@ def test_chat_with_case_context_routes_to_ward_tools(api, route_chat):
     s = _chat(c, "Soát an toàn thuốc", "ca-01")
     assert s["view"] == "safety" and any(f["kind"] == "allergy" for f in s["findings"]) and s["sources"]
     assert _chat(c, "Lập kế hoạch chăm sóc", "ca-01")["view"] == "plan"
+    diag = _chat(c, "Đánh giá phân tầng điều trị và chẩn đoán ca này", "ca-01")
+    assert diag["kind"] == "case" and diag["view"] == "diagnosis" and diag["caseId"] == "ca-01"
+    assert "disposition" in diag and "prerequisite_orders" in diag
     note = _chat(c, "Ghi phiếu chăm sóc", "ca-01")
     assert note["note"]["form"]["code"] == "MS: 09/BV-01" and "THEO DÕI DIỄN BIẾN" in note["text"]
     assert "NB dị ứng Penicillin" in note["note"]["rows"][0]["follow"]
@@ -383,19 +387,36 @@ def test_note_endpoint_and_safe_mode_cases(api):
     assert s4["mode"] == "manual" and not s4["lines"], "Z96.6 chưa có phác đồ → AI không soạn nháp"
 
 
-def test_patients_from_seed_without_full_names(api):
+def test_patients_full_names_for_clinicians_and_zero_phi_for_ai(api):
     import json as _json
+    from core.agents.blackboard import EncounterBlackboard
+    from core.agents.pipeline import SanitizationInterceptor
     from core.clinical_domains.nursing.ward.cases import SEED_FILE
+
     c, h = api, bearer("nurse")
     seed = _json.loads(SEED_FILE.read_text(encoding="utf-8"))
-    names = [p["full_name"] for p in seed["patients"]]
+    names = [p["full_name"] for p in seed["patients"] if p.get("full_name")]
     expected = sorted(e["ward_case_id"] for p in seed["patients"] for e in p["encounters"] if e.get("ward_case_id") and e["encounter_type"] == "inpatient")
     lst = c.get("/api/v1/ward/patients", headers=h).json()
     assert [x["id"] for x in lst] == expected
     blob = _json.dumps([lst] + [c.get(f"/api/v1/ward/patients/{x['id']}", headers=h).json() for x in lst], ensure_ascii=False)
-    assert not any(n in blob for n in names), "họ tên đầy đủ không rời backend"
+    assert any(n in blob for n in names), "bác sĩ/điều dưỡng trên sản phẩm phải thấy rõ họ tên người bệnh"
     ca4 = next(x for x in lst if x["id"] == "ca-04")
     assert ca4["diagnoses"][0]["known"] is False and ca4["diagnoses"][0]["title"]
+
+    # Ranh giới AI (Zero-PHI): thông tin nhạy cảm bị khóa & khử trước khi Agent xử lý
+    bb = EncounterBlackboard(
+        patient_name="Nguyễn Văn An",
+        chief_complaint="Bệnh nhân Nguyễn Văn An SĐT 0912345678 CCCD 079090001234 sốt cao",
+        proposed_orders=[{"thuoc": "Paracetamol cho Nguyễn Văn An"}],
+        metadata={"phone": "0912345678", "cccd": "079090001234", "address": "123 Lê Lợi"},
+    )
+    SanitizationInterceptor().before_process(None, bb)
+    assert bb.patient_name == "Bệnh nhân ẩn danh"
+    assert "0912345678" not in bb.chief_complaint and "079090001234" not in bb.chief_complaint
+    assert "Nguyễn Văn An" not in bb.chief_complaint
+    assert "Nguyễn Văn An" not in bb.proposed_orders[0]["thuoc"]
+    assert not any(k in bb.metadata for k in ("phone", "cccd", "address"))
 
 
 def test_document_has_provenance_fields():

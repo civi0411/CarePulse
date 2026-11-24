@@ -1,7 +1,20 @@
-PRD – Trợ lý y lệnh và kế hoạch điều dưỡng
-Nhóm CP04 · Vinmec AI Exploration Sprint (VinUni × Vinmec) · Vinmec Central Park, khoa Nội
-17 thg 11, 2026 · @Someone
-1. Tổng quan
+# PRD – Trợ lý Y lệnh & Kế hoạch Điều dưỡng (CarePulse Clinical AI Co-Pilot)
+**Nhóm CP04 · Vinmec AI Exploration Sprint (VinUni × Vinmec) · Vinmec Central Park, Khoa Nội**  
+*Tài liệu gốc: 17/11/2026 · Cập nhật chuẩn hóa Kiến trúc Đích v4.1: 20/11/2026*
+
+> [!NOTE]
+> **PHỤ LỤC TIẾN HÓA & HIỆN THỰC HÓA KIẾN TRÚC ĐÍCH (v4.1 ADDENDUM)**  
+> Tài liệu bên dưới lưu giữ trọn vẹn kết quả đo đạc thực địa và bài toán nghiệp vụ ban đầu (P0) tại Vinmec Central Park. Trong quá trình phát triển, hệ thống đã tiến hóa vượt bậc và hiện thực hóa trọn vẹn toàn bộ các tính năng "chưa chốt" (F1 đến F12) theo **Kiến trúc v4.1 (System of Intelligence Overlay)**:
+> - **3 Vai trò Lâm sàng Bình đẳng:** Bác sĩ điều trị, Dược sĩ lâm sàng và Điều dưỡng viên hoạt động trên Giao diện Hợp nhất (`frontend/src/chat` & `ward`).
+> - **5 Giai đoạn & 4 Human Gates:** Tiếp nhận $\rightarrow$ Chẩn đoán (`GATE_3`) $\rightarrow$ Kê đơn & Thẩm định (`GATE_4`) $\rightarrow$ Theo dõi & Xuống thang (`GATE_6`) $\rightarrow$ Tổng kết xuất viện (`GATE_5`).
+> - **Lưới An toàn Tiền định F5 Hoàn chỉnh:** 100% code thuần tiền định tại `safety_grid.py`: DDI 2 tầng (QĐ 5948 633 cặp + DDInter 320k cặp), Thận 2 tầng (QĐ 2147 46 thuốc), Dị ứng theo chuỗi nhánh R1 (`allergy_taxonomy.yaml`), Tương kỵ IV Y-site (`iv_compatibility.yaml`), Thai kỳ/sữa mẹ PLLR/LactMed, BHYT Thông tư 20/2022.
+> - **Thin AI Store & Quản trị Zero-PHI (F10/F11):** Không giữ bản sao EMR dài hạn; chỉ duy trì 4 bảng (`tenant_mappings`, `ai_proposals` TTL 24h + purge, `ai_audit_events` SHA-256 Zero-PHI, `ai_feedback_metrics`).
+> - **8 Clinical Agents & Động cơ Lâm sàng:** `ClinicalOrchestrator`, `EncounterBlackboard`, `WISCAEngine` ($P(\text{cover}) = \sum_i p_i s_i$ + Wilson CI), `DailyOrderDiffEngine` (5 hành động QĐ 5631), `CareNoteDrafterAgent` (Mẫu số 09/BV-01) và `DischargeAgent` (Mẫu số 01/BV-BYT).
+> - **Chi tiết kiến trúc hiện hành:** Xem tại [ARCHITECTURE.md](./ARCHITECTURE.md) và [AGENT_RULEBOOK.md](./AGENT_RULEBOOK.md).
+
+---
+
+## 1. Tổng quan
 Sản phẩm P0 là trợ lý hỏi đáp cho nhân viên khoa Nội: trả lời câu hỏi chuyên môn bằng truy xuất từ kho tri thức (RAG) và ghi nguồn mở xem được cho từng nhận định.
 • Bài toán: dược sĩ và điều dưỡng khoa Nội mất nhiều thời gian tra cứu nhiều nguồn rồi đối chiếu với từng người bệnh (mục 2).
 • P0: hỏi đáp, truy xuất thông tin từ RAG và ghi nguồn, cho hai vai: bác sĩ và điều dưỡng. Vai bác sĩ có hai công việc riêng: viết y lệnh và kiểm định thuốc.

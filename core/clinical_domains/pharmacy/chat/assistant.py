@@ -77,16 +77,31 @@ class PharmacistAssistant:
         }
 
     def ask(self, question: str, order_text: str = "", use_llm: bool | None = None) -> dict:
-        eng = (self._engine_provider or _engine_mod.get_engine)()
-        with eng.lock:
-            found, hits = retrieve_for_order(
-                eng.client, eng.embedder, order_text, question, eng.reranker, name=eng.collection
-            )
-        ddi = interactions.check(found)
-        text = f"{order_text}\n{question}"
-        contra = contraindicated.lookup(found, text, eng.contra_table) if eng.contra_table else None
-        dosing = renal.lookup(found, text, eng.renal_table) if eng.renal_table and renal.wants_renal(text) else None
-        insured = bhyt.lookup(found, text, eng.bhyt_table) if eng.bhyt_table and bhyt.wants_bhyt(text) else None
+        try:
+            eng = (self._engine_provider or _engine_mod.get_engine)()
+            with eng.lock:
+                found, hits = retrieve_for_order(
+                    eng.client, eng.embedder, order_text, question, eng.reranker, name=eng.collection
+                )
+            ddi = interactions.check(found)
+            text = f"{order_text}\n{question}"
+            contra = contraindicated.lookup(found, text, eng.contra_table) if eng.contra_table else None
+            dosing = renal.lookup(found, text, eng.renal_table) if eng.renal_table and renal.wants_renal(text) else None
+            insured = bhyt.lookup(found, text, eng.bhyt_table) if eng.bhyt_table and bhyt.wants_bhyt(text) else None
+        except Exception as e:
+            tbl_res = self.review_tables(question=question, order_text=order_text)
+            return {
+                **tbl_res,
+                "verify_with": [],
+                "llm_used": False,
+                "passages": [],
+                "unverified": [],
+                "answer": None,
+                "sources": [{"source_id": sid, "title": sid} for sid in tbl_res.get("source_ids", [])],
+                "mode": "deterministic_lookup",
+                "ok": True,
+                "warning": f"Kho vector RAG tạm thời không khả dụng ({e.__class__.__name__}). Đã kích hoạt chế độ tra cứu luật cố định 4 bảng an toàn (QĐ 5948, DDInter, QĐ 2147, TT 20/2022)."
+            }
         facts = (
             ([_contra_fact(contra, p) for p in contra["pairs"]] if contra else [])
             + [_ddi_fact(r) for r in ddi]
@@ -109,6 +124,22 @@ class PharmacistAssistant:
         if not (llm.ready() if use_llm is None else use_llm):
             return {**out, "answer": None, "sources": [], "ok": True}
         res = answer.generate(question, hits, order_text, facts)
+        if res["ok"] and res.get("answer"):
+            from core.infrastructure.llm.verifier import post_llm_verifier
+            fact_cat: dict[str, str] = {}
+            crit_facts: dict[str, list[str]] = {}
+            for i, f in enumerate(facts, 1):
+                fid = f.get("fact_id") or f.get("source_id") or f"FACT-{i}"
+                fact_cat[fid] = f.get("text", "")
+                if "chống chỉ định" in f.get("text", "").lower() or "chặn" in f.get("text", "").lower():
+                    crit_facts[fid] = ["chống chỉ định"]
+            report = post_llm_verifier.verify_or_fallback(
+                res["answer"],
+                fact_catalog=fact_cat,
+                critical_safety_facts=crit_facts or None,
+            )
+            res["answer"] = report.final_text
+            res["post_llm_report"] = report.model_dump()
         if res["ok"] and res["sources"]:
             with eng.lock:   # reranker dùng chung GPU
                 res["citations"] = evidence.cite(res["answer"], hits, facts, eng.reranker)

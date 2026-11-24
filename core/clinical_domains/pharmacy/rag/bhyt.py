@@ -23,6 +23,7 @@ from .drugs import BY_KEY, detect
 DOC = config.BHYT
 SRC = config.BRONZE / "docs" / DOC["ocr_file"]
 OUT = config.LOOKUP / "bhyt_tt20_2022.json"
+CONDITIONS_PATH = config.LOOKUP / "bhyt_conditions.json"
 EXPECTED = 1037
 TIERS = ["Hạng đặc biệt, I", "Hạng II", "Hạng III, IV", "Trạm y tế xã"]
 _GROUP = re.compile(r"^\d+(\.\d+)*\.?\s+\S")
@@ -111,12 +112,22 @@ def load(path: Path = OUT) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
+def load_conditions(path: Path = CONDITIONS_PATH) -> dict | None:
+    """Tải bảng chi tiết 210 điều kiện thanh toán BHYT từ Văn bản hợp nhất 15/VBHN-BYT."""
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
 def wants_bhyt(text: str) -> bool:
     """Chỉ tra khi y lệnh hoặc câu hỏi nói tới BHYT, thanh toán, danh mục."""
     return bool(_BHYT_TOPIC.search(text))
 
 
-def lookup(drug_keys: list[str], text: str = "", table: dict | None = None) -> dict | None:
+def lookup(
+    drug_keys: list[str],
+    text: str = "",
+    table: dict | None = None,
+    conditions_table: dict | None = None,
+) -> dict | None:
     """Dòng danh mục cho các hoạt chất nhận diện được, cộng các tên hoạt chất khác xuất hiện trong câu hỏi.
 
     not_found: hoạt chất trong drugs.py không khớp dòng nào (đối chiếu theo tên, cần dược sĩ xác nhận).
@@ -124,6 +135,9 @@ def lookup(drug_keys: list[str], text: str = "", table: dict | None = None) -> d
     table = table if table is not None else load()
     if not table:
         return None
+    if conditions_table is None and table is not None and table.get("source_id") != "test":
+        conditions_table = load_conditions()
+
     folded = _fold(text)
     rows, seen = [], set()
     for r in table["rows"]:
@@ -136,15 +150,32 @@ def lookup(drug_keys: list[str], text: str = "", table: dict | None = None) -> d
     not_found = [k for k in drug_keys if k not in matched]
     if not rows and not not_found:
         return None
-    return {
+
+    mapped_rows = []
+    has_any_conditions = False
+    for r in rows[:12]:
+        item = {k: r[k] for k in ("stt", "name", "group", "page", "routes", "has_condition", "tier_uncertain")}
+        if conditions_table and isinstance(conditions_table.get("rows"), dict):
+            stt_key = str(r["stt"])
+            c_entry = conditions_table["rows"].get(stt_key)
+            if c_entry and "routes" in c_entry:
+                c_texts = [rt["condition"] for rt in c_entry["routes"] if rt.get("condition")]
+                if c_texts:
+                    item["conditions_text"] = "; ".join(c_texts)
+                    has_any_conditions = True
+        mapped_rows.append(item)
+
+    out = {
         "source_id": table["source_id"], "doc_title": table["doc_title"], "url": table["url"],
         "pdf_url": DOC["pdf_url"],   # tải PDF gốc; "url" là trang giới thiệu văn bản
         "view_url": config.view_url(DOC["pdf_file"]),   # bản lưu mở được tới trang (thêm #page=N); None nếu chưa có tệp
         "license": table["license"], "note": table["note"], "tiers": table["tiers"],
-        "rows": [{k: r[k] for k in ("stt", "name", "group", "page", "routes", "has_condition", "tier_uncertain")}
-                 for r in rows[:12]],
-        "not_found": [{"key": k, "vi": BY_KEY[k].vi} for k in not_found],
+        "rows": mapped_rows,
+        "not_found": [{"key": k, "vi": BY_KEY[k].vi if k in BY_KEY else k} for k in not_found],
     }
+    if has_any_conditions and conditions_table:
+        out["conditions_source_id"] = conditions_table.get("source_id", "S-VBHN15-BYT")
+    return out
 
 
 def main() -> None:

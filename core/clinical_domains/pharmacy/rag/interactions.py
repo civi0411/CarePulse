@@ -83,10 +83,28 @@ def check(drug_keys: list[str], db_path: Path = DB_PATH) -> list[dict]:
                 row = con.execute("SELECT a_id, b_id, level FROM ddi WHERE a=? AND b=?",
                                   (p1.lower(), p2.lower())).fetchone()
                 if row:
+                    mechanism = ""
+                    management = ""
+                    detail_url = config.DDINTER_DRUG_URL.format(id=row[0])
+                    try:
+                        drow = con.execute(
+                            "SELECT interaction, management, url FROM detail WHERE (a=? AND b=?) OR (a=? AND b=?) LIMIT 1",
+                            (p1.lower(), p2.lower(), p2.lower(), p1.lower()),
+                        ).fetchone()
+                        if drow:
+                            mechanism = drow[0] or ""
+                            management = drow[1] or ""
+                            if drow[2]:
+                                detail_url = drow[2]
+                    except sqlite3.OperationalError:
+                        pass
+
                     out.append({
                         "drug_a": k1, "drug_b": k2, "part_a": p1, "part_b": p2,
                         "level": row[2], "level_vi": LEVEL_VI.get(row[2], row[2]),
-                        "url": config.DDINTER_DRUG_URL.format(id=row[0]),
+                        "mechanism": mechanism,
+                        "management": management,
+                        "url": detail_url,
                         "source": "DDInter 2.0", "license": config.DDINTER_LICENSE,
                         "retrieved_at": retrieved,
                     })

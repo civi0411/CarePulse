@@ -1,81 +1,75 @@
 """
 Drug Normalizer: Chuẩn hóa tên thuốc thương mại (Brand Names) & Tên hoạt chất (Generic Names).
 Hỗ trợ ánh xạ biệt dược thông dụng tại bệnh viện Việt Nam (Vinmec, Bạch Mai, Chợ Rẫy) sang mã ATC và hoạt chất chuẩn.
+Nguồn dữ liệu chuẩn (SSOT): knowledge/shared_standards/drug_catalogue.yaml.
 """
 from __future__ import annotations
 
 import re
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional
 import yaml
 
 
-def _load_catalogue_brands() -> Dict[str, Dict[str, str]]:
-    """Tải bảng ánh xạ biệt dược từ knowledge/shared_standards/drug_catalogue.yaml."""
-    brands: Dict[str, Dict[str, str]] = {}
+def _load_catalogue_data() -> tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, str]]]:
+    """Tải toàn bộ ánh xạ hoạt chất, biệt dược, tên tiếng Việt và mã ATC từ drug_catalogue.yaml."""
+    name_lookup: Dict[str, Dict[str, Any]] = {}
+    brand_lookup: Dict[str, Dict[str, str]] = {}
     try:
         cat_file = Path(__file__).resolve().parents[3] / "knowledge" / "shared_standards" / "drug_catalogue.yaml"
         if cat_file.exists():
             with open(cat_file, "r", encoding="utf-8") as f:
                 data = yaml.safe_load(f) or {}
                 for d in data.get("drugs", []):
+                    key = str(d.get("key") or "").lower().strip()
                     gen = d.get("generic_name") or d.get("key")
+                    vn = d.get("vietnamese_name")
                     atc = d.get("atc_code")
                     cls_name = d.get("drug_class")
+                    parts = list(d.get("ddinter_parts") or ([gen] if gen else []))
+
+                    item_info = {
+                        "key": key,
+                        "generic": gen,
+                        "vietnamese_name": vn,
+                        "atc": atc,
+                        "class": cls_name,
+                        "ddinter_parts": parts,
+                        "is_brand": False,
+                    }
+
+                    # Index by key and generic
+                    if key:
+                        name_lookup[key] = item_info
+                        name_lookup[key.replace("-", " ")] = item_info
+                    if gen:
+                        name_lookup[DrugNormalizer.clean_name(gen)] = item_info
+                    if vn:
+                        name_lookup[DrugNormalizer.clean_name(vn)] = item_info
+
+                    # Index by aliases
+                    for a in d.get("aliases", []):
+                        clean_a = DrugNormalizer.clean_name(str(a))
+                        if clean_a:
+                            name_lookup[clean_a] = item_info
+
+                    # Index by brand names (gắn cờ is_brand = True)
                     for b in d.get("brand_names", []):
-                        brands[b.lower()] = {"generic": gen, "atc": atc, "class": cls_name}
-    except Exception:
-        pass
-    return brands
-
-
-# Bảng ánh xạ biệt dược thông dụng sang hoạt chất gốc (Generic) và mã ATC
-COMMON_BRAND_TO_GENERIC: Dict[str, Dict[str, str]] = _load_catalogue_brands() or {
-    # Kháng sinh
-    "augmentin": {"generic": "Amoxicillin/Clavulanate", "atc": "J01CR02", "class": "Kháng sinh nhóm Penicillin kết hợp"},
-    "klamentin": {"generic": "Amoxicillin/Clavulanate", "atc": "J01CR02", "class": "Kháng sinh nhóm Penicillin kết hợp"},
-    "curam": {"generic": "Amoxicillin/Clavulanate", "atc": "J01CR02", "class": "Kháng sinh nhóm Penicillin kết hợp"},
-    "zithromax": {"generic": "Azithromycin", "atc": "J01FA10", "class": "Kháng sinh nhóm Macrolid"},
-    "cravit": {"generic": "Levofloxacin", "atc": "J01MA12", "class": "Kháng sinh nhóm Fluoroquinolone"},
-    "tavanic": {"generic": "Levofloxacin", "atc": "J01MA12", "class": "Kháng sinh nhóm Fluoroquinolone"},
-    "ciprobay": {"generic": "Ciprofloxacin", "atc": "J01MA02", "class": "Kháng sinh nhóm Fluoroquinolone"},
-    "zinnat": {"generic": "Cefuroxime", "atc": "J01DC02", "class": "Kháng sinh Cephalosporin thế hệ 2"},
-    "rocephin": {"generic": "Ceftriaxone", "atc": "J01DD04", "class": "Kháng sinh Cephalosporin thế hệ 3"},
-    "tienam": {"generic": "Imipenem/Cilastatin", "atc": "J01DH51", "class": "Kháng sinh Carbapenem"},
-    "meronem": {"generic": "Meropenem", "atc": "J01DH02", "class": "Kháng sinh Carbapenem"},
-
-    # Tim mạch & Chống đông
-    "sintrom": {"generic": "Acenocoumarol", "atc": "B01AA07", "class": "Thuốc kháng vitamin K"},
-    "coumadin": {"generic": "Warfarin", "atc": "B01AA03", "class": "Thuốc kháng vitamin K"},
-    "xarelto": {"generic": "Rivaroxaban", "atc": "B01AF01", "class": "Thuốc chống đông đường uống trực tiếp (DOAC)"},
-    "eliquis": {"generic": "Apixaban", "atc": "B01AF02", "class": "Thuốc chống đông đường uống trực tiếp (DOAC)"},
-    "plavix": {"generic": "Clopidogrel", "atc": "B01AC04", "class": "Thuốc chống kết tập tiểu cầu"},
-    "aspirin": {"generic": "Acetylsalicylic acid", "atc": "B01AC06", "class": "Thuốc chống kết tập tiểu cầu / NSAID"},
-    "concor": {"generic": "Bisoprolol", "atc": "C07AB07", "class": "Thuốc chẹn beta"},
-    "betaloc": {"generic": "Metoprolol", "atc": "C07AB02", "class": "Thuốc chẹn beta"},
-    "lipitor": {"generic": "Atorvastatin", "atc": "C10AA05", "class": "Thuốc hạ lipid máu nhóm Statin"},
-    "crestor": {"generic": "Rosuvastatin", "atc": "C10AA07", "class": "Thuốc hạ lipid máu nhóm Statin"},
-    "coversyl": {"generic": "Perindopril", "atc": "C09AA04", "class": "Thuốc ức chế men chuyển (ACEi)"},
-    "norvasc": {"generic": "Amlodipine", "atc": "C08CA01", "class": "Thuốc chẹn kênh calci (CCB)"},
-
-    # Giảm đau - Hạ sốt - Kháng viêm
-    "panadol": {"generic": "Paracetamol", "atc": "N02BE01", "class": "Thuốc giảm đau hạ sốt"},
-    "efferalgan": {"generic": "Paracetamol", "atc": "N02BE01", "class": "Thuốc giảm đau hạ sốt"},
-    "hapacol": {"generic": "Paracetamol", "atc": "N02BE01", "class": "Thuốc giảm đau hạ sốt"},
-    "voltaren": {"generic": "Diclofenac", "atc": "M01AB05", "class": "Thuốc kháng viêm không steroid (NSAID)"},
-    "medrol": {"generic": "Methylprednisolone", "atc": "H02AB04", "class": "Corticosteroid toàn thân"},
-
-    # Hô hấp & Tiêu hóa
-    "ventolin": {"generic": "Salbutamol", "atc": "R03AC02", "class": "Thuốc giãn phế quản beta-2 agonist"},
-    "seretide": {"generic": "Salmeterol/Fluticasone", "atc": "R03AK06", "class": "Corticosteroid khí dung kết hợp LABA"},
-    "nexium": {"generic": "Esomeprazole", "atc": "A02BC05", "class": "Thuốc ức chế bơm proton (PPI)"},
-    "losec": {"generic": "Omeprazole", "atc": "A02BC01", "class": "Thuốc ức chế bơm proton (PPI)"},
-}
+                        clean_b = DrugNormalizer.clean_name(str(b))
+                        if clean_b:
+                            brand_info = dict(item_info)
+                            brand_info["is_brand"] = True
+                            name_lookup[clean_b] = brand_info
+                            brand_lookup[clean_b] = {"generic": gen, "atc": atc, "class": cls_name}
+    except Exception as e:
+        logging.getLogger("DrugNormalizer").debug("Could not load drug catalogue: %s", e)
+    return name_lookup, brand_lookup
 
 
 class DrugNormalizer:
-    """Bộ chuẩn hóa tên thuốc đa năng."""
+    """Bộ chuẩn hóa tên thuốc đa năng theo chuẩn SSOT."""
 
     @staticmethod
     def strip_accents(text: str) -> str:
@@ -85,6 +79,7 @@ class DrugNormalizer:
         return unicodedata.normalize("NFC", text).replace("đ", "d").replace("Đ", "D")
 
     @classmethod
+    @lru_cache(maxsize=4096)
     def clean_name(cls, raw_name: str) -> str:
         """Lọc bỏ liều lượng, dạng bào chế và ký tự đặc biệt."""
         cleaned = raw_name.lower().strip()
@@ -96,36 +91,67 @@ class DrugNormalizer:
         return re.sub(r"\s+", " ", cleaned).strip()
 
     @classmethod
-    def normalize(cls, drug_name: str) -> Dict[str, Optional[str]]:
+    @lru_cache(maxsize=4096)
+    def normalize(cls, drug_name: str) -> Dict[str, Any]:
         """
         Chuẩn hóa tên thuốc đầu vào sang hoạt chất, mã ATC và nhóm điều trị.
-        Trả về dict: {"original": ..., "normalized_query": ..., "generic_name": ..., "atc_code": ..., "drug_class": ...}
+        Trả về dict: {"original": ..., "normalized_query": ..., "generic_name": ..., "atc_code": ..., "drug_class": ..., "is_mapped": ...}
         """
         clean_key = cls.clean_name(drug_name)
 
-        # 1. Tìm trực tiếp theo brand name đã định nghĩa
-        for brand, info in COMMON_BRAND_TO_GENERIC.items():
-            if brand in clean_key:
+        # 1. Tìm trực tiếp trong name_lookup
+        if clean_key in NAME_LOOKUP:
+            info = NAME_LOOKUP[clean_key]
+            return {
+                "original": drug_name,
+                "normalized_query": clean_key,
+                "key": info["key"],
+                "generic_name": info["generic"],
+                "vietnamese_name": info.get("vietnamese_name"),
+                "atc_code": info["atc"],
+                "drug_class": info["class"],
+                "ddinter_parts": info["ddinter_parts"],
+                "is_brand_mapped": info["is_brand"],
+                "is_mapped": True,
+            }
+
+        # 2. Tìm theo tên dài nhất xuất hiện trong chuỗi (chống LASA, không fuzzy)
+        for cand, pat in CANDIDATE_PATTERNS:
+            # So khớp nếu cand là một từ hoặc cụm từ trọn vẹn trong clean_key
+            if pat.search(clean_key):
+                info = NAME_LOOKUP[cand]
                 return {
                     "original": drug_name,
                     "normalized_query": clean_key,
+                    "key": info["key"],
                     "generic_name": info["generic"],
+                    "vietnamese_name": info.get("vietnamese_name"),
                     "atc_code": info["atc"],
                     "drug_class": info["class"],
-                    "is_brand_mapped": True
+                    "ddinter_parts": info["ddinter_parts"],
+                    "is_brand_mapped": info["is_brand"],
+                    "is_mapped": True,
                 }
 
-        # 2. Nếu tên đầu vào đã là Generic Name hoặc không có trong bảng biệt dược
+        # 3. Nếu không có trong danh mục
         return {
             "original": drug_name,
             "normalized_query": clean_key,
+            "key": clean_key,
             "generic_name": drug_name.strip(),
+            "vietnamese_name": None,
             "atc_code": None,
             "drug_class": None,
-            "is_brand_mapped": False
+            "ddinter_parts": [drug_name.strip()],
+            "is_brand_mapped": False,
+            "is_mapped": False,
         }
 
 
+# Tải dữ liệu ban đầu
+NAME_LOOKUP, COMMON_BRAND_TO_GENERIC = _load_catalogue_data()
+SORTED_CANDIDATES: List[str] = sorted(NAME_LOOKUP.keys(), key=len, reverse=True)
+CANDIDATE_PATTERNS = [(cand, re.compile(rf"(?<![a-z0-9]){re.escape(cand)}(?![a-z0-9])")) for cand in SORTED_CANDIDATES]
+
 # Singleton instance
 drug_normalizer = DrugNormalizer()
-

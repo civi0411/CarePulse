@@ -1,0 +1,88 @@
+# ==============================================================================
+# BẢNG QUY TẮC ÁNH XẠ DỮ LIỆU HIS BỆNH VIỆN TIÊU CHUẨN (DEFAULT DEMO TENANT)
+# Khớp 3 View Staging: v_cp_encounter_context, v_cp_lab_results, v_cp_imaging_orders
+# ==============================================================================
+tenant_id: "default_demo_hospital"
+tenant_name: "Bệnh viện Đa khoa Tiêu chuẩn (Standard Hospital Staging)"
+version: "1.0.0"
+effective_from: "2026-01-01"
+
+views:
+  encounter_context: "v_cp_encounter_context"
+  lab_results: "v_cp_lab_results"
+  imaging_orders: "v_cp_imaging_orders"
+
+column_mappings:
+  encounter:
+    encounter_id: "encounter_id"
+    patient_id: "patient_id"
+    patient_name: "patient_name"
+    age: "age"
+    gender: "gender"
+    admission_time: "admission_time"
+    ward_id: "ward_id"
+    room: "room"
+    bed: "bed"
+    primary_icd: "primary_diagnosis_icd"
+    primary_title: "primary_diagnosis_name"
+    secondary_icds: "secondary_diagnoses_json"
+    attending_physician: "attending_physician_name"
+    treatment_day: "treatment_day"
+    allergies: "allergies_csv"
+    weight_kg: "weight_kg"
+    height_cm: "height_cm"
+    sbp: "sbp"
+    dbp: "dbp"
+    hr: "hr"
+    rr: "rr"
+    spo2: "spo2"
+    temp_c: "temp_c"
+
+lab_code_mappings:
+  GLU_SERUM:
+    loinc: "2345-7"
+    standard_name: "Glucose máu lúc đói"
+    canonical_unit: "mmol/L"
+  K_SERUM:
+    loinc: "2823-3"
+    standard_name: "Kali máu"
+    canonical_unit: "mmol/L"
+  NA_SERUM:
+    loinc: "2951-2"
+    standard_name: "Natri máu"
+    canonical_unit: "mmol/L"
+  CREAT_SERUM:
+    loinc: "2160-0"
+    standard_name: "Creatinine máu"
+    canonical_unit: "umol/L"
+  EGFR_CALC:
+    loinc: "33914-3"
+    standard_name: "Độ lọc cầu thận ước tính (eGFR)"
+    canonical_unit: "mL/min/1.73m2"
+  WBC_COUNT:
+    loinc: "6690-2"
+    standard_name: "Bạch cầu (WBC)"
+    canonical_unit: "G/L"
+  PCT_SERUM:
+    loinc: "33959-8"
+    standard_name: "Procalcitonin (PCT)"
+    canonical_unit: "ng/mL"
+  PLT_COUNT:
+    loinc: "777-3"
+    standard_name: "Tiểu cầu (Platelet)"
+    canonical_unit: "G/L"
+
+imaging_study_mappings:
+  CXR_AP_PA:
+    code: "RAD-CXR-01"
+    modality: "imaging"
+    name: "X-quang ngực thẳng (PA/AP)"
+  ECG_ROUTINE:
+    code: "ECG_QTC"
+    modality: "ecg"
+    name: "Điện tâm đồ 12 chuyển đạo"
+  CT_CHEST:
+    code: "RAD-CT-CHEST-01"
+    modality: "imaging"
+    name: "Chụp cắt lớp vi tính lồng ngực"
+

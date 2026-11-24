@@ -1065,3 +1065,133 @@ categories:
     - 36554-4
     - 718-7
     - 6690-2
+- category: Bệnh lý Rối loạn Điện giải, Tiêu hóa, Sản khoa & Cơ xương khớp (Extended Clinical Standards)
+  codes:
+  - icd10: E87.5
+    title_vi: Tăng Kali máu (Hyperkalemia)
+    title_en: Hyperkalemia
+    specialty: Hồi sức / Nội tổng hợp
+    standard_stay_days: 3
+    must_not_miss: true
+    risk_scores: []
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Kali máu > 5.5 mmol/L (nguy cấp >= 6.0 mmol/L) kèm hoặc không kèm biến đổi sóng T nhọn trên ECG 12 cần
+    indicated_labs:
+    - 2823-3
+    - 2160-0
+    - 33914-3
+  - icd10: K21.0
+    title_vi: Bệnh trào ngược dạ dày - thực quản có viêm thực quản (GERD)
+    title_en: Gastro-esophageal reflux disease with esophagitis
+    specialty: Tiêu hóa
+    standard_stay_days: 3
+    must_not_miss: false
+    risk_scores: []
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Ợ nóng, trớ ngược, đau thượng vị hoặc nội soi tiêu hóa trên ghi nhận viêm trợt niêm mạc thực quản
+    indicated_labs:
+    - 718-7
+    - 6690-2
+  - icd10: O14.9
+    title_vi: Tiền sản giật không đặc hiệu
+    title_en: Pre-eclampsia, unspecified
+    specialty: Sản phụ khoa
+    standard_stay_days: 5
+    must_not_miss: true
+    risk_scores: []
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Thai >= 20 tuần, huyết áp >= 140/90 mmHg kèm protein niệu hoặc dấu hiệu tổn thương cơ quan đích
+    indicated_labs:
+    - 777-3
+    - 2160-0
+    - 1742-6
+    - 1920-8
+  - icd10: O24.4
+    title_vi: Đái tháo đường phát sinh trong thời kỳ thai nghén (GDM)
+    title_en: Gestational diabetes mellitus
+    specialty: Sản phụ khoa / Nội tiết
+    standard_stay_days: 3
+    must_not_miss: false
+    risk_scores: []
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Nghiệm pháp dung nạp glucose đường uống (OGTT 75g) dương tính từ tuần thai 24-28
+    indicated_labs:
+    - 2345-7
+    - 4548-4
+  - icd10: M16.1
+    title_vi: Thoái hóa khớp háng nguyên phát khác
+    title_en: Other primary coxarthrosis
+    specialty: Cơ xương khớp / Chấn thương chỉnh hình
+    standard_stay_days: 7
+    must_not_miss: false
+    risk_scores: []
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Đau khớp háng cơ học, hạn chế vận động, hình ảnh hẹp khe khớp và gai xương trên X-quang
+    indicated_labs:
+    - 1988-5
+    - 718-7
+  - icd10: M17
+    title_vi: Thoái hóa khớp gối
+    title_en: Gonarthrosis (arthrosis of knee)
+    specialty: Cơ xương khớp
+    standard_stay_days: 5
+    must_not_miss: false
+    risk_scores: []
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Đau khớp gối kiểu cơ học, lạo xạo khớp, X-quang khớp gối có hẹp khe khớp/gai xương
+    indicated_labs:
+    - 1988-5
+    - 2160-0
+  - icd10: M19
+    title_vi: Thoái hóa khớp khác
+    title_en: Other arthrosis
+    specialty: Cơ xương khớp
+    standard_stay_days: 5
+    must_not_miss: false
+    risk_scores: []
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Đau khớp mạn tính kiểu cơ học kèm hình ảnh thoái hóa sụn khớp trên X-quang
+    indicated_labs:
+    - 1988-5
+    - 2160-0
+  - icd10: A97.1
+    title_vi: Sốt xuất huyết Dengue có dấu hiệu cảnh báo
+    title_en: Dengue with warning signs
+    specialty: Truyền nhiễm
+    standard_stay_days: 5
+    must_not_miss: true
+    risk_scores:
+    - DENGUE_WARNING
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Sốt cấp tính, NS1/IgM (+), có dấu hiệu cảnh báo (đau vùng gan, nôn nhiều, HCT tăng >= 20%, tiểu cầu giảm < 100 G/L)
+    indicated_labs:
+    - 6690-2
+    - 4544-3
+    - 777-3
+  - icd10: K92.0
+    title_vi: Nôn ra máu / Xuất huyết tiêu hóa trên cấp
+    title_en: Haematemesis / Upper gastrointestinal bleeding
+    specialty: Tiêu hóa
+    standard_stay_days: 6
+    must_not_miss: true
+    risk_scores:
+    - GLASGOW_BLATCHFORD
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Nôn ra máu hoặc đi ngoài phân đen kèm thiếu máu cấp / tụt huyết áp
+    indicated_labs:
+    - 718-7
+    - 6690-2
+    - 3094-0
+  - icd10: N20.1
+    title_vi: Sỏi niệu quản / Cơn đau quặn thận
+    title_en: Calculus of ureter
+    specialty: Thận - Tiết niệu
+    standard_stay_days: 4
+    must_not_miss: false
+    risk_scores: []
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Đau quặn thắt lưng lan xuống bẹn, tiểu máu vi thể, siêu âm có sỏi và giãn đài bể thận
+    indicated_labs:
+    - 2160-0
+    - 33914-3
+

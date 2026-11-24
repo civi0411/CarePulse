@@ -1,0 +1,181 @@
+schema_version: "1.0.0"
+version: "1.0.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+condition_icd10: "J44.1"
+condition_name_vi: "Đợt cấp Bệnh phổi tắc nghẽn mạn tính (AECOPD)"
+condition_name_en: "Acute Exacerbation of Chronic Obstructive Pulmonary Disease"
+must_not_miss: true
+
+population:
+  age_min: 40
+  sex: "ALL"
+  pregnancy_safe: true
+  applicable_trimesters: [1, 2, 3]
+  high_risk_comorbidities: ["I50", "I25", "E11", "I10", "N18"]
+
+supporting_findings:
+  symptoms:
+    - "symp-cough"
+    - "symp-productive-cough"
+    - "symp-purulent-sputum"
+    - "symp-dyspnea"
+    - "symp-dyspnea-hypoxemia"
+    - "symp-wheezing"
+    - "symp-fever"
+  physical_signs: ["sign-wheezing", "sign-rhonchi", "sign-tachypnea", "sign-barrel-chest"]
+
+lab_patterns:
+  - loinc: "2744-1" # pH máu động mạch
+    direction: "LOW"
+    threshold_value: 7.35
+    unit: ""
+    clinical_significance: "Chỉ điểm toan hô hấp mất bù do ứ khí CO2 cấp trên nền mạn"
+  - loinc: "2019-8" # PaCO2
+    direction: "HIGH"
+    threshold_value: 45.0
+    unit: "mmHg"
+  - loinc: "2703-7" # PaO2
+    direction: "LOW"
+    threshold_value: 60.0
+    unit: "mmHg"
+  - loinc: "6690-2" # Bạch cầu WBC
+    direction: "HIGH"
+    threshold_value: 10.0
+    unit: "G/L"
+  - loinc: "1988-5" # CRP
+    direction: "HIGH"
+    threshold_value: 20.0
+    unit: "mg/L"
+
+disposition_criteria:
+  outpatient:
+    conditions: "Đợt cấp mức độ nhẹ (Anthonisen Type 3: chỉ tăng khó thở đơn thuần), SpO2 >= 92% khí trời, PaCO2 bình thường, không có bệnh nền mất bù, tự khí dung tại nhà được"
+    spo2_min: 92
+  inpatient_ward:
+    conditions: "Đợt cấp mức độ trung bình (Anthonisen Type 1 hoặc 2 có đờm mủ), SpO2 88-92% cần thở oxy kiểm soát, đáp ứng một phần với khí dung ban đầu, cần dùng kháng sinh và Corticoid toàn thân"
+    spo2_range: [88, 92]
+  icu_admission:
+    conditions: "Đợt cấp mức độ nặng đe dọa tính mạng: Toan hô hấp cấp (pH < 7.25, PaCO2 > 60 mmHg), lơ mơ/ngủ gà do tăng CO2, thở nghịch thường kiệt cơ hô hấp, SpO2 < 88% dù đã thở oxy kiểm soát"
+    spo2_max: 87
+    major_criteria: ["Cần thở máy không xâm nhập (BiPAP/NIV) thất bại phải đặt nội khí quản", "Sốc huyết động hoặc rối loạn nhịp thất đe dọa tính mạng"]
+
+prerequisite_workup:
+  stat_blood_gas_and_safety:
+    - order_code: "ORD-LAB-ABG"
+      name: "Khí máu động mạch (ABG)"
+      loinc: "2744-1"
+      priority: "STAT"
+      rationale: "Bắt buộc làm ngay để xác định toan hô hấp và mức độ ứ CO2 trước khi chỉnh oxy"
+    - order_code: "ORD-IMG-CXR"
+      name: "X-quang ngực thẳng tại giường"
+      priority: "STAT"
+      rationale: "Loại trừ biến chứng tràn khí màng phổi tự phát, tràn dịch màng phổi hoặc đông đặc phổi kèm theo"
+    - order_code: "ORD-LAB-ECG"
+      name: "Điện tâm đồ 12 chuyển đạo (ECG)"
+      priority: "STAT"
+      rationale: "Loại trừ nhồi máu cơ tim thầm lặng, tâm phế mạn đợt cấp và loạn nhịp nhĩ/thất"
+  baseline_organ_safety:
+    - order_code: "ORD-LAB-METABOLIC"
+      name: "Điện giải đồ (Na, K, Cl) & Creatinine"
+      loinc: "2160-0"
+      priority: "URGENT"
+      rationale: "Đánh giá hạ Kali máu do dùng thuốc đồng vận Beta-2 liều cao và chỉnh liều kháng sinh"
+    - order_code: "ORD-LAB-SPUTUM"
+      name: "Nhuộm Gram và cấy đờm làm kháng sinh đồ"
+      loinc: "6463-4"
+      priority: "URGENT"
+      rationale: "Chỉ định khi đờm mủ đục hoặc đợt cấp nặng thường xuyên nhập viện"
+
+candidate_orders:
+  outpatient_empiric:
+    line: "1st"
+    regimen:
+      - drug_generic: "salbutamol-ipratropium"
+        atc_code: "R03AL02"
+        dose: "Bình xịt MDI 2 nhát/lần"
+        route: "INHALATION"
+        frequency: "4-6 lần/ngày (khi khó thở)"
+      - drug_generic: "prednisolone"
+        atc_code: "H02AB06"
+        dose: "40mg"
+        route: "PO"
+        frequency: "1 lần/ngày vào buổi sáng x 5 ngày"
+      - drug_generic: "amoxicillin-clavulanate"
+        atc_code: "J01CR02"
+        dose: "1000mg/62.5mg (2 viên)"
+        route: "PO"
+        frequency: "2 lần/ngày x 5-7 ngày (khi có đờm mủ)"
+  inpatient_ward_empiric:
+    line: "1st"
+    regimen:
+      - drug_generic: "salbutamol-ipratropium"
+        atc_code: "R03AL02"
+        dose: "Khí dung 2.5ml (Salbutamol 2.5mg + Ipratropium 0.5mg)"
+        route: "NEBULIZATION"
+        frequency: "Mỗi 4-6 giờ/lần (thở cùng oxy 6 lít/phút)"
+      - drug_generic: "methylprednisolone"
+        atc_code: "H02AB04"
+        dose: "40mg"
+        route: "IV"
+        frequency: "1 lần/ngày vào buổi sáng x 5 ngày"
+      - drug_generic: "ceftriaxone"
+        atc_code: "J01DD04"
+        dose: "2g"
+        route: "IV"
+        frequency: "1 lần/ngày (pha 100ml NaCl 0.9% truyền 30 phút)"
+      - drug_generic: "azithromycin"
+        atc_code: "J01FA10"
+        dose: "500mg"
+        route: "PO"
+        frequency: "1 lần/ngày x 3 ngày (tác dụng kháng khuẩn và điều hòa miễn dịch)"
+  icu_severe_empiric:
+    line: "1st"
+    regimen:
+      - drug_generic: "piperacillin-tazobactam"
+        atc_code: "J01CR05"
+        dose: "4.5g"
+        route: "IV"
+        frequency: "Mỗi 6 giờ (truyền kéo dài 3 giờ, bao phủ trực khuẩn mủ xanh Pseudomonas)"
+      - drug_generic: "methylprednisolone"
+        atc_code: "H02AB04"
+        dose: "40mg - 80mg"
+        route: "IV"
+        frequency: "Tiêm tĩnh mạch mỗi 12 giờ"
+
+nursing_monitoring_orders:
+  oxygen_therapy_goal: "MỤC TIÊU SPO2: 88% - 92% qua canun mũi 1-2 lít/phút hoặc mặt nạ Venturi 24-28%. TUYỆT ĐỐI KHÔNG THỞ OXY LIỀU CAO TỰ DO VÌ NGUY CƠ Ứ CO2 GÂY HÔN MÊ."
+  vitals_schedule:
+    outpatient: "Đo tại phòng khám, hẹn tái khám sau 48-72h"
+    inpatient_ward: "Mỗi 2-4 giờ/lần (chú ý nhịp thở, kiểu thở nghịch thường, SpO2)"
+    icu: "Theo dõi monitor liên tục 24/24, ghi nhận PaCO2/pH khí máu mỗi 2-4 giờ"
+  fluid_balance: "Tránh truyền dịch quá mức ở người cao tuổi có kèm bệnh tim mạch đồng mắc"
+  red_flags_alert:
+    - "Bệnh nhân ngủ gà, lơ mơ hoặc lú lẫn kích động (dấu hiệu tăng PaCO2 máu nguy hiểm)"
+    - "Thở nhanh nông co kéo dữ dội cơ ức đòn chũm và hõm ức (> 30 lần/phút)"
+    - "SpO2 tụt dưới 88% dù đang thở oxy kiểm soát đúng lưu lượng"
+
+evidence:
+  - source_id: "SRC_GOLD_COPD_2024"
+    title: "Global Initiative for Chronic Obstructive Lung Disease (GOLD) Report 2024"
+    quote: "Titrated oxygen therapy should be adjusted to achieve a target saturation of 88-92% to avoid hypercapnic respiratory failure."
+    status: "SOURCE_QUOTED"
+  - source_id: "SRC_BYT_COPD_2018"
+    title: "Hướng dẫn chẩn đoán và điều trị Bệnh phổi tắc nghẽn mạn tính (QĐ 2874/QĐ-BYT)"
+    quote: "Kháng sinh chỉ định khi đợt cấp có đờm mủ. Thuốc giãn phế quản khí dung phối hợp SABA+SAMA là nền tảng điều trị ban đầu."
+    status: "SOURCE_QUOTED"
+
+daily_trajectory_rules:
+  day_1:
+    focus: "Đánh giá ban đầu, ổn định sinh hiệu và xét nghiệm nền (J44.1)"
+    expected_response: "Khởi trị phác đồ đích và kiểm soát triệu chứng cấp"
+  day_3_evaluation:
+    focus: "Đánh giá đáp ứng lâm sàng sau 48-72h điều trị"
+    step_down_eligible_if:
+      - "Sinh hiệu ổn định >= 24h (nhiệt độ < 37.8C, huyết động vững)"
+      - "Triệu chứng lâm sàng và chỉ số viêm/cận lâm sàng cải thiện rõ"
+      - "Bệnh nhân ăn uống được qua đường miệng (oral_tolerance = true)"
+  discharge_readiness:
+    criteria:
+      - "Lâm sàng ổn định, dung nạp tốt thuốc đường uống"
+      - "Không còn dấu hiệu cảnh báo đỏ (red_flags_alert)"

@@ -70,3 +70,60 @@ adjustments:
     action: "Kéo dài khoảng cách giữa các lần dùng"
     new_dose: "500mg mỗi 6-8 giờ (thay vì mỗi 4-6 giờ)"
     clinical_note: "Thận trọng khi dùng liều cao kéo dài ở người suy thận mạn."
+
+  # 6. Thuốc giảm đau thần kinh (Gabapentinoids)
+  - drug: "pregabalin"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 60.0
+    unit: "mL/min/1.73m2"
+    action: "Hiệu chỉnh liều 4 bậc theo CrCl/eGFR"
+    new_dose: "eGFR 30-59: 75-300 mg/ngày (chia 2-3 lần); eGFR 15-29: 25-150 mg/ngày (chia 1-2 lần); eGFR < 15: 25-75 mg/ngày (1 lần/ngày)"
+    clinical_note: "Đào thải 90% qua thận dưới dạng không đổi. Tích lũy ở suy thận gây ngộ độc thần kinh, lú lẫn, ngủ gà, ức chế hô hấp và tăng vọt nguy cơ té ngã ở người cao tuổi."
+
+  - drug: "gabapentin"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 60.0
+    unit: "mL/min/1.73m2"
+    action: "Hiệu chỉnh liều 4 bậc theo CrCl/eGFR"
+    new_dose: "eGFR 30-59: 400-1400 mg/ngày (chia 2 lần); eGFR 15-29: 200-700 mg/ngày (1 lần); eGFR < 15: 100-300 mg/ngày (1 lần; bổ sung sau lọc máu)"
+    clinical_note: "Đào thải qua thận. Giảm liều nghiêm ngặt để phòng ngừa độc tính thần kinh và co giật nghịch thường."
+
+  # 7. Nhóm NSAIDs (Nguy cơ suy thận cấp AKI & Chống chỉ định suy thận vừa - nặng)
+  - drug: "meloxicam"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 45.0
+    unit: "mL/min/1.73m2"
+    action: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI khi eGFR < 45"
+    new_dose: "eGFR < 45: CHỐNG CHỈ ĐỊNH (eGFR 45-59: Tối đa 7.5 mg/ngày trong thời gian ngắn nhất)"
+    clinical_note: "Ức chế Prostaglandin gây co tiểu động mạch vào thận, làm sụt giảm cấp tính mức lọc cầu thận (AKI) và giữ muối nước làm nặng thêm suy tim."
+
+  - drug: "celecoxib"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 45.0
+    unit: "mL/min/1.73m2"
+    action: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI khi eGFR < 45"
+    new_dose: "eGFR < 45: CHỐNG CHỈ ĐỊNH (eGFR 45-59: Thận trọng, giảm 50% liều)"
+    clinical_note: "Gây co thắt mạch thận tương tự các NSAID không chọn lọc. Chống chỉ định ở người suy thận mạn tiến triển."
+
+  - drug: "ibuprofen"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 45.0
+    unit: "mL/min/1.73m2"
+    action: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI khi eGFR < 45"
+    new_dose: "eGFR < 45: CHỐNG CHỈ ĐỊNH (eGFR 45-59: Tối đa 800 mg/ngày, dùng ngắn ngày)"
+    clinical_note: "Làm nặng thêm suy thận cấp và hoại tử nhú thận khi dùng ở bệnh nhân giảm thể tích hoặc suy thận nền."
+
+  - drug: "diclofenac"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 45.0
+    unit: "mL/min/1.73m2"
+    action: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI khi eGFR < 45"
+    new_dose: "eGFR < 45: CHỐNG CHỈ ĐỊNH (eGFR 45-59: Thận trọng, tối đa 50-100 mg/ngày trong thời gian ngắn nhất)"
+    clinical_note: "Gây co thắt tiểu động mạch vào thận, làm sụt giảm cấp tính mức lọc cầu thận (AKI) và giữ muối nước."
+

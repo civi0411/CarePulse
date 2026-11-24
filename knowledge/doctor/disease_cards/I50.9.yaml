@@ -1,0 +1,165 @@
+schema_version: "1.0.0"
+version: "1.0.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+condition_icd10: "I50.9"
+condition_name_vi: "Suy tim sung huyết mất bù cấp (ADHF)"
+condition_name_en: "Acute Decompensated Heart Failure"
+must_not_miss: true
+
+population:
+  age_min: 18
+  sex: "ALL"
+  pregnancy_safe: false
+  high_risk_comorbidities: ["I25", "I10", "I48", "E11", "N18"]
+
+supporting_findings:
+  symptoms:
+    - "symp-dyspnea"
+    - "symp-orthopnea"
+    - "symp-pnd"
+    - "symp-edema-bilateral"
+    - "symp-fatigue"
+    - "symp-chest-pain"
+  physical_signs: ["sign-crackles-bilateral", "sign-jugular-venous-distention", "sign-hepatojugular-reflux", "sign-edema-pitting-legs", "sign-s3-gallop"]
+
+lab_patterns:
+  - loinc: "33762-6" # NT-proBNP
+    direction: "HIGH"
+    threshold_value: 300.0
+    unit: "pg/mL"
+    clinical_significance: "Chỉ điểm căng giãn thành thất và ứ trệ tuần hoàn tim. NT-proBNP < 300 pg/mL giúp loại trừ suy tim cấp (NPV > 98%)"
+  - loinc: "2160-0" # Creatinine
+    direction: "HIGH"
+    threshold_value: 120.0
+    unit: "umol/L"
+    clinical_significance: "Chỉ điểm hội chứng tim thận (Cardiorenal Syndrome) và ảnh hưởng đến việc chỉnh liều lợi tiểu"
+  - loinc: "2823-3" # Kali máu
+    direction: "LOW"
+    threshold_value: 3.5
+    unit: "mmol/L"
+    clinical_significance: "Nguy cơ hạ Kali máu do dùng lợi tiểu quai, tăng nguy cơ loạn nhịp thất"
+  - loinc: "2951-2" # Natri máu
+    direction: "LOW"
+    threshold_value: 135.0
+    unit: "mmol/L"
+    clinical_significance: "Hạ Natri máu do ứ nước toàn thể, chỉ điểm tiên lượng nặng trong suy tim"
+
+disposition_criteria:
+  outpatient:
+    conditions: "Suy tim mạn ổn định (NYHA I-II), không khó thở khi nghỉ, không ứ dịch nặng, huyết động và eGFR ổn định, SpO2 >= 95% khí trời, có thể chỉnh liều thuốc uống tại nhà"
+    spo2_min: 95
+  inpatient_ward:
+    conditions: "Suy tim sung huyết mất bù cấp thể Ấm - Ẩm (Warm & Wet), khó thở khi nằm đầu bằng (Orthopnea), phù 2 chi dưới dâng cao, tăng cân nhanh do ứ dịch, cần tiêm Furosemide tĩnh mạch và điều chỉnh thuốc nội trú"
+    spo2_range: [90, 94]
+  icu_admission:
+    conditions: "Suy tim cấp nặng đe dọa tử vong: Phù phổi cấp huyết động (ran ẩm dâng như nước thủy triều, khạc bọt hồng), hoặc Sốc tim thể Lạnh - Ẩm (huyết áp tâm thu < 90 mmHg, chi lạnh ẩm, vô niệu, toan máu Lactate >= 2.5 mmol/L)"
+    spo2_max: 89
+    major_criteria: ["Cần thông khí nhân tạo áp lực dương (NIV/đặt nội khí quản)", "Sốc tim cần dùng thuốc tăng co bóp cơ tim (Dobutamine) hoặc vận mạch (Noradrenaline)"]
+
+prerequisite_workup:
+  stat_cardiac_biomarkers_and_imaging:
+    - order_code: "ORD-LAB-NTPROBNP"
+      name: "Định lượng NT-proBNP huyết thanh"
+      loinc: "33762-6"
+      priority: "STAT"
+      rationale: "Xác định chẩn đoán suy tim sung huyết và đánh giá mức độ căng thành thất"
+    - order_code: "ORD-LAB-HS-TROPONIN"
+      name: "Troponin T/I siêu nhạy (hs-cTn)"
+      loinc: "42757-5"
+      priority: "STAT"
+      rationale: "Loại trừ nhồi máu cơ tim thầm lặng hoặc hoại tử tế bào cơ tim khởi phát đợt cấp suy tim"
+    - order_code: "ORD-LAB-ECG"
+      name: "Điện tâm đồ 12 chuyển đạo (ECG)"
+      priority: "STAT"
+      rationale: "Tìm kiếm rung nhĩ nhanh mất đồng bộ nhĩ thất, phì đại thất trái, hoặc thiếu máu cục bộ"
+    - order_code: "ORD-IMG-ECHO-BEDSIDE"
+      name: "Siêu âm tim tại giường (Bedside Echocardiogram)"
+      priority: "STAT"
+      rationale: "Đánh giá phân suất tống máu LVEF (HFrEF vs HFpEF), áp lực đổ đầy thất trái E/e', tĩnh mạch chủ dưới IVC và bệnh lý van tim cấp"
+    - order_code: "ORD-IMG-CXR"
+      name: "X-quang ngực thẳng tại giường"
+      priority: "STAT"
+      rationale: "Xác định bóng tim to, tái phân bố tuần hoàn đỉnh phổi, đường Kerley B và tràn dịch màng phổi"
+  baseline_organ_safety:
+    - order_code: "ORD-LAB-CHEM"
+      name: "Sinh hóa máu: Creatinine, eGFR, Điện giải đồ (Na, K, Cl)"
+      loinc: "2160-0"
+      priority: "STAT"
+      rationale: "Đánh giá mốc nền chức năng thận và điện giải trước khi khởi kích liều lợi tiểu quai"
+
+candidate_orders:
+  outpatient_empiric:
+    line: "1st"
+    regimen:
+      - drug_generic: "furosemide"
+        atc_code: "C03CA01"
+        dose: "40mg (1 viên)"
+        route: "PO"
+        frequency: "1 lần/ngày vào buổi sáng"
+  inpatient_ward_empiric:
+    line: "1st"
+    regimen:
+      - drug_generic: "furosemide"
+        atc_code: "C03CA01"
+        dose: "40mg - 80mg (2 - 4 ống 20mg)"
+        route: "IV"
+        frequency: "Tiêm tĩnh mạch chậm, lặp lại sau 4-6 giờ nếu bài niệu chưa đạt"
+        instructions: "Nếu bệnh nhân đang dùng Furosemide tại nhà: Liều IV khởi đầu = 1 đến 2.5 lần liều uống hàng ngày. Hạn chế dịch <= 1500ml/ngày."
+  icu_severe_empiric:
+    line: "1st"
+    regimen:
+      - drug_generic: "furosemide"
+        atc_code: "C03CA01"
+        dose: "Bơm tiêm điện truyền liên tục 5mg - 10mg/giờ (sau liều bolus 40mg IV)"
+        route: "IV_INFUSION"
+        frequency: "Truyền liên tục qua bơm tiêm điện"
+      - drug_generic: "nitroglycerin"
+        atc_code: "C01DA02"
+        dose: "10mcg - 20mcg/phút chỉnh tăng dần mỗi 5 phút"
+        route: "IV_INFUSION"
+        frequency: "Truyền tĩnh mạch kiểm soát huyết áp (chỉ định trong phù phổi cấp tăng huyết áp)"
+        contraindicated_if: ["systolic_bp < 90", "current_med:pde5_inhibitor"]
+      - drug_generic: "dobutamine"
+        atc_code: "C01CA07"
+        dose: "2.5mcg - 10mcg/kg/phút"
+        route: "IV_INFUSION"
+        frequency: "Truyền tĩnh mạch duy trì tưới máu cơ quan (chỉ định khi có sốc tim hoặc huyết áp thấp)"
+
+nursing_monitoring_orders:
+  fluid_balance: "THEO DÕI NƯỚC TIỂU VÀ CÂN BẰNG DỊCH VÀO-RA 24H (MỤC TIÊU CÂN BẰNG ÂM 500ml - 1000ml/NGÀY). CÂN BỆNH NHÂN MỖI SÁNG SAU KHI ĐI TIỂU VÀ TRƯỚC KHI ĂN. HẠN CHẾ DỊCH VÀO <= 1500ml/NGÀY, ĂN NHẠT DƯỚI 2g MUỐI/NGÀY."
+  vitals_schedule:
+    outpatient: "Đo tại phòng khám, hẹn tái khám sau 3-5 ngày"
+    inpatient_ward: "Mỗi 2-4 giờ/lần (chú ý huyết áp, mạch, SpO2, nghe ran ẩm phổi)"
+    icu: "Theo dõi monitor liên tục 24/24, đo nước tiểu qua sonde mỗi giờ"
+  oxygen_therapy_goal: "Duy trì SpO2 >= 94%. Tư thế Fowler ngồi cao thõng 2 chân. Nếu phù phổi cấp suy hô hấp: thở máy không xâm nhập CPAP/BiPAP áp lực dương sớm."
+  red_flags_alert:
+    - "Bệnh nhân khó thở dữ dội, không thể nằm đầu bằng, thở dốc co kéo, khạc bọt hồng (phù phổi cấp đe dọa tử vong)"
+    - "Huyết áp tâm thu tụt < 90 mmHg hoặc mạch nhanh nhỏ > 120 bpm (dọa sốc tim mất bù)"
+    - "Nước tiểu < 0.5 ml/kg/giờ trong 2 giờ liên tiếp dù đã dùng Furosemide liều cao"
+    - "Rối loạn nhịp tim đột ngột (rung nhĩ đáp ứng thất nhanh, ngoại tâm thu thất dày, cơn nhịp nhanh thất)"
+
+evidence:
+  - source_id: "SRC_ESC_HF_2021"
+    title: "ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure"
+    quote: "Intravenous loop diuretics are recommended for all patients with acute heart failure admitted with signs of fluid overload."
+    status: "SOURCE_QUOTED"
+  - source_id: "SRC_BYT_HF_2020"
+    title: "Hướng dẫn chẩn đoán và điều trị suy tim cấp và mạn (QĐ 1857/QĐ-BYT)"
+    quote: "Lợi tiểu quai đường tĩnh mạch là thuốc điều trị đầu tay trong đợt cấp suy tim có ứ huyết. Đánh giá đáp ứng bài niệu sau 2 giờ và 6 giờ."
+    status: "SOURCE_QUOTED"
+
+daily_trajectory_rules:
+  day_1:
+    focus: "Đánh giá ban đầu, ổn định sinh hiệu và xét nghiệm nền (I50.9)"
+    expected_response: "Khởi trị phác đồ đích và kiểm soát triệu chứng cấp"
+  day_3_evaluation:
+    focus: "Đánh giá đáp ứng lâm sàng sau 48-72h điều trị"
+    step_down_eligible_if:
+      - "Sinh hiệu ổn định >= 24h (nhiệt độ < 37.8C, huyết động vững)"
+      - "Triệu chứng lâm sàng và chỉ số viêm/cận lâm sàng cải thiện rõ"
+      - "Bệnh nhân ăn uống được qua đường miệng (oral_tolerance = true)"
+  discharge_readiness:
+    criteria:
+      - "Lâm sàng ổn định, dung nạp tốt thuốc đường uống"
+      - "Không còn dấu hiệu cảnh báo đỏ (red_flags_alert)"

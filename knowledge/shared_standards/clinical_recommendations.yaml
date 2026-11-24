@@ -1,0 +1,336 @@
+# STORE B: ĐƠN VỊ KHUYẾN CÁO LÂM SÀNG CÓ CẤU TRÚC (STRUCTURED RECOMMENDATION UNITS)
+# Kiến trúc: CarePulse Master Knowledge Architecture - Mục 6.3 [B]
+# Cầu nối chuẩn xác giữa văn bản phác đồ Bộ Y tế và Đồ thị tri thức (Knowledge Graph).
+# Mọi đơn vị có: rec_id, condition_icd10, population, recommendation, exact_quote (<= 25 từ), source_id.
+
+recommendations:
+  # ==========================================
+  # 1. VIÊM PHỔI MẮC PHẢI CỘNG ĐỒNG (CAP - J18.9)
+  # ==========================================
+  - rec_id: "REC-CAP-001"
+    condition_icd10: "J18.9"
+    population: "ADULT_OUTPATIENT"
+    recommendation:
+      drug: "Amoxicillin/Clavulanate"
+      route: "ORAL"
+      dose_guidance: "1000/125 mg uống 2 lần/ngày trong 5-7 ngày"
+      line: "1ST_LINE"
+    exact_quote: "Viêm phổi ngoại trú không bệnh nền: ưu tiên Amoxicillin hoặc Amoxicillin/Acid clavulanic đường uống đơn trị liệu."
+    source_id: "src-by-cap-2020"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - rec_id: "REC-CAP-002"
+    condition_icd10: "J18.9"
+    population: "ADULT_INPATIENT_WARD"
+    recommendation:
+      drug: "Ceftriaxone"
+      route: "IV"
+      dose_guidance: "1-2 g tiêm tĩnh mạch 1 lần/ngày"
+      line: "1ST_LINE"
+    exact_quote: "Viêm phổi nội trú khoa phòng thông thường: Cephalosporin thế hệ 3 tiêm mạch phối hợp Macrolid đường uống hoặc Quinolone."
+    source_id: "src-by-cap-2020"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - rec_id: "REC-CAP-003"
+    condition_icd10: "J18.9"
+    population: "ADULT_INPATIENT_WARD"
+    recommendation:
+      drug: "Azithromycin"
+      route: "ORAL"
+      dose_guidance: "500 mg ngày 1, sau đó 250 mg/ngày x 4 ngày"
+      line: "1ST_LINE"
+    exact_quote: "Phối hợp Cephalosporin thế hệ 3 tĩnh mạch với Macrolid để bao phủ vi khuẩn không điển hình."
+    source_id: "src-by-cap-2020"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - rec_id: "REC-CAP-004"
+    condition_icd10: "J18.9"
+    population: "ADULT_ICU_SEVERE"
+    recommendation:
+      drug: "Meropenem"
+      route: "IV"
+      dose_guidance: "1 g truyền tĩnh mạch ngắt quãng 3 giờ mỗi 8h"
+      line: "1ST_LINE"
+    exact_quote: "Viêm phổi nặng nhập ICU có nguy cơ Pseudomonas: Carbapenem phối hợp Aminoglycosid hoặc Ciprofloxacin truyền tĩnh mạch."
+    source_id: "src-by-cap-2020"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  # ==========================================
+  # 2. TIỀN SẢN GIẬT (PREECLAMPSIA - O14.9)
+  # ==========================================
+  - rec_id: "REC-PREECL-001"
+    condition_icd10: "O14.9"
+    population: "PREGNANT_SEVERE_PREECLAMPSIA"
+    recommendation:
+      drug: "Magnesium sulfate"
+      route: "IV"
+      dose_guidance: "Tấn công 4-6 g pha loãng truyền TM trong 20 phút, duy trì 1-2 g/giờ"
+      line: "1ST_LINE"
+    exact_quote: "Magnesium sulfate là thuốc hàng đầu dự phòng và cắt cơn co giật tiền sản giật - sản giật."
+    source_id: "SRC_BYT_SAN_2019"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - rec_id: "REC-PREECL-002"
+    condition_icd10: "O14.9"
+    population: "PREGNANT_HYPERTENSION"
+    recommendation:
+      drug: "Methyldopa"
+      route: "ORAL"
+      dose_guidance: "250-500 mg uống 2-3 lần/ngày, tối đa 2 g/ngày"
+      line: "1ST_LINE"
+    exact_quote: "Methyldopa và Labetalol là thuốc hạ áp đường uống ưu tiên lựa chọn an toàn trong thai kỳ."
+    source_id: "SRC_BYT_SAN_2019"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  # ==========================================
+  # 3. NHỒI MÁU CƠ TIM CẤP (STEMI - I21.9)
+  # ==========================================
+  - rec_id: "REC-STEMI-001"
+    condition_icd10: "I21.9"
+    population: "ACUTE_CORONARY_SYNDROME"
+    recommendation:
+      drug: "Aspirin"
+      route: "ORAL"
+      dose_guidance: "Nạp 162-325 mg nhai ngay lập tức, duy trì 81-100 mg/ngày"
+      line: "1ST_LINE"
+    exact_quote: "Aspirin liều nạp cần cho ngay khi nghi ngờ hội chứng vành cấp nếu không có chống chỉ định."
+    source_id: "src-by-cardio-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - rec_id: "REC-STEMI-002"
+    condition_icd10: "I21.9"
+    population: "ACUTE_CORONARY_SYNDROME"
+    recommendation:
+      drug: "Ticagrelor"
+      route: "ORAL"
+      dose_guidance: "Nạp 180 mg uống, sau đó duy trì 90 mg uống 2 lần/ngày"
+      line: "1ST_LINE"
+    exact_quote: "Thuốc ức chế P2Y12 mạnh (Ticagrelor hoặc Prasugrel) ưu tiên phối hợp Aspirin trong phác đồ kháng kết tập tiểu cầu kép."
+    source_id: "src-by-cardio-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - rec_id: "REC-STEMI-003"
+    condition_icd10: "I21.9"
+    population: "ACUTE_CORONARY_SYNDROME"
+    recommendation:
+      drug: "Enoxaparin"
+      route: "SC"
+      dose_guidance: "1 mg/kg tiêm dưới da mỗi 12h (nạp 30 mg TM nếu < 75 tuổi)"
+      line: "1ST_LINE"
+    exact_quote: "Chống đông bằng Enoxaparin tiêm dưới da hoặc Heparin không phân đoạn trong can thiệp mạch vành cấp."
+    source_id: "src-by-cardio-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  # ==========================================
+  # 4. THUYÊN TẮC PHỔI CẤP (PE - I26.9)
+  # ==========================================
+  - rec_id: "REC-PE-001"
+    condition_icd10: "I26.9"
+    population: "ADULT_NON_MASSIVE_PE"
+    recommendation:
+      drug: "Enoxaparin"
+      route: "SC"
+      dose_guidance: "1 mg/kg tiêm dưới da mỗi 12 giờ"
+      line: "1ST_LINE"
+    exact_quote: "Thuyên tắc phổi nguy cơ trung bình hoặc thấp: khởi đầu chống đông ngay bằng LMWH hoặc Fondaparinux."
+    source_id: "src-by-cardio-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - rec_id: "REC-PE-002"
+    condition_icd10: "I26.9"
+    population: "ADULT_MASSIVE_PE_HEMODYNAMIC_UNSTABLE"
+    recommendation:
+      drug: "Alteplase"
+      route: "IV"
+      dose_guidance: "100 mg truyền tĩnh mạch liên tục trong 2 giờ"
+      line: "1ST_LINE"
+    exact_quote: "Thuyên tắc phổi có tụt huyết áp hoặc sốc tim: tiêu sợi huyết Alteplase là chỉ định cấp cứu hàng đầu."
+    source_id: "src-by-cardio-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  # ==========================================
+  # 5. NHIỄM KHUẨN HUYẾT / SỐC NHIỄM KHUẨN (A41.9)
+  # ==========================================
+  - rec_id: "REC-SEPSIS-001"
+    condition_icd10: "A41.9"
+    population: "ADULT_SEPTIC_SHOCK"
+    recommendation:
+      drug: "Norepinephrine"
+      route: "IV"
+      dose_guidance: "Khởi đầu 0.05-0.1 mcg/kg/phút qua catheter tĩnh mạch trung tâm, duy trì MAP >= 65 mmHg"
+      line: "1ST_LINE"
+    exact_quote: "Norepinephrine là thuốc vận mạch lựa chọn hàng đầu trong hồi sức sốc nhiễm khuẩn sau bù đủ dịch."
+    source_id: "src-by-sepsis-2015"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - rec_id: "REC-SEPSIS-002"
+    condition_icd10: "A41.9"
+    population: "ADULT_SEPSIS_EMPIRIC"
+    recommendation:
+      drug: "Piperacillin/Tazobactam"
+      route: "IV"
+      dose_guidance: "4.5 g truyền tĩnh mạch kéo dài 3-4h mỗi 6-8h"
+      line: "1ST_LINE"
+    exact_quote: "Dùng kháng sinh phổ rộng đường tĩnh mạch trong vòng 1 giờ đầu sau khi cấy máu ở bệnh nhân nhiễm khuẩn huyết."
+    source_id: "src-by-sepsis-2015"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  # ==========================================
+  # 6. NHIỄM TOAN CETON DO ĐÁI THÁO ĐƯỜNG (DKA - E10.1)
+  # ==========================================
+  - rec_id: "REC-DKA-001"
+    condition_icd10: "E10.1"
+    population: "ADULT_DKA"
+    recommendation:
+      drug: "Sodium Chloride 0.9%"
+      route: "IV"
+      dose_guidance: "1000 mL truyền TM trong giờ đầu, sau đó 250-500 mL/h tùy tình trạng dịch và natri máu"
+      line: "1ST_LINE"
+    exact_quote: "Bù dịch đẳng trương ngay lập tức là bước tiên quyết quan trọng nhất trong cấp cứu toan ceton đái tháo đường."
+    source_id: "src-by-kd-dm-2020"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - rec_id: "REC-DKA-002"
+    condition_icd10: "E10.1"
+    population: "ADULT_DKA"
+    recommendation:
+      drug: "Insulin Regular"
+      route: "IV"
+      dose_guidance: "0.1 đơn vị/kg/giờ truyền tĩnh mạch liên tục, duy trì giảm glucose 50-75 mg/dL/giờ"
+      line: "1ST_LINE"
+    exact_quote: "Insulin Regular truyền tĩnh mạch liên tục chỉ bắt đầu sau khi bù dịch và xác nhận Kali máu > 3.3 mEq/L."
+    source_id: "src-by-kd-dm-2020"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  # ==========================================
+  # 7. XUẤT HUYẾT TIÊU HÓA TRÊN (UGIB - K92.2)
+  # ==========================================
+  - rec_id: "REC-UGIB-001"
+    condition_icd10: "K92.2"
+    population: "ADULT_ACUTE_UGIB"
+    recommendation:
+      drug: "Esomeprazole"
+      route: "IV"
+      dose_guidance: "80 mg tiêm tĩnh mạch bolus chậm, sau đó truyền liên tục 8 mg/giờ trong 72 giờ"
+      line: "1ST_LINE"
+    exact_quote: "PPI liều cao tiêm tĩnh mạch giúp nâng pH dạ dày > 6 ổn định cục máu đông trước và sau nội soi can thiệp."
+    source_id: "src-byt-inpatient-pathways-2026"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-24"
+
+  - rec_id: "REC-UGIB-002"
+    condition_icd10: "K92.2"
+    population: "ADULT_ACUTE_UGIB"
+    recommendation:
+      drug: "Octreotide"
+      route: "IV"
+      dose_guidance: "50 mcg bolus tĩnh mạch, sau đó truyền liên tục 25-50 mcg/giờ trong 3-5 ngày nếu nghi do tăng áp cửa"
+      line: "1ST_LINE"
+    exact_quote: "Thuốc co mạch tạng (Octreotide/Terlipressin) bắt đầu ngay khi nghi ngờ xuất huyết do vỡ giãn tĩnh mạch thực quản."
+    source_id: "src-byt-inpatient-pathways-2026"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-24"
+
+  # ==========================================
+  # 8. VIÊM TỤY CẤP (ACUTE PANCREATITIS - K85.9)
+  # ==========================================
+  - rec_id: "REC-AP-001"
+    condition_icd10: "K85.9"
+    population: "ADULT_ACUTE_PANCREATITIS"
+    recommendation:
+      drug: "Ringer Lactate"
+      route: "IV"
+      dose_guidance: "200-500 mL/giờ trong 12-24 giờ đầu, đích nước tiểu > 0.5-1 mL/kg/h và Hct ổn định"
+      line: "1ST_LINE"
+    exact_quote: "Bù dịch tích cực sớm bằng dung dịch tinh thể đẳng trương (ưu tiên Ringer Lactat) cải thiện tưới máu mô tụy."
+    source_id: "src-byt-inpatient-pathways-2026"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-24"
+
+  - rec_id: "REC-AP-002"
+    condition_icd10: "K85.9"
+    population: "ADULT_ACUTE_PANCREATITIS"
+    recommendation:
+      drug: "Paracetamol / Fentanyl"
+      route: "IV"
+      dose_guidance: "Paracetamol 1g truyền TM mỗi 6h, phối hợp Opioid nếu đau nhiều; không dùng NSAID khi có suy giảm thể tích"
+      line: "1ST_LINE"
+    exact_quote: "Kiểm soát đau tối ưu bằng thuốc giảm đau bậc thang, tránh NSAID để bảo vệ chức năng thận."
+    source_id: "src-byt-inpatient-pathways-2026"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-24"
+
+  # ==========================================
+  # 9. ĐỘT QUỴ NHỒI MÁU NÃO CẤP (ACUTE ISCHEMIC STROKE - I63.9)
+  # ==========================================
+  - rec_id: "REC-AIS-001"
+    condition_icd10: "I63.9"
+    population: "ADULT_ACUTE_STROKE_WINDOW_4.5H"
+    recommendation:
+      drug: "Alteplase (rtPA)"
+      route: "IV"
+      dose_guidance: "0.9 mg/kg (tối đa 90 mg): 10% bolus trong 1 phút, 90% còn lại truyền TM trong 60 phút trong cửa sổ 4.5h"
+      line: "1ST_LINE"
+    exact_quote: "rtPA tĩnh mạch trong cửa sổ 4.5 giờ kể từ khi khởi phát triệu chứng cải thiện tiên lượng phục hồi chức năng thần kinh."
+    source_id: "src-byt-inpatient-pathways-2026"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-24"
+
+  - rec_id: "REC-AIS-002"
+    condition_icd10: "I63.9"
+    population: "ADULT_ACUTE_STROKE"
+    recommendation:
+      drug: "Aspirin"
+      route: "ORAL"
+      dose_guidance: "100-300 mg/ngày, bắt đầu trong 24-48 giờ sau khởi phát (trì hoãn 24h nếu đã dùng rtPA)"
+      line: "1ST_LINE"
+    exact_quote: "Aspirin khởi đầu sớm trong 24-48 giờ giảm tỷ lệ tái phát đột quỵ và tử vong sớm."
+    source_id: "src-byt-inpatient-pathways-2026"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-24"
+
+  # ==========================================
+  # 10. ĐỢT CẤP BỆNH PHỔI TẮC NGHẼN MẠN TÍNH (AECOPD - J44.1)
+  # ==========================================
+  - rec_id: "REC-COPD-001"
+    condition_icd10: "J44.1"
+    population: "ADULT_AECOPD"
+    recommendation:
+      drug: "Salbutamol + Ipratropium"
+      route: "NEBULIZER"
+      dose_guidance: "Khí dung 2.5mg/0.5mg mỗi 4-6 giờ theo đáp ứng lâm sàng"
+      line: "1ST_LINE"
+    exact_quote: "Thuốc giãn phế quản tác dụng ngắn SABA phối hợp SAMA khí dung là điều trị ban đầu cho đợt cấp COPD."
+    source_id: "src-byt-inpatient-pathways-2026"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-24"
+
+  - rec_id: "REC-COPD-002"
+    condition_icd10: "J44.1"
+    population: "ADULT_AECOPD"
+    recommendation:
+      drug: "Prednisolone"
+      route: "ORAL"
+      dose_guidance: "40 mg/ngày uống trong 5 ngày"
+      line: "1ST_LINE"
+    exact_quote: "Corticosteroid đường toàn thân trong 5 ngày rút ngắn thời gian hồi phục và cải thiện chức năng thông khí FEV1."
+    source_id: "src-byt-inpatient-pathways-2026"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-24"
+
+

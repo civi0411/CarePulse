@@ -1,1 +1,653 @@
-../sources.yaml
+# DANH MỤC NGUỒN MINH CHỨNG LÂM SÀNG CHÍNH THỨC (CLINICAL EVIDENCE SOURCES REGISTRY)
+# MỌI khuyến cáo, y lệnh, cảnh báo DDI và quy trình chăm sóc của AI BẮT BUỘC phải trỏ tới một source_id ở đây.
+# Tuân thủ Bất biến số 3 (Strict Provenance Traceability - AGENTS.md).
+# Không có source_id hợp lệ -> Hệ thống chặn hiển thị (Zero Provenance Block).
+
+sources:
+  # 1. Hướng dẫn Điều trị Bộ Y tế Việt Nam (MOH Guidelines)
+  - id: "src-by-cap-2020"
+    title: "Hướng dẫn chẩn đoán và điều trị Viêm phổi mắc phải cộng đồng ở người lớn"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 4815/QĐ-BYT"
+    year: 2020
+    scope: "Tiêu chuẩn chẩn đoán, phân tầng nguy cơ CURB-65, phác đồ kháng sinh kinh nghiệm, tiêu chuẩn chuyển đổi IV sang PO"
+    access: "open"
+
+  - id: "src-by-copd-2023"
+    title: "Hướng dẫn chẩn đoán và điều trị Bệnh phổi tắc nghẽn mạn tính (COPD)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 2874/QĐ-BYT"
+    year: 2023
+    scope: "Chẩn đoán đợt cấp COPD (AECOPD), chỉ định kháng sinh, giãn phế quản và thở máy không xâm lấn"
+    access: "open"
+
+  - id: "src-by-ams-2020"
+    title: "Hướng dẫn thực hiện quản lý sử dụng kháng sinh trong bệnh viện"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 5631/QĐ-BYT"
+    year: 2020
+    scope: "Danh mục kháng sinh cần ưu tiên quản lý, quy trình hội chẩn Dược lâm sàng, tiêu chuẩn xuống thang kháng sinh"
+    access: "open"
+
+  - id: "src-by-tt23-2011"
+    title: "Hướng dẫn sử dụng thuốc trong các cơ sở y tế có giường bệnh"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Thông tư số 23/2011/TT-BYT"
+    year: 2011
+    scope: "11 tiêu chí thẩm định tính hợp lý của y lệnh thuốc trước khi cấp phát, quy định 5 Đúng trong dùng thuốc"
+    access: "open"
+
+  - id: "src-by-tt32-2023"
+    title: "Quy định chi tiết một số điều của Luật Khám bệnh, chữa bệnh (thay thế TT 07/2011/TT-BYT)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Thông tư số 32/2023/TT-BYT"
+    year: 2023
+    scope: "Quy chế hồ sơ bệnh án, mẫu Phiếu Chăm Sóc MS: 09/BV-01, quy chuẩn ghi chép và phân định thẩm quyền điều dưỡng"
+    access: "open"
+
+  - id: "src-vn-duoc-thu-2022"
+    title: "Dược thư Quốc gia Việt Nam (Lần xuất bản thứ 3)"
+    issuing_body: "Hội đồng Dược thư Quốc gia - Bộ Y tế"
+    reference_code: "Dược thư Quốc gia Việt Nam"
+    year: 2022
+    scope: "Chuyên luận thuốc, liều dùng, chống chỉ định, tương tác thuốc và hiệu chỉnh liều theo chức năng gan thận"
+    access: "open"
+
+  - id: "SRC_BYT_ESC_HEART_FAILURE_2022"
+    title: "Hướng dẫn chẩn đoán và điều trị suy tim cấp và mạn tính (Bộ Y tế & ESC)"
+    issuing_body: "Bộ Y tế Việt Nam & European Society of Cardiology"
+    reference_code: "QĐ 1857/QĐ-BYT & ESC HF Guidelines"
+    year: 2022
+    scope: "Phác đồ điều trị suy tim, chống chỉ định NSAID và chỉnh liều thuốc tim mạch"
+    access: "open"
+
+  - id: "src-vn-warfarin-guide"
+    title: "Hướng dẫn chẩn đoán và điều trị Rung nhĩ - Phác đồ kiểm soát chống đông kháng Vitamin K"
+    issuing_body: "Hội Tim mạch học Quốc gia Việt Nam"
+    reference_code: "Khuyến cáo VNHA/VNSE 2022"
+    year: 2022
+    scope: "Mục tiêu INR 2.0 - 3.0 trong rung nhĩ không do van tim, tương tác thuốc với Warfarin, xử trí INR tăng vọt"
+    access: "open"
+
+  - id: "src-fluid-therapy"
+    title: "Hướng dẫn liệu pháp bù dịch và điện giải trong hồi sức nội khoa"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Hướng dẫn Hồi sức Cấp cứu BYT 2015"
+    year: 2015
+    scope: "Bù dịch tinh thể đẳng trương NaCl 0.9%, Ringer Lactate, tốc độ truyền và chỉ định theo dõi áp lực tĩnh mạch"
+    access: "open"
+
+  - id: "src-byt-inpatient-pathways-2026"
+    title: "Hướng dẫn Chẩn đoán và Điều trị 49 Bệnh lý Lâm sàng DDX & Cấp cứu Nội trú Bộ Y tế"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "QĐ Bộ Y tế & Phác đồ Bệnh viện Đa khoa Quốc tế 2026"
+    year: 2026
+    scope: "Y lệnh điều trị khởi đầu, xét nghiệm cận lâm sàng bắt buộc và kế hoạch điều dưỡng 49 mặt bệnh DDX"
+    access: "open"
+
+  # 2. Hướng dẫn Lâm sàng Quốc tế (International Clinical Guidelines)
+  - id: "src-idsa-cap-2019"
+    title: "Diagnosis and Treatment of Adults with Community-acquired Pneumonia: An Official Clinical Practice Guideline"
+    issuing_body: "Infectious Diseases Society of America / American Thoracic Society (IDSA/ATS)"
+    reference_code: "Am J Respir Crit Care Med 2019; 200(7):e45-e67"
+    year: 2019
+    scope: "Phác đồ beta-lactam phối hợp macrolide, thời gian dùng kháng sinh tối thiểu 5 ngày, tiêu chuẩn ổn định lâm sàng"
+    access: "open"
+
+  - id: "src-gold-copd-2024"
+    title: "Global Strategy for the Diagnosis, Management, and Prevention of Chronic Obstructive Pulmonary Disease"
+    issuing_body: "Global Initiative for Chronic Obstructive Lung Disease (GOLD)"
+    reference_code: "GOLD Report 2024"
+    year: 2024
+    scope: "Phân loại ABE, tiêu chuẩn Rome đợt cấp COPD, chỉ định corticosteroid đường uống 5 ngày"
+    access: "open"
+
+  - id: "src-ismp-highalert-2024"
+    title: "ISMP List of High-Alert Medications in Acute Care Settings"
+    issuing_body: "Institute for Safe Medication Practices (ISMP)"
+    reference_code: "ISMP Acute Care 2024"
+    year: 2024
+    scope: "Danh mục thuốc nguy cơ cao: Thuốc chống đông (Warfarin, Heparin), Insulin, dung dịch điện giải đậm đặc (KCl)"
+    access: "open"
+
+  - id: "src-kdigo-ckd-2024"
+    title: "KDIGO Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease"
+    issuing_body: "Kidney Disease: Improving Global Outcomes (KDIGO)"
+    reference_code: "Kidney Int 2024; 105(4S):S117-S314"
+    year: 2024
+    scope: "Phân tầng chức năng thận theo eGFR (G1-G5), nguyên tắc hiệu chỉnh liều thuốc đào thải qua thận"
+    access: "open"
+
+  - id: "src-drug-ddi-warfarin"
+    title: "CYP2C9 & Protein Binding Interactions with Vitamin K Antagonists"
+    issuing_body: "Stockley's Drug Interactions & Dược thư Quốc gia Việt Nam"
+    reference_code: "Stockley DDI 12th Ed"
+    year: 2023
+    scope: "Cơ chế tương tác ức chế CYP2C9 giữa Fluoroquinolone (Levofloxacin/Ciprofloxacin) và Warfarin gây xuất huyết"
+    access: "open"
+
+  # 3. Phân loại Điều dưỡng & Chăm sóc Chuẩn hóa
+  - id: "src-nanda-i-2023"
+    title: "NANDA International Nursing Diagnoses: Definitions & Classification 2021-2023"
+    issuing_body: "NANDA International"
+    reference_code: "NANDA-I 12th Edition"
+    year: 2021
+    scope: "Mã chẩn đoán điều dưỡng: 00031 (Thông khí không hiệu quả), 00007 (Tăng thân nhiệt), 00205 (Nguy cơ xuất huyết)"
+    access: "open"
+
+  - id: "src-nic-noc-7th"
+    title: "Nursing Interventions Classification (NIC) & Nursing Outcomes Classification (NOC)"
+    issuing_body: "Elsevier Clinical Solutions"
+    reference_code: "NIC 7th Ed / NOC 6th Ed"
+    year: 2018
+    scope: "Can thiệp chăm sóc hô hấp, quản lý đường thở, theo dõi dấu hiệu sinh tồn, thang đo kết quả người bệnh"
+    access: "open"
+
+  - id: "src-vip-score-rcn"
+    title: "Visual Infusion Phlebitis (VIP) Score and IV Catheter Clinical Management"
+    issuing_body: "Royal College of Nursing (RCN) & CDC"
+    reference_code: "RCN Infusion Therapy Standards"
+    year: 2020
+    scope: "Thang điểm viêm tĩnh mạch VIP score 0-5, quy trình rút kim và đổi vị trí đặt đường truyền tĩnh mạch"
+    access: "open"
+
+  - id: "src-who-handhygiene-2009"
+    title: "WHO Guidelines on Hand Hygiene in Health Care"
+    issuing_body: "World Health Organization (WHO)"
+    reference_code: "WHO Guidelines 2009"
+    year: 2009
+    scope: "5 thời điểm vệ sinh tay, kỹ thuật rửa tay xà phòng và sát khuẩn cồn trong chăm sóc người bệnh"
+    access: "open"
+
+  - id: "src-cdc-isolation-2007"
+    title: "Guideline for Isolation Precautions: Preventing Transmission of Infectious Agents in Healthcare Settings"
+    issuing_body: "Centers for Disease Control and Prevention (CDC)"
+    reference_code: "CDC Guidelines 2007"
+    year: 2007
+    scope: "Phòng ngừa lây truyền qua đường không khí, giọt bắn và tiếp xúc trong cơ sở điều trị nội trú"
+    access: "open"
+
+  # 4. Hướng dẫn & Quy định Bổ sung (MOH & Specialised Guidelines)
+  - id: "src-moh-general"
+    title: "Hướng dẫn chẩn đoán và điều trị chung của Bộ Y tế Việt Nam"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quy định chuyên môn Khám bệnh, Chữa bệnh BYT"
+    year: 2020
+    scope: "Tiêu chuẩn chẩn đoán tổng quát, phân loại bệnh lý nội khoa, mã hóa ICD-10"
+    access: "open"
+
+  - id: "src-pharmacist-safety-grid"
+    title: "Lưới an toàn Dược lâm sàng Đa tầng CarePulse (CarePulse Medication Safety Grid)"
+    issuing_body: "Hội đồng Dược lâm sàng & Chuyên gia CarePulse"
+    reference_code: "CarePulse Clinical Safety Grid Standard v2.0"
+    year: 2026
+    scope: "Ma trận tương tác thuốc (DDI), bảng chỉnh liều theo chức năng thận eGFR, quy định thanh toán BHYT TT 20/2022/TT-BYT, chống chỉ định QĐ 5948/QĐ-BYT"
+    access: "open"
+
+  - id: "src-clinical-kg"
+    title: "Đồ thị Tri thức Lâm sàng Chuẩn hóa CarePulse (CarePulse Clinical Knowledge Graph)"
+    issuing_body: "CarePulse Knowledge Engineering Team"
+    reference_code: "CarePulse-CKG-2026"
+    year: 2026
+    scope: "Mạng liên kết triệu chứng - bệnh lý - cận lâm sàng - phác đồ điều trị đa chuyên khoa"
+    access: "open"
+
+  - id: "src-by-copd-2020"
+    title: "Hướng dẫn chẩn đoán và điều trị Bệnh phổi tắc nghẽn mạn tính (COPD)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 2874/QĐ-BYT (tiền thân QĐ 3975/QĐ-BYT)"
+    year: 2020
+    scope: "Chẩn đoán đợt cấp COPD (AECOPD), chỉ định kháng sinh, giãn phế quản"
+    access: "open"
+
+  - id: "src-surviving-sepsis-2021"
+    title: "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021"
+    issuing_body: "Society of Critical Care Medicine (SCCM) / European Society of Intensive Care Medicine (ESICM)"
+    reference_code: "Crit Care Med 2021; 49(11):e1063-e1143"
+    year: 2021
+    scope: "Tiêu chuẩn Sepsis-3, gói hồi sức 1 giờ (1-hour bundle), chỉ định cấy máu, kháng sinh phổ rộng và bù dịch"
+    access: "open"
+
+  - id: "src-vn-ortho-guide"
+    title: "Hướng dẫn chẩn đoán và điều trị một số bệnh lý cơ xương khớp"
+    issuing_body: "Hội Chấn thương Chỉnh hình Việt Nam / Bộ Y tế"
+    reference_code: "Quyết định số 361/QĐ-BYT"
+    year: 2014
+    scope: "Phác đồ điều trị chấn thương cơ xương khớp, dự phòng thuyên tắc huyết khối tĩnh mạch sau phẫu thuật"
+    access: "open"
+
+  - id: "src-vn-cardio-2022"
+    title: "Khuyến cáo của Hội Tim mạch học Quốc gia Việt Nam về chẩn đoán và điều trị suy tim và rung nhĩ"
+    issuing_body: "Hội Tim mạch học Quốc gia Việt Nam (VNHA)"
+    reference_code: "Khuyến cáo VNHA 2022"
+    year: 2022
+    scope: "Chỉ định thuốc chống đông, kiểm soát tần số, kiểm soát nhịp và điều trị suy tim theo phân suất tống máu"
+    access: "open"
+
+  - id: "src-ismp-error-prone-2024"
+    title: "ISMP List of Error-Prone Abbreviations, Symbols, and Dose Designations"
+    issuing_body: "Institute for Safe Medication Practices (ISMP)"
+    reference_code: "ISMP Error-Prone 2024"
+    year: 2024
+    scope: "Danh mục ký hiệu, viết tắt và cách ghi liều dễ gây nhầm lẫn trong y lệnh"
+    access: "open"
+
+  - id: "src-ismp-confused-names"
+    title: "ISMP List of Confused Drug Names (Look-Alike / Sound-Alike)"
+    issuing_body: "Institute for Safe Medication Practices (ISMP)"
+    reference_code: "ISMP LASA 2024"
+    year: 2024
+    scope: "Danh mục tên thuốc nhìn giống nhau, đọc giống nhau (LASA) và biện pháp phòng ngừa"
+    access: "open"
+
+  - id: "src-by-qd5948-2021"
+    title: "Danh mục tương tác thuốc chống chỉ định trong thực hành lâm sàng"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 5948/QĐ-BYT"
+    year: 2021
+    scope: "Bảng 3.1: 633 cặp tương tác thuốc chống chỉ định tuyệt đối tại Việt Nam"
+    access: "open"
+
+  - id: "src-by-tt20-2022"
+    title: "Danh mục và tỷ lệ, điều kiện thanh toán đối với thuốc hóa dược, sinh phẩm thuộc phạm vi được hưởng của người tham gia BHYT"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Thông tư số 20/2022/TT-BYT"
+    year: 2022
+    scope: "Danh mục thuốc BHYT thanh toán, điều kiện thanh toán theo hạng bệnh viện"
+    access: "open"
+
+  - id: "src-nurse-cp03"
+    title: "Cơ sở Dữ liệu Quy trình Kỹ thuật Điều dưỡng & Chăm sóc NANDA-NIC-NOC CarePulse CP03"
+    issuing_body: "Hội đồng Điều dưỡng CarePulse"
+    reference_code: "CP03-Nursing-DB-2026"
+    year: 2026
+    scope: "Quy trình kỹ thuật điều dưỡng QT01-QT04, phân loại chẩn đoán NANDA-I, can thiệp NIC và kết quả NOC"
+    access: "open"
+
+  - id: "sach_nanda_nic_noc"
+    title: "Áp dụng Chẩn đoán Điều dưỡng NANDA-I, Can thiệp NIC và Kết quả NOC trong Thực hành Lâm sàng"
+    issuing_body: "Bệnh viện Đại học Y Dược TP.HCM"
+    reference_code: "Sách ĐHYD TPHCM 2020"
+    year: 2020
+    scope: "Quy trình điều dưỡng, kế hoạch chăm sóc chuyên khoa, bảng kiểm can thiệp"
+    access: "open"
+
+  - id: "ismp_high_alert"
+    title: "ISMP High-Alert Medications List (Acute Care)"
+    issuing_body: "Institute for Safe Medication Practices (ISMP)"
+    reference_code: "ISMP Acute Care 2024 (Alias)"
+    year: 2024
+    scope: "Danh mục thuốc cảnh giác cao cần bảo quản và sử dụng thận trọng"
+    access: "open"
+
+  # 6. Dược lâm sàng & Cơ sở dữ liệu Thuốc Quốc tế (Pharmacology & Drug Databases)
+  - id: "S-FDA-*"
+    title: "Nhãn thuốc FDA (openFDA, DailyMed)"
+    issuing_body: "US Food and Drug Administration (FDA)"
+    scope: "Nhãn thông tin kê đơn, chỉ định và cảnh báo an toàn thuốc"
+    access: "open"
+
+  - id: "S-LIVERTOX-*"
+    title: "LiverTox - Độc tính trên gan do thuốc"
+    issuing_body: "National Institutes of Health (NIH)"
+    scope: "Dữ liệu tổn thương gan do thuốc và cơ chế nhiễm độc"
+    access: "open"
+
+  - id: "S-LACTMED-*"
+    title: "LactMed - Thuốc và Phụ nữ cho con bú"
+    issuing_body: "National Institutes of Health (NIH)"
+    scope: "An toàn sử dụng thuốc trong thời kỳ tiết sữa"
+    access: "open"
+
+  - id: "S-BYT-2147-2026"
+    title: "Hướng dẫn viêm phổi mắc phải cộng đồng ở người lớn (QĐ 2147/QĐ-BYT 2026)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 2147/QĐ-BYT"
+    year: 2026
+    scope: "Phác đồ kháng sinh và chỉnh liều suy thận"
+    access: "open"
+
+  - id: "S-BYT-5631-2020"
+    title: "Hướng dẫn thực hiện quản lý sử dụng kháng sinh trong bệnh viện (QĐ 5631/QĐ-BYT 2020)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 5631/QĐ-BYT"
+    year: 2020
+    scope: "Chiến lược quản lý kháng sinh AMS"
+    access: "open"
+
+  - id: "S-BYT-5948-2021"
+    title: "Danh mục tương tác thuốc chống chỉ định trong thực hành lâm sàng (QĐ 5948/QĐ-BYT 2021)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 5948/QĐ-BYT"
+    year: 2021
+    scope: "Bảng 633 cặp tương tác thuốc chống chỉ định"
+    access: "open"
+
+  - id: "S-DDINTER"
+    title: "DDInter 2.0 - Drug-Drug Interaction Database"
+    issuing_body: "DDInter Consortium"
+    scope: "Tra cứu tương tác thuốc và cơ chế DDI lâm sàng"
+    access: "open"
+
+  - id: "S-IDSA"
+    title: "IDSA/ATS Community-Acquired Pneumonia Guidelines 2019"
+    issuing_body: "Infectious Diseases Society of America / American Thoracic Society"
+    access: "reference-only"
+
+  - id: "S-BHYT"
+    title: "Danh mục thuốc thanh toán Bảo hiểm Y tế (Thông tư 20/2022/TT-BYT)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Thông tư 20/2022/TT-BYT"
+    access: "open"
+
+  - id: "S-UTD-CAP"
+    title: "UpToDate - Community-acquired pneumonia in adults"
+    issuing_body: "Wolters Kluwer"
+    access: "reference-only"
+
+  - id: "S-UTD-INT"
+    title: "UpToDate - Drug Interactions Lexicomp"
+    issuing_body: "Wolters Kluwer"
+    access: "reference-only"
+
+  - id: "src-vn-byt-ngoai-khoa"
+    title: "Hướng dẫn quy trình kỹ thuật chuyên ngành Ngoại khoa - Phẫu thuật Tiêu hóa và Cấp cứu Bụng"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 3584/QĐ-BYT"
+    year: 2013
+    scope: "Quy trình xử trí thủng tạng rỗng, tắc ruột cơ học, viêm ruột thừa cấp, ngừng kháng đông và chuẩn bị tiền phẫu"
+    access: "open"
+
+  - id: "src-vnha-arrhythmia"
+    title: "Khuyến cáo về chẩn đoán và xử trí rối loạn nhịp tim"
+    issuing_body: "Hội Tim mạch học Quốc gia Việt Nam (VNHA)"
+    year: 2020
+    scope: "Đánh giá khoảng QTc, nguy cơ xoắn đỉnh TdP, chỉ định ngừng thuốc kéo dài QT và xử trí loạn nhịp"
+    access: "open"
+
+  - id: "src-vnha-acs"
+    title: "Khuyến cáo về chẩn đoán và xử trí hội chứng mạch vành cấp"
+    issuing_body: "Hội Tim mạch học Quốc gia Việt Nam (VNHA)"
+    year: 2023
+    scope: "Xử trí hội chứng mạch vành cấp, chỉ định và kiểm soát kháng kết tập tiểu cầu kép DAPT"
+    access: "open"
+
+  - id: "src-kdigo-aki-2012"
+    title: "KDIGO Clinical Practice Guideline for Acute Kidney Injury"
+    issuing_body: "Kidney Disease: Improving Global Outcomes (KDIGO)"
+    year: 2012
+    scope: "Tiêu chuẩn chẩn đoán tổn thương thận cấp AKI, phân độ theo Creatinine/Nước tiểu, nguyên tắc bảo tồn chức năng thận"
+    access: "open"
+
+  - id: "src-byt-hoi-suc-2015"
+    title: "Hướng dẫn chẩn đoán và xử trí Hồi sức tích cực - Chống độc"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 3959/QĐ-BYT"
+    year: 2015
+    scope: "Phác đồ sốc nhiễm khuẩn, suy hô hấp cấp ARDS, tiêu chuẩn chuyển khoa ICU và bù dịch"
+    access: "open"
+
+  - id: "src-aha-ecg-qt-2018"
+    title: "AHA/ACC/HRS Guideline for Management of Patients With Ventricular Arrhythmias"
+    issuing_body: "American Heart Association / American College of Cardiology / Heart Rhythm Society"
+    year: 2018
+    scope: "Quản lý nguy cơ xoắn đỉnh, theo dõi QTc trên 500ms và ngừng thuốc kéo dài tái cực thất"
+    access: "open"
+
+  - id: "S-VBHN15-BYT"
+    title: "Văn bản hợp nhất danh mục thuốc thanh toán Bảo hiểm Y tế (15/VBHN-BYT ngày 16/12/2024)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "15/VBHN-BYT"
+    year: 2024
+    scope: "Danh mục và tỷ lệ, điều kiện thanh toán đối với thuốc hóa dược, sinh phẩm thuộc phạm vi được hưởng của người tham gia BHYT"
+    access: "open"
+
+  - id: "src-his-staging"
+    title: "Hệ thống Bệnh án Điện tử Bệnh viện (HIS/LIS Read-Only Staging Views)"
+    issuing_body: "Hospital Information System (HIS/LIS)"
+    year: 2026
+    scope: "Nguồn dữ liệu sinh hiệu, xét nghiệm và chỉ định đồng bộ chỉ-đọc từ HIS bệnh viện"
+    access: "internal"
+
+  - id: "src-by-cardio-2022"
+    title: "Hướng dẫn chẩn đoán và điều trị bệnh lý Tim mạch"
+    issuing_body: "Bộ Y tế Việt Nam / Hội Tim mạch học Việt Nam"
+    year: 2022
+    scope: "Khuyến cáo điều trị suy tim, tăng huyết áp, rung nhĩ và an toàn tim mạch"
+    access: "open"
+
+  - id: "src-by-kd-dm-2020"
+    title: "Hướng dẫn chẩn đoán và điều trị Đái tháo đường típ 2 và bệnh thận đái tháo đường"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 5481/QĐ-BYT"
+    year: 2020
+    scope: "Kiểm soát đường huyết, chỉnh liều thuốc hạ đường huyết theo eGFR và biến chứng thận"
+    access: "open"
+
+  - id: "src-by-sepsis-2015"
+    title: "Hướng dẫn chẩn đoán và xử trí Nhiễm khuẩn huyết và Sốc nhiễm khuẩn"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 3959/QĐ-BYT"
+    year: 2015
+    scope: "Phác đồ xử trí giờ vàng nhiễm khuẩn huyết, cấy máu, bù dịch và kháng sinh phổ rộng"
+    access: "open"
+
+  - id: "SRC_NCBI_LACTMED_2024"
+    title: "Drugs and Lactation Database (LactMed)"
+    issuing_body: "National Library of Medicine (NCBI / NIH)"
+    year: 2024
+    scope: "Đánh giá an toàn thuốc đối với phụ nữ đang cho con bú và trẻ bú mẹ"
+    access: "open"
+
+  - id: "SRC_BYT_HOISUC_2015"
+    title: "Hướng dẫn chẩn đoán và xử trí Hồi sức tích cực - Chống độc (QĐ 3959/QĐ-BYT)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    year: 2015
+    scope: "Thẻ bệnh lý nhiễm trùng huyết A41.9 và hồi sức cấp cứu"
+    access: "open"
+
+  - id: "SRC_SSC_2021"
+    title: "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021"
+    issuing_body: "SCCM / ESICM"
+    year: 2021
+    scope: "Quản lý nhiễm trùng huyết và sốc nhiễm khuẩn (A41.9)"
+    access: "open"
+
+  - id: "SRC_ADA_DKA_2023"
+    title: "ADA Standards of Care in Diabetes — Diabetic Ketoacidosis Management"
+    issuing_body: "American Diabetes Association (ADA)"
+    year: 2023
+    scope: "Xử trí nhiễm toan ceton đái tháo đường DKA (E10.1)"
+    access: "open"
+
+  - id: "SRC_BYT_NOITIET_2020"
+    title: "Hướng dẫn chẩn đoán và điều trị bệnh Nội tiết - Chuyển hóa"
+    issuing_body: "Bộ Y tế Việt Nam"
+    year: 2020
+    scope: "Phác đồ cấp cứu biến chứng cấp đái tháo đường (E10.1)"
+    access: "open"
+
+  - id: "SRC_BYT_CAPCUU_2015"
+    title: "Hướng dẫn quy trình kỹ thuật Hồi sức cấp cứu và Rối loạn điện giải"
+    issuing_body: "Bộ Y tế Việt Nam"
+    year: 2015
+    scope: "Xử trí tăng Kali máu cấp cứu (E87.5)"
+    access: "open"
+
+  - id: "SRC_ERC_RESUSCITATION_2021"
+    title: "European Resuscitation Council Guidelines 2021 — Cardiac Arrest in Special Circumstances (Hyperkalemia)"
+    issuing_body: "European Resuscitation Council (ERC)"
+    year: 2021
+    scope: "Phác đồ ổn định màng cơ tim và hạ Kali máu khẩn cấp (E87.5)"
+    access: "open"
+
+  - id: "SRC_BYT_TIMMACH_2019"
+    title: "Hướng dẫn chẩn đoán và xử trí Hội chứng mạch vành cấp"
+    issuing_body: "Bộ Y tế Việt Nam"
+    year: 2019
+    scope: "Chẩn đoán và điều trị nhồi máu cơ tim cấp (I21.9)"
+    access: "open"
+
+  - id: "SRC_ESC_ACS_2023"
+    title: "2023 ESC Guidelines for the Management of Acute Coronary Syndromes"
+    issuing_body: "European Society of Cardiology (ESC)"
+    year: 2023
+    scope: "Phân tầng nguy cơ và điều trị hội chứng mạch vành cấp (I21.9)"
+    access: "open"
+
+  - id: "SRC_ESC_PE_2019"
+    title: "2019 ESC Guidelines for the Diagnosis and Management of Acute Pulmonary Embolism"
+    issuing_body: "European Society of Cardiology (ESC)"
+    year: 2019
+    scope: "Chẩn đoán và xử trí thuyên tắc phổi cấp (I26.9)"
+    access: "open"
+
+  - id: "SRC_BYT_HF_2020"
+    title: "Hướng dẫn chẩn đoán và điều trị Suy tim cấp và mạn"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 1857/QĐ-BYT"
+    year: 2020
+    scope: "Điều trị suy tim mất bù cấp và mạn (I50.9)"
+    access: "open"
+
+  - id: "SRC_ESC_HF_2021"
+    title: "2021 ESC Guidelines for the Diagnosis and Treatment of Acute and Chronic Heart Failure"
+    issuing_body: "European Society of Cardiology (ESC)"
+    year: 2021
+    scope: "Tứ trụ điều trị suy tim và xử trí suy tim cấp (I50.9)"
+    access: "open"
+
+  - id: "SRC_BYT_4815_2020"
+    title: "Hướng dẫn chẩn đoán và điều trị Viêm phổi mắc phải cộng đồng ở người lớn (QĐ 4815/QĐ-BYT)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 4815/QĐ-BYT"
+    year: 2020
+    scope: "Thẻ bệnh lý viêm phổi cộng đồng (J18.9)"
+    access: "open"
+
+  - id: "SRC_IDSA_ATS_2019"
+    title: "ATS/IDSA Clinical Practice Guideline: Diagnosis and Treatment of Adults with Community-acquired Pneumonia"
+    issuing_body: "ATS / IDSA"
+    year: 2019
+    scope: "Phác đồ kháng sinh kinh nghiệm và xuống thang CAP (J18.9)"
+    access: "open"
+
+  - id: "SRC_BYT_COPD_2018"
+    title: "Hướng dẫn chẩn đoán và điều trị Bệnh phổi tắc nghẽn mạn tính (COPD)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    year: 2018
+    scope: "Xử trí đợt cấp COPD (J44.1)"
+    access: "open"
+
+  - id: "SRC_GOLD_COPD_2024"
+    title: "Global Strategy for the Diagnosis, Management, and Prevention of COPD (GOLD 2024)"
+    issuing_body: "GOLD"
+    year: 2024
+    scope: "Phân loại và điều trị đợt cấp COPD (J44.1)"
+    access: "open"
+
+  - id: "QD-2162-BYT"
+    title: "Hướng dẫn chẩn đoán và điều trị bệnh lý Tiêu hóa (Trào ngược dạ dày - thực quản)"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 2162/QĐ-BYT"
+    year: 2016
+    scope: "Điều trị trào ngược dạ dày thực quản có viêm thực quản (K21.0)"
+    access: "open"
+
+  - id: "SRC_BYT_THAN_2015"
+    title: "Hướng dẫn chẩn đoán và điều trị bệnh Thận - Tiết niệu"
+    issuing_body: "Bộ Y tế Việt Nam"
+    year: 2015
+    scope: "Chẩn đoán và xử trí tổn thương thận cấp (N17.9)"
+    access: "open"
+
+  - id: "SRC_KDIGO_AKI_2012"
+    title: "KDIGO Clinical Practice Guideline for Acute Kidney Injury"
+    issuing_body: "KDIGO"
+    year: 2012
+    scope: "Phân độ tổn thương thận cấp AKI và ngừng thuốc độc thận (N17.9)"
+    access: "open"
+
+  - id: "SRC_BYT_TIETNIEU_2015"
+    title: "Hướng dẫn chẩn đoán và điều trị Nhiễm khuẩn đường tiết niệu"
+    issuing_body: "Bộ Y tế Việt Nam"
+    year: 2015
+    scope: "Phác đồ điều trị nhiễm khuẩn tiết niệu (N39.0)"
+    access: "open"
+
+  - id: "SRC_EAU_UTI_2024"
+    title: "EAU Guidelines on Urological Infections 2024"
+    issuing_body: "European Association of Urology (EAU)"
+    year: 2024
+    scope: "Kháng sinh điều trị nhiễm khuẩn tiết niệu phức tạp và không phức tạp (N39.0)"
+    access: "open"
+
+  - id: "SRC_ACOG_2020"
+    title: "ACOG Practice Bulletin No. 222: Gestational Hypertension and Preeclampsia"
+    issuing_body: "American College of Obstetricians and Gynecologists (ACOG)"
+    year: 2020
+    scope: "Xử trí tiền sản giật và sản giật (O14.9)"
+    access: "open"
+
+  - id: "SRC_BYT_SAN_2019"
+    title: "Hướng dẫn quốc gia về các dịch vụ chăm sóc sức khỏe sinh sản và Sản phụ khoa"
+    issuing_body: "Bộ Y tế Việt Nam"
+    year: 2019
+    scope: "Chẩn đoán và xử trí tiền sản giật (O14.9)"
+    access: "open"
+
+  - id: "SRC_ADA_2023"
+    title: "ADA Standards of Care in Diabetes — Management of Diabetes in Pregnancy"
+    issuing_body: "American Diabetes Association (ADA)"
+    year: 2023
+    scope: "Quản lý đái tháo đường thai kỳ (O24.4)"
+    access: "open"
+
+  - id: "SRC_BYT_DTD_THAIKY_2018"
+    title: "Hướng dẫn quốc gia về dự phòng và kiểm soát Đái tháo đường thai kỳ"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 6173/QĐ-BYT"
+    year: 2018
+    scope: "Sàng lọc và điều trị đái tháo đường thai kỳ (O24.4)"
+    access: "open"
+
+  - id: "SRC_BYT_DENGUE_2023"
+    title: "Hướng dẫn chẩn đoán, điều trị sốt xuất huyết Dengue"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 2760/QĐ-BYT"
+    year: 2023
+    scope: "Phân độ, dấu hiệu cảnh báo và truyền dịch sốt xuất huyết Dengue (A97)"
+    access: "open"
+
+  - id: "SRC_BYT_STROKE_2020"
+    title: "Hướng dẫn chẩn đoán và xử trí đột quỵ não"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 5331/QĐ-BYT"
+    year: 2020
+    scope: "Xử trí đột quỵ nhồi máu não (I63.9) và xuất huyết não (I61.9)"
+    access: "open"
+
+  - id: "SRC_BYT_MSK_2016"
+    title: "Hướng dẫn chẩn đoán và điều trị các bệnh cơ xương khớp"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 361/QĐ-BYT"
+    year: 2016
+    scope: "Chẩn đoán và điều trị bệnh Gút (M10.0) và viêm khớp"
+    access: "open"
+
+  - id: "SRC_BYT_ASTHMA_2020"
+    title: "Hướng dẫn chẩn đoán và điều trị hen phế quản người lớn và trẻ em >= 12 tuổi"
+    issuing_body: "Bộ Y tế Việt Nam"
+    reference_code: "Quyết định số 1851/QĐ-BYT"
+    year: 2020
+    scope: "Xử trí cơn hen phế quản cấp và duy trì (J45.9)"
+    access: "open"
+
+  - id: "SRC_BYT_GI_2015"
+    title: "Hướng dẫn chẩn đoán và điều trị các bệnh tiêu hóa"
+    issuing_body: "Bộ Y tế Việt Nam"
+    year: 2015
+    scope: "Xử trí viêm tụy cấp (K85.9) và xuất huyết tiêu hóa trên (K92.0)"
+    access: "open"
+
+

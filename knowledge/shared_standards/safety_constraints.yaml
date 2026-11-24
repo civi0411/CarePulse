@@ -1,0 +1,206 @@
+# STORE A: CẠNH RÀNG BUỘC AN TOÀN LÂM SÀNG (CLINICAL SAFETY CONSTRAINT EDGES)
+# Kiến trúc: CarePulse Master Knowledge Architecture - Mục 6.3 [A]
+# Mọi ràng buộc đều có kiểu (typed), điều kiện áp dụng, hành động (BLOCK, AVOID, ADJUST, MONITOR, WARN)
+# và nguồn minh chứng chính thức (source_id).
+
+constraints:
+  # ==========================================
+  # 1. TƯƠNG TÁC THUỐC (DRUG-DRUG INTERACTIONS)
+  # ==========================================
+  - id: "C-DDI-001"
+    subject: "Ciprofloxacin"
+    subject_atc: "J01MA02"
+    applies_if:
+      interacting_drug: "Warfarin"
+      interacting_atc: "B01AA03"
+    action: "BLOCK"
+    severity: "CRITICAL"
+    mechanism: "Ciprofloxacin ức chế mạnh enzym gan CYP1A2 và CYP3A4, làm giảm độ thanh thải Warfarin, dẫn tới tăng vọt INR đột ngột và nguy cơ xuất huyết đe dọa tính mạng."
+    management: "Ngừng phối hợp; KHÔNG dùng đồng thời Fluoroquinolone với Warfarin. Thay thế kháng sinh hô hấp an toàn hơn."
+    alternatives: ["Ceftriaxone", "Amoxicillin/Clavulanate"]
+    source_id: "src-vn-duoc-thu-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - id: "C-DDI-002"
+    subject: "Levofloxacin"
+    subject_atc: "J01MA12"
+    applies_if:
+      interacting_drug: "Warfarin"
+      interacting_atc: "B01AA03"
+    action: "AVOID"
+    severity: "MAJOR"
+    mechanism: "Levofloxacin có thể làm tăng tác dụng chống đông của Warfarin qua việc thay đổi vi khuẩn chí đường ruột giảm tổng hợp Vitamin K và tương tác dược động học."
+    management: "Tránh phối hợp nếu có thuốc thay thế. Nếu bắt buộc dùng, phải theo dõi sát INR mỗi 48h và chuẩn bị sẵn Vitamin K1."
+    alternatives: ["Ceftriaxone", "Ampicillin/Sulbactam"]
+    source_id: "src-vn-duoc-thu-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - id: "C-DDI-003"
+    subject: "Clarithromycin"
+    subject_atc: "J01FA09"
+    applies_if:
+      interacting_drug: "Simvastatin"
+      interacting_atc: "C10AA01"
+    action: "BLOCK"
+    severity: "CRITICAL"
+    mechanism: "Clarithromycin là chất ức chế rất mạnh CYP3A4, làm tăng nồng độ Simvastatin trong huyết tương lên gấp 10-20 lần, nguy cơ tiêu cơ vân cấp (Rhabdomyolysis) và suy thận cấp."
+    management: "Chống chỉ định phối hợp tuyệt đối. Tạm ngừng Simvastatin trong suốt đợt dùng Macrolid hoặc đổi sang Rosuvastatin liều thấp hoặc Azithromycin."
+    alternatives: ["Azithromycin", "Rosuvastatin"]
+    source_id: "src-vn-duoc-thu-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - id: "C-DDI-004"
+    subject: "Aspirin"
+    subject_atc: "B01AC06"
+    applies_if:
+      interacting_drug: "Heparin"
+      interacting_atc: "B01AB01"
+    action: "MONITOR"
+    severity: "MAJOR"
+    mechanism: "Cộng hưởng tác dụng chống huyết khối (ức chế ngưng tập tiểu cầu + ức chế thrombin/yếu tố Xa), làm tăng nguy cơ xuất huyết tiêu hóa và xuất huyết nội sọ."
+    management: "Phối hợp theo phác đồ nhồi máu cơ tim/hội chứng vành cấp có kiểm soát; theo dõi sát aPTT (đích 1.5 - 2.5 lần chứng), công thức máu (Hb, Hct, tiểu cầu), dấu hiệu xuất huyết niêm mạc."
+    alternatives: []
+    source_id: "src-by-cardio-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  # ==========================================
+  # 2. CHỨC NĂNG THẬN (RENAL SAFETY & eGFR)
+  # ==========================================
+  - id: "C-RENAL-001"
+    subject: "Metformin"
+    subject_atc: "A10BA02"
+    applies_if:
+      renal_egfr_lt: 30
+    action: "BLOCK"
+    severity: "CRITICAL"
+    mechanism: "Metformin đào thải gần như hoàn toàn qua thận dạng không đổi. Khi eGFR < 30 mL/phút/1.73m2, thuốc tích lũy gây nhiễm toan acid lactic đe dọa tử vong."
+    management: "Chống chỉ định tuyệt đối. Ngừng Metformin ngay lập tức và chuyển sang Insulin tiêm dưới da."
+    alternatives: ["Insulin Regular", "Insulin Glargine"]
+    source_id: "src-vn-duoc-thu-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - id: "C-RENAL-002"
+    subject: "Metformin"
+    subject_atc: "A10BA02"
+    applies_if:
+      renal_egfr_range: [30, 44]
+    action: "ADJUST"
+    severity: "MAJOR"
+    mechanism: "Độ thanh thải thận suy giảm một phần, tăng nguy cơ tích lũy thuốc."
+    management: "Giảm tối đa 50% liều Metformin (tối đa 1000 mg/ngày). Đánh giá lại eGFR mỗi 3 tháng."
+    alternatives: ["Insulin"]
+    source_id: "src-vn-duoc-thu-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - id: "C-RENAL-003"
+    subject: "Enoxaparin"
+    subject_atc: "B01AB05"
+    applies_if:
+      renal_egfr_lt: 30
+    action: "ADJUST"
+    severity: "MAJOR"
+    mechanism: "Heparin trọng lượng phân tử thấp (LMWH) thải trừ chủ yếu qua thận; eGFR < 30 làm tăng thời gian bán thải và tích lũy hoạt tính kháng Xa, tăng nguy cơ xuất huyết lớn."
+    management: "Chỉnh liều từ 1 mg/kg mỗi 12h thành 1 mg/kg mỗi 24h hoặc chuyển sang Heparin không phân đoạn (UFH) có theo dõi aPTT."
+    alternatives: ["Heparin UFH"]
+    source_id: "src-by-cardio-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - id: "C-RENAL-004"
+    subject: "Gentamicin"
+    subject_atc: "J01GB03"
+    applies_if:
+      renal_egfr_lt: 60
+    action: "ADJUST"
+    severity: "CRITICAL"
+    mechanism: "Aminoglycosid tích lũy tại vỏ thận gây hoại tử ống thận cấp và độc tính tiền đình - ốc tai không hồi phục."
+    management: "Kéo dài khoảng cách đưa liều theo eGFR (mỗi 36h hoặc 48h), định lượng nồng độ đáy (trough level < 1 mcg/mL) trước liều tiếp theo."
+    alternatives: ["Ceftriaxone", "Cefotaxime"]
+    source_id: "src-vn-duoc-thu-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  # ==========================================
+  # 3. THAI KỲ & CHO CON BÚ (PREGNANCY SAFETY)
+  # ==========================================
+  - id: "C-PREG-001"
+    subject: "Enalapril"
+    subject_atc: "C09AA02"
+    applies_if:
+      pregnancy: true
+    action: "BLOCK"
+    severity: "CRITICAL"
+    mechanism: "Thuốc ức chế men chuyển (ACEi) gây độc phôi và quái thai: thiểu ối, giảm sản xương sọ, suy thận chu sinh vô niệu và dị tật tim mạch."
+    management: "Chống chỉ định tuyệt đối trong thai kỳ. Đổi ngay sang Methyldopa, Labetalol hoặc Nifedipine phóng thích kéo dài."
+    alternatives: ["Methyldopa", "Labetalol", "Nifedipine"]
+    source_id: "src-vn-duoc-thu-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - id: "C-PREG-002"
+    subject: "Warfarin"
+    subject_atc: "B01AA03"
+    applies_if:
+      pregnancy: true
+    action: "BLOCK"
+    severity: "CRITICAL"
+    mechanism: "Warfarin qua được hàng rào nhau thai gây hội chứng Warfarin thai nhi (dị dạng xương, giảm sản sụn mũi) và xuất huyết thai nhi/mẹ."
+    management: "Chống chỉ định trong thai kỳ (đặc biệt tam cá nguyệt 1 và sau tuần 36). Thay bằng Heparin TLPT thấp (Enoxaparin)."
+    alternatives: ["Enoxaparin", "Heparin UFH"]
+    source_id: "src-vn-duoc-thu-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - id: "C-PREG-003"
+    subject: "Levofloxacin"
+    subject_atc: "J01MA12"
+    applies_if:
+      pregnancy: true
+    action: "BLOCK"
+    severity: "CRITICAL"
+    mechanism: "Fluoroquinolone gây thoái hóa mô sụn tiếp hợp ở khớp các động vật non mang thai, nguy cơ tổn thương sụn phát triển ở thai nhi."
+    management: "Chống chỉ định trong thai kỳ. Chọn kháng sinh nhóm Beta-lactam an toàn (Ceftriaxone, Ampicillin)."
+    alternatives: ["Ceftriaxone", "Amoxicillin/Clavulanate"]
+    source_id: "src-vn-duoc-thu-2022"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  # ==========================================
+  # 4. TIỀN SỬ DỊ ỨNG (ALLERGY CROSS-REACTIVITY)
+  # ==========================================
+  - id: "C-ALLERGY-001"
+    subject: "Amoxicillin"
+    subject_atc: "J01CA04"
+    applies_if:
+      allergy_to: "Penicillin"
+      allergy_severity: "ANAPHYLAXIS"
+    action: "BLOCK"
+    severity: "CRITICAL"
+    mechanism: "Dị ứng chéo nhóm Beta-lactam cùng khung penam; phản ứng quá mẫn typ I IgE gây phù mạch, co thắt phế quản và sốc phản vệ."
+    management: "Chống chỉ định toàn bộ phân nhóm Penicillin. Chọn nhóm kháng sinh khác họ (Macrolid, Quinolone nếu không chống chỉ định)."
+    alternatives: ["Azithromycin", "Levofloxacin"]
+    source_id: "src-by-ams-2020"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+
+  - id: "C-ALLERGY-002"
+    subject: "Ceftriaxone"
+    subject_atc: "J01DD04"
+    applies_if:
+      allergy_to: "Penicillin"
+      allergy_severity: "ANAPHYLAXIS"
+    action: "AVOID"
+    severity: "MAJOR"
+    mechanism: "Dị ứng chéo giữa Cephalosporin thế hệ 3 và Penicillin khoảng 1-3% do cấu trúc chuỗi bên R1 khác biệt, nhưng nguy cơ sốc phản vệ tái phát vẫn hiện hữu khi có tiền sử phản vệ nặng."
+    management: "Tránh dùng Cephalosporin nếu có sốc phản vệ rõ rệt với Penicillin; chuyển sang Fluoroquinolone hô hấp hoặc Macrolid."
+    alternatives: ["Levofloxacin", "Moxifloxacin"]
+    source_id: "src-by-ams-2020"
+    evidence_status: "VERIFIED_BYT"
+    last_reviewed: "2026-11-19"
+

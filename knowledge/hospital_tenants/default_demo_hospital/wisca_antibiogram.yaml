@@ -1,0 +1,77 @@
+# KHÁNG SINH ĐỒ NỘI VIỆN WISCA (TENANT OVERLAY — DEMO HOSPITAL)
+# Công thức chuẩn: P(cover) = sum_i (p_i * s_i) + Wilson 95% CI theo cỡ mẫu n.
+
+tenant_id: "default_demo_hospital"
+hospital_name: "Bệnh viện Đa khoa Tiêu chuẩn (Demo Overlay)"
+year: 2026
+version: "1.0.0"
+effective_from: "2026-01-01"
+confidence_level: "DEMO_HOSPITAL_ANTIBIOGRAM"
+
+syndromes:
+  CAP_INPATIENT:
+    icd10: ["J18.9"]
+    sample_size_n: 240
+    pathogens:
+      - name: "Streptococcus pneumoniae"
+        incidence_weight: 0.40
+        susceptibility:
+          ceftriaxone: 0.92
+          amoxicillin_clavulanate: 0.85
+          levofloxacin: 0.96
+          azithromycin: 0.45
+          cefuroxime: 0.78
+      - name: "Haemophilus influenzae"
+        incidence_weight: 0.25
+        susceptibility:
+          ceftriaxone: 0.96
+          amoxicillin_clavulanate: 0.88
+          levofloxacin: 0.98
+          azithromycin: 0.82
+          cefuroxime: 0.84
+      - name: "Mycoplasma / Chlamydophila (Atypical)"
+        incidence_weight: 0.20
+        susceptibility:
+          ceftriaxone: 0.00
+          amoxicillin_clavulanate: 0.00
+          levofloxacin: 0.97
+          azithromycin: 0.85
+          cefuroxime: 0.00
+      - name: "Klebsiella pneumoniae"
+        incidence_weight: 0.15
+        susceptibility:
+          ceftriaxone: 0.72
+          amoxicillin_clavulanate: 0.65
+          levofloxacin: 0.76
+          azithromycin: 0.00
+          meropenem: 0.95
+
+  UTI_PYELONEPHRITIS:
+    icd10: ["N39.0"]
+    sample_size_n: 310
+    pathogens:
+      - name: "Escherichia coli"
+        incidence_weight: 0.75
+        susceptibility:
+          ceftriaxone: 0.68
+          ciprofloxacin: 0.58
+          amikacin: 0.95
+          ertapenem: 0.97
+          meropenem: 0.99
+          nitrofurantoin: 0.92
+      - name: "Klebsiella pneumoniae"
+        incidence_weight: 0.15
+        susceptibility:
+          ceftriaxone: 0.64
+          ciprofloxacin: 0.62
+          amikacin: 0.93
+          ertapenem: 0.94
+          meropenem: 0.96
+      - name: "Enterococcus faecalis"
+        incidence_weight: 0.10
+        susceptibility:
+          ceftriaxone: 0.00
+          ampicillin: 0.91
+          vancomycin: 0.98
+          nitrofurantoin: 0.94
+

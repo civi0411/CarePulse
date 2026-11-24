@@ -1,0 +1,39 @@
+# QUY TẮC TƯƠNG KỴ ĐƯỜNG TRUYỀN TĨNH MẠCH (IV Y-SITE & COMPATIBILITY RULES)
+# Tầng an toàn Deterministic v4.1 — Không dùng LLM.
+# Nguồn: FDA Ceftriaxone Calcium Safety Communication, Trissel's Handbook on Injectable Drugs, BYT.
+
+version: "1.0.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+
+iv_rules:
+  - rule_id: "IV-CEFT-CA-001"
+    drug_a: "ceftriaxone"
+    drug_b_keywords: ["calcium", "calci", "ringer lactate", "hartmann", "calcium gluconate", "calcium chloride"]
+    age_dependent: true
+    neonate_cutoff_days: 28
+    neonate_severity: "CRITICAL"
+    neonate_message: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI Ở TRẺ SƠ SINH (<= 28 ngày tuổi): Không dùng Ceftriaxone đồng thời hoặc nối tiếp với dung dịch chứa Calci (nguy cơ kết tủa Calci-Ceftriaxone gây tử vong ở phổi và thận)."
+    adult_severity: "WARNING"
+    adult_message: "TƯƠNG KỴ ĐƯỜNG TRUYỀN (Y-Site): Không pha chung hoặc truyền đồng thời Ceftriaxone và dung dịch chứa Calci qua cùng một đường truyền. Ở người lớn, chỉ được truyền nối tiếp sau khi đã tráng sạch dây truyền bằng NaCl 0.9%."
+    nursing_action: "BẮT BUỘC tráng dây truyền bằng tối thiểu 10-20ml NaCl 0.9% giữa hai lần truyền hoặc dùng 2 đường truyền tĩnh mạch riêng biệt."
+    source_id: "src-vn-duoc-thu-2022"
+
+  - rule_id: "IV-FURO-CIPRO-002"
+    drug_a: "furosemide"
+    drug_b_keywords: ["ciprofloxacin", "levofloxacin", "gentamicin"]
+    age_dependent: false
+    adult_severity: "WARNING"
+    adult_message: "Tương kỵ vật lý Y-site: Furosemide có pH kiềm dễ gây kết tủa khi truyền chung nhánh Y với kháng sinh Quinolone/Aminoglycoside."
+    nursing_action: "Không truyền chung nhánh Y-site; tráng dây truyền bằng NaCl 0.9% trước và sau truyền."
+    source_id: "src-vn-duoc-thu-2022"
+
+  - rule_id: "IV-PHENY-D5W-003"
+    drug_a: "phenytoin"
+    drug_b_keywords: ["dextrose", "glucose 5%", "d5w", "glucose 10%"]
+    age_dependent: false
+    adult_severity: "CRITICAL"
+    adult_message: "CHỐNG CHỈ ĐỊNH PHA LOÃNG / TRUYỀN CHUNG: Phenytoin kết tủa tức thì trong dung dịch Glucose/Dextrose."
+    nursing_action: "Chỉ pha loãng và tráng đường truyền bằng NaCl 0.9%."
+    source_id: "src-vn-duoc-thu-2022"
+

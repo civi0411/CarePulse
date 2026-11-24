@@ -1,0 +1,271 @@
+# RETRIEVAL FILTER PROFILES & PRESETS (CAREPULSE MASTER STANDARD)
+# Cung cấp cấu hình khai báo (declarative) cho ClinicalRetrievalFilterEngine.
+# Tuân thủ nguyên tắc "Gom nhỏ trước, nới lỏng an toàn" (Faceted Pre-Filtering + Progressive Relaxation).
+
+schema_version: "2.0.0"
+updated_at: "2026-11-24"
+
+# 1. TẦNG CỨNG (HARD SAFETY INVARIANTS - BẤT BIẾN TOÀN HỆ THỐNG, CẤM NỚI)
+hard_invariants:
+  status: "current"
+  allowed_access:
+    - "open"
+    - "licensed"
+  forbidden_access:
+    - "reference-only"
+  prohibit_phi: true
+  min_evidence_tier_weight: 0.70
+
+# 2. PRESETS THEO VAI TRÒ VÀ NHIỆM VỤ LÂM SÀNG (ROLE & TASK PRESETS)
+presets:
+  # --- BÁC SĨ (DOCTOR) ---
+  doctor.ddx:
+    role: "doctor"
+    task: "ddx"
+    description: "Chẩn đoán phân biệt, lập luận lâm sàng & loại trừ bệnh nguy hiểm (Must-Not-Miss)"
+    domains:
+      - "doctor"
+    doc_types:
+      - "clinical_disease_card"
+      - "syndrome_archetype"
+      - "icd10_criteria"
+      - "condition_profile"
+      - "specialty_pack"
+      - "clinical_guideline"
+    ontology_keys:
+      - "icd10_codes"
+      - "specialty"
+    cross_role_fallback_domains:
+      - "doctor"
+    min_hits: 2
+    default_top_k: 5
+
+  doctor.workup_cls:
+    role: "doctor"
+    task: "workup_cls"
+    description: "Chỉ định xét nghiệm / CĐHA theo Information Gain & phản ứng khi có kết quả CLS"
+    domains:
+      - "doctor"
+    doc_types:
+      - "clinical_disease_card"
+      - "cls_trigger_rule"
+      - "order_set_guide"
+      - "clinical_guideline"
+    ontology_keys:
+      - "icd10_codes"
+      - "loinc_codes"
+    cross_role_fallback_domains:
+      - "doctor"
+    min_hits: 2
+    default_top_k: 5
+
+  doctor.prescribe:
+    role: "doctor"
+    task: "prescribe"
+    description: "Kê đơn & phác đồ điều trị kinh nghiệm / đích kèm thẩm định an toàn"
+    domains:
+      - "doctor"
+      - "pharmacy"
+    doc_types:
+      - "recommendation_unit"
+      - "order_set_guide"
+      - "guideline"
+      - "drug_monograph"
+    ontology_keys:
+      - "icd10_codes"
+      - "drug_generics"
+      - "source_id"
+    cross_role_fallback_domains:
+      - "pharmacy"
+      - "doctor"
+    min_hits: 3
+    default_top_k: 8
+
+  doctor.iv_to_po_ams:
+    role: "doctor"
+    task: "iv_to_po_ams"
+    description: "Đánh giá tiêu chuẩn xuống thang kháng sinh tiêm sang uống (IV-to-PO) & quản lý AMS"
+    domains:
+      - "pharmacy"
+      - "doctor"
+    doc_types:
+      - "guideline"
+      - "recommendation_unit"
+    ontology_keys:
+      - "drug_generics"
+    cross_role_fallback_domains:
+      - "pharmacy"
+    min_hits: 2
+    default_top_k: 5
+
+  doctor.discharge:
+    role: "doctor"
+    task: "discharge"
+    description: "Soạn thảo hồ sơ xuất viện (Mẫu 01/BV-BYT), hòa giải thuốc & dặn dò dấu hiệu cảnh báo đỏ"
+    domains:
+      - "doctor"
+    doc_types:
+      - "clinical_disease_card"
+      - "recommendation_unit"
+      - "clinical_guideline"
+    ontology_keys:
+      - "icd10_codes"
+    cross_role_fallback_domains:
+      - "doctor"
+      - "pharmacy"
+    min_hits: 2
+    default_top_k: 5
+
+  # --- ĐIỀU DƯỠNG (NURSE) ---
+  nurse.sop_lookup:
+    role: "nurse"
+    task: "sop_lookup"
+    description: "Tra cứu quy trình kỹ thuật điều dưỡng CP03 & kiểm soát nhiễm khuẩn"
+    domains:
+      - "nursing"
+    doc_types:
+      - "nursing_sop"
+      - "sop_procedure"
+    ontology_keys:
+      - "cp03_codes"
+      - "doc_code"
+    cross_role_fallback_domains:
+      - "nursing"
+    min_hits: 2
+    default_top_k: 5
+
+  nurse.care_plan:
+    role: "nurse"
+    task: "care_plan"
+    description: "Lập kế hoạch chăm sóc cá thể hóa theo chuẩn NANDA-I, NIC và NOC"
+    domains:
+      - "nursing"
+    doc_types:
+      - "nanda_care_plan"
+      - "nic_handbook"
+      - "nursing_care_pathway"
+    ontology_keys:
+      - "icd10_codes"
+      - "nanda_codes"
+    cross_role_fallback_domains:
+      - "nursing"
+    min_hits: 2
+    default_top_k: 5
+
+  nurse.care_note_draft:
+    role: "nurse"
+    task: "care_note_draft"
+    description: "Soạn thảo Phiếu chăm sóc điều dưỡng theo phân cấp TT 31/2021 & TT 32/2023 (Mẫu 37/BV2 & 38/BV2)"
+    domains:
+      - "nursing"
+    doc_types:
+      - "nic_handbook"
+      - "nanda_care_plan"
+      - "nursing_sop"
+      - "sop_procedure"
+    ontology_keys:
+      - "icd10_codes"
+      - "nanda_codes"
+      - "care_level"
+    cross_role_fallback_domains:
+      - "nursing"
+    min_hits: 2
+    default_top_k: 6
+
+  nurse.order_5_rights:
+    role: "nurse"
+    task: "order_5_rights"
+    description: "Kiểm tra y lệnh 5 Đúng, an toàn đường truyền, tương kỵ chữ Y & cảnh báo LASA / High-Alert"
+    domains:
+      - "nursing"
+      - "pharmacy"
+    doc_types:
+      - "nursing_sop"
+      - "sop_procedure"
+      - "drug_monograph"
+      - "guideline"
+    ontology_keys:
+      - "drug_generics"
+    cross_role_fallback_domains:
+      - "pharmacy"
+      - "nursing"
+    min_hits: 2
+    default_top_k: 5
+
+  # --- DƯỢC SĨ LÂM SÀNG (PHARMACIST) ---
+  pharmacist.ddi_renal:
+    role: "pharmacist"
+    task: "ddi_renal"
+    description: "Thẩm định tương tác thuốc DDI, chỉnh liều suy thận theo eGFR, độc gan & an toàn cho con bú"
+    domains:
+      - "pharmacy"
+    doc_types:
+      - "drug_monograph"
+      - "guideline"
+      - "livertox"
+      - "lactmed"
+    ontology_keys:
+      - "drug_generics"
+    cross_role_fallback_domains:
+      - "pharmacy"
+      - "doctor"
+    min_hits: 3
+    default_top_k: 8
+
+# 3. BẢNG ÁNH XẠ CHA - CON ĐỂ NỚI LỎNG Ở NẤC 2 (PARENT HIERARCHY SCOPE)
+parent_ontology_map:
+  icd10:
+    J18.9: "J18"
+    J18.0: "J18"
+    J18.1: "J18"
+    I21.9: "I21"
+    I21.0: "I21"
+    I21.1: "I21"
+    I50.9: "I50"
+    I50.0: "I50"
+    J44.1: "J44"
+    J44.0: "J44"
+    A41.9: "A41"
+    K92.2: "K92"
+    K85.9: "K85"
+    I63.9: "I63"
+    E10.1: "E10"
+    E11.9: "E11"
+    N17.9: "N17"
+    N39.0: "N39"
+    O14.9: "O14"
+    O24.4: "O24"
+    K21.0: "K21"
+    E87.5: "E87"
+  drug_classes:
+    levofloxacin: "fluoroquinolone"
+    ciprofloxacin: "fluoroquinolone"
+    moxifloxacin: "fluoroquinolone"
+    ceftriaxone: "cephalosporin_3g"
+    cefotaxime: "cephalosporin_3g"
+    ceftazidime: "cephalosporin_3g"
+    cefepime: "cephalosporin_4g"
+    amoxicillin: "penicillin"
+    ampicillin: "penicillin"
+    amoxicillin_clavulanate: "penicillin_beta_lactamase_inhibitor"
+    ampicillin_sulbactam: "penicillin_beta_lactamase_inhibitor"
+    piperacillin_tazobactam: "penicillin_beta_lactamase_inhibitor"
+    meropenem: "carbapenem"
+    imipenem: "carbapenem"
+    vancomycin: "glycopeptide"
+    clarithromycin: "macrolide"
+    azithromycin: "macrolide"
+    gentamicin: "aminoglycoside"
+    amikacin: "aminoglycoside"
+    heparin: "anticoagulant"
+    enoxaparin: "lmwh"
+    warfarin: "vka"
+    furosemide: "loop_diuretic"
+    omeprazole: "ppi"
+    pantoprazole: "ppi"
+    esomeprazole: "ppi"
+    metformin: "biguanide"
+    insulin: "antidiabetic"
+    paracetamol: "analgesic"
+    morphine: "opioid"
+

@@ -1,0 +1,398 @@
+# TỪ ĐIỂN CHẨN ĐOÁN HÌNH ẢNH & THĂM DÒ CHỨC NĂNG CẤU TRÚC HÓA (STANDARDIZED IMAGING FINDINGS CATALOGUE)
+# Master Architecture v4.1 - Cung cấp danh mục FIND_* chuẩn hóa cho X-quang, CT, MRI, Siêu âm và ECG.
+# Mỗi mã tổn thương có hệ cơ quan, mức độ nghiêm trọng, cờ cấp cứu ngoại khoa và từ đồng nghĩa tiếng Việt.
+
+findings:
+  # =========================================================================
+  # 1. HỆ HÔ HẤP & LỒNG NGỰC (RESPIRATORY / CXR / CHEST CT)
+  # =========================================================================
+  - code: "FIND_LUNG_CONSOLIDATION_RIGHT"
+    modality: "XRAY"
+    organ_system: "RESPIRATORY"
+    severity: "SEVERE"
+    surgical_urgency: false
+    title_en: "Right Lung Consolidation"
+    vi_aliases: ["đông đặc phổi phải", "thâm nhiễm phổi phải", "tổn thương đông đặc thùy phổi phải", "đám mờ thùy phổi phải"]
+    source_id: "src-by-cap-2020"
+
+  - code: "FIND_LUNG_CONSOLIDATION_LEFT"
+    modality: "XRAY"
+    organ_system: "RESPIRATORY"
+    severity: "SEVERE"
+    surgical_urgency: false
+    title_en: "Left Lung Consolidation"
+    vi_aliases: ["đông đặc phổi trái", "thâm nhiễm phổi trái", "tổn thương đông đặc thùy phổi trái", "đám mờ thùy phổi trái"]
+    source_id: "src-by-cap-2020"
+
+  - code: "FIND_LUNG_CONSOLIDATION_BILATERAL"
+    modality: "XRAY"
+    organ_system: "RESPIRATORY"
+    severity: "CRITICAL"
+    surgical_urgency: false
+    title_en: "Bilateral Lung Consolidation"
+    vi_aliases: ["đông đặc hai phổi", "thâm nhiễm lan tỏa hai phế trường", "tổn thương hai bên phổi"]
+    source_id: "src-by-cap-2020"
+
+  - code: "FIND_LUNG_GROUND_GLASS_OPACITY"
+    modality: "CT"
+    organ_system: "RESPIRATORY"
+    severity: "MODERATE"
+    surgical_urgency: false
+    title_en: "Ground Glass Opacities (GGO)"
+    vi_aliases: ["tổn thương kính mờ", "hình ảnh kính mờ", "mờ dạng kính mờ phổi"]
+    source_id: "src-by-cap-2020"
+
+  - code: "FIND_PLEURAL_EFFUSION_RIGHT"
+    modality: "XRAY"
+    organ_system: "RESPIRATORY"
+    severity: "MODERATE"
+    surgical_urgency: false
+    title_en: "Right Pleural Effusion"
+    vi_aliases: ["tràn dịch màng phổi phải", "mờ góc sườn hoành phải", "tù góc sườn hoành phải"]
+    source_id: "src-by-cap-2020"
+
+  - code: "FIND_PLEURAL_EFFUSION_LEFT"
+    modality: "XRAY"
+    organ_system: "RESPIRATORY"
+    severity: "MODERATE"
+    surgical_urgency: false
+    title_en: "Left Pleural Effusion"
+    vi_aliases: ["tràn dịch màng phổi trái", "mờ góc sườn hoành trái", "tù góc sườn hoành trái"]
+    source_id: "src-by-cap-2020"
+
+  - code: "FIND_PLEURAL_EFFUSION_MASSIVE"
+    modality: "XRAY"
+    organ_system: "RESPIRATORY"
+    severity: "CRITICAL"
+    surgical_urgency: true
+    title_en: "Massive Pleural Effusion"
+    vi_aliases: ["tràn dịch màng phổi lượng nhiều", "mờ toàn bộ một bên phế trường", "tràn dịch màng phổi mức độ nặng đè đẩy trung thất"]
+    source_id: "src-byt-hoi-suc-2015"
+
+  - code: "FIND_PNEUMOTHORAX_TENSION"
+    modality: "XRAY"
+    organ_system: "RESPIRATORY"
+    severity: "CRITICAL"
+    surgical_urgency: true
+    title_en: "Tension Pneumothorax"
+    vi_aliases: ["tràn khí màng phổi áp lực", "tràn khí màng phổi đè đẩy trung thất", "tràn khí màng phổi van"]
+    source_id: "src-byt-hoi-suc-2015"
+
+  - code: "FIND_PNEUMOTHORAX_SIMPLE"
+    modality: "XRAY"
+    organ_system: "RESPIRATORY"
+    severity: "MODERATE"
+    surgical_urgency: false
+    title_en: "Simple Pneumothorax"
+    vi_aliases: ["tràn khí màng phổi đơn thuần", "tràn khí màng phổi lượng ít", "dải sáng vô mạch màng phổi"]
+    source_id: "src-byt-hoi-suc-2015"
+
+  - code: "FIND_PULMONARY_EDEMA"
+    modality: "XRAY"
+    organ_system: "RESPIRATORY"
+    severity: "CRITICAL"
+    surgical_urgency: false
+    title_en: "Pulmonary Edema"
+    vi_aliases: ["phù phổi cấp", "hình cánh bướm rốn phổi", "ứ huyết phổi", "đường Kerley B"]
+    source_id: "src-byt-hoi-suc-2015"
+
+  - code: "FIND_PULMONARY_EMBOLISM"
+    modality: "CT"
+    organ_system: "CARDIOVASCULAR"
+    severity: "CRITICAL"
+    surgical_urgency: false
+    title_en: "Pulmonary Embolism"
+    vi_aliases: ["thuyên tắc động mạch phổi", "huyết khối động mạch phổi", "khuyết thuốc cản quang động mạch phổi"]
+    source_id: "src-vnha-acs"
+
+  - code: "FIND_LUNG_CAVITARY_LESION"
+    modality: "CT"
+    organ_system: "RESPIRATORY"
+    severity: "SEVERE"
+    surgical_urgency: false
+    title_en: "Lung Cavitary Lesion"
+    vi_aliases: ["hang phổi", "tổn thương tạo hang", "áp xe phổi", "hang lao"]
+    source_id: "src-by-cap-2020"
+
+  - code: "FIND_LUNG_ATELECTASIS"
+    modality: "XRAY"
+    organ_system: "RESPIRATORY"
+    severity: "MODERATE"
+    surgical_urgency: false
+    title_en: "Lung Atelectasis"
+    vi_aliases: ["xẹp phổi", "xẹp thùy phổi", "xẹp đáy phổi"]
+    source_id: "src-by-cap-2020"
+
+  - code: "FIND_BRONCHIECTASIS"
+    modality: "CT"
+    organ_system: "RESPIRATORY"
+    severity: "MODERATE"
+    surgical_urgency: false
+    title_en: "Bronchiectasis"
+    vi_aliases: ["giãn phế quản", "dấu hiệu nhẫn kim cương phế quản", "dày thành phế quản"]
+    source_id: "src-by-cap-2020"
+
+  - code: "FIND_CARDIOMEGALY"
+    modality: "XRAY"
+    organ_system: "CARDIOVASCULAR"
+    severity: "MILD"
+    surgical_urgency: false
+    title_en: "Cardiomegaly"
+    vi_aliases: ["bóng tim to", "chỉ số tim ngực tăng", "tim to CTR > 0.5"]
+    source_id: "src-vnha-arrhythmia"
+
+  # =========================================================================
+  # 2. BỤNG NGOẠI KHOA & TIÊU HÓA (ABDOMINAL & SURGICAL)
+  # =========================================================================
+  - code: "FIND_PNEUMOPERITONEUM_FREE_AIR"
+    modality: "XRAY"
+    organ_system: "ABDOMINAL"
+    severity: "CRITICAL"
+    surgical_urgency: true
+    title_en: "Pneumoperitoneum (Free Abdominal Air)"
+    vi_aliases: ["khí tự do ổ bụng", "liềm hơi dưới hoành", "thủng tạng rỗng", "hơi tự do phúc mạc"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - code: "FIND_BOWEL_OBSTRUCTION_MECHANICAL"
+    modality: "XRAY"
+    organ_system: "ABDOMINAL"
+    severity: "SEVERE"
+    surgical_urgency: true
+    title_en: "Mechanical Bowel Obstruction"
+    vi_aliases: ["tắc ruột cơ học", "mức nước hơi ổ bụng", "hình bậc thang mức nước hơi", "giãn quai ruột non"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - code: "FIND_APPENDICITIS_ACUTE"
+    modality: "ULTRASOUND"
+    organ_system: "ABDOMINAL"
+    severity: "SEVERE"
+    surgical_urgency: true
+    title_en: "Acute Appendicitis"
+    vi_aliases: ["viêm ruột thừa cấp", "ruột thừa đường kính > 6mm đè không xẹp", "hình bia bắn hố chậu phải", "sỏi phân ruột thừa"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - code: "FIND_CHOLECYSTITIS_ACUTE"
+    modality: "ULTRASOUND"
+    organ_system: "ABDOMINAL"
+    severity: "MODERATE"
+    surgical_urgency: false
+    title_en: "Acute Cholecystitis"
+    vi_aliases: ["viêm túi mật cấp", "dày thành túi mật > 3mm", "dấu hiệu Murphy siêu âm dương tính", "dịch quanh túi mật"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - code: "FIND_CHOLELITHIASIS"
+    modality: "ULTRASOUND"
+    organ_system: "ABDOMINAL"
+    severity: "MILD"
+    surgical_urgency: false
+    title_en: "Cholelithiasis (Gallstones)"
+    vi_aliases: ["sỏi túi mật", "sỏi bùn túi mật", "hình tăng âm kèm bóng lưng túi mật"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - code: "FIND_PANCREATITIS_ACUTE"
+    modality: "CT"
+    organ_system: "ABDOMINAL"
+    severity: "SEVERE"
+    surgical_urgency: false
+    title_en: "Acute Pancreatitis"
+    vi_aliases: ["viêm tụy cấp", "tụy phù nề thâm nhiễm mỡ", "tụ dịch quanh tụy", "hoại tử mô tụy"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - code: "FIND_ABDOMINAL_ASCITES"
+    modality: "ULTRASOUND"
+    organ_system: "ABDOMINAL"
+    severity: "MODERATE"
+    surgical_urgency: false
+    title_en: "Abdominal Ascites"
+    vi_aliases: ["cổ trướng", "dịch tự do ổ bụng", "dịch khoang Morison", "dịch túi cùng Douglas"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - code: "FIND_HYDRONEPHROSIS_BILATERAL"
+    modality: "ULTRASOUND"
+    organ_system: "ABDOMINAL"
+    severity: "SEVERE"
+    surgical_urgency: false
+    title_en: "Bilateral Hydronephrosis"
+    vi_aliases: ["thận ứ nước 2 bên", "giãn đài bể thận hai bên", "ứ nước thận độ 2-3 hai bên"]
+    source_id: "src-kdigo-aki-2012"
+
+  - code: "FIND_HYDRONEPHROSIS_UNILATERAL"
+    modality: "ULTRASOUND"
+    organ_system: "ABDOMINAL"
+    severity: "MODERATE"
+    surgical_urgency: false
+    title_en: "Unilateral Hydronephrosis"
+    vi_aliases: ["thận ứ nước một bên", "giãn đài bể thận", "ứ nước thận do sỏi"]
+    source_id: "src-kdigo-aki-2012"
+
+  - code: "FIND_URETERAL_CALCULUS"
+    modality: "CT"
+    organ_system: "ABDOMINAL"
+    severity: "MODERATE"
+    surgical_urgency: false
+    title_en: "Ureteral Calculus"
+    vi_aliases: ["sỏi niệu quản", "sỏi kẹt niệu quản", "cơn đau quặn thận do sỏi"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - code: "FIND_LIVER_CIRRHOSIS_SIGNS"
+    modality: "ULTRASOUND"
+    organ_system: "ABDOMINAL"
+    severity: "SEVERE"
+    surgical_urgency: false
+    title_en: "Cirrhosis Signs"
+    vi_aliases: ["dấu hiệu xơ gan", "bờ gan mấp mô không đều", "nhu mô gan thô", "tĩnh mạch cửa giãn"]
+    source_id: "src-vn-duoc-thu-2022"
+
+  - code: "FIND_SPLENOMEGALY"
+    modality: "ULTRASOUND"
+    organ_system: "ABDOMINAL"
+    severity: "MILD"
+    surgical_urgency: false
+    title_en: "Splenomegaly"
+    vi_aliases: ["lách to", "tăng kích thước lách"]
+    source_id: "src-vn-duoc-thu-2022"
+
+  # =========================================================================
+  # 3. TIM MẠCH & ĐIỆN TÂM ĐỒ (CARDIOVASCULAR & ECG 12 LEADS)
+  # =========================================================================
+  - code: "FIND_ECG_PROLONGED_QT"
+    modality: "ECG"
+    organ_system: "CARDIOVASCULAR"
+    severity: "CRITICAL"
+    surgical_urgency: false
+    title_en: "Prolonged QTc Interval (>= 500ms)"
+    vi_aliases: ["khoảng QT kéo dài", "QTc kéo dài trên 500ms", "sóng T dẹt tái cực muộn"]
+    source_id: "src-aha-ecg-qt-2018"
+
+  - code: "FIND_ECG_ST_ELEVATION_STEMI"
+    modality: "ECG"
+    organ_system: "CARDIOVASCULAR"
+    severity: "CRITICAL"
+    surgical_urgency: true
+    title_en: "ST-Elevation Myocardial Infarction (STEMI)"
+    vi_aliases: ["đoạn ST chênh lên", "nhồi máu cơ tim ST chênh lên", "sóng Pardee nhồi máu cơ tim cấp"]
+    source_id: "src-vnha-acs"
+
+  - code: "FIND_ECG_ST_DEPRESSION_NSTEMI"
+    modality: "ECG"
+    organ_system: "CARDIOVASCULAR"
+    severity: "SEVERE"
+    surgical_urgency: false
+    title_en: "ST-Depression (NSTEMI / Ischemia)"
+    vi_aliases: ["đoạn ST chênh xuống", "thiếu máu cục bộ cơ tim", "sóng T âm nhọn đối xứng"]
+    source_id: "src-vnha-acs"
+
+  - code: "FIND_ECG_ATRIAL_FIBRILLATION"
+    modality: "ECG"
+    organ_system: "CARDIOVASCULAR"
+    severity: "MODERATE"
+    surgical_urgency: false
+    title_en: "Atrial Fibrillation"
+    vi_aliases: ["rung nhĩ", "sóng lăn tăn f thay thế sóng P", "nhịp thất không đều hoàn toàn"]
+    source_id: "src-vnha-arrhythmia"
+
+  - code: "FIND_ECG_VENTRICULAR_TACHYCARDIA"
+    modality: "ECG"
+    organ_system: "CARDIOVASCULAR"
+    severity: "CRITICAL"
+    surgical_urgency: true
+    title_en: "Ventricular Tachycardia (VT)"
+    vi_aliases: ["nhanh thất", "cơn tim nhanh thất", "phức bộ QRS giãn rộng đơn dạng liên tục"]
+    source_id: "src-vnha-arrhythmia"
+
+  - code: "FIND_ECG_AV_BLOCK_3RD_DEGREE"
+    modality: "ECG"
+    organ_system: "CARDIOVASCULAR"
+    severity: "CRITICAL"
+    surgical_urgency: true
+    title_en: "Third-Degree Atrioventricular Block"
+    vi_aliases: ["block nhĩ thất độ 3", "phân ly nhĩ thất hoàn toàn", "nhịp thoát thất chậm"]
+    source_id: "src-vnha-arrhythmia"
+
+  - code: "FIND_ECG_HYPERKALEMIA_PEAKED_T"
+    modality: "ECG"
+    organ_system: "CARDIOVASCULAR"
+    severity: "CRITICAL"
+    surgical_urgency: false
+    title_en: "Peaked T Waves (Hyperkalemia)"
+    vi_aliases: ["sóng T cao nhọn đối xứng", "dấu hiệu tăng kali máu trên ECG", "sóng T hình lều"]
+    source_id: "src-byt-hoi-suc-2015"
+
+  - code: "FIND_ECG_NORMAL"
+    modality: "ECG"
+    organ_system: "CARDIOVASCULAR"
+    severity: "NORMAL"
+    surgical_urgency: false
+    title_en: "Normal Electrocardiogram"
+    vi_aliases: ["điện tâm đồ bình thường", "nhịp xoang bình thường", "không có biến đổi đoạn ST"]
+    source_id: "src-vnha-arrhythmia"
+
+  # =========================================================================
+  # 4. THẦN KINH & SỌ NÃO (NEUROLOGICAL & BRAIN CT/MRI)
+  # =========================================================================
+  - code: "FIND_BRAIN_INFARCTION_ACUTE"
+    modality: "CT"
+    organ_system: "NEURO"
+    severity: "CRITICAL"
+    surgical_urgency: false
+    title_en: "Acute Cerebral Infarction"
+    vi_aliases: ["nhồi máu não cấp", "giảm đậm độ nhu mô não", "mất phân định ranh giới chất trắng chất xám"]
+    source_id: "src-byt-hoi-suc-2015"
+
+  - code: "FIND_BRAIN_HEMORRHAGE_INTRACRANIAL"
+    modality: "CT"
+    organ_system: "NEURO"
+    severity: "CRITICAL"
+    surgical_urgency: true
+    title_en: "Intracranial Hemorrhage"
+    vi_aliases: ["xuất huyết nội sọ", "xuất huyết não nhu mô", "ổ tăng đậm độ tự nhiên trong nhu mô não"]
+    source_id: "src-byt-hoi-suc-2015"
+
+  - code: "FIND_SUBARACHNOID_HEMORRHAGE"
+    modality: "CT"
+    organ_system: "NEURO"
+    severity: "CRITICAL"
+    surgical_urgency: true
+    title_en: "Subarachnoid Hemorrhage (SAH)"
+    vi_aliases: ["xuất huyết dưới nhện", "máu trong khoang dưới nhện", "tăng đậm độ các rãnh cuộn não và bể nền"]
+    source_id: "src-byt-hoi-suc-2015"
+
+  - code: "FIND_BRAIN_MIDLINE_SHIFT"
+    modality: "CT"
+    organ_system: "NEURO"
+    severity: "CRITICAL"
+    surgical_urgency: true
+    title_en: "Brain Midline Shift"
+    vi_aliases: ["đè đẩy đường giữa não", "lệch đường giữa > 5mm", "chèn ép não thất bên"]
+    source_id: "src-byt-hoi-suc-2015"
+
+  - code: "FIND_BRAIN_MASS_EFFECT"
+    modality: "MRI"
+    organ_system: "NEURO"
+    severity: "SEVERE"
+    surgical_urgency: true
+    title_en: "Intracranial Mass Effect"
+    vi_aliases: ["hiệu ứng khối nội sọ", "khối choán chỗ trong sọ", "phù não quanh u đè đẩy"]
+    source_id: "src-byt-hoi-suc-2015"
+
+  # =========================================================================
+  # 5. CƠ XƯƠNG KHỚP & CHẤN THƯƠNG (MUSCULOSKELETAL & TRAUMA)
+  # =========================================================================
+  - code: "FIND_BONE_FRACTURE_DISPLACED"
+    modality: "XRAY"
+    organ_system: "MUSCULOSKELETAL"
+    severity: "SEVERE"
+    surgical_urgency: true
+    title_en: "Displaced Bone Fracture"
+    vi_aliases: ["gãy xương di lệch", "gián đoạn vỏ xương có di lệch", "gãy xương hở"]
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - code: "FIND_HIP_FRACTURE"
+    modality: "XRAY"
+    organ_system: "MUSCULOSKELETAL"
+    severity: "SEVERE"
+    surgical_urgency: true
+    title_en: "Femoral Neck / Hip Fracture"
+    vi_aliases: ["gãy cổ xương đùi", "gãy liên mấu chuyển xương đùi", "gãy khớp háng người cao tuổi"]
+    source_id: "src-vn-byt-ngoai-khoa"
+

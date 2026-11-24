@@ -1,0 +1,89 @@
+# ==============================================================================
+# BẢNG QUY TẮC ÁNH XẠ DỮ LIỆU HIS VINMEC CENTRAL PARK (TENANT OVERLAY)
+# Khớp 3 View Staging: v_cp_encounter_context, v_cp_lab_results, v_cp_imaging_orders
+# Tương thích HL7 FHIR R4 & CDS Hooks 2.0
+# ==============================================================================
+tenant_id: "vinmec_central_park"
+tenant_name: "Bệnh viện Đa khoa Quốc tế Vinmec Central Park"
+version: "1.2.0"
+effective_from: "2026-01-01"
+
+views:
+  encounter_context: "v_cp_encounter_context"
+  lab_results: "v_cp_lab_results"
+  imaging_orders: "v_cp_imaging_orders"
+
+column_mappings:
+  encounter:
+    encounter_id: "encounter_id"
+    patient_id: "patient_id"
+    patient_name: "patient_name"
+    age: "age"
+    gender: "gender"
+    admission_time: "admission_time"
+    ward_id: "ward_id"
+    room: "room"
+    bed: "bed"
+    primary_icd: "primary_diagnosis_icd"
+    primary_title: "primary_diagnosis_name"
+    secondary_icds: "secondary_diagnoses_json"
+    attending_physician: "attending_physician_name"
+    treatment_day: "treatment_day"
+    allergies: "allergies_csv"
+    weight_kg: "weight_kg"
+    height_cm: "height_cm"
+    sbp: "sbp"
+    dbp: "dbp"
+    hr: "hr"
+    rr: "rr"
+    spo2: "spo2"
+    temp_c: "temp_c"
+
+lab_code_mappings:
+  VM_LAB_GLUCOSE:
+    loinc: "2345-7"
+    standard_name: "Glucose máu lúc đói"
+    canonical_unit: "mmol/L"
+  VM_LAB_POTASSIUM:
+    loinc: "2823-3"
+    standard_name: "Kali máu"
+    canonical_unit: "mmol/L"
+  VM_LAB_SODIUM:
+    loinc: "2951-2"
+    standard_name: "Natri máu"
+    canonical_unit: "mmol/L"
+  VM_LAB_CREATININE:
+    loinc: "2160-0"
+    standard_name: "Creatinine máu"
+    canonical_unit: "umol/L"
+  VM_LAB_EGFR:
+    loinc: "33914-3"
+    standard_name: "Độ lọc cầu thận ước tính (eGFR)"
+    canonical_unit: "mL/min/1.73m2"
+  VM_LAB_WBC:
+    loinc: "6690-2"
+    standard_name: "Bạch cầu (WBC)"
+    canonical_unit: "G/L"
+  VM_LAB_PCT:
+    loinc: "33959-8"
+    standard_name: "Procalcitonin (PCT)"
+    canonical_unit: "ng/mL"
+  VM_LAB_PLATELETS:
+    loinc: "777-3"
+    standard_name: "Tiểu cầu (Platelet)"
+    canonical_unit: "G/L"
+
+imaging_study_mappings:
+  VM_RAD_CXR_DIGITAL:
+    code: "RAD-CXR-01"
+    modality: "imaging"
+    name: "X-quang ngực thẳng kỹ thuật số"
+  VM_ECG_12LEAD:
+    code: "ECG_QTC"
+    modality: "ecg"
+    name: "Điện tâm đồ 12 chuyển đạo kỹ thuật số"
+  VM_CT_CHEST_CONTRAST:
+    code: "RAD-CT-CHEST-01"
+    modality: "imaging"
+    name: "Chụp CLVT lồng ngực có tiêm thuốc cản quang"
+

@@ -1,0 +1,63 @@
+schema_version: "1.0.0"
+condition_icd10: "K35.8"
+condition_name_vi: "Viêm ruột thừa cấp"
+condition_name_en: "Acute Appendicitis"
+must_not_miss: true
+guideline_source_id: "src-vn-byt-ngoai-khoa"
+syndrome_cluster: "ACUTE_ABDOMEN"
+
+population:
+  age_min: 5
+  sex: "ALL"
+  pregnancy_safe: true
+
+supporting_findings:
+  symptoms: ["symp-rlq-pain", "symp-abdominal-pain", "symp-nausea-vomiting", "symp-fever", "E_12"]
+  physical_signs: ["symp-guarding-rebound", "sign-mcburney-tenderness"]
+
+lab_patterns:
+  - loinc: "6690-2"
+    direction: "HIGH"
+    threshold_value: 10.0
+    unit: "G/L"
+    scoring_system: "ALVARADO"
+
+disposition_criteria:
+  inpatient_ward:
+    conditions: "Alvarado >= 7 hoặc Siêu âm có hình ảnh ruột thừa viêm -> Hội chẩn Ngoại khoa mổ cấp cứu"
+
+prerequisite_workup:
+  stat:
+    - order_code: "ORD-IMG-US-ABD"
+      name: "Siêu âm ổ bụng tổng quát (đánh giá đường kính ruột thừa > 6mm)"
+      modality: "ULTRASOUND"
+      priority: "STAT"
+    - order_code: "ORD-LAB-CBC"
+      name: "Tổng phân tích tế bào máu (WBC, %Neu) & beta-hCG (nữ tuổi sinh đẻ)"
+      loinc: "6690-2"
+      priority: "STAT"
+
+initial_orders:
+  - item_name: "Nhịn ăn uống hoàn toàn (NPO) chuẩn bị phẫu thuật"
+    order_type: "nursing"
+    route: "N/A"
+    frequency: "Liên tục trước mổ"
+  - item_name: "Cefoxitin (hoặc Ceftriaxone + Metronidazole dự phòng trước mổ)"
+    atc_code: "J01DD04"
+    dose: "1-2 g + 500 mg"
+    route: "IV"
+    frequency: "Tiêm tĩnh mạch 30-60 phút trước rạch da"
+    intent: "PROPHYLAXIS"
+
+nursing_monitoring_orders:
+  procedure_id: "qt15"
+  nanda_code: "00132"
+  nanda_label: "Đau cấp tính vùng hố chậu phải liên quan đến viêm ruột thừa"
+  monitoring_schedule: "Theo dõi mạch, nhiệt độ, mức độ đau VAS, dấu hiệu đề kháng thành bụng mỗi 2 giờ; không tự ý cho thuốc giảm đau che lấp triệu chứng trước khi bác sĩ ngoại khám"
+
+red_flags_alert:
+  - "Đau lan khắp bụng, co cứng thành bụng (nghi vỡ ruột thừa / viêm phúc mạc toàn thể)"
+
+discharge_criteria:
+  - "Sau phẫu thuật: trung tiện được, hết sốt, vết mổ khô sạch, ăn uống dung nạp tốt"
+

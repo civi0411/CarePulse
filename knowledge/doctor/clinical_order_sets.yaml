@@ -1,0 +1,1898 @@
+schema_version: 2.0.0
+provenance:
+  source_id: src-byt-inpatient-pathways-2026
+  name: Bộ Y lệnh Phác đồ Mẫu 49 Bệnh lý Lâm sàng DDX & Cấp cứu Nội trú Bộ Y tế
+  description: Trục xương sống CPOE liên kết trực tiếp giữa Chẩn đoán DDX, Dược lý
+    lâm sàng ATC, Cận lâm sàng LOINC và Điều dưỡng NANDA.
+order_sets:
+- icd10: J93.9
+  condition_name_vi: Tràn khí màng phổi tự phát
+  condition_name_en: Spontaneous pneumothorax
+  organ_system: RESPIRATORY
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 36554-4
+    name: X-quang ngực thẳng (CXR)
+    modality: XRAY
+    timing: STAT
+    mandatory: true
+    rationale: Xác định viền màng phổi tạng, tỷ lệ thể tích tràn khí, loại trừ tràn
+      khí áp lực
+  - code: 26436-6
+    name: Khí máu động mạch (ABG)
+    modality: blood_lab
+    timing: STAT nếu SpO2 < 92%
+    mandatory: false
+    rationale: Đánh giá suy hô hấp cấp và giảm oxy máu
+  medications:
+  - drug: Paracetamol 1g IV
+    dose: 1g
+    route: IV
+    frequency: Truyền tĩnh mạch cách mỗi 6-8 giờ khi đau
+    rationale: Giảm đau màng phổi giúp bệnh nhân thở sâu và ho khạc
+    atc_code: N02BE01
+  - drug: Thở oxy qua gọng kính (Cannula)
+    dose: 3-5 L/phút
+    route: INHALATION
+    frequency: Liên tục mục tiêu SpO2 >= 96%
+    rationale: Tăng phân áp oxy trong máu giúp tăng tốc độ hấp thu khí trong khoang
+      màng phổi gấp 4 lần
+  nursing_profile:
+    nanda_code: '00032'
+    nanda_label: Suy giảm trao đổi khí do xẹp phổi và mất áp lực âm khoang màng phổi
+    monitoring_schedule: Theo dõi SpO2 và nhịp thở mỗi 15-30 phút trong 2 giờ đầu,
+      sau đó mỗi 2 giờ
+    positioning: Nằm đầu cao 30-45 độ (Tư thế Fowler) để tối ưu hóa dung tích sống
+      của phổi
+    procedure_id: CP-NURSE-CHEST-DRAIN
+  cls_decision_gates:
+    pivot_triggers:
+    - source_keywords:
+      - find_pneumothorax_tension
+      - áp lực
+      - đè đẩy trung thất
+      target_icd10: J93.0
+      target_condition_name: Tràn khí màng phổi áp lực
+      target_department: surgery
+- icd10: G44.0
+  condition_name_vi: Đau đầu từng chuỗi (Cluster headache)
+  condition_name_en: Cluster headache
+  organ_system: NEURO
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 24725-4
+    name: MRI sọ não không và có cản quang
+    modality: MRI
+    timing: ROUTINE
+    mandatory: false
+    rationale: Loại trừ tổn thương thực thể vùng xoang hang hoặc tuyến yên
+  medications:
+  - drug: Thở oxy 100% qua mặt nạ không thở lại
+    dose: 12-15 L/phút
+    route: INHALATION
+    frequency: Thở liên tục trong 15-20 phút khi có cơn đau
+    rationale: Biện pháp cắt cơn đầu tay an toàn và hiệu quả cao nhất (Đáp ứng > 70%
+      sau 15 phút)
+  - drug: Sumatriptan 6mg tiêm dưới da
+    dose: 6mg
+    route: SC
+    frequency: Tiêm dưới da ngay khi khởi phát cơn đau, tối đa 12mg/24h
+    rationale: Thuốc đồng vận 5-HT1B/1D co mạch não cắt cơn đau kịch phát
+    atc_code: N02CC01
+  nursing_profile:
+    nanda_code: '00132'
+    nanda_label: Đau cấp tính vùng hốc mắt liên quan đến rối loạn vận mạch thần kinh
+      sinh ba
+    monitoring_schedule: Đánh giá mức độ đau theo thang điểm VAS 0-10 mỗi 10 phút
+      trong cơn
+    positioning: Nghỉ ngơi trong phòng yên tĩnh, tối, tránh ánh sáng chói và tiếng
+      ồn
+- icd10: K22.3
+  condition_name_vi: Vỡ thực quản tự phát (Hội chứng Boerhaave)
+  condition_name_en: Spontaneous esophageal rupture (Boerhaave)
+  organ_system: GI
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 36554-4
+    name: X-quang ngực thẳng (CXR)
+    modality: XRAY
+    timing: STAT
+    mandatory: true
+    rationale: Tìm khí trung thất, tràn khí dưới da vùng cổ, tràn dịch màng phổi
+  - code: 42261-8
+    name: CT ngực có cản quang tan trong nước (Gastrografin)
+    modality: CT
+    timing: STAT
+    mandatory: true
+    rationale: Xác định chính xác vị trí rách thực quản và mức độ viêm trung thất
+  medications:
+  - drug: Ceftriaxone 2g IV
+    dose: 2g
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm 1 lần/ngày
+    rationale: Kháng sinh phổ rộng chống nhiễm khuẩn huyết từ dịch tiêu hóa
+    atc_code: J01DD04
+  - drug: Metronidazole 500mg IV
+    dose: 500mg
+    route: IV
+    frequency: Truyền tĩnh mạch cách mỗi 8 giờ
+    rationale: Bao phủ vi khuẩn kỵ khí vùng hầu họng và thực quản
+    atc_code: J01XD01
+  - drug: Esomeprazole 40mg IV
+    dose: 40mg
+    route: IV
+    frequency: Tiêm tĩnh mạch mỗi 12 giờ
+    rationale: Ức chế tiết acid dạ dày giảm trào ngược qua lỗ thủng
+    atc_code: A02BC05
+  nursing_profile:
+    nanda_code: '00205'
+    nanda_label: Nguy cơ sốc nhiễm khuẩn và viêm trung thất do thoát dịch tiêu hóa
+    monitoring_schedule: Theo dõi sinh hiệu, mạch, huyết áp, nhiệt độ mỗi 15 phút;
+      nhịn ăn uống tuyệt đối (NPO)
+    positioning: Nằm đầu cao 30-45 độ, chuẩn bị sẵn sàng đặt sonde dạ dày dưới hướng
+      dẫn nội soi nếu phẫu thuật viên yêu cầu
+- icd10: S22.3
+  condition_name_vi: Gãy xương sườn tự phát
+  condition_name_en: Rib fracture
+  organ_system: MUSCULOSKELETAL
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 36554-4
+    name: X-quang lồng ngực thẳng và chếch sườn
+    modality: XRAY
+    timing: URGENT
+    mandatory: true
+    rationale: Xác định số lượng xương gãy, di lệch, loại trừ tràn khí/tràn máu màng
+      phổi
+  medications:
+  - drug: Paracetamol 1g PO
+    dose: 1g
+    route: PO
+    frequency: Uống cách mỗi 6 giờ khi đau (tối đa 4g/ngày)
+    rationale: Giảm đau nền an toàn không gây ức chế hô hấp
+    atc_code: N02BE01
+  - drug: Celecoxib 200mg PO
+    dose: 200mg
+    route: PO
+    frequency: Uống 1-2 lần/ngày sau ăn trong 5-7 ngày
+    rationale: Kháng viêm giảm phù nề màng xương và cơ liên sườn
+    atc_code: M01AH01
+  nursing_profile:
+    nanda_code: '00132'
+    nanda_label: Đau cấp tính liên quan đến gián đoạn cấu trúc xương và co thắt cơ
+      thành ngực
+    monitoring_schedule: Đo SpO2 và đếm nhịp thở mỗi 4 giờ, hướng dẫn tập hít thở
+      sâu chống xẹp phổi đáy
+    positioning: Nằm ngửa đầu cao vừa phải, không băng ép chặt thành ngực (nguy cơ
+      ứ đọng đờm và viêm phổi)
+- icd10: K21.9
+  condition_name_vi: Trào ngược dạ dày thực quản (GERD)
+  condition_name_en: Gastro-esophageal reflux disease without esophagitis
+  organ_system: GI
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 19926-5
+    name: Nội soi dạ dày tá tràng ống mềm
+    modality: ENDOSCOPY
+    timing: ROUTINE
+    mandatory: false
+    rationale: Chỉ định khi có dấu hiệu cảnh báo (sụt cân, nuốt nghẹn, thiếu máu)
+      hoặc kháng trị
+  medications:
+  - drug: Esomeprazole 40mg PO
+    dose: 40mg
+    route: PO
+    frequency: Uống 1 lần/ngày trước bữa ăn sáng 30-60 phút trong 8 tuần
+    rationale: Ức chế bơm proton kiểm soát tiết acid dạ dày làm lành niêm mạc
+    atc_code: A02BC05
+  nursing_profile:
+    nanda_code: '00134'
+    nanda_label: Buồn nôn và cảm giác nóng rát sau xương ức liên quan đến trào ngược
+      dịch vị
+    monitoring_schedule: Đánh giá triệu chứng ợ chua, nóng rát sau ăn hàng ngày
+    positioning: Nâng cao đầu giường 15-20cm khi ngủ, không nằm ngay sau ăn ít nhất
+      2-3 giờ
+- icd10: B20
+  condition_name_vi: Nhiễm HIV giai đoạn sơ nhiễm
+  condition_name_en: Human immunodeficiency virus (HIV) disease
+  organ_system: INFECTIOUS
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 29893-5
+    name: Xét nghiệm kháng thể HIV khẳng định (3 phương pháp)
+    modality: blood_lab
+    timing: URGENT
+    mandatory: true
+    rationale: Chẩn đoán xác định nhiễm HIV theo quy định Bộ Y tế
+  - code: 8123-2
+    name: Đếm số lượng tế bào lympho CD4
+    modality: blood_lab
+    timing: ROUTINE
+    mandatory: true
+    rationale: Đánh giá mức độ suy giảm miễn dịch và chỉ định dự phòng nhiễm trùng
+      cơ hội
+  medications:
+  - drug: Cotrimoxazole (Sulfamethoxazole 400mg + Trimethoprim 80mg) 2 viên
+    dose: 960mg
+    route: PO
+    frequency: Uống 1 lần/ngày vào buổi sáng
+    rationale: Dự phòng viêm phổi do Pneumocystis jirovecii (PCP) khi CD4 < 200
+    atc_code: J01EE01
+  nursing_profile:
+    nanda_code: '00004'
+    nanda_label: Nguy cơ nhiễm trùng cơ hội liên quan đến suy giảm hệ thống miễn dịch
+      tế bào
+    monitoring_schedule: Theo dõi nhiệt độ mỗi 8 giờ, phát hiện sớm các dấu hiệu nhiễm
+      trùng cơ hội (nấm miệng, tiêu chảy)
+    positioning: Phòng bệnh thoáng mát, tuân thủ nghiêm ngặt vệ sinh tay và vô khuẩn
+      chuẩn
+- icd10: D64.9
+  condition_name_vi: Thiếu máu mức độ nặng
+  condition_name_en: Anemia, unspecified (Severe Anemia)
+  organ_system: HEMATOLOGY
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 718-7
+    name: Tổng phân tích tế bào máu ngoại vi (CBC)
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Định lượng nồng độ Hemoglobin, Hematocrit, thể tích hồng cầu MCV/MCH
+  - code: 883-9
+    name: Định nhóm máu hệ ABO và Rh(D)
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Chuẩn bị truyền máu khẩn cấp khi Hb < 70 g/L
+  medications:
+  - drug: Khối hồng cầu lắng cùng nhóm (PRBC)
+    dose: 1-2 đơn vị (350ml)
+    route: IV
+    frequency: Truyền tĩnh mạch qua dây truyền có bầu lọc, tốc độ 30-40 giọt/phút
+    rationale: Nâng nồng độ Hemoglobin mục tiêu >= 80 g/L (hoặc >= 90 g/L nếu có bệnh
+      mạch vành)
+    is_high_alert: true
+  nursing_profile:
+    nanda_code: 00092
+    nanda_label: Giảm dung nạp hoạt động liên quan đến suy giảm khả năng vận chuyển
+      oxy của máu
+    monitoring_schedule: Theo dõi sát dấu hiệu sinh tồn trước, trong và sau truyền
+      máu mỗi 15 phút trong giờ đầu
+    positioning: Nghỉ ngơi tại giường, hỗ trợ bệnh nhân trong các hoạt động sinh hoạt
+      để tránh ngã do hoa mắt chóng mặt
+- icd10: J02.9
+  condition_name_vi: Viêm họng cấp do virus
+  condition_name_en: Acute pharyngitis, unspecified
+  organ_system: RESPIRATORY
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 6690-2
+    name: Tổng phân tích tế bào máu (CBC)
+    modality: blood_lab
+    timing: ROUTINE
+    mandatory: false
+    rationale: Phân biệt nhiễm trùng vi khuẩn (Bạch cầu/Đa nhân tăng) vs virus
+  medications:
+  - drug: Paracetamol 500mg PO
+    dose: 500mg
+    route: PO
+    frequency: Uống 1 viên cách mỗi 4-6 giờ khi sốt >= 38.5C hoặc đau họng
+    rationale: Hạ sốt và giảm đau họng triệu chứng an toàn (KHÔNG DÙNG KHÁNG SINH)
+    atc_code: N02BE01
+  nursing_profile:
+    nanda_code: '00132'
+    nanda_label: Đau rát họng cấp tính liên quan đến viêm sung huyết niêm mạc hầu
+      họng
+    monitoring_schedule: Đo thân nhiệt mỗi 6 giờ, hướng dẫn súc họng bằng nước muối
+      sinh lý 0.9% 3-4 lần/ngày
+    positioning: Uống nhiều nước ấm, ăn thức ăn mềm lỏng, tránh đồ uống lạnh cay nóng
+- icd10: K40.9
+  condition_name_vi: Thoát vị bẹn
+  condition_name_en: Unilateral inguinal hernia, without obstruction or gangrene
+  organ_system: SURGERY
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 42261-8
+    name: Siêu âm bẹn bìu hai bên
+    modality: ULTRASOUND
+    timing: ROUTINE
+    mandatory: true
+    rationale: Xác định kích thước cổ túi thoát vị, tạng thoát vị (quai ruột, mạc
+      nối) và lưu thông mạch máu
+  medications:
+  - drug: Paracetamol 500mg PO
+    dose: 500mg
+    route: PO
+    frequency: Uống khi có cảm giác tức nặng khó chịu vùng bẹn
+    rationale: Giảm cảm giác tức vùng thoát vị
+    atc_code: N02BE01
+  nursing_profile:
+    nanda_code: '00004'
+    nanda_label: Nguy cơ nghẹt ruột do tạng tụt xuống lỗ thoát vị không tự hồi phục
+    monitoring_schedule: Theo dõi khối phồng vùng bẹn, dặn bệnh nhân báo ngay nếu
+      khối phồng căng đau dữ dội, không đẩy lên được hoặc nôn ói
+    positioning: Tránh các động tác làm tăng áp lực ổ bụng (mang vác nặng, rặn khi
+      đại tiện, ho kéo dài)
+- icd10: G70.0
+  condition_name_vi: Bệnh nhược cơ (Myasthenia Gravis)
+  condition_name_en: Myasthenia gravis without (acute) exacerbation
+  organ_system: NEURO
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 19926-5
+    name: Đo dung tích sống gắng sức (FVC / Negative Inspiratory Force)
+    modality: functional
+    timing: URGENT
+    mandatory: true
+    rationale: Tầm soát suy hô hấp cơ do nhược cơ hô hấp (FVC < 20 ml/kg là chỉ định
+      đặt NKQ)
+  - code: 24725-4
+    name: CT ngực có cản quang tầm soát u tuyến ức (Thymoma)
+    modality: CT
+    timing: ROUTINE
+    mandatory: true
+    rationale: Tìm u tuyến ức liên quan đến sinh bệnh học nhược cơ
+  medications:
+  - drug: Pyridostigmine 60mg PO
+    dose: 60mg
+    route: PO
+    frequency: Uống cách mỗi 4-6 giờ (3-4 lần/ngày), uống trước bữa ăn 30-45 phút
+    rationale: Thuốc ức chế men cholinesterase kéo dài tác dụng acetylcholin tại synap
+      thần kinh cơ
+    atc_code: N07AA02
+  nursing_profile:
+    nanda_code: '00103'
+    nanda_label: Rối loạn nuốt và nguy cơ hít sặc liên quan đến yếu cơ hầu họng
+    monitoring_schedule: Đánh giá khả năng nuốt và giọng nói (nói giọng mũi) trước
+      mỗi cữ ăn; chuẩn bị máy hút đờm đầu giường
+    positioning: Ngồi thẳng 90 độ khi ăn, thức ăn xay nhuyễn hoặc đặc sệt, tránh uống
+      nước dạng lỏng nhanh
+- icd10: A37.9
+  condition_name_vi: Bệnh ho gà (Pertussis)
+  condition_name_en: Whooping cough, unspecified
+  organ_system: INFECTIOUS
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 29893-5
+    name: Real-time PCR Bordetella pertussis dịch tỵ hầu
+    modality: microbiology
+    timing: URGENT
+    mandatory: true
+    rationale: Tiêu chuẩn vàng chẩn đoán xác định căn nguyên ho gà
+  - code: 6690-2
+    name: Tổng phân tích tế bào máu (CBC)
+    modality: blood_lab
+    timing: URGENT
+    mandatory: true
+    rationale: Tìm dấu hiệu tăng bạch cầu lympho đặc trưng của ho gà
+  medications:
+  - drug: Azithromycin 500mg PO
+    dose: 500mg ngày đầu, sau đó 250mg/ngày từ ngày 2-5
+    route: PO
+    frequency: Uống 1 lần/ngày cách xa bữa ăn
+    rationale: Kháng sinh nhóm Macrolide diệt Bordetella pertussis và giảm lây lan
+      ra cộng đồng
+    atc_code: J01FA10
+  nursing_profile:
+    nanda_code: '00031'
+    nanda_label: Làm sạch đường thở không hiệu quả liên quan đến cơn ho rũ rượi kéo
+      dài và đờm đặc quánh
+    monitoring_schedule: Theo dõi cơn ho, sắc diện (tím tái trong cơn ho) và SpO2
+      liên tục
+    positioning: Cách ly giọt bắn trong 5 ngày đầu điều trị kháng sinh, vỗ rung dẫn
+      lưu đờm tư thế
+- icd10: T78.0
+  condition_name_vi: Phản vệ / Sốc phản vệ
+  condition_name_en: Anaphylaxis
+  organ_system: IMMUNE
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 26436-6
+    name: Khí máu động mạch (ABG)
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Đánh giá toan chuyển hóa do sốc tụt huyết áp và thiếu oxy mô
+  - code: 11524-6
+    name: Điện tâm đồ 12 chuyển đạo (ECG)
+    modality: ECG
+    timing: STAT khi huyết động tạm ổn
+    mandatory: true
+    rationale: Phát hiện thiếu máu cục bộ cơ tim do co thắt mạch vành dị ứng (Hội
+      chứng Kounis)
+  medications:
+  - drug: Adrenaline 1mg/1ml (Epinephrine)
+    dose: 0.5 mg (1/2 ống) ở người lớn
+    route: IM
+    frequency: Tiêm bắp mặt trước ngoài đùi ngay lập tức, nhắc lại mỗi 3-5 phút nếu
+      chưa nâng được HA
+    rationale: Thuốc thiết yếu duy nhất cứu sống tính mạng trong phản vệ (Thông tư
+      51/2017/TT-BYT)
+    atc_code: C01CA24
+    is_high_alert: true
+  - drug: Natri Clorid 0.9% 1000ml
+    dose: 1000 - 2000 ml
+    route: IV
+    frequency: Xả truyền tĩnh mạch nhanh 20-30 ml/kg trong 30-60 phút đầu
+    rationale: Bù thể tích dịch chống dãn mạch và thoát quản ồ ạt
+  - drug: Methylprednisolone 40mg IV
+    dose: 80mg (2 lọ)
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm
+    rationale: Dự phòng phản ứng phản vệ pha 2 (Late-phase reaction sau 4-8 giờ)
+    atc_code: H02AB04
+  nursing_profile:
+    nanda_code: 00029
+    nanda_label: Giảm cung lượng tim do dãn mạch và thoát quản phản vệ
+    monitoring_schedule: Đo mạch, HA, SpO2 mỗi 5 phút trong 30 phút đầu, sau đó mỗi
+      15 phút đến khi ổn định
+    positioning: Nằm đầu thấp chân cao (Trendelenburg), TUYỆT ĐỐI KHÔNG để bệnh nhân
+      ngồi dậy hoặc đứng đột ngột (nguy cơ ngừng tim rỗng tâm thất)
+    procedure_id: CP-NURSE-ANAPHYLAXIS
+- icd10: J05.1
+  condition_name_vi: Viêm nắp thanh quản cấp
+  condition_name_en: Acute epiglottitis
+  organ_system: RESPIRATORY
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 36554-4
+    name: X-quang cổ nghiêng mô mềm
+    modality: XRAY
+    timing: STAT (chỉ chụp khi đã sẵn sàng dụng cụ đặt NKQ)
+    mandatory: true
+    rationale: Tìm dấu hiệu nắp thanh quản sưng to hình ngón tay cái (Thumb sign)
+  medications:
+  - drug: Ceftriaxone 2g IV
+    dose: 2g
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm 1 lần/ngày
+    rationale: Kháng sinh Cephalosporin thế hệ 3 diệt H. influenzae và Phế cầu
+    atc_code: J01DD04
+  - drug: Dexamethasone 8mg IV
+    dose: 8mg
+    route: IV
+    frequency: Tiêm tĩnh mạch mỗi 8-12 giờ
+    rationale: Kháng viêm corticoid mạnh giảm nhanh phù nề nắp thanh môn chống ngạt
+      thở
+    atc_code: H02AB02
+  nursing_profile:
+    nanda_code: '00031'
+    nanda_label: Nguy cơ nghẹt thở cấp tính do tắc nghẽn đường thở trên
+    monitoring_schedule: Theo dõi SpO2 liên tục, tiếng thở rít thanh quản (stridor)
+      mỗi 15 phút
+    positioning: Để bệnh nhân ngồi tư thế ngửi hoa (chồm ra trước há miệng), CẤM dùng
+      đè lưỡi thăm khám họng (kích thích gây co thắt nghẹt thở tử vong ngay)
+- icd10: G61.0
+  condition_name_vi: Hội chứng Guillain-Barré
+  condition_name_en: Guillain-Barré syndrome
+  organ_system: NEURO
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 19926-5
+    name: Đo dung tích sống gắng sức (FVC)
+    modality: functional
+    timing: URGENT
+    mandatory: true
+    rationale: Đánh giá liệt cơ hoành và cơ liên sườn mỗi 4 giờ (FVC < 15-20 ml/kg
+      cần thở máy)
+  - code: 29893-5
+    name: Chọc dịch não tủy (CSF analysis)
+    modality: fluid_lab
+    timing: URGENT
+    mandatory: true
+    rationale: Xác định hiện tượng phân ly đạm - tế bào (Protein tăng cao, tế bào
+      bình thường)
+  medications:
+  - drug: Immunoglobulin người tiêm tĩnh mạch (IVIG)
+    dose: 0.4 g/kg/ngày
+    route: IV
+    frequency: Truyền tĩnh mạch liên tục trong 5 ngày (Tổng liều 2 g/kg)
+    rationale: Trung hòa kháng thể tự miễn chống myelin dây thần kinh ngoại biên
+    is_high_alert: true
+  nursing_profile:
+    nanda_code: '00032'
+    nanda_label: Suy giảm thông khí tự nhiên do yếu cơ hô hấp tiến triển hướng lên
+    monitoring_schedule: Đo FVC, đếm tần số thở, theo dõi rối loạn thần kinh thực
+      vật (mạch nhanh/chậm dao động, HA thất thường)
+    positioning: Xoay trở bệnh nhân mỗi 2 giờ, xoa bóp và tập thụ động các khớp chống
+      loét tỳ đè và huyết khối tĩnh mạch sâu
+- icd10: J04.0
+  condition_name_vi: Viêm thanh quản cấp
+  condition_name_en: Acute laryngitis
+  organ_system: RESPIRATORY
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 19926-5
+    name: Nội soi tai mũi họng thanh quản ống mềm
+    modality: ENDOSCOPY
+    timing: ROUTINE
+    mandatory: false
+    rationale: Đánh giá dây thanh âm sung huyết, loại trừ polyp hoặc hạt xơ
+  medications:
+  - drug: Paracetamol 500mg PO
+    dose: 500mg
+    route: PO
+    frequency: Uống cách mỗi 6 giờ khi sốt hoặc đau rát họng
+    rationale: Giảm đau rát và hạ sốt
+    atc_code: N02BE01
+  - drug: Dexamethasone 4mg PO
+    dose: 4mg
+    route: PO
+    frequency: Uống 1 lần/ngày vào buổi sáng trong 3 ngày
+    rationale: Giảm phù nề dây thanh âm giúp hồi phục giọng nói
+    atc_code: H02AB02
+  nursing_profile:
+    nanda_code: '00051'
+    nanda_label: Suy giảm khả năng giao tiếp bằng lời liên quan đến khàn tiếng và
+      phù nề dây thanh
+    monitoring_schedule: Đánh giá mức độ khàn tiếng và khó thở thanh quản hàng ngày
+    positioning: Dặn bệnh nhân hạn chế nói chuyện hoàn toàn (nghỉ giọng), uống nhiều
+      nước ấm, xông khí dung nước muối ấm
+- icd10: J05.0
+  condition_name_vi: Viêm thanh khí phế quản cấp (Croup)
+  condition_name_en: Acute obstructive laryngitis [croup]
+  organ_system: PEDIATRIC
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 36554-4
+    name: X-quang cổ thẳng (AP neck)
+    modality: XRAY
+    timing: URGENT
+    mandatory: false
+    rationale: Tìm dấu hiệu nóc nhà thờ (Steeple sign) do hẹp hạ thanh môn
+  medications:
+  - drug: Dexamethasone 0.6 mg/kg PO/IM
+    dose: 0.6 mg/kg (tối đa 16mg)
+    route: PO
+    frequency: Liều duy nhất (hoặc tiêm bắp nếu nôn)
+    rationale: Corticoid tác dụng kéo dài giảm phù nề hạ thanh môn hiệu quả nhất trong
+      Croup
+    atc_code: H02AB02
+  - drug: Adrenaline 1mg/1ml khí dung (L-Epinephrine)
+    dose: 4 ml (4 ống 1mg) khí dung nguyên chất qua mặt nạ oxy
+    route: INHALATION
+    frequency: Khí dung trong 15 phút nếu có thở rít khi nằm yên hoặc co rút lồng
+      ngực
+    rationale: Co mạch tại chỗ giảm phù nề niêm mạc thanh quản tức thì trong 30 phút
+    atc_code: C01CA24
+  nursing_profile:
+    nanda_code: '00031'
+    nanda_label: Làm sạch đường thở không hiệu quả do hẹp hạ thanh môn và co thắt
+      thanh quản
+    monitoring_schedule: Theo dõi thang điểm Westley Croup Score (thở rít, co rút
+      hõm ức, tím tái) mỗi 15-30 phút sau khí dung
+    positioning: Bế trẻ tư thế ngồi thoải mái trong vòng tay mẹ để tránh quấy khóc
+      làm nặng thêm co thắt đường thở
+- icd10: I47.1
+  condition_name_vi: Cơn nhịp nhanh kịch phát trên thất (PSVT)
+  condition_name_en: Supraventricular tachycardia
+  organ_system: CARDIOVASCULAR
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 11524-6
+    name: Điện tâm đồ 12 chuyển đạo (ECG)
+    modality: ECG
+    timing: STAT
+    mandatory: true
+    rationale: Ghi nhận nhịp nhanh phức bộ hẹp đều tần số 150-220 ck/phút, không thấy
+      sóng P
+  - code: 2823-3
+    name: Điện giải đồ máu (Na+, K+, Cl-, Ca2+, Mg2+)
+    modality: blood_lab
+    timing: URGENT
+    mandatory: true
+    rationale: Tầm soát rối loạn điện giải gây loạn nhịp tim
+  medications:
+  - drug: Adenosine 6mg IV
+    dose: 6mg
+    route: IV
+    frequency: Tiêm tĩnh mạch cực nhanh (1-2 giây) qua chạc 3 đường truyền lớn, sau
+      đó xả ngay 20ml NaCl 0.9%
+    rationale: Thuốc đầu tay cắt cơn PSVT do ức chế dẫn truyền nút nhĩ thất (AV node
+      blocker)
+    atc_code: C01EB01
+  - drug: Metoprolol tartrate 5mg IV
+    dose: 5mg
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm trong 5 phút nếu Adenosine thất bại và huyết động
+      ổn
+    rationale: Chẹn thụ thể beta giao cảm kiểm soát tần số tim
+    atc_code: C07AB02
+  nursing_profile:
+    nanda_code: 00029
+    nanda_label: Giảm cung lượng tim do tần số tim quá nhanh làm giảm thời gian đổ
+      đầy tâm trương
+    monitoring_schedule: Gắn monitor theo dõi nhịp tim và HA liên tục; chuẩn bị sẵn
+      máy sốc điện đồng bộ đầu giường
+    positioning: Nằm ngửa, hỗ trợ bác sĩ thực hiện nghiệm pháp Valsalva cải tiến (thổi
+      ống tiêm 15 giây rồi nâng chân cao 45 độ)
+- icd10: I48
+  condition_name_vi: Rung nhĩ và cuồng nhĩ
+  condition_name_en: Atrial fibrillation and flutter
+  organ_system: CARDIOVASCULAR
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 11524-6
+    name: Điện tâm đồ 12 chuyển đạo (ECG)
+    modality: ECG
+    timing: STAT
+    mandatory: true
+    rationale: Xác định nhịp đáp ứng thất, khoảng QTc, loại trừ hội chứng WPW
+  - code: 1805-1
+    name: Siêu âm tim qua thành ngực (TTE) hoặc qua thực quản (TEE)
+    modality: ULTRASOUND
+    timing: URGENT
+    mandatory: true
+    rationale: Đánh giá kích thước nhĩ trái và tầm soát huyết khối tiểu nhĩ trái trước
+      chuyển nhịp
+  medications:
+  - drug: Bisoprolol 2.5mg PO
+    dose: 2.5 - 5 mg
+    route: PO
+    frequency: Uống 1 lần/ngày vào buổi sáng
+    rationale: Kiểm soát tần số thất mục tiêu lúc nghỉ < 100-110 ck/phút
+    atc_code: C07AB07
+  - drug: Enoxaparin 40mg SC (hoặc LMWH tính theo cân nặng 1mg/kg mỗi 12h)
+    dose: 1 mg/kg
+    route: SC
+    frequency: Tiêm dưới da cách mỗi 12 giờ
+    rationale: Kháng đông dự phòng biến cố thuyên tắc mạch não dựa trên điểm CHA2DS2-VASc
+    atc_code: B01AB05
+  nursing_profile:
+    nanda_code: '00204'
+    nanda_label: Nguy cơ tưới máu mô não không hiệu quả liên quan đến huyết khối từ
+      nhĩ trái
+    monitoring_schedule: Bắt mạch quay và nghe tim đếm tần số tim trong trọn vẹn 1
+      phút (phát hiện hụt mạch pulse deficit)
+    positioning: Nghỉ ngơi tại giường khi tần số tim nhanh > 120 ck/phút, theo dõi
+      dấu hiệu thần kinh khu trú (yếu liệt, nói khó)
+- icd10: J47.9
+  condition_name_vi: Giãn phế quản bội nhiễm
+  condition_name_en: Bronchiectasis, unspecified
+  organ_system: RESPIRATORY
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 36554-4
+    name: Chụp cắt lớp vi tính lồng ngực độ phân giải cao (HRCT)
+    modality: CT
+    timing: ROUTINE
+    mandatory: true
+    rationale: Tiêu chuẩn vàng đánh giá mức độ và hình thái giãn phế quản (dạng ống,
+      túi)
+  - code: 29893-5
+    name: Nhuộm soi và cấy đờm tìm vi khuẩn + kháng sinh đồ
+    modality: microbiology
+    timing: STAT trước kháng sinh
+    mandatory: true
+    rationale: Tầm soát trực khuẩn mủ xanh Pseudomonas aeruginosa
+  medications:
+  - drug: Ciprofloxacin 400mg IV
+    dose: 400mg
+    route: IV
+    frequency: Truyền tĩnh mạch cách mỗi 12 giờ (hoặc Cefepime 2g mỗi 8h)
+    rationale: Kháng sinh Fluoroquinolone có hoạt phổ mạnh diệt Pseudomonas aeruginosa
+      đường hô hấp
+    atc_code: J01MA02
+  - drug: N-Acetylcystein 200mg PO
+    dose: 200mg
+    route: PO
+    frequency: Uống 1 gói 3 lần/ngày
+    rationale: Cắt đứt cầu nối disulfid làm loãng đờm nhầy giúp dễ tống xuất
+    atc_code: R05CB01
+  nursing_profile:
+    nanda_code: '00031'
+    nanda_label: Làm sạch đường thở không hiệu quả do tăng tiết dịch nhầy mủ và phá
+      hủy hệ thống lông chuyển phế quản
+    monitoring_schedule: Theo dõi màu sắc và thể tích đờm 24 giờ, SpO2 mỗi 4 giờ
+    positioning: Hướng dẫn tập thở chủ động (ACBT) và vỗ rung dẫn lưu tư thế ngày
+      2 lần trước bữa ăn
+- icd10: J30.1
+  condition_name_vi: Viêm mũi xoang dị ứng
+  condition_name_en: Allergic rhinitis due to pollen
+  organ_system: RESPIRATORY
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 6690-2
+    name: Tổng phân tích tế bào máu (CBC)
+    modality: blood_lab
+    timing: ROUTINE
+    mandatory: false
+    rationale: Đánh giá tỷ lệ bạch cầu ái toan (Eosinophil)
+  medications:
+  - drug: Cetirizine 10mg PO
+    dose: 10mg
+    route: PO
+    frequency: Uống 1 viên vào buổi tối
+    rationale: Thuốc kháng histamin H1 thế hệ 2 giảm hắt hơi, ngứa mũi, chảy nước
+      mũi
+    atc_code: R06AE07
+  - drug: Fluticasone furoate xịt mũi 27.5mcg/liều
+    dose: 2 nhát mỗi bên mũi
+    route: NASAL
+    frequency: Xịt mũi 1 lần/ngày vào buổi sáng
+    rationale: Corticoid xịt tại chỗ hiệu quả nhất giảm viêm niêm mạc mũi
+    atc_code: R01AD12
+  nursing_profile:
+    nanda_code: '00134'
+    nanda_label: Cảm giác khó chịu vùng mũi và suy giảm chất lượng giấc ngủ do ngạt
+      mũi
+    monitoring_schedule: Đánh giá mức độ ngạt mũi và số lần hắt hơi hàng ngày
+    positioning: Rửa mũi bằng nước muối sinh lý ấm trước khi xịt thuốc; tránh tiếp
+      xúc khói bụi và phấn hoa
+- icd10: B57.2
+  condition_name_vi: Bệnh Chagas (Nhiễm Trypanosoma cruzi)
+  condition_name_en: Chagas disease (chronic) with heart involvement
+  organ_system: INFECTIOUS
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 11524-6
+    name: Điện tâm đồ 12 chuyển đạo (ECG)
+    modality: ECG
+    timing: ROUTINE
+    mandatory: true
+    rationale: Tìm block nhánh phải (RBBB) và block phân nhánh trái trước đặc trưng
+      của Chagas
+  medications:
+  - drug: Enalapril 5mg PO
+    dose: 5mg
+    route: PO
+    frequency: Uống 1 lần/ngày
+    rationale: Bảo vệ cơ tim và điều trị suy tim sung huyết thứ phát do bệnh cơ tim
+      Chagas
+    atc_code: C09AA02
+  nursing_profile:
+    nanda_code: 00029
+    nanda_label: Giảm cung lượng tim do tổn thương cơ tim mãn tính
+    monitoring_schedule: Đo mạch, HA mỗi 8 giờ, theo dõi dấu hiệu ứ trệ tuần hoàn
+      ngoại vi
+    positioning: Hạn chế muối trong khẩu phần ăn, nghỉ ngơi vừa sức
+- icd10: T61.1
+  condition_name_vi: Ngộ độc histamine do cá biển (Scombroid fish poisoning)
+  condition_name_en: Scombroid fish poisoning
+  organ_system: TOXICOLOGY
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 11524-6
+    name: Điện tâm đồ 12 chuyển đạo (ECG)
+    modality: ECG
+    timing: URGENT
+    mandatory: true
+    rationale: Loại trừ nhồi máu cơ tim ở bệnh nhân đau ngực đỏ bừng mặt sau ăn cá
+  medications:
+  - drug: Diphenhydramine 25mg IV/IM
+    dose: 25-50 mg
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm hoặc tiêm bắp
+    rationale: Kháng Histamin H1 cạnh tranh thụ thể đảo ngược nhanh triệu chứng đỏ
+      bừng ngứa
+    atc_code: R06AA02
+  - drug: Famotidine 20mg IV
+    dose: 20mg
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm trong 2 phút
+    rationale: Phối hợp kháng Histamin H2 tăng hiệu quả kiểm soát giãn mạch
+    atc_code: A02BA03
+  nursing_profile:
+    nanda_code: 00029
+    nanda_label: Nguy cơ tụt huyết áp do dãn mạch diện rộng từ lượng lớn Histamin
+      ngoại sinh
+    monitoring_schedule: Theo dõi huyết áp, mạch, đỏ bừng da mỗi 15-30 phút trong
+      2 giờ đầu
+    positioning: Nằm nghỉ tại giường, truyền dịch bù thể tích nếu có tụt huyết áp
+- icd10: I40.9
+  condition_name_vi: Viêm cơ tim cấp
+  condition_name_en: Acute myocarditis, unspecified
+  organ_system: CARDIOVASCULAR
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 6598-7
+    name: Định lượng Troponin T/I siêu nhạy (hs-Troponin)
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Đánh giá mức độ hoại tử tế bào cơ tim
+  - code: 11524-6
+    name: Điện tâm đồ 12 chuyển đạo (ECG)
+    modality: ECG
+    timing: STAT
+    mandatory: true
+    rationale: Tầm soát rối loạn dẫn truyền nhĩ thất và loạn nhịp thất nguy hiểm
+  medications:
+  - drug: Furosemide 20mg IV
+    dose: 20-40 mg
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm khi có ứ trệ dịch hoặc phù phổi
+    rationale: Lợi tiểu quai giảm tiền gánh cho tâm thất suy cấp
+    atc_code: C03CA01
+  - drug: Enalapril 2.5mg PO
+    dose: 2.5mg
+    route: PO
+    frequency: Uống 1 lần/ngày khi huyết động ổn định
+    rationale: Ức chế men chuyển chống tái cấu trúc cơ tim
+    atc_code: C09AA02
+  nursing_profile:
+    nanda_code: 00029
+    nanda_label: Giảm cung lượng tim do suy giảm chức năng co bóp cơ tim cấp tính
+    monitoring_schedule: Theo dõi monitor điện tim liên tục, đo huyết áp mỗi giờ trong
+      giai đoạn cấp
+    positioning: Nghỉ ngơi tại giường tuyệt đối (Bed rest), tránh mọi gắng sức thể
+      lực trong ít nhất 3-6 tháng
+- icd10: J38.5
+  condition_name_vi: Co thắt thanh quản cấp
+  condition_name_en: Laryngeal spasm
+  organ_system: RESPIRATORY
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 26436-6
+    name: Khí máu động mạch (ABG)
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Đánh giá suy hô hấp cấp tính do tắc nghẽn thanh môn
+  medications:
+  - drug: Thở oxy 100% qua mặt nạ có túi dự trữ có áp lực dương
+    dose: 10-15 L/phút
+    route: INHALATION
+    frequency: Liên tục kèm áp lực dương nhẹ qua mask
+    rationale: Ép mở khe thanh môn và cung cấp oxy khẩn cấp chống thiếu oxy não
+  - drug: Dexamethasone 8mg IV
+    dose: 8mg
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm
+    rationale: Kháng viêm corticoid mạnh giảm phù nề phản ứng
+    atc_code: H02AB02
+  nursing_profile:
+    nanda_code: '00031'
+    nanda_label: Nguy cơ nghẹt thở cấp tính do co thắt đột ngột cơ thanh môn
+    monitoring_schedule: Đo SpO2 và đếm nhịp thở liên tục, chuẩn bị sẵn bộ mở khí
+      quản cấp cứu đầu giường
+    positioning: Nâng đầu cao, đẩy hàm mở đường thở (Jaw thrust), trấn an bệnh nhân
+      hít thở đều
+- icd10: G24.0
+  condition_name_vi: Phản ứng loạn trương lực cơ cấp do thuốc
+  condition_name_en: Drug-induced dystonia
+  organ_system: NEURO
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 2823-3
+    name: Điện giải đồ máu (K+, Ca2+, Mg2+)
+    modality: blood_lab
+    timing: URGENT
+    mandatory: false
+    rationale: Loại trừ cơn co cứng cơ tetany do hạ canxi máu
+  medications:
+  - drug: Diphenhydramine 50mg IV
+    dose: 50mg
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm trong 2-3 phút
+    rationale: Thuốc kháng cholinergic đối kháng thụ thể muscarinic giải phóng co
+      thắt cơ ngoại tháp ngay trong 5-10 phút
+    atc_code: R06AA02
+  - drug: Diazepam 5mg IV
+    dose: 5mg
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm nếu co thắt cơ đau đớn dữ dội
+    rationale: Giãn cơ vân trung ương
+    atc_code: N05BA01
+  nursing_profile:
+    nanda_code: '00132'
+    nanda_label: Đau cấp tính và sợ hãi do co thắt cơ không tự chủ (vẹo cổ, cơn xoay
+      mắt ngược)
+    monitoring_schedule: Theo dõi đáp ứng cơ vân và đường thở sau tiêm thuốc mỗi 10
+      phút
+    positioning: Giữ đầu cổ bệnh nhân thẳng nhẹ nhàng, tránh chấn thương khớp cổ
+- icd10: R60.0
+  condition_name_vi: Phù khu trú
+  condition_name_en: Localized edema
+  organ_system: GENERAL
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 42261-8
+    name: Siêu âm Doppler mạch máu chi dưới
+    modality: ULTRASOUND
+    timing: URGENT
+    mandatory: true
+    rationale: Tầm soát huyết khối tĩnh mạch sâu chi dưới (DVT) khi phù một bên chân
+  medications:
+  - drug: Paracetamol 500mg PO
+    dose: 500mg
+    route: PO
+    frequency: Uống khi có cảm giác căng tức
+    rationale: Giảm căng tức chi
+    atc_code: N02BE01
+  nursing_profile:
+    nanda_code: '00026'
+    nanda_label: Dư thừa thể tích dịch mô kẽ khu trú
+    monitoring_schedule: Đo chu vi chi bị phù cùng một vị trí hàng ngày để đánh giá
+      tiến triển
+    positioning: Kê cao chi phù 15-20 độ so với tim, tránh đứng lâu một chỗ
+- icd10: M32.9
+  condition_name_vi: Lupus ban đỏ hệ thống đợt bùng phát (SLE)
+  condition_name_en: Systemic lupus erythematosus, unspecified
+  organ_system: IMMUNE
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 2160-0
+    name: Định lượng Creatinine huyết thanh & eGFR
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Tầm soát viêm thận Lupus cấp (Lupus Nephritis)
+  - code: 2888-6
+    name: Tổng phân tích nước tiểu & Tỷ lệ Protein/Creatinine niệu (UPCR)
+    modality: urine_lab
+    timing: URGENT
+    mandatory: true
+    rationale: Đánh giá đạm niệu và trụ tế bào hồng cầu trong nước tiểu
+  medications:
+  - drug: Methylprednisolone 40mg IV
+    dose: 40-80 mg (hoặc truyền xung Pulse Therapy 500mg nếu đợt bùng phát nặng)
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm vào buổi sáng
+    rationale: Kháng viêm và ức chế miễn dịch mạnh cắt đợt bùng phát Lupus
+    atc_code: H02AB04
+  - drug: Esomeprazole 40mg PO
+    dose: 40mg
+    route: PO
+    frequency: Uống 1 lần/ngày trước ăn sáng
+    rationale: Bảo vệ dạ dày dự phòng loét do Corticoid liều cao
+    atc_code: A02BC05
+  nursing_profile:
+    nanda_code: '00044'
+    nanda_label: Tổn thương tính toàn vẹn của mô và nguy cơ tổn thương thận liên quan
+      đến viêm mạch tự miễn
+    monitoring_schedule: Theo dõi huyết áp, nước tiểu 24h, nhiệt độ và ban cánh bướm
+      hàng ngày
+    positioning: Tránh tiếp xúc ánh sáng mặt trời (tia UV kích hoạt bùng phát), bôi
+      kem chống nắng khi ra ngoài
+- icd10: A15.0
+  condition_name_vi: Lao phổi có xác nhận vi khuẩn học
+  condition_name_en: Tuberculosis of lung
+  organ_system: RESPIRATORY
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 29893-5
+    name: Nhuộm soi đờm tìm AFB & Xét nghiệm GeneXpert MTB/RIF
+    modality: microbiology
+    timing: STAT
+    mandatory: true
+    rationale: Phát hiện trực khuẩn lao và kháng Rifampicin trong 2 giờ
+  - code: 36554-4
+    name: X-quang ngực thẳng (CXR)
+    modality: XRAY
+    timing: URGENT
+    mandatory: true
+    rationale: Đánh giá tổn thương thâm nhiễm, hang lao thùy trên phổi
+  medications:
+  - drug: Hội chẩn Chuyên khoa Lao khởi động phác đồ chống lao chuẩn (2RHZE/4RHE)
+    dose: Tính theo cân nặng
+    route: PO
+    frequency: Uống 1 lần duy nhất vào buổi sáng trước ăn 1 giờ
+    rationale: Phác đồ chống lao chuẩn quốc gia theo Quyết định Bộ Y tế
+    is_high_alert: true
+  nursing_profile:
+    nanda_code: '00004'
+    nanda_label: Nguy cơ lây truyền mầm bệnh qua đường không khí
+    monitoring_schedule: Theo dõi nhiệt độ, triệu chứng ho ra máu và sụt cân hàng
+      ngày
+    positioning: Cách ly buồng áp lực âm hoặc phòng thoáng khí tự nhiên, nhân viên
+      y tế đeo khẩu trang N95 khi thăm khám
+- icd10: I20.0
+  condition_name_vi: Cơn đau thắt ngực không ổn định
+  condition_name_en: Unstable angina
+  organ_system: CARDIOVASCULAR
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 6598-7
+    name: Định lượng hs-Troponin I/T phác đồ 0h/1h
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Phân biệt Đau thắt ngực không ổn định (Troponin âm) vs NSTEMI (Troponin
+      tăng)
+  - code: 11524-6
+    name: Điện tâm đồ 12 chuyển đạo (ECG)
+    modality: ECG
+    timing: STAT trong vòng 10 phút
+    mandatory: true
+    rationale: Tìm dấu hiệu ST chênh xuống hoặc sóng T âm nhọn đối xứng
+  medications:
+  - drug: Aspirin 81mg (liều nạp 300mg nhai nuốt)
+    dose: 300mg
+    route: PO
+    frequency: Nhai nuốt ngay lập tức, sau đó duy trì 81mg/ngày
+    rationale: Kháng kết tập tiểu cầu ức chế Thromboxane A2
+    atc_code: B01AC06
+  - drug: Clopidogrel 75mg (liều nạp 300mg uống)
+    dose: 300mg
+    route: PO
+    frequency: Uống ngay, sau đó duy trì 75mg/ngày
+    rationale: Ức chế thụ thể P2Y12 (Kháng kết tập tiểu cầu kép DAPT)
+    atc_code: B01AC04
+  - drug: Enoxaparin 1mg/kg tiêm dưới da
+    dose: 1 mg/kg
+    route: SC
+    frequency: Tiêm dưới da cách mỗi 12 giờ
+    rationale: Kháng đông dự phòng hình thành huyết khối buồng mạch vành
+    atc_code: B01AB05
+  - drug: Atorvastatin 80mg PO
+    dose: 80mg
+    route: PO
+    frequency: Uống 1 lần vào buổi tối
+    rationale: Statin liều cao ổn định mảng xơ vữa mạch vành cấp
+    atc_code: C10AA05
+  nursing_profile:
+    nanda_code: '00204'
+    nanda_label: Tưới máu cơ tim không hiệu quả liên quan đến hẹp lòng mạch vành do
+      nứt vỡ mảng xơ vữa
+    monitoring_schedule: Theo dõi monitor nhịp tim, đo huyết áp mỗi 15-30 phút, đánh
+      giá tái phát đau ngực
+    positioning: Nghỉ ngơi tại giường tuyệt đối trong 24 giờ đầu, thở oxy nếu SpO2
+      < 90%
+- icd10: I20.9
+  condition_name_vi: Cơn đau thắt ngực ổn định
+  condition_name_en: Angina pectoris, unspecified
+  organ_system: CARDIOVASCULAR
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 11524-6
+    name: Điện tâm đồ gắng sức hoặc Siêu âm tim gắng sức
+    modality: functional
+    timing: ROUTINE
+    mandatory: true
+    rationale: Đánh giá mức độ thiếu máu cục bộ cơ tim khi gắng sức
+  medications:
+  - drug: Aspirin 81mg PO
+    dose: 81mg
+    route: PO
+    frequency: Uống 1 lần/ngày sau bữa ăn
+    rationale: Dự phòng biến cố huyết khối mạch vành tiên phát và thứ phát
+    atc_code: B01AC06
+  - drug: Bisoprolol 2.5mg PO
+    dose: 2.5 - 5 mg
+    route: PO
+    frequency: Uống 1 lần/ngày vào buổi sáng
+    rationale: Giảm nhịp tim và sức co bóp cơ tim làm giảm nhu cầu oxy cơ tim
+    atc_code: C07AB07
+  - drug: Atorvastatin 20mg PO
+    dose: 20mg
+    route: PO
+    frequency: Uống 1 lần vào buổi tối
+    rationale: Hạ mỡ máu và làm chậm tiến triển mảng xơ vữa
+    atc_code: C10AA05
+  nursing_profile:
+    nanda_code: '00204'
+    nanda_label: Nguy cơ giảm tưới máu cơ tim khi gắng sức
+    monitoring_schedule: Đo mạch, huyết áp mỗi cữ khám; hướng dẫn bệnh nhân cách ngậm
+      Nitroglycerin dưới lưỡi khi đau
+    positioning: Tập thể dục nhẹ nhàng đều đặn, ngừng ngay nếu xuất hiện đau tức ngực
+- icd10: A98.4
+  condition_name_vi: Bệnh sốt xuất huyết do virus Ebola
+  condition_name_en: Ebola virus disease
+  organ_system: INFECTIOUS
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 29893-5
+    name: RT-PCR Ebola virus (thực hiện tại phòng an toàn sinh học cấp 4)
+    modality: microbiology
+    timing: STAT
+    mandatory: true
+    rationale: Xác định căn nguyên và kích hoạt quy trình dịch bệnh tối nguy hiểm
+  medications:
+  - drug: Ringer Lactate 1000ml truyền tĩnh mạch
+    dose: Theo nhu cầu mất dịch
+    route: IV
+    frequency: Bù dịch tích cực kiểm soát lượng vào ra
+    rationale: Hồi sức dịch chống sốc giảm thể tích do nôn ói và tiêu chảy ồ ạt
+  nursing_profile:
+    nanda_code: '00004'
+    nanda_label: Nguy cơ lây nhiễm mầm bệnh cực kỳ cao qua dịch cơ thể
+    monitoring_schedule: Theo dõi sát thể tích dịch mất qua nôn tiêu chảy, dấu hiệu
+      xuất huyết niêm mạc
+    positioning: Cách ly nghiêm ngặt cấp độ 4, nhân viên mặc đầy đủ PPE cấp 4 trùm
+      kín toàn thân kèm mặt nạ thở lọc khí PAPR
+- icd10: H66.9
+  condition_name_vi: Viêm tai giữa cấp
+  condition_name_en: Otitis media, unspecified
+  organ_system: ENT
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 19926-5
+    name: Nội soi tai mũi họng (Otoscopy)
+    modality: ENDOSCOPY
+    timing: ROUTINE
+    mandatory: true
+    rationale: Đánh giá màng nhĩ phồng, đỏ sung huyết hoặc có mủ trong hòm nhĩ
+  medications:
+  - drug: Amoxicillin/Clavulanate 1g PO (875/125mg)
+    dose: 1g
+    route: PO
+    frequency: Uống 1 viên mỗi 12 giờ sau bữa ăn trong 7-10 ngày
+    rationale: Kháng sinh đầu tay diệt Phế cầu và H. influenzae gây viêm tai giữa
+    atc_code: J01CR02
+  - drug: Paracetamol 500mg PO
+    dose: 500mg
+    route: PO
+    frequency: Uống cách mỗi 6 giờ khi đau tai hoặc sốt
+    rationale: Giảm đau nhức tai và hạ sốt
+    atc_code: N02BE01
+  nursing_profile:
+    nanda_code: '00132'
+    nanda_label: Đau nhức tai cấp tính liên quan đến tăng áp lực mủ trong hòm nhĩ
+    monitoring_schedule: Đánh giá mức độ đau tai và theo dõi dịch mủ chảy ra tai (nếu
+      thủng màng nhĩ)
+    positioning: Giữ tai khô sạch, không tự ngoáy tăm bông vào sâu ống tai ngoài
+- icd10: F41.0
+  condition_name_vi: Cơn hoảng loạn cấp tính (Panic Attack)
+  condition_name_en: Panic disorder [episodic paroxysmal anxiety]
+  organ_system: PSYCHIATRY
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 11524-6
+    name: Điện tâm đồ 12 chuyển đạo (ECG)
+    modality: ECG
+    timing: STAT
+    mandatory: true
+    rationale: Loại trừ hội chứng vành cấp hoặc loạn nhịp tim ở bệnh nhân hồi hộp
+      khó thở cấp
+  - code: 2345-7
+    name: Glucose máu mao mạch
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Loại trừ hạ đường huyết cấp gây vã mồ hôi run tay
+  medications:
+  - drug: Diazepam 5mg PO (hoặc Lorazepam 1mg)
+    dose: 5mg
+    route: PO
+    frequency: Uống 1 viên liều duy nhất khi cơn hoảng loạn dữ dội
+    rationale: Thuốc nhóm Benzodiazepine an thần giải lo âu cắt cơn hoảng loạn nhanh
+    atc_code: N05BA01
+  nursing_profile:
+    nanda_code: '00146'
+    nanda_label: Lo âu mức độ nặng đến hoảng loạn liên quan đến cảm giác sợ hãi mất
+      kiểm soát hoặc đe dọa cái chết
+    monitoring_schedule: Đo mạch, HA, SpO2, trấn an bệnh nhân giọng trầm ấm và ở cạnh
+      bệnh nhân
+    positioning: Hướng dẫn bệnh nhân kỹ thuật thở hộp (Box breathing 4-4-4) hoặc thở
+      chúm môi để chống kiềm hô hấp do tăng thông khí
+- icd10: J45.9
+  condition_name_vi: Cơn hen phế quản cấp
+  condition_name_en: Asthma, unspecified
+  organ_system: RESPIRATORY
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 19926-5
+    name: Đo lưu lượng đỉnh gắng sức (PEF) hoặc FEV1
+    modality: functional
+    timing: STAT
+    mandatory: true
+    rationale: Đánh giá mức độ tắc nghẽn luồng khí phế quản (PEF < 50% là cơn hen
+      nặng)
+  - code: 26436-6
+    name: Khí máu động mạch (ABG)
+    modality: blood_lab
+    timing: STAT nếu hen nặng
+    mandatory: false
+    rationale: Phát hiện tăng PaCO2 (dấu hiệu cạn kiệt cơ hô hấp nguy cơ ngừng thở)
+  medications:
+  - drug: Salbutamol 5mg/2.5ml khí dung (Ventolin nebules)
+    dose: 5mg
+    route: INHALATION
+    frequency: Khí dung qua mặt nạ oxy 3 lần liên tiếp cách mỗi 20 phút trong giờ
+      đầu
+    rationale: Chủ vận beta-2 tác dụng ngắn dãn cơ trơn phế quản đầu tay
+    atc_code: R03AC02
+  - drug: Ipratropium bromide 0.5mg/2ml khí dung (Atrovent)
+    dose: 0.5mg
+    route: INHALATION
+    frequency: Khí dung phối hợp cùng Salbutamol trong cơn hen vừa và nặng
+    rationale: Kháng cholinergic dãn phế quản hiệp đồng tác dụng
+    atc_code: R03BB01
+  - drug: Methylprednisolone 40mg IV
+    dose: 40-80 mg
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm ngay trong giờ đầu
+    rationale: Corticoid toàn thân giảm phù nề niêm mạc và rút ngắn thời gian nằm
+      viện
+    atc_code: H02AB04
+  nursing_profile:
+    nanda_code: '00032'
+    nanda_label: Suy giảm trao đổi khí liên quan đến co thắt phế quản cấp và ứ khí
+      phế nang
+    monitoring_schedule: Theo dõi SpO2, nhịp thở, tiếng rít thở ra mỗi 15 phút trong
+      giờ đầu; mục tiêu SpO2 93-95%
+    positioning: Ngồi thẳng chống hai tay ra trước (Tư thế Tripod) giúp huy động tối
+      đa các cơ hô hấp phụ
+- icd10: J20.9
+  condition_name_vi: Viêm phế quản cấp
+  condition_name_en: Acute bronchitis, unspecified
+  organ_system: RESPIRATORY
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 36554-4
+    name: X-quang ngực thẳng (CXR)
+    modality: XRAY
+    timing: ROUTINE
+    mandatory: false
+    rationale: Chỉ định khi nghi ngờ viêm phổi (sốt cao, thở nhanh, ran nổ ẩm khu
+      trú)
+  medications:
+  - drug: Paracetamol 500mg PO
+    dose: 500mg
+    route: PO
+    frequency: Uống cách mỗi 6 giờ khi sốt hoặc đau rát ngực
+    rationale: Điều trị hạ sốt và giảm đau triệu chứng (KHÔNG KÊ ĐƠN KHÁNG SINH)
+    atc_code: N02BE01
+  - drug: Dextromethorphan 15mg PO
+    dose: 15-30 mg
+    route: PO
+    frequency: Uống 2-3 lần/ngày khi ho khan nhiều ảnh hưởng giấc ngủ
+    rationale: Giảm ho khan trung ương
+    atc_code: R05DA09
+  nursing_profile:
+    nanda_code: '00031'
+    nanda_label: Làm sạch đường thở không hiệu quả liên quan đến kích ứng niêm mạc
+      phế quản và ho khan
+    monitoring_schedule: Theo dõi nhiệt độ và tiếng ran phế quản mỗi 8 giờ
+    positioning: Uống nhiều nước ấm (2-2.5 lít/ngày) giúp làm loãng dịch tiết đường
+      thở tự nhiên
+- icd10: J44.1
+  condition_name_vi: Đợt cấp Bệnh phổi tắc nghẽn mạn tính (AECOPD)
+  condition_name_en: Chronic obstructive pulmonary disease with (acute) exacerbation
+  organ_system: RESPIRATORY
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 26436-6
+    name: Khí máu động mạch (ABG)
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Tầm soát suy hô hấp toan hô hấp tăng PaCO2 và hạ oxy máu
+  - code: 36554-4
+    name: X-quang ngực thẳng (CXR)
+    modality: XRAY
+    timing: STAT
+    mandatory: true
+    rationale: Loại trừ tràn khí màng phổi biến chứng, viêm phổi thùy phối hợp hoặc
+      phù phổi
+  medications:
+  - drug: Salbutamol 5mg + Ipratropium 0.5mg khí dung
+    dose: 1 cữ phối hợp
+    route: INHALATION
+    frequency: Khí dung qua máy khí dung cách mỗi 4-6 giờ
+    rationale: Giãn phế quản kép (SABA + SAMA) làm giảm sức cản đường thở
+    atc_code: R03AL02
+  - drug: Methylprednisolone 40mg IV
+    dose: 40mg
+    route: IV
+    frequency: Tiêm tĩnh mạch 1 lần/ngày vào buổi sáng trong 5 ngày
+    rationale: Corticoid toàn thân rút ngắn thời gian hồi phục và giảm nguy cơ tái
+      phát đợt cấp
+    atc_code: H02AB04
+  - drug: Ceftriaxone 2g IV
+    dose: 2g
+    route: IV
+    frequency: Tiêm tĩnh mạch 1 lần/ngày trong 5-7 ngày
+    rationale: Kháng sinh chỉ định khi có đủ tam chứng Anthonisen (tăng khó thở, tăng
+      thể tích đờm, đờm mủ)
+    atc_code: J01DD04
+  nursing_profile:
+    nanda_code: '00032'
+    nanda_label: Suy giảm trao đổi khí do bẫy khí phế nang và mất tương xứng thông
+      khí/tưới máu
+    monitoring_schedule: Theo dõi SpO2 liên tục duy trì mục tiêu nghiêm ngặt 88-92%
+      (tránh thở oxy liều cao gây ức chế trung tâm hô hấp làm tăng PaCO2 hôn mê toan
+      hô hấp)
+    positioning: Nằm đầu cao 45 độ, hỗ trợ thở máy không xâm lấn (BiPAP) nếu có toan
+      hô hấp pH < 7.35
+- icd10: I26.9
+  condition_name_vi: Thuyên tắc động mạch phổi
+  condition_name_en: Pulmonary embolism without acute cor pulmonale
+  organ_system: CARDIOVASCULAR
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 48065-7
+    name: Định lượng D-Dimer huyết tương
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Loại trừ thuyên tắc huyết khối tĩnh mạch nếu D-Dimer < 500 ng/ml ở
+      nhóm nguy cơ thấp/trung bình
+  - code: 42261-8
+    name: CT mạch máu phổi có tiêm thuốc cản quang (CTPA)
+    modality: CT
+    timing: STAT
+    mandatory: true
+    rationale: Tiêu chuẩn vàng chẩn đoán xác định vị trí và kích thước cục huyết khối
+      động mạch phổi
+  medications:
+  - drug: Enoxaparin 1mg/kg tiêm dưới da (LMWH)
+    dose: 1 mg/kg
+    route: SC
+    frequency: Tiêm dưới da cách mỗi 12 giờ (chỉnh liều 1mg/kg/ngày nếu eGFR < 30)
+    rationale: Thuốc kháng đông đầu tay khẩn cấp chống lan rộng cục máu đông
+    atc_code: B01AB05
+    is_high_alert: true
+  - drug: Alteplase 100mg IV (rtPA)
+    dose: 100mg
+    route: IV
+    frequency: Truyền tĩnh mạch trong 2 giờ (chỉ áp dụng cho Thuyên tắc phổi nguy
+      cơ cao có tụt HA/sốc)
+    rationale: Thuốc tiêu sợi huyết cứu mạng giải phóng tắc nghẽn thân chung động
+      mạch phổi
+    atc_code: B01AD02
+    is_high_alert: true
+  nursing_profile:
+    nanda_code: '00204'
+    nanda_label: Tưới máu mô phổi không hiệu quả do cục huyết khối làm tắc nghẽn giường
+      mao mạch phổi
+    monitoring_schedule: Theo dõi monitor nhịp tim, HA, SpO2 mỗi 15 phút, phát hiện
+      sớm dấu hiệu suy thất phải cấp
+    positioning: Nghỉ ngơi tại giường tuyệt đối, tránh cử động chân đột ngột làm trôi
+      thêm huyết khối từ chi dưới lên phổi
+- icd10: J06.9
+  condition_name_vi: Nhiễm khuẩn đường hô hấp trên cấp (URTI)
+  condition_name_en: Acute upper respiratory infection, unspecified
+  organ_system: RESPIRATORY
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 6690-2
+    name: Tổng phân tích tế bào máu (CBC)
+    modality: blood_lab
+    timing: ROUTINE
+    mandatory: false
+    rationale: Đánh giá khi sốt kéo dài > 3 ngày
+  medications:
+  - drug: Paracetamol 500mg PO
+    dose: 500mg
+    route: PO
+    frequency: Uống cách mỗi 4-6 giờ khi sốt >= 38.5C hoặc đau người
+    rationale: Điều trị triệu chứng, không có chỉ định kháng sinh
+    atc_code: N02BE01
+  nursing_profile:
+    nanda_code: '00007'
+    nanda_label: Tăng thân nhiệt liên quan đến nhiễm virus đường hô hấp trên
+    monitoring_schedule: Đo nhiệt độ mỗi 4-6 giờ, chườm ấm trán nách bẹn khi sốt cao
+    positioning: Uống nhiều nước oresol hoặc nước hoa quả, nghỉ ngơi tại nhà
+- icd10: J10.1
+  condition_name_vi: Cúm mùa (Influenza)
+  condition_name_en: Influenza with other respiratory manifestations
+  organ_system: INFECTIOUS
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 29893-5
+    name: Test nhanh kháng nguyên Cúm A/B hoặc Real-time RT-PCR Cúm
+    modality: microbiology
+    timing: URGENT
+    mandatory: true
+    rationale: Xác định chủng virus Cúm A (H1N1, H3N2) hoặc Cúm B
+  medications:
+  - drug: Oseltamivir 75mg PO (Tamiflu)
+    dose: 75mg
+    route: PO
+    frequency: Uống 1 viên mỗi 12 giờ trong 5 ngày (hiệu quả nhất khi dùng trong 48h
+      đầu)
+    rationale: Thuốc ức chế men Neuraminidase ngăn chặn virus nhân lên và phóng thích
+    atc_code: J05AH02
+  - drug: Paracetamol 500mg PO
+    dose: 500mg
+    route: PO
+    frequency: Uống cách mỗi 6 giờ khi sốt cao đau mỏi cơ
+    rationale: Hạ sốt giảm đau an toàn (TUYỆT ĐỐI KHÔNG DÙNG ASPIRIN ở trẻ em do nguy
+      cơ hội chứng Reye)
+    atc_code: N02BE01
+  nursing_profile:
+    nanda_code: '00007'
+    nanda_label: Tăng thân nhiệt và suy kiệt liên quan đến phản ứng nhiễm virus cúm
+      toàn thân
+    monitoring_schedule: Theo dõi SpO2 và tần số thở mỗi 4 giờ để phát hiện sớm biến
+      chứng viêm phổi cúm nguyên phát
+    positioning: Cách ly phòng riêng, đeo khẩu trang y tế, vệ sinh bề mặt tiếp xúc
+      thường xuyên
+- icd10: J18.9
+  condition_name_vi: Viêm phổi mắc phải cộng đồng (CAP)
+  condition_name_en: Pneumonia, unspecified
+  organ_system: RESPIRATORY
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 36554-4
+    name: X-quang ngực thẳng (CXR)
+    modality: XRAY
+    timing: STAT
+    mandatory: true
+    rationale: Xác định đám mờ thâm nhiễm thùy phổi và biến chứng tràn dịch màng phổi
+  - code: 6690-2
+    name: Tổng phân tích tế bào máu (CBC)
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Đánh giá mức độ nhiễm trùng (Bạch cầu, Tỷ lệ đa nhân trung tính)
+  - code: 2160-0
+    name: Định lượng Creatinine huyết thanh
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Tính điểm CURB-65 và đánh giá chức năng thận chỉnh liều kháng sinh
+  medications:
+  - drug: Ceftriaxone 2g IV
+    dose: 2g
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm 1 lần/ngày
+    rationale: Kháng sinh Cephalosporin thế hệ 3 diệt Phế cầu Streptococcus pneumoniae
+    atc_code: J01DD04
+  - drug: Azithromycin 500mg IV
+    dose: 500mg
+    route: IV
+    frequency: Truyền tĩnh mạch 1 lần/ngày
+    rationale: Kháng sinh Macrolide bao phủ vi khuẩn không điển hình (Mycoplasma,
+      Legionella)
+    atc_code: J01FA10
+  - drug: Natri Clorid 0.9% 500ml
+    dose: 500ml
+    route: IV
+    frequency: Truyền tĩnh mạch 40 giọt/phút
+    rationale: Bù thể tích dịch do sốt cao mất nước qua hô hấp
+  nursing_profile:
+    nanda_code: '00031'
+    nanda_label: Làm sạch đường thở không hiệu quả liên quan đến tăng tiết đờm mủ
+      và phù nề phế quản
+    monitoring_schedule: Theo dõi nhiệt độ, nhịp thở, SpO2 mỗi 4 giờ; đánh giá tiêu
+      chuẩn xuống thang IV-to-PO sau 48-72h
+    positioning: Nằm đầu cao 30-45 độ, hướng dẫn kỹ thuật ho khạc và tập thở sâu,
+      vỗ rung dẫn lưu tư thế
+- icd10: J01.9
+  condition_name_vi: Viêm mũi xoang cấp
+  condition_name_en: Acute sinusitis, unspecified
+  organ_system: ENT
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 19926-5
+    name: Nội soi mũi xoang ống cứng
+    modality: ENDOSCOPY
+    timing: ROUTINE
+    mandatory: false
+    rationale: Tìm khe giữa có mủ nhầy, niêm mạc cuốn mũi phù nề
+  medications:
+  - drug: Amoxicillin/Clavulanate 1g PO
+    dose: 1g
+    route: PO
+    frequency: Uống 1 viên mỗi 12 giờ sau ăn trong 7 ngày
+    rationale: Kháng sinh đầu tay điều trị viêm xoang nhiễm trùng vi khuẩn
+    atc_code: J01CR02
+  - drug: Paracetamol 500mg PO
+    dose: 500mg
+    route: PO
+    frequency: Uống khi đau nhức vùng mặt
+    rationale: Giảm đau mặt và hạ sốt
+    atc_code: N02BE01
+  nursing_profile:
+    nanda_code: '00132'
+    nanda_label: Đau cấp tính vùng xoang hàm trán do ứ đọng dịch mủ bít tắc lỗ thông
+      xoang
+    monitoring_schedule: Theo dõi mức độ đau nhức căng tức mặt và tính chất dịch mũi
+      hàng ngày
+    positioning: Rửa mũi bằng nước muối sinh lý ấm ngày 2 lần giúp dẫn lưu mủ xoang
+      thông thoáng
+- icd10: J32.9
+  condition_name_vi: Viêm mũi xoang mạn tính
+  condition_name_en: Chronic sinusitis, unspecified
+  organ_system: ENT
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 42261-8
+    name: CT mũi xoang liều thấp (Coronal CT sinuses)
+    modality: CT
+    timing: ROUTINE
+    mandatory: true
+    rationale: Đánh giá phức hợp lỗ ngách, dày niêm mạc xoang mạn tính, polyp xoang
+  medications:
+  - drug: Mometasone furoate 50mcg xịt mũi
+    dose: 2 nhát mỗi bên mũi
+    route: NASAL
+    frequency: Xịt mũi 1 lần/ngày trong 4-12 tuần
+    rationale: Corticoid xịt tại chỗ chống viêm và làm teo nhỏ polyp mũi xoang
+    atc_code: R01AD09
+  nursing_profile:
+    nanda_code: '00134'
+    nanda_label: Khó chịu dai dẳng do chảy dịch mũi sau và ngạt mũi mạn tính
+    monitoring_schedule: Đánh giá mức độ ngạt mũi và khứu giác hàng tuần
+    positioning: Duy trì rửa mũi nước muối sinh lý áp lực dương hàng ngày, tránh tiếp
+      xúc dị nguyên khói thuốc
+- icd10: J21.9
+  condition_name_vi: Viêm tiểu phế quản cấp
+  condition_name_en: Acute bronchiolitis, unspecified
+  organ_system: PEDIATRIC
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 29893-5
+    name: Test nhanh virus hợp bào hô hấp (RSV antigen)
+    modality: microbiology
+    timing: URGENT
+    mandatory: true
+    rationale: Xác định RSV - căn nguyên chiếm > 80% viêm tiểu phế quản ở trẻ nhỏ
+  medications:
+  - drug: Natri Clorid 3% khí dung
+    dose: 4ml
+    route: INHALATION
+    frequency: Khí dung qua máy cách mỗi 6-8 giờ
+    rationale: Muối ưu trương làm giảm phù nề thành tiểu phế quản và tăng dọn dẹp
+      chất nhầy
+    is_high_alert: false
+  nursing_profile:
+    nanda_code: '00031'
+    nanda_label: Làm sạch đường thở không hiệu quả liên quan đến tắc nghẽn dịch nhầy
+      tiểu phế quản ở trẻ nhỏ
+    monitoring_schedule: Theo dõi nhịp thở, độ co rút lồng ngực và SpO2 liên tục;
+      mục tiêu SpO2 >= 92%
+    positioning: Hút thông đờm mũi họng trước mỗi cữ bú, cho trẻ bú nhiều cữ nhỏ chia
+      đều trong ngày
+- icd10: C34.9
+  condition_name_vi: U ác tính của phế quản và phổi (Ung thư phổi)
+  condition_name_en: Malignant neoplasm of bronchus and lung
+  organ_system: ONCOLOGY
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 42261-8
+    name: CT ngực có cản quang liều cao
+    modality: CT
+    timing: URGENT
+    mandatory: true
+    rationale: Đánh giá kích thước u phổi, xâm lấn trung thất và hạch rốn phổi
+  - code: 19926-5
+    name: Nội soi phế quản sinh thiết u hoặc sinh thiết xuyên thành ngực dưới CT
+    modality: ENDOSCOPY
+    timing: URGENT
+    mandatory: true
+    rationale: Tiêu chuẩn vàng xác định mô bệnh học và đột biến gen (EGFR, ALK, PD-L1)
+  medications:
+  - drug: Paracetamol 500mg PO
+    dose: 500-1000 mg
+    route: PO
+    frequency: Uống cách mỗi 6 giờ khi đau
+    rationale: Giảm đau bậc 1 theo thang điểm WHO
+    atc_code: N02BE01
+  - drug: Hội chẩn Chuyên khoa Ung bướu - Phổi lên kế hoạch Phẫu thuật / Hóa trị /
+      Miễn dịch
+    dose: Theo phác đồ chuyên khoa
+    route: IV
+    frequency: Theo chu kỳ
+    rationale: Phác đồ điều trị đa mô thức theo giai đoạn TNM
+  nursing_profile:
+    nanda_code: '00132'
+    nanda_label: Đau mãn tính và lo âu liên quan đến khối u ác tính xâm lấn màng phổi
+      và thành ngực
+    monitoring_schedule: Đánh giá điểm đau VAS mỗi ca trực, theo dõi triệu chứng ho
+      ra máu và khó thở
+    positioning: Hỗ trợ tinh thần cho bệnh nhân và gia đình, hướng dẫn các bài tập
+      thở dưỡng sinh
+- icd10: I21.9
+  condition_name_vi: Nhồi máu cơ tim cấp (STEMI / NSTEMI)
+  condition_name_en: Acute myocardial infarction, unspecified
+  organ_system: CARDIOVASCULAR
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 11524-6
+    name: Điện tâm đồ 12 chuyển đạo (ECG)
+    modality: ECG
+    timing: STAT trong vòng 10 phút từ lúc tiếp cận
+    mandatory: true
+    rationale: Xác định ST chênh lên để kích hoạt ngay phòng Can thiệp mạch vành Cath
+      Lab
+  - code: 6598-7
+    name: Định lượng hs-Troponin I/T
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Xác định mức độ hoại tử tế bào cơ tim cấp tính
+  medications:
+  - drug: Aspirin 81mg (liều nạp 300mg nhai nuốt)
+    dose: 300mg
+    route: PO
+    frequency: Nhai nuốt ngay lập tức
+    rationale: Kháng kết tập tiểu cầu ức chế Thromboxane A2
+    atc_code: B01AC06
+  - drug: Ticagrelor 90mg (liều nạp 180mg uống)
+    dose: 180mg
+    route: PO
+    frequency: Uống ngay 2 viên (hoặc Clopidogrel 600mg)
+    rationale: Kháng kết tập tiểu cầu P2Y12 tác dụng nhanh và mạnh
+    atc_code: B01AC24
+  - drug: Atorvastatin 80mg PO
+    dose: 80mg
+    route: PO
+    frequency: Uống 1 liều duy nhất ngay lập tức
+    rationale: Ổn định mảng xơ vữa và cải thiện chức năng nội mô mạch vành
+    atc_code: C10AA05
+  - drug: Enoxaparin 30mg IV bolus + 1mg/kg tiêm dưới da
+    dose: Theo cân nặng
+    route: IV
+    frequency: Bolus tĩnh mạch trước can thiệp mạch vành
+    rationale: Kháng đông hỗ trợ can thiệp mạch vành qua da (PCI)
+    atc_code: B01AB05
+  nursing_profile:
+    nanda_code: '00204'
+    nanda_label: Tưới máu cơ tim không hiệu quả đe dọa hoại tử cơ tim diện rộng
+    monitoring_schedule: Theo dõi monitor ECG liên tục (nguy cơ rung thất), chuẩn
+      bị sẵn máy sốc điện, đo HA mỗi 10-15 phút
+    positioning: Nghỉ ngơi tại giường tuyệt đối, chuẩn bị bệnh nhân chuyển khẩn lên
+      phòng Cath Lab (Door-to-Balloon < 90 phút)
+    procedure_id: CP-NURSE-CATH-LAB-PREP
+- icd10: D86.9
+  condition_name_vi: Bệnh Sarcoidosis
+  condition_name_en: Sarcoidosis, unspecified
+  organ_system: RESPIRATORY
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 42261-8
+    name: CT ngực độ phân giải cao (HRCT)
+    modality: CT
+    timing: ROUTINE
+    mandatory: true
+    rationale: Tìm hình ảnh hạch rốn phổi đối xứng hai bên và nốt hạt dọc bó mạch
+      phế quản
+  - code: 2823-3
+    name: Định lượng Canxi máu toàn phần và ion hóa
+    modality: blood_lab
+    timing: ROUTINE
+    mandatory: true
+    rationale: Tầm soát tăng canxi máu do u hạt sản xuất 1,25-dihydroxyvitamin D
+  medications:
+  - drug: Methylprednisolone 16mg PO
+    dose: 16-32 mg/ngày
+    route: PO
+    frequency: Uống 1 lần vào buổi sáng sau ăn
+    rationale: Corticoid chỉ định khi có tổn thương phổi tiến triển hoặc suy giảm
+      chức năng hô hấp
+    atc_code: H02AB04
+  nursing_profile:
+    nanda_code: '00032'
+    nanda_label: Nguy cơ suy giảm trao đổi khí do tổn thương u hạt mô kẽ phổi
+    monitoring_schedule: Theo dõi SpO2 khi nghỉ và khi gắng sức, theo dõi tác dụng
+      phụ của Corticoid
+    positioning: Uống nhiều nước chống tạo sỏi thận nếu có tăng canxi niệu, tái khám
+      hô hấp định kỳ
+- icd10: C25.9
+  condition_name_vi: U ác tính tụy (Ung thư tụy)
+  condition_name_en: Malignant neoplasm of pancreas
+  organ_system: ONCOLOGY
+  emergency_priority: ROUTINE
+  prerequisite_workup:
+  - code: 42261-8
+    name: CT bụng 3 pha có tiêm thuốc cản quang (Pancreatic Protocol CT)
+    modality: CT
+    timing: URGENT
+    mandatory: true
+    rationale: Đánh giá khối u vùng đầu/thân/đuôi tụy và mức độ xâm lấn động mạch
+      thân tạng/mạc treo tràng trên
+  - code: 19926-5
+    name: Định lượng chất chỉ điểm khối u CA 19-9
+    modality: blood_lab
+    timing: URGENT
+    mandatory: true
+    rationale: Hỗ trợ chẩn đoán và theo dõi đáp ứng điều trị
+  medications:
+  - drug: Paracetamol 1g + Tramadol 100mg IV
+    dose: Theo bậc giảm đau
+    route: IV
+    frequency: Truyền tĩnh mạch khi đau lưng dữ dội
+    rationale: Kiểm soát đau thần kinh do khối u xâm lấn đám rối tạng
+    atc_code: N02AJ13
+  - drug: Hội chẩn Chuyên khoa Ngoại Tiêu hóa - Ung bướu đánh giá khả năng phẫu thuật
+      Whipple
+    dose: Theo chỉ định
+    route: OTHER
+    frequency: Hội chẩn
+    rationale: Đánh giá triệt căn phẫu thuật
+  nursing_profile:
+    nanda_code: '00132'
+    nanda_label: Đau mãn tính dữ dội vùng thượng vị lan ra sau lưng do u xâm lấn đám
+      rối thần kinh
+    monitoring_schedule: Đánh giá thang điểm đau VAS mỗi 4 giờ, theo dõi triệu chứng
+      vàng da tắc mật
+    positioning: Hỗ trợ tư thế ngồi cúi người ra trước (giúp giảm bớt cảm giác căng
+      tức tụy)
+- icd10: I50.9
+  condition_name_vi: Suy tim sung huyết mất bù cấp / Phù phổi cấp
+  condition_name_en: Heart failure, unspecified (ADHF)
+  organ_system: CARDIOVASCULAR
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 33762-6
+    name: Định lượng NT-proBNP huyết thanh
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Xác định suy tim cấp (NT-proBNP > 300 pg/ml, thường > 1800 pg/ml ở
+      người cao tuổi)
+  - code: 36554-4
+    name: X-quang ngực thẳng (CXR)
+    modality: XRAY
+    timing: STAT
+    mandatory: true
+    rationale: Tìm dấu hiệu phù phổi cánh bướm, ứ huyết rốn phổi, đường Kerley B,
+      bóng tim to
+  - code: 1805-1
+    name: Siêu âm tim tại giường (Bedside Echo)
+    modality: ULTRASOUND
+    timing: URGENT
+    mandatory: true
+    rationale: Đánh giá phân suất tống máu thất trái LVEF, vận động vùng và áp lực
+      buồng tim
+  medications:
+  - drug: Furosemide 40mg IV
+    dose: 40-80 mg
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm trong 2-3 phút, có thể nhắc lại sau 1-2 giờ
+    rationale: Lợi tiểu quai rút nước nhanh giảm tiền gánh và áp lực mao mạch phổi
+      bít
+    atc_code: C03CA01
+  - drug: Thở máy không xâm lấn CPAP/BiPAP
+    dose: PEEP 5-8 cmH2O
+    route: INHALATION
+    frequency: Thở liên tục hỗ trợ áp lực dương
+    rationale: Tăng áp lực trong lồng ngực đẩy dịch từ phế nang trở lại mao mạch và
+      giảm công thở
+  nursing_profile:
+    nanda_code: '00026'
+    nanda_label: Dư thừa thể tích dịch tuần hoàn do giảm khả năng bơm máu của tim
+      và ứ huyết phổi
+    monitoring_schedule: Theo dõi SpO2 liên tục, lượng nước tiểu mỗi giờ qua sonde
+      tiểu foley, huyết áp mỗi 15-30 phút
+    positioning: Ngồi thõng hai chân xuống thành giường (Tư thế Fowler cao) giúp dồn
+      máu về chi dưới giảm tiền gánh tim
+- icd10: I30.9
+  condition_name_vi: Viêm màng ngoài tim cấp
+  condition_name_en: Acute pericarditis, unspecified
+  organ_system: CARDIOVASCULAR
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 11524-6
+    name: Điện tâm đồ 12 chuyển đạo (ECG)
+    modality: ECG
+    timing: STAT
+    mandatory: true
+    rationale: Tìm đoạn ST chênh lên lan tỏa lõm lòng thuyền và PR chênh xuống đặc
+      trưng
+  - code: 1805-1
+    name: Siêu âm tim qua thành ngực (TTE)
+    modality: ULTRASOUND
+    timing: URGENT
+    mandatory: true
+    rationale: Tầm soát dịch màng ngoài tim và loại trừ dấu hiệu ép tim cấp (Tamponade)
+  medications:
+  - drug: Ibuprofen 600mg PO
+    dose: 600mg
+    route: PO
+    frequency: Uống 3 lần/ngày sau ăn trong 1-2 tuần (hoặc Aspirin 750-1000mg)
+    rationale: Kháng viêm NSAID liều cao giải quyết viêm màng ngoài tim
+    atc_code: M01AE01
+  - drug: Colchicine 0.5mg PO
+    dose: 0.5mg (1 viên)
+    route: PO
+    frequency: Uống 1-2 lần/ngày trong 3 tháng
+    rationale: Phối hợp giảm triệu chứng nhanh và giảm 50% nguy cơ tái phát viêm màng
+      ngoài tim
+    atc_code: M04AC01
+  nursing_profile:
+    nanda_code: '00132'
+    nanda_label: Đau ngực cấp tính màng tim (tăng khi hít sâu, ho, nằm ngửa; giảm
+      khi ngồi cúi ra trước)
+    monitoring_schedule: Đo huyết áp, theo dõi mạch nghịch thường (Pulsus paradoxus
+      > 10 mmHg) và tiếng cọ màng tim mỗi 4 giờ
+    positioning: Ngồi thẳng người cúi nhẹ ra trước giúp giảm đau màng tim
+- icd10: K85.9
+  condition_name_vi: Viêm tụy cấp
+  condition_name_en: Acute pancreatitis
+  organ_system: GI
+  emergency_priority: URGENT
+  prerequisite_workup:
+  - code: 1798-8
+    name: Định lượng Lipase huyết thanh
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Chẩn đoán xác định viêm tụy cấp khi Lipase >= 3 lần giới hạn trên bình
+      thường
+  - code: 42261-8
+    name: Siêu âm ổ bụng cấp cứu
+    modality: ULTRASOUND
+    timing: URGENT
+    mandatory: true
+    rationale: Tầm soát sỏi mật, sỏi kẹt cổ túi mật và dịch quanh tụy
+  - code: 2160-0
+    name: Định lượng Creatinine huyết thanh
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Đánh giá biến chứng suy thận cấp sớm theo thang điểm Atlanta
+  medications:
+  - drug: Ringer Lactate
+    dose: 200-250 ml/giờ
+    route: IV
+    frequency: Truyền tĩnh mạch liên tục trong 24 giờ đầu (mục tiêu nước tiểu > 0.5-1
+      ml/kg/h)
+    rationale: Hồi sức dịch tích cực sớm giảm nguy cơ hoại tử mô tụy và suy đa tạng
+  - drug: Paracetamol 1g IV
+    dose: 1g
+    route: IV
+    frequency: Truyền tĩnh mạch cách mỗi 6 giờ khi đau bụng
+    rationale: Kiểm soát đau sớm
+    atc_code: N02BE01
+  nursing_profile:
+    nanda_code: '00025'
+    nanda_label: Thiếu hụt thể tích dịch liên quan đến thoát quản khoang thứ ba trong
+      ổ bụng
+    monitoring_schedule: Theo dõi lượng nước tiểu mỗi giờ qua sonde tiểu foley, đo
+      huyết áp mỗi 2 giờ
+    positioning: Nằm đầu cao 30 độ, tạm nhịn ăn đường miệng trong giai đoạn đau bụng
+      nôn nhiều
+- icd10: K26.5
+  condition_name_vi: Thủng tạng rỗng (Thủng loét dạ dày - tá tràng)
+  condition_name_en: Perforation of peptic ulcer
+  organ_system: SURGERY
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 36554-4
+    name: X-quang bụng đứng không chuẩn bị hoặc X-quang ngực thẳng
+    modality: XRAY
+    timing: STAT
+    mandatory: true
+    rationale: Tìm liềm hơi dưới vòm hoành (hơi tự do trong ổ phúc mạc)
+  medications:
+  - drug: Ringer Lactate 1000ml
+    dose: 1000 - 2000 ml
+    route: IV
+    frequency: Truyền tĩnh mạch nhanh 40-60 giọt/phút
+    rationale: Hồi sức dịch chuẩn bị phẫu thuật cấp cứu
+  - drug: Ceftriaxone 2g IV + Metronidazole 500mg IV
+    dose: Theo liều chuẩn
+    route: IV
+    frequency: Tiêm tĩnh mạch trước mổ
+    rationale: Kháng sinh phổ rộng chống viêm phúc mạc
+    atc_code: J01DD04
+  nursing_profile:
+    nanda_code: '00004'
+    nanda_label: Nguy cơ viêm phúc mạc toàn thể và sốc nhiễm khuẩn do dịch tiêu hóa
+      tràn ổ bụng
+    monitoring_schedule: Theo dõi mạch, huyết áp, dấu hiệu co cứng thành bụng mỗi
+      15-30 phút
+    positioning: Nhịn ăn uống hoàn toàn (NPO), đặt sonde dạ dày hút dịch liên tục,
+      chuẩn bị hồ sơ phẫu thuật cấp cứu
+- icd10: K92.0
+  condition_name_vi: Xuất huyết tiêu hóa trên (Nôn ra máu / Đi ngoài phân đen)
+  condition_name_en: Hematemesis / Upper gastrointestinal bleeding
+  organ_system: GI
+  emergency_priority: STAT_IMMEDIATE
+  prerequisite_workup:
+  - code: 718-7
+    name: Tổng phân tích tế bào máu ngoại vi (CBC)
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Đánh giá mức độ tụt Hemoglobin và dung tích hồng cầu Hct
+  - code: 883-9
+    name: Định nhóm máu hệ ABO và Rh(D) + Phản ứng chéo
+    modality: blood_lab
+    timing: STAT
+    mandatory: true
+    rationale: Dự trù máu khẩn cấp khi huyết động không ổn định
+  medications:
+  - drug: Esomeprazole 80mg IV bolus
+    dose: 80mg bolus, sau đó truyền liên tục 8mg/giờ trong 72h
+    route: IV
+    frequency: Tiêm tĩnh mạch chậm, sau đó duy trì qua bơm tiêm điện
+    rationale: Nâng pH dạ dày > 6 giúp ổn định cục máu đông tại ổ loét
+    atc_code: A02BC05
+  - drug: Natri Clorid 0.9% 1000ml
+    dose: 1000 - 2000 ml
+    route: IV
+    frequency: Xả truyền tĩnh mạch nhanh qua 2 đường truyền lớn (kim 16-18G)
+    rationale: Hồi sức thể tích tuần hoàn chống sốc mất máu
+  nursing_profile:
+    nanda_code: 00028
+    nanda_label: Nguy cơ sốc giảm thể tích do xuất huyết ồ ạt đường tiêu hóa trên
+    monitoring_schedule: Đo huyết áp, mạch mỗi 15 phút nếu có sốc; theo dõi tính chất
+      phân và lượng máu nôn
+    positioning: Nằm đầu thấp nghiêng sang một bên chống sặc máu vào đường thở, nhịn
+      ăn uống hoàn toàn

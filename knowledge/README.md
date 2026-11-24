@@ -1,83 +1,81 @@
 # CAREPULSE KNOWLEDGE ARCHITECTURE & DATA BOUNDARIES
 
-> **Tài liệu:** Quy chuẩn phân tầng dữ liệu Tri thức Y khoa & Ranh giới an toàn  
-> **Phiên bản:** 2.0-CANONICAL  
-> **Tuân thủ:** 7 Bất biến An toàn (AGENTS.md) & Luật Khám chữa bệnh 2023  
+> **Tài liệu:** Quy chuẩn phân tầng Tri thức Y khoa & Ranh giới 4 Trụ cột  
+> **Phiên bản:** 3.0-CANONICAL  
+> **Tuân thủ:** AGENTS.md, Hợp đồng Kiến trúc 11 & Luật Khám bệnh, chữa bệnh 2023  
 
 ---
 
-## 1. BA VÙNG DỮ LIỆU TÁCH BẠCH TUYỆT ĐỐI TRONG CAREPULSE
+## 1. BỐN TRỤ CỘT DỮ LIỆU TÁCH BẠCH TRONG CAREPULSE
 
-Hệ thống CarePulse phân định rạch ròi 3 vùng dữ liệu độc lập về bản chất, vòng đời và quyền hạn truy cập:
+Hệ thống CarePulse định vị là một **System of Intelligence (AI Co-Pilot Overlay)** vận hành trên HIS gốc của bệnh viện, phân định rạch ròi 4 trụ cột dữ liệu độc lập về bản chất, vòng đời và ranh giới an toàn:
 
 ```
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        CAREPULSE THREE-TIER DATA ARCHITECTURE                          │
-└────────────────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                               CAREPULSE FOUR-PILLAR ARCHITECTURE                                       │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
- [VÙNG 1: DỮ LIỆU CA BỆNH VẬN HÀNH]       [VÙNG 2: TRI THỨC LÂM SÀNG CHUẨN]       [VÙNG 3: BỘ DỮ LIỆU NGHIÊN CỨU]
- (Operational Patient Data)              (Curated Clinical Knowledge)            (External Research Datasets)
- ───────────────────────────────────     ─────────────────────────────────       ─────────────────────────────────
- • Vị trí: core/domain/ & repos/         • Vị trí: knowledge/{shared_*,...}      • Vị trí: knowledge/external_datasets/
- • Gắn liền: patient_id, encounter_id    • Không chứa ID người bệnh               • Không chứa ID người bệnh
- • Dữ liệu động: Lab, Vitals, Y lệnh     • Dữ liệu tĩnh: Phác đồ BYT, Dược thư   • Dữ liệu thô học thuật: DDXPlus, EMR
- • Bảo vệ: Zero-PHI Airlock Redactor     • Vai trò: Dựng Knowledge Graph & DDI   • Vai trò: Offline Benchmark & Eval
- • Quyền: Human Signature Only (Gates)   • Quyền: Human Curate Only              • Tuyệt đối KHÔNG dùng làm luật cứng
+ [TRỤ CỘT 1: DATA]            [TRỤ CỘT 2: KG]              [TRỤ CỘT 3: AI CORE]       [TRỤ CỘT 4: DATASETS/EVALS]
+ (HIS Operational Sandbox)    (Curated Gold Standards)     (Clinical Reasoning Engine) (Offline Benchmarks & QA)
+ ─────────────────────────    ────────────────────────     ─────────────────────────── ──────────────────────────
+ • Vị trí: data/              • Vị trí: knowledge/         • Vị trí: core/             • Vị trí: datasets/ & evals/
+ • Gắn liền: patient_id       • 100% Curated chuẩn y tế    • Phanh Deterministic Safety• Dữ liệu nghiên cứu mở
+ • DB động: vitals, labs      • Dung lượng < 2 MB          • 3-Tier RAG Engine         • Benchmarks ngoại tuyến
+ • Phục vụ: EMR, Thin State   • 0 tệp cào thô / 0 MD5 trùng• Zero-PHI Airlock Gateway • Golden QA đánh giá định kỳ
+ • Quyền: Human Gates ký      • Nạp In-Memory KG & Rules   • Post-LLM Verifier         • Tuyệt đối KHÔNG làm luật
 ```
 
 ---
 
-## 2. CHI TIẾT PHÂN TẦNG TRONG THƯ MỤC `knowledge/`
+## 2. CHI TIẾT CẤU TRÚC THƯ MỤC `knowledge/` (TRỤ CỘT 2: KG)
 
-Thư mục `knowledge/` chỉ chứa tri thức y khoa và dữ liệu tham chiếu (hoàn toàn không chứa thông tin cá nhân của bệnh nhân). Bên trong được chia làm 2 tầng rõ rệt:
+Thư mục `knowledge/` là **nguồn tri thức vàng duy nhất** để xây dựng **In-Memory Clinical Knowledge Graph** (`core/infrastructure/kg/builder.py`) và **Deterministic Safety Grid** (`core/clinical_domains/pharmacy/safety_grid.py`). Toàn bộ tệp đều được kiểm duyệt lâm sàng, không chứa dữ liệu cào tự động và 100% tuân thủ danh pháp tiếng Anh `snake_case`.
 
-### TẦNG A: TRI THỨC LÂM SÀNG THẨM ĐỊNH (CURATED CLINICAL STANDARDS)
-> **Mục đích:** Là "Chân lý lâm sàng" (Ground Truth) để xây dựng **Core Knowledge Graph** và **Deterministic Safety Grid**. Đây là phanh an toàn tuyệt đối bảo vệ bệnh nhân.
+### 2.1. `knowledge/shared_standards/` (Danh mục Chuẩn hoá Dùng chung)
+- `disease_contraindications.yaml`: 11 nhóm bệnh lý trọng điểm (suy tim, COPD, suy thận eGFR, loét dạ dày xuất huyết, xơ gan, tăng huyết áp, đái tháo đường, gout, mạch vành, nhiễm trùng huyết, tiền sản giật) đối chiếu chống chỉ định thuốc tiền định.
+- `lactation_safety.yaml`: 410 chuyên khảo an toàn cho con bú chuẩn hoá theo phân loại nguy cơ lâm sàng.
+- `loinc_reference_catalogue.yaml`: 146 xét nghiệm LOINC chuẩn kèm 2 tầng ngưỡng (`sanity_bounds` chống gõ máy sai + `clinical_bounds` ngưỡng hoảng loạn/nguy kịch).
+- `icd10_catalogue.yaml`: Danh mục mã bệnh ICD-10 chuẩn hoá Bộ Y tế.
+- `lab_reference_ranges.yaml`: Khoảng tham chiếu sinh hoá, huyết học chuẩn quốc tế.
+- `symptom_evidence_bridge.yaml`: Cầu nối từ triệu chứng tiếng Việt sang mã thực thể bằng chứng y khoa.
+- `clinical_recommendations.yaml`: Khuyến cáo phác đồ điều trị chuẩn hoá có trích dẫn guideline.
+- `sources.yaml`: Danh bạ nguồn tài liệu tham chiếu hợp pháp (BYT, Dược thư, ISMP, FDA).
 
-1. **`knowledge/shared_standards/` (Danh mục Chuẩn hóa Dùng chung):**
-   - `loinc_reference_catalogue.yaml`: 146 xét nghiệm LOINC chuẩn kèm 2 tầng ngưỡng (`sanity_bounds` chống lỗi gõ máy + `clinical_bounds` ngưỡng nguy kịch/hoảng loạn) và lý do lâm sàng.
-   - `icd10_catalogue.yaml`: Danh mục mã bệnh ICD-10 chuẩn hóa theo Bộ Y tế Việt Nam.
-   - `lab_reference_ranges.yaml`: Khoảng tham chiếu sinh hóa, huyết học chuẩn quốc tế.
-   - `symptom_evidence_bridge.yaml`: Cầu nối từ triệu chứng tiếng Việt đời thường sang mã thực thể bằng chứng y khoa.
+### 2.2. `knowledge/doctor/` (Tri thức Bác sĩ Điều trị)
+- `disease_cards/`: 13 Gold Disease Cards chuyên sâu cho các bệnh lý nội trú phổ biến (A41.9 Sepsis, I50.9 Suy tim, J18.9 Viêm phổi CAP, J44.1 COPD đợt cấp, E10.1 Đái tháo đường toan ceton, N17.9 Suy thận cấp, O14.9 Tiền sản giật...).
+- `cap_clinical_pathway.yaml`: Lộ trình điều trị nội trú theo ngày (Day 1 -> Day 5) kèm tiêu chí xuống thang kháng sinh tiêm sang uống (IV-to-PO Step-down).
+- `guidelines/cap_guideline_byt.yaml`: Phác đồ Viêm phổi CAP theo QĐ 4815/QĐ-BYT.
+- `criteria/curb65_psi_criteria.yaml`: Thang điểm phân tầng nguy cơ lâm sàng: CURB-65, PSI, SMART-COP, qSOFA.
+- `clinical_conditions.json`: 49 thực thể bệnh lý chuẩn hoá kèm mã ICD-10, mức độ nghiêm trọng, red flags và xét nghiệm tiên quyết.
+- `clinical_evidences.json`: Hệ thống thực thể triệu chứng, dấu hiệu và tiền sử y khoa chuẩn hoá tiếng Việt.
+- `symptom_disease_matching.yaml` & `condition_lab_edges.yaml`: Đồ thị quan hệ triệu chứng ↔ bệnh lý ↔ cận lâm sàng theo dõi.
 
-2. **`knowledge/doctor/` (Tri thức Bác sĩ Điều trị):**
-   - `guidelines/cap_guideline_byt.yaml`: Phác đồ Viêm phổi CAP chính thống theo QĐ 4815/QĐ-BYT của Bộ Y tế.
-   - `criteria/curb65_psi_criteria.yaml`: Thang điểm phân tầng nguy cơ lâm sàng: CURB-65, PSI, SMART-COP, qSOFA.
-   - `cap_clinical_pathway.yaml`: Lộ trình điều trị nội trú theo từng ngày (Day 1 -> Day 5) kèm tiêu chí xuống thang kháng sinh tiêm sang uống (IV-to-PO Step-down).
-   - `symptom_disease_matching.yaml` & `condition_lab_edges.yaml`: Ma trận triệu chứng ↔ bệnh lý ↔ xét nghiệm theo dõi.
+### 2.3. `knowledge/pharmacist/` (Lưới An toàn Dược Lâm sàng)
+- `drug_interactions.yaml`: Ma trận tương tác thuốc - thuốc (DDI) chuẩn Dược thư quốc gia & QĐ 5948/QĐ-BYT với các mức độ cảnh báo (`CRITICAL`, `MAJOR`, `MODERATE`) và biện pháp xử trí.
+- `renal_adjustments.yaml`: Bảng hiệu chỉnh liều lượng theo chức năng thận eGFR (< 50, < 30, < 15 mL/phút).
+- `allergy_taxonomy.yaml`: Cây phân loại dị ứng chéo kháng sinh (Penicillin <-> Cephalosporin).
+- `iv_compatibility.yaml`: Quy tắc tương kỵ đường truyền Y-site tĩnh mạch.
+- `high_alert_medications.csv`: Danh mục thuốc nguy cơ cao (High-Alert ISMP 2024) yêu cầu điều dưỡng đối kiểm độc lập 2 người trước khi dùng.
+- `lasa_medications.csv`: Danh mục thuốc nhìn giống / đọc giống (LASA - Look-Alike Sound-Alike) cần cảnh báo xác minh.
+- `order_audit_criteria.csv`: 11 tiêu chí kiểm tra y lệnh theo Thông tư 23/2011/TT-BYT và ISMP.
+- `antimicrobial_stewardship.yaml`: Quy chế quản lý sử dụng kháng sinh ưu tiên theo QĐ 5631/QĐ-BYT.
 
-3. **`knowledge/pharmacist/` (Lưới An toàn Dược Lâm sàng):**
-   - `drug_interactions.yaml`: Ma trận tương tác thuốc - thuốc (DDI) chuẩn Dược thư quốc gia với mức độ cảnh báo (`CRITICAL`, `MAJOR`, `MODERATE`) và hướng xử trí.
-   - `renal_adjustments.yaml`: Bảng hiệu chỉnh liều lượng theo chức năng thận eGFR (< 50, < 30, < 15 mL/phút).
-   - `allergy_taxonomy.yaml`: Cây phân loại dị ứng chéo (Penicillin <-> Cephalosporin).
-   - `thuoc_nguy_co_cao.csv` & `thuoc_de_nham.csv`: Danh mục thuốc High-Alert & LASA.
+### 2.4. `knowledge/nurse/` (Tri thức Chăm sóc Điều dưỡng)
+- `care_plans/`: Phác đồ chuẩn hoá NANDA-I, NIC, NOC và lược đồ Phiếu chăm sóc Thông tư 31/2021/TT-BYT (`phieu_cham_soc.schema.json`).
+- `procedures/`: Danh mục văn bản và quy trình kỹ thuật điều dưỡng (`sop_documents.csv`, `sop_sections.csv`).
+- `protocols/`: Đồ thị liên kết can thiệp điều dưỡng (`nanda_nic_edges.json`).
+- `order_verification/`: Bảng an toàn thiết bị xâm lấn (`invasive_device_safety.yaml`).
+- `cp03_database/`: Cơ sở dữ liệu 12 quy trình kỹ thuật điều dưỡng lâm sàng chuẩn (SOP CP03) được kiểm soát toàn vẹn qua `MANIFEST.json`.
 
-4. **`knowledge/nurse/` (Tri thức Chăm sóc Điều dưỡng):**
-   - `care_plans/`: Phác đồ chuẩn hóa NANDA-I, NIC, NOC và Phiếu chăm sóc Thông tư 31/2021/TT-BYT.
-   - `order_verification/`: Bảng kiểm 5 Đúng trước khi tiêm/truyền.
-   - `cp03_database/`: 12 quy trình kỹ thuật điều dưỡng lâm sàng chuẩn (SOP CP03).
+### 2.5. `knowledge/specialty_packs/` & `hospital_tenants/`
+- `specialty_packs/`: 7 Trung tâm Chuyên khoa (Nội khoa, Ngoại khoa, Lão khoa, Tim mạch, Hồi sức cấp cứu ICU, Nhi khoa, Sản phụ khoa).
+- `hospital_tenants/`: Cấu hình danh mục thuốc nội viện (`formulary_mapping.yaml`) và bản đồ vi sinh kháng sinh đồ địa phương (`wisca_antibiogram.yaml`).
 
 ---
 
-### TẦNG B: BỘ DỮ LIỆU NGHIÊN CỨU & BENCHMARK NGOẠI SINH (`external_datasets/`)
-> **Mục đích:** Là dữ liệu học thuật mở, phục vụ nghiên cứu, đánh giá độ chính xác (accuracy/recall) và kiểm định mô hình offline. **Tuyệt đối không được dùng trực tiếp làm luật an toàn lâm sàng bệnh viện mà chưa qua thẩm định.**
+## 3. NGUYÊN TẮC BẤT BIẾN KHI QUẢN TRỊ TRI THỨC
 
-1. **`symptoms_and_diagnoses/`:**
-   - `ddxplus_conditions.json` & `ddxplus_evidences.json`: Dữ liệu nghiên cứu NeurIPS 2022 của Mila AI Institute (sử dụng mã hóa trừu tượng `E_55`, `E_220`).
-   - `health_knowledge_graph_emr.csv`: Ma trận thống kê triệu chứng - bệnh học từ 270.000 hồ sơ bệnh án MIT ClinicalML.
-2. **`patient_cases/`:**
-   - `release_test_patients`: 134,529 hồ sơ ca bệnh thực nghiệm giả lập dùng để benchmark hiệu năng chẩn đoán phân biệt của AI.
-3. **`icd10_codes/` & `laboratory_loinc/`:**
-   - Từ điển thô mở rộng để tra cứu tham khảo khi gặp ca bệnh hiếm.
-
----
-
-## 3. NGUYÊN TẮC BẤT BIẾN KHI NẠP DỮ LIỆU (DATA LOADING INVARIANTS)
-
-1. **Knowledge Graph Builder (`core/infrastructure/kg/builder.py`):**
-   - CHỈ ĐƯỢC nạp dữ liệu từ **TẦNG A** (`shared_standards/`, `doctor/`, `pharmacist/`, `nurse/`).
-   - KHÔNG ĐƯỢC nạp trực tiếp dữ liệu thô chưa qua lọc từ `external_datasets/` vào đồ thị tri thức vận hành.
-2. **Zero PHI/PII:**
-   - Không bao giờ lưu trữ dữ liệu ca bệnh có danh tính thật vào bất kỳ thư mục nào trong `knowledge/`.
-   - Dữ liệu bệnh nhân chỉ được tồn tại trong cơ sở dữ liệu vận hành EMR (`core/infrastructure/repositories/`) và phải đi qua `pii_redactor.py` trước khi đến AI.
-
+1. **Không chứa kịch bản cào dữ liệu tự động:** Tuyệt đối không đưa các script cào dữ liệu bên ngoài vào repository để tự động bóc tách làm luật an toàn y tế. Mọi tri thức lâm sàng phải được chuyên gia tuyển chọn (curated).
+2. **Không chứa dữ liệu Benchmark / Eval trong `knowledge/`:** Toàn bộ bộ dữ liệu học thuật mở (> 10MB) nằm tại `datasets/benchmarks/`. Toàn bộ bộ câu hỏi kiểm thử / dữ liệu giả lập nằm tại `evals/datasets/`.
+3. **Tính duy nhất MD5 (Architecture Contract 1):** Mỗi tệp trong `knowledge/` phải có nội dung duy nhất, nghiêm cấm tồn tại tệp trùng lặp mã băm MD5.
+4. **Không chứa PHI/PII:** Tuyệt đối không lưu trữ dữ liệu ca bệnh có thông tin định danh người bệnh thật trong `knowledge/`.

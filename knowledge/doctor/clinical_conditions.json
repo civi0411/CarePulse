@@ -1,0 +1,1029 @@
+{
+  "Spontaneous pneumothorax": {
+    "condition_en": "Spontaneous pneumothorax",
+    "name_vi": "Tràn khí phổi tự phát",
+    "icd10": "J93",
+    "specialty": "Ho hap",
+    "severity_score": 2,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": true,
+    "red_flags": [
+      "Khó thở đột ngột",
+      "Đau ngực dữ dội",
+      "Tím tái"
+    ],
+    "prerequisite_tests": [
+      "Chụp ngực straight (X-quang)",
+      "Siêu âm ngực",
+      "Điện tâm đồ"
+    ],
+    "symptom_count": 12,
+    "antecedent_count": 5
+  },
+  "Cluster headache": {
+    "condition_en": "Cluster headache",
+    "name_vi": "Đau đầu theo cụm",
+    "icd10": "G44.009",
+    "specialty": "Neu",
+    "severity_score": 3,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": false,
+    "red_flags": [
+      "Đau đầu dữ dội một bên mắt",
+      "Chảy nước mắt và sổ mũi",
+      "Bồn chồn"
+    ],
+    "prerequisite_tests": [
+      "Chụp MRI sọ não",
+      "Xét nghiệm máu toàn phần",
+      "Chụp cắt lớp CT sọ não"
+    ],
+    "symptom_count": 10,
+    "antecedent_count": 4
+  },
+  "Boerhaave": {
+    "condition_en": "Boerhaave",
+    "name_vi": "Thủng thực quản Boerhaave",
+    "icd10": "K22.3",
+    "specialty": "Tieu hoa",
+    "severity_score": 2,
+    "typical_disposition": "ICU_EMERGENCY",
+    "must_not_miss": true,
+    "red_flags": [
+      "Nôn mửa dữ dội",
+      "Đau ngực đột ngột",
+      "Khó thở"
+    ],
+    "prerequisite_tests": [
+      "Chụp ngực straight có thuốc cản quang",
+      "Nội soi thực quản",
+      "Xét nghiệm máu"
+    ],
+    "symptom_count": 11,
+    "antecedent_count": 2
+  },
+  "Spontaneous rib fracture": {
+    "condition_en": "Spontaneous rib fracture",
+    "name_vi": "Gãy xương sườn tự phát",
+    "icd10": "S22.9",
+    "specialty": "Chan thuong",
+    "severity_score": 3,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Đau ngực tăng khi ho hoặc hít sâu",
+      "Khó thở",
+      "Bầm tím vùng ngực"
+    ],
+    "prerequisite_tests": [
+      "Chụp ngực straight (X-quang)",
+      "Siêu âm ngực",
+      "Chụp CT ngực"
+    ],
+    "symptom_count": 13,
+    "antecedent_count": 4
+  },
+  "GERD": {
+    "condition_en": "GERD",
+    "name_vi": "Trào ngược dạ dày thực quản",
+    "icd10": "K21",
+    "specialty": "Tieu hoa",
+    "severity_score": 3,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Ợ nóng",
+      "Đau thượng vị",
+      "Khó nuốt"
+    ],
+    "prerequisite_tests": [
+      "Nội soi dạ dày thực quản",
+      "Xét nghiệm máu ẩn trong phân",
+      "Chụp X-quang dạ dày"
+    ],
+    "symptom_count": 13,
+    "antecedent_count": 7
+  },
+  "HIV (initial infection)": {
+    "condition_en": "HIV (initial infection)",
+    "name_vi": "Nhiễm HIV cấp tính",
+    "icd10": "B20",
+    "specialty": "Tieu hoa",
+    "severity_score": 3,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Sốt",
+      "Mệt mỏi",
+      "Nổi hạch"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm kháng thể HIV (ELISA)",
+      "Xét nghiệm tải lượng virus HIV",
+      "Xét nghiệm máu toàn bộ"
+    ],
+    "symptom_count": 24,
+    "antecedent_count": 5
+  },
+  "Anemia": {
+    "condition_en": "Anemia",
+    "name_vi": "Bệnh thiếu máu",
+    "icd10": "D64.9",
+    "specialty": "Mau huyet",
+    "severity_score": 4,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Mệt mỏi, chóng mặt",
+      "Khó thở, tim đập nhanh",
+      "Da xanh xao"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm công thức máu (CBC)",
+      "Xét nghiệm ferritin huyết thanh",
+      "Phân tích máu ngoại biên"
+    ],
+    "symptom_count": 16,
+    "antecedent_count": 8
+  },
+  "Viral pharyngitis": {
+    "condition_en": "Viral pharyngitis",
+    "name_vi": "Viêm họng do virus",
+    "icd10": "J02.9",
+    "specialty": "Ho hap",
+    "severity_score": 4,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Sốt cao",
+      "Khó nuốt",
+      "Khó thở"
+    ],
+    "prerequisite_tests": [
+      "Khám họng",
+      "Xét nghiệm công thức máu",
+      "Cấy dịch họng (nếu nghi ngờ bakteri)"
+    ],
+    "symptom_count": 11,
+    "antecedent_count": 6
+  },
+  "Inguinal hernia": {
+    "condition_en": "Inguinal hernia",
+    "name_vi": "Bệnh thoát vị bẹn",
+    "icd10": "K40",
+    "specialty": "Phau thuat",
+    "severity_score": 3,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": false,
+    "red_flags": [
+      "Đau dữ dội vùng bẹn",
+      "Buồn nôn, nôn",
+      "Sưng đỏ và đau khi sờ"
+    ],
+    "prerequisite_tests": [
+      "Khám lâm sàng",
+      "Siêu âm bụng",
+      "Xét nghiệm công formula máu"
+    ],
+    "symptom_count": 19,
+    "antecedent_count": 3
+  },
+  "Myasthenia gravis": {
+    "condition_en": "Myasthenia gravis",
+    "name_vi": "Bệnh nhược cơ",
+    "icd10": "G70.0",
+    "specialty": "Than kinh",
+    "severity_score": 3,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Khó thở, nuốt khó",
+      "Yếu cơ lan tỏa",
+      "Sa mí mắt"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm kháng thể ACh",
+      "Elettromyography (EMG)",
+      "Test kích thích lặp lại dây thần kinh"
+    ],
+    "symptom_count": 9,
+    "antecedent_count": 2
+  },
+  "Whooping cough": {
+    "condition_en": "Whooping cough",
+    "name_vi": "Bệnh ho gà",
+    "icd10": "A37",
+    "specialty": "Ho hap",
+    "severity_score": 4,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": false,
+    "red_flags": [
+      "Ho dữ dội có tiếng 'whoo'",
+      "Khò khè",
+      "Sốt cao"
+    ],
+    "prerequisite_tests": [
+      "Cấy dịch hầu họng (PCR/Bordetella)",
+      "Xét nghiệm công thức máu",
+      "Chụp X-quang ngực"
+    ],
+    "symptom_count": 3,
+    "antecedent_count": 5
+  },
+  "Anaphylaxis": {
+    "condition_en": "Anaphylaxis",
+    "name_vi": "Phản ứng dị ứng nặng (sốc phản vệ)",
+    "icd10": "T78.0",
+    "specialty": "Ho hap",
+    "severity_score": 1,
+    "typical_disposition": "ICU_EMERGENCY",
+    "must_not_miss": true,
+    "red_flags": [
+      "Khó thở, sưng môi/mặt",
+      "Phát ban da rộng",
+      "Huyết áp thấp, nhịp tim nhanh"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm dị ứng",
+      "Xét nghiệm công thức máu",
+      "Xét nghiệm tryptase huyết thanh"
+    ],
+    "symptom_count": 25,
+    "antecedent_count": 3
+  },
+  "Epiglottitis": {
+    "condition_en": "Epiglottitis",
+    "name_vi": "Viêm nắp thanh quản",
+    "icd10": "J05.1",
+    "specialty": "Tai mũi họng",
+    "severity_score": 2,
+    "typical_disposition": "ICU_EMERGENCY",
+    "must_not_miss": true,
+    "red_flags": [
+      "Khó thở dữ dội",
+      "Khò khè, giọng nói khàn",
+      "Sốt cao, quấy khóc ở trẻ em"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm máu toàn bộ (CBC)",
+      "Chụp X-quang cổ ngang (phim Gruber)",
+      "Nội soi thanh quản (nếu có thể)"
+    ],
+    "symptom_count": 14,
+    "antecedent_count": 6
+  },
+  "Guillain-Barré syndrome": {
+    "condition_en": "Guillain-Barré syndrome",
+    "name_vi": "Hội chứng Guillain-Barré",
+    "icd10": "G61.0",
+    "specialty": "Thần kinh",
+    "severity_score": 2,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": true,
+    "red_flags": [
+      "Yếu cơ tiến triển nhanh",
+      "Khó thở hoặc thở khò khè",
+      "Mất phản xạ gân sâu"
+    ],
+    "prerequisite_tests": [
+      "Nghiên cứu dẫn truyền thần kinh (NCS)",
+      "Điện cơ (EMG)",
+      "Chọc dò tủy sống để phân tích CSF"
+    ],
+    "symptom_count": 8,
+    "antecedent_count": 2
+  },
+  "Acute laryngitis": {
+    "condition_en": "Acute laryngitis",
+    "name_vi": "Viêm thanh quản cấp tính",
+    "icd10": "J04.0",
+    "specialty": "Tai mũi họng",
+    "severity_score": 4,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Khó thở",
+      "Khàn tiếng kéo dài",
+      "Sốt cao trên 39°C"
+    ],
+    "prerequisite_tests": [
+      "Khám tai mũi họng",
+      "Nội soi thanh quản",
+      "Xét nghiệm máu toàn bộ (CBC)"
+    ],
+    "symptom_count": 10,
+    "antecedent_count": 5
+  },
+  "Croup": {
+    "condition_en": "Croup",
+    "name_vi": "Viêm thanh quản cấp tính ở trẻ em (croup)",
+    "icd10": "J05.0",
+    "specialty": "Tai mũi họng",
+    "severity_score": 2,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": true,
+    "red_flags": [
+      "Khó thở",
+      "Tiếng rít khi hít vào (stridor)",
+      "Khàn tiếng, ho ông ổng"
+    ],
+    "prerequisite_tests": [
+      "Khám lâm sàng tai mũi họng",
+      "Chụp X-quang cổ ngang",
+      "Xét nghiệm máu toàn bộ (CBC)"
+    ],
+    "symptom_count": 7,
+    "antecedent_count": 3
+  },
+  "PSVT": {
+    "condition_en": "PSVT",
+    "name_vi": "Nhịp tim nhanh kịch phát trên thất (PSVT)",
+    "icd10": "I47.1",
+    "specialty": "Tim mạch",
+    "severity_score": 2,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Nhịp tim nhanh trên 150 lần/phút",
+      "Chóng mặt hoặc choáng váng",
+      "Đau ngực"
+    ],
+    "prerequisite_tests": [
+      "Điện tâm đồ (ECG)",
+      "Xét nghiệm điện giải",
+      "Siêu âm tim"
+    ],
+    "symptom_count": 12,
+    "antecedent_count": 5
+  },
+  "Atrial fibrillation": {
+    "condition_en": "Atrial fibrillation",
+    "name_vi": "Rung nhĩ",
+    "icd10": "I48.91",
+    "specialty": "Tim mạch",
+    "severity_score": 3,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": false,
+    "red_flags": [
+      "Nhịp tim không đều, nhanh thất",
+      "Chóng mặt hoặc choáng váng",
+      "Đau ngực hoặc suy tim"
+    ],
+    "prerequisite_tests": [
+      "Điện tâm đồ (ECG)",
+      "Xét nghiệm NT-proBNP",
+      "Siêu âm tim",
+      "Xét nghiệm máu (CBC, điện giải)"
+    ],
+    "symptom_count": 5,
+    "antecedent_count": 9
+  },
+  "Bronchiectasis": {
+    "condition_en": "Bronchiectasis",
+    "name_vi": "Giãn phế quản",
+    "icd10": "J47",
+    "specialty": "Ho hap",
+    "severity_score": 3,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Ho khạc ra máu",
+      "Sốt cao, khạc mủ nhiều",
+      "Khó thở ngày càng nặng"
+    ],
+    "prerequisite_tests": [
+      "Chụp X-quang ngực",
+      "Nội soi phế quản",
+      "Cấy đờm làm kháng sinh đồ"
+    ],
+    "symptom_count": 4,
+    "antecedent_count": 9
+  },
+  "Allergic sinusitis": {
+    "condition_en": "Allergic sinusitis",
+    "name_vi": "Viêm xoang dị ứng",
+    "icd10": "J30",
+    "specialty": "Ho hap",
+    "severity_score": 4,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Chảy nước mũi trong, hắt hơi nhiều",
+      "Mất khứu giác",
+      "Đau mặt dữ dội"
+    ],
+    "prerequisite_tests": [
+      "Nội soi mũi",
+      "Xét nghiệm dị ứng (skin prick)",
+      "Chụp CT xoang"
+    ],
+    "symptom_count": 4,
+    "antecedent_count": 6
+  },
+  "Chagas": {
+    "condition_en": "Chagas",
+    "name_vi": "Bệnh Chagas",
+    "icd10": "B57",
+    "specialty": "Tim mach",
+    "severity_score": 3,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Nhịp tim nhanh bất thường (palpitations)",
+      "Khó thở khi nghỉ ngơi",
+      "Suy yếu cơ tay chân"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm máu tìm ký sinh trùng (ELISA, PCR)",
+      "Siêu âm tim",
+      "Điện tâm đồ (ECG)"
+    ],
+    "symptom_count": 16,
+    "antecedent_count": 1
+  },
+  "Scombroid food poisoning": {
+    "condition_en": "Scombroid food poisoning",
+    "name_vi": "Ngộ độc scombroid",
+    "icd10": "T61.1",
+    "specialty": "Tieu hoa",
+    "severity_score": 2,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": false,
+    "red_flags": [
+      "Phát ban ngứa dữ dội",
+      "Mặt sưng phù",
+      "Huyết áp hạ (choáng)"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm histamine trong máu",
+      "Công thức máu toàn phần",
+      "Xét nghiệm chức năng thận"
+    ],
+    "symptom_count": 15,
+    "antecedent_count": 2
+  },
+  "Myocarditis": {
+    "condition_en": "Myocarditis",
+    "name_vi": "Viêm cơ tim",
+    "icd10": "I51.4",
+    "specialty": "Tim mach",
+    "severity_score": 2,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": true,
+    "red_flags": [
+      "Đau ngực dữ dội",
+      "Nhịp tim nhanh bất thường",
+      "Khó thở, choáng"
+    ],
+    "prerequisite_tests": [
+      "Siêu âm tim (echocardiogram)",
+      "Xét nghiệm men tim (CK-MB, Troponin)",
+      "Điện tâm đồ (ECG)"
+    ],
+    "symptom_count": 14,
+    "antecedent_count": 2
+  },
+  "Larygospasm": {
+    "condition_en": "Larygospasm",
+    "name_vi": "Co thắt thanh quản",
+    "icd10": "J38.5",
+    "specialty": "Ho hap",
+    "severity_score": 1,
+    "typical_disposition": "ICU_EMERGENCY",
+    "must_not_miss": true,
+    "red_flags": [
+      "Khò khè, giọng nói khàn, khó thở",
+      "Co thắt thanh quản gây tím tái",
+      "Ho dữ dội, sợ hãi"
+    ],
+    "prerequisite_tests": [
+      "Nội soi cấp cứu đường thở",
+      "X-quang cổ họng",
+      "Đo nồng độ oxy máu (pulse oximetry)"
+    ],
+    "symptom_count": 1,
+    "antecedent_count": 6
+  },
+  "Acute dystonic reactions": {
+    "condition_en": "Acute dystonic reactions",
+    "name_vi": "Phản ứng Dystonic cấp tính",
+    "icd10": "G24.02",
+    "specialty": "Thần kinh",
+    "severity_score": 2,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": true,
+    "red_flags": [
+      "Co thắt cơ nghiêm trọng gây khó thở",
+      "Khó nuốt dẫn đến nguy cơ hít phải",
+      "Rối loạn ý thức"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm điện giải",
+      "Chụp CT sọ não",
+      "Xét nghiệm chức năng gan"
+    ],
+    "symptom_count": 8,
+    "antecedent_count": 4
+  },
+  "Localized edema": {
+    "condition_en": "Localized edema",
+    "name_vi": "Sưng phù cục bộ",
+    "icd10": "R60.0",
+    "specialty": "Tim mach",
+    "severity_score": 4,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Sưng phù tăng nhanh",
+      "Khó thở",
+      "Suy giảm chức năng tim"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm chức năng thận",
+      "Xét nghiệm chức năng gan",
+      "Siêu âm bụng"
+    ],
+    "symptom_count": 13,
+    "antecedent_count": 12
+  },
+  "SLE": {
+    "condition_en": "SLE",
+    "name_vi": "Bệnh lupus ban đỏ hệ thống",
+    "icd10": "M32",
+    "specialty": "Miễn dịch",
+    "severity_score": 4,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": true,
+    "red_flags": [
+      "Viêm thận cấp tính",
+      "Co giật",
+      "Sốt cao"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm ANA",
+      "Xét nghiệm complement C3/C4",
+      "Xét nghiệm nước tiểu tìm protein"
+    ],
+    "symptom_count": 18,
+    "antecedent_count": 6
+  },
+  "Tuberculosis": {
+    "condition_en": "Tuberculosis",
+    "name_vi": "Bệnh lao",
+    "icd10": "A15.0",
+    "specialty": "Ho hap",
+    "severity_score": 3,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": true,
+    "red_flags": [
+      "Ho khan kéo dài trên 2 tuần",
+      "Đổ mồ hôi đêm",
+      "Sụt cân"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm đờm tìm trực khuẩn",
+      "Chụp X-quang ngực",
+      "Xét nghiệm HIV"
+    ],
+    "symptom_count": 5,
+    "antecedent_count": 7
+  },
+  "Unstable angina": {
+    "condition_en": "Unstable angina",
+    "name_vi": "Đau thắt ngực không ổn định",
+    "icd10": "I20.0",
+    "specialty": "Tim mach",
+    "severity_score": 2,
+    "typical_disposition": "ICU_EMERGENCY",
+    "must_not_miss": true,
+    "red_flags": [
+      "Đau ngực dữ dội",
+      "Khó thở",
+      "Đánh trống ngực"
+    ],
+    "prerequisite_tests": [
+      "Điện tâm đồ",
+      "Xét nghiệm men tim (troponin)",
+      "Siêu âm tim"
+    ],
+    "symptom_count": 14,
+    "antecedent_count": 10
+  },
+  "Stable angina": {
+    "condition_en": "Stable angina",
+    "name_vi": "Đau thắt ngực ổn định",
+    "icd10": "I20.9",
+    "specialty": "Tim mach",
+    "severity_score": 2,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Đau ngực dữ dội",
+      "Khó thở"
+    ],
+    "prerequisite_tests": [
+      "Điện tâm đồ",
+      "Xét nghiệm men tim",
+      "Siêu âm tim"
+    ],
+    "symptom_count": 10,
+    "antecedent_count": 10
+  },
+  "Ebola": {
+    "condition_en": "Ebola",
+    "name_vi": "Bệnh do virus Ebola",
+    "icd10": "A98.4",
+    "specialty": "Nhiễm trung",
+    "severity_score": 1,
+    "typical_disposition": "ICU_EMERGENCY",
+    "must_not_miss": true,
+    "red_flags": [
+      "Sốt cao đột ngột",
+      "Xuất huyết dưới da",
+      "Suy đa tạng nhanh"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm RT-PCR tìm virus Ebola",
+      "Xét nghiệm công thức máu",
+      "Cấy máu"
+    ],
+    "symptom_count": 10,
+    "antecedent_count": 3
+  },
+  "Acute otitis media": {
+    "condition_en": "Acute otitis media",
+    "name_vi": "Viêm tai giữa cấp tính",
+    "icd10": "H66.90",
+    "specialty": "Tai mũi họng",
+    "severity_score": 4,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Đau tai dữ dội",
+      "Sốt cao trên 39°C",
+      "Chảy mủ tai"
+    ],
+    "prerequisite_tests": [
+      "Nội soi tai",
+      "Xét nghiệm máu toàn phần",
+      "Chụp CT tai (nếu nghi ngờ biến chứng)"
+    ],
+    "symptom_count": 11,
+    "antecedent_count": 3
+  },
+  "Panic attack": {
+    "condition_en": "Panic attack",
+    "name_vi": "Cơn hoảng loạn",
+    "icd10": "F41",
+    "specialty": "Thần kinh",
+    "severity_score": 5,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Cảm giác sợ hãi tột độ",
+      "Đau ngực",
+      "Khó thở"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm điện tâm đồ (ECG)",
+      "Xét nghiệm máu kiểm tra tuyến giáp",
+      "Xét nghiệm hóa chất máu"
+    ],
+    "symptom_count": 18,
+    "antecedent_count": 9
+  },
+  "Bronchospasm / acute asthma exacerbation": {
+    "condition_en": "Bronchospasm / acute asthma exacerbation",
+    "name_vi": "Cơn hen phế quản cấp tính",
+    "icd10": "J45",
+    "specialty": "Hô hấp",
+    "severity_score": 3,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": true,
+    "red_flags": [
+      "Khó thở nặng",
+      "Tím tái môi",
+      "Không thể nói thành câu"
+    ],
+    "prerequisite_tests": [
+      "Đo lưu lượng đỉnh (Peak flow)",
+      "Chụp X-quang ngực",
+      "Đo SpO2"
+    ],
+    "symptom_count": 3,
+    "antecedent_count": 10
+  },
+  "Bronchitis": {
+    "condition_en": "Bronchitis",
+    "name_vi": "Viêm phế quản",
+    "icd10": "J40",
+    "specialty": "Hô hấp",
+    "severity_score": 4,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Ho ra máu",
+      "Sốt cao",
+      "Khó thở"
+    ],
+    "prerequisite_tests": [
+      "Chụp X-quang ngực",
+      "Xét nghiệm máu toàn phần",
+      "Đo SpO2"
+    ],
+    "symptom_count": 15,
+    "antecedent_count": 4
+  },
+  "Acute COPD exacerbation / infection": {
+    "condition_en": "Acute COPD exacerbation / infection",
+    "name_vi": "Cơn cấp tính của bệnh phổi tắc nghẽn mãn tính (COPD)",
+    "icd10": "J44.1",
+    "specialty": "Hô hấp",
+    "severity_score": 3,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": true,
+    "red_flags": [
+      "Khó thở tăng dần",
+      "Tím tái",
+      "Ho ra đờm mủ"
+    ],
+    "prerequisite_tests": [
+      "Chụp X-quang ngực",
+      "Xét nghiệm máu toàn phần",
+      "Đo khí máu động mạch (ABG)"
+    ],
+    "symptom_count": 4,
+    "antecedent_count": 9
+  },
+  "Pulmonary embolism": {
+    "condition_en": "Pulmonary embolism",
+    "name_vi": "Thuyên tắc phổi",
+    "icd10": "I26.9",
+    "specialty": "Tim mach",
+    "severity_score": 2,
+    "typical_disposition": "ICU_EMERGENCY",
+    "must_not_miss": true,
+    "red_flags": [
+      "Khó thở đột ngột, đau ngực dữ dội",
+      "Ho ra máu, nhịp tim nhanh"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm D-dimer",
+      "Chụp cắt lớp vi tính phổi có chất cản quang",
+      "Điện tâm đồ"
+    ],
+    "symptom_count": 13,
+    "antecedent_count": 6
+  },
+  "URTI": {
+    "condition_en": "URTI",
+    "name_vi": "Nhiễm trùng đường hô hấp trên",
+    "icd10": "J06.9",
+    "specialty": "Tai-Mui-Hong",
+    "severity_score": 5,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Sốt cao trên 39°C",
+      "Đau tai dữ dội",
+      "Khó thở"
+    ],
+    "prerequisite_tests": [
+      "Khám tai-mũi-họng",
+      "Xét nghiệm máu toàn phần",
+      "Xét nghiệm dịch mũi"
+    ],
+    "symptom_count": 14,
+    "antecedent_count": 6
+  },
+  "Influenza": {
+    "condition_en": "Influenza",
+    "name_vi": "Cúm",
+    "icd10": "J11.1",
+    "specialty": "Ho hap",
+    "severity_score": 3,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Sốt cao, đau cơ toàn thân",
+      "Rối loạn ý thức",
+      "Khó thở"
+    ],
+    "prerequisite_tests": [
+      "Xét nghiệm nhanh cúm",
+      "Xét nghiệm máu toàn phần",
+      "Chụp X-quang ngực (nếu cần)"
+    ],
+    "symptom_count": 24,
+    "antecedent_count": 3
+  },
+  "Pneumonia": {
+    "condition_en": "Pneumonia",
+    "name_vi": "Viêm phổi",
+    "icd10": "J18.9",
+    "specialty": "Ho hap",
+    "severity_score": 3,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": false,
+    "red_flags": [
+      "Khó thở nhanh, tím tái",
+      "Ho ra máu, đau ngực dữ dội"
+    ],
+    "prerequisite_tests": [
+      "Chụp X-quang ngực",
+      "Xét nghiệm máu toàn phần",
+      "Cấy đờm"
+    ],
+    "symptom_count": 27,
+    "antecedent_count": 12
+  },
+  "Acute rhinosinusitis": {
+    "condition_en": "Acute rhinosinusitis",
+    "name_vi": "Viêm xoang cấp tính",
+    "icd10": "J01.9",
+    "specialty": "Tai-Mui-Hong",
+    "severity_score": 4,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Đau mặt dữ dội",
+      "Sốt cao",
+      "Mất khứu giác"
+    ],
+    "prerequisite_tests": [
+      "Khám tai-mũi-họng",
+      "Chụp CT xoang (nếu nghi ngờ)",
+      "Xét nghiệm máu"
+    ],
+    "symptom_count": 12,
+    "antecedent_count": 10
+  },
+  "Chronic rhinosinusitis": {
+    "condition_en": "Chronic rhinosinusitis",
+    "name_vi": "Viêm xoang mãn tính",
+    "icd10": "J32.9",
+    "specialty": "Tai-Mui-Hong",
+    "severity_score": 5,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Ho mãn tính",
+      "Nghẹt mũi kéo dài >12 tuần",
+      "Mất khứu giác"
+    ],
+    "prerequisite_tests": [
+      "Chụp CT xoang",
+      "Nội soi mũi",
+      "Xét nghiệm máu"
+    ],
+    "symptom_count": 11,
+    "antecedent_count": 9
+  },
+  "Bronchiolitis": {
+    "condition_en": "Bronchiolitis",
+    "name_vi": "Viêm tiểu phế quản",
+    "icd10": "J21.0",
+    "specialty": "Ho hap",
+    "severity_score": 3,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Khó thở nặng, tím tái",
+      "Ho dai dẳng, sốt cao",
+      "Bỏ ăn, mất nước"
+    ],
+    "prerequisite_tests": [
+      "X-quang ngực",
+      "Xét nghiệm máu toàn phần",
+      "Xét nghiệm virus RSV"
+    ],
+    "symptom_count": 7,
+    "antecedent_count": 6
+  },
+  "Pulmonary neoplasm": {
+    "condition_en": "Pulmonary neoplasm",
+    "name_vi": "Ung thư phổi",
+    "icd10": "C34.0",
+    "specialty": "Ho hap",
+    "severity_score": 3,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": false,
+    "red_flags": [
+      "Ho khan dai dẳng",
+      "Khạc máu",
+      "Sụt cân không giải thích"
+    ],
+    "prerequisite_tests": [
+      "Chụp CT ngực",
+      "Xét nghiệm máu toàn phần",
+      "Sinh thiết mô"
+    ],
+    "symptom_count": 13,
+    "antecedent_count": 5
+  },
+  "Possible NSTEMI / STEMI": {
+    "condition_en": "Possible NSTEMI / STEMI",
+    "name_vi": "Nhồi máu cơ tim",
+    "icd10": "I21.9",
+    "specialty": "Tim mach",
+    "severity_score": 1,
+    "typical_disposition": "ICU_EMERGENCY",
+    "must_not_miss": true,
+    "red_flags": [
+      "Đau ngực dữ dội, lan ra tay",
+      "Vã mồ hôi, khó thở",
+      "Ngất xỉu hoặc choáng"
+    ],
+    "prerequisite_tests": [
+      "Điện tâm đồ (ECG)",
+      "Xét nghiệm men tim (troponin)",
+      "Chụp X-quang ngực"
+    ],
+    "symptom_count": 12,
+    "antecedent_count": 11
+  },
+  "Sarcoidosis": {
+    "condition_en": "Sarcoidosis",
+    "name_vi": "Bệnh sarcoid",
+    "icd10": "D86.9",
+    "specialty": "Ho hap",
+    "severity_score": 4,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Ho khan, khó thở dai dẳng",
+      "Nổi hạch ở phổi",
+      "Tổn thương da, viêm khớp"
+    ],
+    "prerequisite_tests": [
+      "Chụp CT ngực",
+      "Xét nghiệm máu (canxi, ACE)",
+      "Sinh thiết"
+    ],
+    "symptom_count": 20,
+    "antecedent_count": 3
+  },
+  "Pancreatic neoplasm": {
+    "condition_en": "Pancreatic neoplasm",
+    "name_vi": "Ung thư tụy",
+    "icd10": "C25.0",
+    "specialty": "Tieu hoa",
+    "severity_score": 3,
+    "typical_disposition": "INPATIENT_WARD",
+    "must_not_miss": false,
+    "red_flags": [
+      "Đau bụng trên dữ dội",
+      "Vàng da, vàng mắt",
+      "Sụt cân, chán ăn"
+    ],
+    "prerequisite_tests": [
+      "Chụp CT bụng",
+      "Xét nghiệm CA 19-9",
+      "Sinh thiết"
+    ],
+    "symptom_count": 21,
+    "antecedent_count": 6
+  },
+  "Acute pulmonary edema": {
+    "condition_en": "Acute pulmonary edema",
+    "name_vi": "Phù phổi cấp tính",
+    "icd10": "J81.0",
+    "specialty": "Ho hap",
+    "severity_score": 1,
+    "typical_disposition": "ICU_EMERGENCY",
+    "must_not_miss": true,
+    "red_flags": [
+      "Khó thở dữ dội, ho ra bọt hồng",
+      "Tím tái, mạch nhanh, huyết áp thấp",
+      "Huyết oxgy thấp, lơ mơ"
+    ],
+    "prerequisite_tests": [
+      "Chụp X-quang ngực",
+      "Xét nghiệm khí máu",
+      "Siêu âm tim tại giường"
+    ],
+    "symptom_count": 15,
+    "antecedent_count": 6
+  },
+  "Pericarditis": {
+    "condition_en": "Pericarditis",
+    "name_vi": "Viêm màng ngoài tim",
+    "icd10": "I30",
+    "specialty": "Tim mach",
+    "severity_score": 4,
+    "typical_disposition": "OUTPATIENT",
+    "must_not_miss": false,
+    "red_flags": [
+      "Sốt cao",
+      "Đau ngực dữ dội lan tỏa",
+      "Khó thở"
+    ],
+    "prerequisite_tests": [
+      "Điện tâm đồ (ECG)",
+      "Siêu âm tim",
+      "Xét nghiệm CRP/ESR"
+    ],
+    "symptom_count": 11,
+    "antecedent_count": 3
+  }
+}

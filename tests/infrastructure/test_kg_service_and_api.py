@@ -108,3 +108,62 @@ def test_api_kg_patient_subgraph():
     data = resp.json()
     assert len(data["nodes"]) >= 3
 
+
+def test_api_kg_iv_incompatibility():
+    """Kiểm tra API GET /api/v1/kg/iv-incompatibility."""
+    # Neonate
+    resp = client.get("/api/v1/kg/iv-incompatibility?drug_a=ceftriaxone&drug_b=calcium&age_days=10")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data["incompatibilities"]) >= 1
+    assert data["incompatibilities"][0]["severity"] == "CRITICAL"
+    assert data["incompatibilities"][0]["is_neonate"] is True
+
+    # Adult
+    resp = client.get("/api/v1/kg/iv-incompatibility?drug_a=ceftriaxone&drug_b=calcium&age_days=300")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["incompatibilities"][0]["severity"] == "WARNING"
+    assert data["incompatibilities"][0]["is_neonate"] is False
+
+
+def test_api_kg_lactation_risk():
+    """Kiểm tra API GET /api/v1/kg/lactation-risk/{drug_name}."""
+    resp = client.get("/api/v1/kg/lactation-risk/aloe")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["risk_level"] == "CONTRAINDICATED"
+
+    # Non-existent drug
+    resp_404 = client.get("/api/v1/kg/lactation-risk/unknown_drug_xyz")
+    assert resp_404.status_code == 404
+
+
+def test_api_kg_hub_cluster():
+    """Kiểm tra API GET /api/v1/kg/hub-cluster/{icd_code}."""
+    resp = client.get("/api/v1/kg/hub-cluster/I21.9")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert any(h["hub_id"] == "cardiology" for h in data["hubs"])
+
+
+def test_api_kg_nanda_care_plan():
+    """Kiểm tra API GET /api/v1/kg/nanda/{nanda_id}."""
+    resp = client.get("/api/v1/kg/nanda/00031")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["nanda_id"] == "00031"
+    assert len(data["noc_outcomes"]) >= 1
+    assert len(data["nic_interventions"]) >= 1
+
+
+def test_api_kg_contraindicated():
+    """Kiểm tra API GET /api/v1/kg/contraindicated/{drug_name}."""
+    resp = client.get("/api/v1/kg/contraindicated/ketorolac")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data["contraindications"]) >= 5
+    partners = [c["contraindicated_partner"] for c in data["contraindications"]]
+    assert "aceclofenac" in partners
+
+

@@ -1,0 +1,112 @@
+specialty_id: "cardiology"
+alternate_ids: ["heart_center"]
+display_name_vi: "Khoa Nội Tim Mạch & Can Thiệp"
+department_type: "MEDICAL_SPECIALTY"
+version: "2.1.0"
+effective_from: "2026-01-01"
+confidence_level: "HUMAN_REVIEWED"
+
+lead_focus: >
+  Chẩn đoán và can thiệp hội chứng mạch vành cấp, suy tim sung huyết, rối loạn nhịp tim (Rung nhĩ),
+  kiểm soát kháng đông Warfarin/DOAC và cảnh báo khoảng QTc kéo dài (>450ms nam, >470ms nữ).
+
+priority_icd10:
+  - "I21.9"  # Nhồi máu cơ tim cấp (ACS/STEMI)
+  - "I50.9"  # Suy tim sung huyết
+  - "I48.0"  # Rung nhĩ kịch phát / mạn
+  - "I10"    # Tăng huyết áp vô căn
+  - "I25.1"  # Bệnh tim thiếu máu cục bộ mạn
+  - "I47.2"  # Cơn nhịp nhanh thất
+  - "I42.0"  # Bệnh cơ tim giãn
+
+disease_clusters:
+  - cluster_id: "CLUSTER_CARDIOVASCULAR"
+    display_name_vi: "Cụm Bệnh Tim Mạch Cấp & Mạn Tính"
+    primary_icd10_codes: ["I21.9", "I50.9", "I48.0", "I10"]
+    co_morbid_icd10_codes: ["E11.9", "N18.9", "E78.5"]
+    lead_department: "cardiology"
+    collaborating_departments: ["icu_critical_care", "internal_medicine", "emergency", "pharmacist"]
+    links:
+      - source_icd10: "I21.9"
+        target_icd10: "I50.9"
+        link_type: "CAUSAL_PROGRESSION"
+        clinical_rationale: "Nhồi máu cơ tim gây hoại tử tế bào cơ tim dẫn đến suy giảm chức năng thất trái và suy tim sung huyết."
+        action_implication: "Chỉ định tái tưới máu sớm (PCI trong 90-120 phút), tối ưu hóa tứ trụ điều trị suy tim (ARNI, Beta-blocker, MRA, SGLT2i)."
+      - source_icd10: "I48.0"
+        target_icd10: "I63.9"
+        link_type: "SYNERGISTIC_RISK"
+        clinical_rationale: "Rung nhĩ hình thành huyết khối tiểu nhĩ trái nguy cơ thuyên tắc mạch não gây đột quỵ thiếu máu cục bộ."
+        action_implication: "Đánh giá thang điểm CHA2DS2-VASc và HAS-BLED; chỉ định DOAC hoặc Warfarin chỉnh theo INR 2.0-3.0."
+    key_safety_traps:
+      - "Cảnh báo kéo dài khoảng QTc (>450ms ở nam, >470ms ở nữ); chống chỉ định phối hợp Amiodarone với Quinolone/Macrolide hoặc Ondansetron"
+      - "Quản lý chống đông Warfarin: theo dõi INR chặt chẽ, chống chỉ định tuyệt đối phối hợp cùng NSAID (Meloxicam, Celecoxib)"
+      - "Hội chứng Triple Whammy: Chống chỉ định phối hợp ACEi/ARB + Lợi tiểu + NSAID gây suy thận cấp vô niệu"
+    family_education_focus:
+      - "Ăn giảm muối (<2g muối/ngày tương đương 1 thìa cà phê), kiêng mỡ động vật"
+      - "Hạn chế dịch đưa vào (1.2 - 1.5L/ngày) khi có suy tim"
+      - "Cân nặng mỗi sáng: Báo ngay bác sĩ nếu tăng > 2kg trong 3 ngày liên tiếp"
+
+safety_overrides:
+  qtc_alert_threshold_male_ms: 450
+  qtc_alert_threshold_female_ms: 470
+  inr_target_range: [2.0, 3.0]
+  triple_whammy_hard_block: true
+
+common_consult_partners:
+  - "internal_medicine"
+  - "nephrology"
+  - "surgery"
+  - "icu_critical_care"
+  - "pharmacist"
+
+transfer_out_triggers:
+  - trigger: "ACUTE_STEMI_CATH_LAB"
+    target_dept: "cardiology"
+    urgency: "STAT_EMERGENCY"
+    criteria: "Đoạn ST chênh lên trên ECG hoặc Men tim tăng vọt cần can thiệp mạch vành khẩn"
+  - trigger: "CARDIOGENIC_SHOCK_REFRACTORY"
+    target_dept: "icu_critical_care"
+    urgency: "STAT_EMERGENCY"
+    criteria: "Sốc tim tụt huyết áp cần đặt bóng đối xung IABP hoặc ECMO"
+  - trigger: "CARDIAC_STABILIZED_CHRONIC_CARE"
+    target_dept: "internal_medicine"
+    urgency: "ROUTINE"
+    criteria: "Huyết động ổn định, qua cơn cấp, cần quản lý đa bệnh nền mạn tính"
+
+nursing_core_protocols:
+  - "CONTINUOUS_ECG_TELEMETRY"
+  - "HEART_FAILURE_FLUID_CHART"
+  - "DAILY_WEIGHT_PROTOCOL"
+  - "INR_WARFARIN_CHECK"
+
+caregiver_guidance_templates:
+  - "HEART_FAILURE_SELF_CARE_FAMILY"
+  - "ANTICOAGULATION_HOME_SAFETY"
+
+mounting_triggers:
+  conditions:
+    - "I21.9"  # Nhồi máu cơ tim cấp
+    - "I50.9"  # Suy tim
+    - "I48.0"  # Rung nhĩ
+    - "I10"    # Tăng huyết áp
+  imaging_triggers:
+    - "FIND_ECG_ST_ELEVATION_STEMI"
+    - "FIND_ECG_ST_DEPRESSION_NSTEMI"
+    - "FIND_ECG_PROLONGED_QT"
+    - "FIND_ECG_VENTRICULAR_TACHYCARDIA"
+  lab_triggers:
+    - metric: "troponin_t"
+      operator: ">="
+      value: 14.0
+    - metric: "bnp"
+      operator: ">="
+      value: 400.0
+
+conflict_resolutions:
+  - conflict_id: "CONF-CARD-QT-MACROLIDE"
+    clinical_situation: "Viêm phổi trên người bệnh Tim mạch có QTc >= 500ms"
+    priority: "CARDIAC_RHYTHM_SAFETY"
+    action: "BLOCK_QT_DRUGS_PREFER_BETALACTAM"
+    source_id: "src-aha-ecg-qt-2018"
+
+

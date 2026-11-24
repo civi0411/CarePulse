@@ -1,0 +1,554 @@
+version: "4.1"
+description: "30 Core Clinical Syndrome Archetypes across 10 Internal Medicine Specialties (CarePulse v4.1 Canonical)"
+
+syndromes:
+  # 1. Hô hấp (Respiratory)
+  - syndrome_id: "syn-asthma-attack"
+    name_vi: "Cơn hen phế quản cấp"
+    specialty: "respiratory"
+    trigger_keywords: ["khó thở", "thở rít", "co kéo cơ hô hấp", "ran rít", "ran ngáy", "tiền sử hen"]
+    required_labs: ["spo2", "abg", "cbc"]
+    workup_package:
+      - name: "Khí máu động mạch (ABG)"
+        reason: "Đánh giá PaO2, PaCO2 để phát hiện suy hô hấp tăng CO2 máu (đe dọa tính mạng)"
+        priority: "STAT"
+      - name: "X-quang ngực thẳng (CXR)"
+        reason: "Loại trừ biến chứng tràn khí màng phổi hoặc bội nhiễm phổi kèm theo"
+        priority: "ROUTINE"
+      - name: "Điện tâm đồ (ECG)"
+        reason: "Loại trừ thiếu máu cơ tim hoặc loạn nhịp tim do nhịp nhanh hoặc thuốc giãn phế quản"
+        priority: "ROUTINE"
+    home_meds_to_hold: ["aspirin", "nsaid", "propranolol", "atenolol", "metoprolol", "bisoprolol"]
+    nursing_module_ids: ["M1", "M4", "M7"]
+
+  - syndrome_id: "syn-aecopd"
+    name_vi: "Đợt cấp bệnh phổi tắc nghẽn mạn tính (AECOPD)"
+    specialty: "respiratory"
+    trigger_keywords: ["đợt cấp copd", "tăng khó thở", "tăng lượng đờm", "đờm mủ", "tiền sử copd"]
+    required_labs: ["spo2", "abg", "crp", "cbc"]
+    workup_package:
+      - name: "Khí máu động mạch (ABG)"
+        reason: "Xác định toan hô hấp cấp trên nền mạn và chỉ định thở không xâm lấn (NIV)"
+        priority: "STAT"
+      - name: "Cấy đờm + Kháng sinh đồ"
+        reason: "Xác định vi khuẩn gây bệnh (P. aeruginosa, S. pneumoniae) để chọn kháng sinh đích"
+        priority: "URGENT"
+      - name: "X-quang ngực thẳng"
+        reason: "Phân biệt với viêm phổi thùy, tràn khí màng phổi hoặc phù phổi cấp"
+        priority: "ROUTINE"
+    home_meds_to_hold: ["sedatives", "benzodiazepine", "morphine", "codeine", "propranolol"]
+    nursing_module_ids: ["M1", "M4", "M5"]
+
+  - syndrome_id: "syn-pleural-effusion"
+    name_vi: "Tràn dịch màng phổi cấp"
+    specialty: "respiratory"
+    trigger_keywords: ["đau ngực kiểu màng phổi", "hội chứng 3 giảm", "khó thở khi nằm", "gõ đục"]
+    required_labs: ["cxr", "ultrasound_pleura", "pleural_fluid_analysis"]
+    workup_package:
+      - name: "Siêu âm màng phổi tại giường"
+        reason: "Xác định lượng dịch, tính chất dịch vách hóa và đánh dấu vị trí chọc dò an toàn"
+        priority: "STAT"
+      - name: "Chọc dịch màng phổi xét nghiệm"
+        reason: "Phân biệt dịch thấm/dịch tiết theo tiêu chuẩn Light (Protein, LDH, tế bào, AFB)"
+        priority: "URGENT"
+      - name: "Đông máu toàn bộ (PT/INR, APTT)"
+        reason: "Đảm bảo an toàn cầm máu trước thủ thuật chọc dò/dẫn lưu khoang màng phổi"
+        priority: "URGENT"
+    home_meds_to_hold: ["warfarin", "rivaroxaban", "dabigatran", "apixaban", "enoxaparin", "clopidogrel"]
+    nursing_module_ids: ["M1", "M7", "M10"]
+
+  # 2. Tim mạch (Cardiovascular)
+  - syndrome_id: "syn-adhf"
+    name_vi: "Suy tim mất bù cấp (ADHF / Phù phổi cấp)"
+    specialty: "cardiovascular"
+    trigger_keywords: ["khó thở khi nằm", "khó thở kịch phát về đêm", "phù 2 chân", "ran ẩm đáy phổi", "tĩnh mạch cổ nổi", "bnp cao"]
+    required_labs: ["bnp", "probnp", "creatinine", "egfr", "k", "na", "troponin"]
+    workup_package:
+      - name: "NT-proBNP / BNP huyết thanh"
+        reason: "Xác nhận chẩn đoán đợt mất bù cấp suy tim và theo dõi đáp ứng điều trị lợi tiểu"
+        priority: "STAT"
+      - name: "Điện tâm đồ 12 chuyển đạo"
+        reason: "Phát hiện yếu tố khởi kích như hội chứng vành cấp hoặc loạn nhịp tim (Rung nhĩ nhanh)"
+        priority: "STAT"
+      - name: "Điện giải đồ & Chức năng thận (eGFR, K+)"
+        reason: "Đánh giá hội chứng tim-thận và nguy cơ rối loạn điện giải khi dùng lợi tiểu liều cao"
+        priority: "STAT"
+    home_meds_to_hold: ["nsaid", "diltiazem", "verapamil", "pioglitazone"]
+    nursing_module_ids: ["M2", "M3", "M4"]
+
+  - syndrome_id: "syn-acs"
+    name_vi: "Hội chứng vành cấp (NSTEMI / STEMI / Cơn đau thắt ngực không ổn định)"
+    specialty: "cardiovascular"
+    trigger_keywords: ["đau thắt ngực", "đè nghẹt sau xương ức", "lan lên vai trái", "vã mồ hôi", "troponin tăng"]
+    required_labs: ["troponin_hs", "ecg", "lipid", "creatinine", "cbc"]
+    workup_package:
+      - name: "Điện tâm đồ 12 chuyển đạo trong 10 phút đầu"
+        reason: "Phát hiện ST chênh lên để kích hoạt can thiệp mạch vành thì đầu (PCI) giờ vàng"
+        priority: "STAT"
+      - name: "Troponin I/T siêu nhạy (hs-cTn)"
+        reason: "Động học tăng men tim khẳng định hoại tử cơ tim cấp theo phác đồ 0h/1h hoặc 0h/3h"
+        priority: "STAT"
+      - name: "Siêu âm tim cấp cứu"
+        reason: "Đánh giá rối loạn vận động vùng cơ tim, phân suất tống máu EF và loại trừ bóc tách ĐMC"
+        priority: "URGENT"
+    home_meds_to_hold: ["nsaid", "sildenafil", "tadalafil", "metformin"]
+    nursing_module_ids: ["M2", "M4", "M7"]
+
+  - syndrome_id: "syn-hypertensive-urgency"
+    name_vi: "Cơn tăng huyết áp khẩn cấp / cấp cứu"
+    specialty: "cardiovascular"
+    trigger_keywords: ["huyết áp tăng vọt", "ha > 180", "đau đầu", "chóng mặt", "mờ mắt"]
+    required_labs: ["creatinine", "urinalysis", "ecg", "fundoscopy"]
+    workup_package:
+      - name: "Tổng phân tích nước tiểu & Protein niệu"
+        reason: "Tìm tổn thương cơ quan đích tại thận (tiểu đạm vi thể, hồng cầu niệu)"
+        priority: "URGENT"
+      - name: "Điện tâm đồ (ECG)"
+        reason: "Đánh giá phì đại thất trái và dấu hiệu quá tải áp lực cấp tính trên tim"
+        priority: "URGENT"
+      - name: "Soi đáy mắt"
+        reason: "Phát hiện xuất huyết, xuất tiết hoặc phù gai thị biểu hiện tăng huyết áp ác tính"
+        priority: "ROUTINE"
+    home_meds_to_hold: ["pseudoephedrine", "phenylephrine", "nsaid", "corticosteroid"]
+    nursing_module_ids: ["M2", "M4", "M6"]
+
+  # 3. Tiêu hóa - Gan mật (GI - Hepatobiliary)
+  - syndrome_id: "syn-ugib"
+    name_vi: "Xuất huyết tiêu hóa trên cấp"
+    specialty: "gastrointestinal_hepatobiliary"
+    trigger_keywords: ["nôn ra máu", "đi ngoài phân đen", "phân hắc ín", "chóng mặt khi đứng", "huyết áp tụt"]
+    required_labs: ["hb", "hct", "platelets", "inr", "blood_type", "urea", "creatinine"]
+    workup_package:
+      - name: "Nội soi thực quản - dạ dày - tá tràng cấp cứu"
+        reason: "Xác định nguyên nhân (vỡ giãn TM thực quản vs loét dạ dày) và can thiệp cầm máu"
+        priority: "STAT"
+      - name: "Tổng phân tích tế bào máu & Nhóm máu chéo"
+        reason: "Định lượng mức độ thiếu máu và dự trù khối hồng cầu khẩn cấp"
+        priority: "STAT"
+      - name: "Đông máu toàn bộ (PT/INR, APTT, Fibrinogen)"
+        reason: "Đánh giá bệnh lý đông máu mắc phải hoặc do thuốc để chỉ định huyết tương đông lạnh"
+        priority: "STAT"
+    home_meds_to_hold: ["aspirin", "clopidogrel", "warfarin", "rivaroxaban", "dabigatran", "apixaban", "nsaid", "enoxaparin"]
+    nursing_module_ids: ["M2", "M3", "M8"]
+
+  - syndrome_id: "syn-acute-pancreatitis"
+    name_vi: "Viêm tụy cấp"
+    specialty: "gastrointestinal_hepatobiliary"
+    trigger_keywords: ["đau bụng thượng vị dữ dội", "đau lan sau lưng", "nôn ói nhiều", "amylase tăng", "lipase tăng"]
+    required_labs: ["lipase", "amylase", "triglyceride", "calcium", "alt", "ast", "creatinine", "crp"]
+    workup_package:
+      - name: "Lipase / Amylase máu"
+        reason: "Xác nhận chẩn đoán viêm tụy cấp khi tăng trên 3 lần giới hạn trên bình thường"
+        priority: "STAT"
+      - name: "Siêu âm / CT ổ bụng cản quang (sau 48-72h)"
+        reason: "Tìm nguyên nhân sỏi mật và đánh giá mức độ hoại tử tụy theo điểm Balthazar/CTSI"
+        priority: "URGENT"
+      - name: "Triglyceride & Calci máu"
+        reason: "Xác định căn nguyên chuyển hóa (tăng triglyceride > 11.3 mmol/L) và biến chứng hạ calci"
+        priority: "URGENT"
+    home_meds_to_hold: ["valproic_acid", "estrogen", "furosemide", "thiazide", "azathioprine"]
+    nursing_module_ids: ["M3", "M7", "M8"]
+
+  - syndrome_id: "syn-cirrhosis-sbp"
+    name_vi: "Xơ gan mất bù / Viêm phúc mạc tiên phát (SBP)"
+    specialty: "gastrointestinal_hepatobiliary"
+    trigger_keywords: ["cổ trướng", "báng bụng", "sốt nhẹ", "đau bụng âm ỉ", "vàng da", "tiền sử xơ gan"]
+    required_labs: ["ascitic_fluid_analysis", "inr", "bilirubin", "albumin", "creatinine", "na"]
+    workup_package:
+      - name: "Chọc hút dịch báng đếm bạch cầu đa nhân (PMN)"
+        reason: "Chẩn đoán xác định SBP khi bạch cầu đa nhân trung tính >= 250 tế bào/mm3 để dùng KS ngay"
+        priority: "STAT"
+      - name: "Cấy dịch báng vào chai cấy máu tại giường"
+        reason: "Tăng độ nhạy phân lập vi khuẩn (E. coli, Klebsiella) gây nhiễm trùng dịch báng"
+        priority: "STAT"
+      - name: "Chức năng gan & Đông máu (Child-Pugh, MELD-Na)"
+        reason: "Đánh giá tiên lượng suy gan và nguy cơ hội chứng gan-thận (HRS)"
+        priority: "URGENT"
+    home_meds_to_hold: ["paracetamol_high_dose", "nsaid", "acei", "arb", "sedatives", "aminoglycosides"]
+    nursing_module_ids: ["M3", "M5", "M8"]
+
+  # 4. Thận - Điện giải (Nephrology - Electrolytes)
+  - syndrome_id: "syn-aki"
+    name_vi: "Tổn thương thận cấp (AKI)"
+    specialty: "nephrology_electrolytes"
+    trigger_keywords: ["thiểu niệu", "vô niệu", "creatinine tăng nhanh", "phù toàn thân", "tiểu ít"]
+    required_labs: ["creatinine", "urea", "egfr", "k", "na", "urinalysis", "renal_ultrasound"]
+    workup_package:
+      - name: "Siêu âm hệ tiết niệu tại giường"
+        reason: "Loại trừ nguyên nhân tắc nghẽn sau thận (ứ nước đài bể thận, sỏi, u bàng quang)"
+        priority: "STAT"
+      - name: "Điện giải đồ & Khí máu (K+, HCO3-)"
+        reason: "Phát hiện biến chứng đe dọa tính mạng: tăng kali máu nặng và toan chuyển hóa"
+        priority: "STAT"
+      - name: "Tổng phân tích nước tiểu & Tỉ số Protein/Creatinine niệu"
+        reason: "Phân biệt AKI trước thận, tại thận (viêm cầu thận cấp, hoại tử ống thận cấp ATN)"
+        priority: "URGENT"
+    home_meds_to_hold: ["metformin", "acei", "arb", "nsaid", "sglt2i", "aminoglycosides", "spironolactone"]
+    nursing_module_ids: ["M2", "M3", "M4"]
+
+  - syndrome_id: "syn-hyponatremia"
+    name_vi: "Hạ natri máu nặng / cấp"
+    specialty: "nephrology_electrolytes"
+    trigger_keywords: ["natri < 125", "co giật", "lú lẫn", "hôn mê", "buồn nôn", "yếu cơ"]
+    required_labs: ["na", "k", "plasma_osmolality", "urine_osmolality", "urine_na"]
+    workup_package:
+      - name: "Áp lực thẩm thấu máu & Áp lực thẩm thấu nước tiểu"
+        reason: "Xác định hạ natri máu nhược trương thật sự và đánh giá khả năng cô đặc nước tiểu"
+        priority: "STAT"
+      - name: "Natri nước tiểu mẫu ngẫu nhiên"
+        reason: "Phân biệt nguyên nhân mất muối qua thận (Na niệu > 30) hay ngoài thận (Na niệu < 30)"
+        priority: "STAT"
+      - name: "Chức năng tuyến giáp (TSH, FT4) và Cortisol máu"
+        reason: "Loại trừ suy giáp và suy thượng thận nguyên phát gây hạ natri máu kháng trị"
+        priority: "URGENT"
+    home_meds_to_hold: ["thiazide", "indapamide", "ssri", "carbamazepine", "desmopressin"]
+    nursing_module_ids: ["M3", "M6", "M4"]
+
+  - syndrome_id: "syn-hyperkalemia"
+    name_vi: "Tăng kali máu nguy kịch (K+ >= 6.0 mmol/L)"
+    specialty: "nephrology_electrolytes"
+    trigger_keywords: ["kali cao", "k >= 6", "sóng t nhọn cao", "loạn nhịp tim", "yếu cơ liệt mềm"]
+    required_labs: ["k", "ecg", "creatinine", "abg"]
+    workup_package:
+      - name: "Điện tâm đồ (ECG) cấp cứu ngay"
+        reason: "Tìm biến đổi sóng T nhọn, QRS giãn rộng, mất sóng P để tiêm Calci Clorid/Gluconate ổn định màng"
+        priority: "STAT"
+      - name: "Xét nghiệm lại Kali máu kiểm chứng mẫu máu không vỡ hồng cầu"
+        reason: "Loại trừ tăng kali máu giả tạo do tan máu ống nghiệm hoặc garrot quá lâu"
+        priority: "STAT"
+      - name: "Khí máu động mạch (ABG)"
+        reason: "Đánh giá toan chuyển hóa làm dịch chuyển Kali từ nội bào ra ngoại bào"
+        priority: "STAT"
+    home_meds_to_hold: ["spironolactone", "eplerenone", "acei", "arb", "k_supplements", "nsaid", "bactrim"]
+    nursing_module_ids: ["M2", "M3", "M4"]
+
+  # 5. Nội tiết (Endocrinology)
+  - syndrome_id: "syn-dka"
+    name_vi: "Nhiễm toan ceton do đái tháo đường (DKA)"
+    specialty: "endocrinology"
+    trigger_keywords: ["thở kussmaul", "hơi thở mùi táo chín", "đường huyết cao", "ceton niệu", "toan chuyển hóa"]
+    required_labs: ["glucose", "abg", "beta_hydroxybutyrate", "ketone_urine", "k", "na", "creatinine"]
+    workup_package:
+      - name: "Khí máu động mạch (ABG) & Khoảng trống Anion (Anion Gap)"
+        reason: "Xác định mức độ nhiễm toan chuyển hóa có tăng Anion Gap (pH < 7.30, HCO3- < 18)"
+        priority: "STAT"
+      - name: "Beta-hydroxybutyrate máu / Ceton nước tiểu"
+        reason: "Khẳng định sự hiện diện của thể ceton trong máu và theo dõi quá trình đóng Anion Gap"
+        priority: "STAT"
+      - name: "Điện giải đồ liên tục mỗi 2 giờ (đặc biệt K+)"
+        reason: "Phát hiện hạ kali máu nguy hiểm khi bắt đầu truyền insulin tĩnh mạch"
+        priority: "STAT"
+    home_meds_to_hold: ["sglt2i", "metformin", "sulfonylurea", "glimepiride", "gliclazide"]
+    nursing_module_ids: ["M2", "M3", "M4"]
+
+  - syndrome_id: "syn-hhs"
+    name_vi: "Hội chứng tăng áp lực thẩm thấu do đái tháo đường (HHS)"
+    specialty: "endocrinology"
+    trigger_keywords: ["đường huyết rất cao", "glucose > 33", "áp lực thẩm thấu tăng", "mất nước nặng", "rối loạn tri giác"]
+    required_labs: ["glucose", "plasma_osmolality", "na", "k", "creatinine", "abg"]
+    workup_package:
+      - name: "Đo áp lực thẩm thấu huyết tương hữu dụng"
+        reason: "Xác định áp lực thẩm thấu hiệu dụng > 320 mOsm/kg định danh hội chứng HHS"
+        priority: "STAT"
+      - name: "Chức năng thận & Điện giải đồ hiệu chỉnh theo đường huyết"
+        reason: "Đánh giá mức độ mất nước nội bào (thường thiếu 8-10 lít dịch) để lập phác đồ bù dịch"
+        priority: "STAT"
+      - name: "Cấy máu & Tổng phân tích nước tiểu tìm ổ nhiễm trùng khởi kích"
+        reason: "Phát hiện nguyên nhân thúc đẩy phổ biến nhất (nhiễm trùng huyết, viêm phổi, NTNT)"
+        priority: "URGENT"
+    home_meds_to_hold: ["sglt2i", "metformin", "sulfonylurea", "thiazide"]
+    nursing_module_ids: ["M3", "M4", "M6"]
+
+  - syndrome_id: "syn-hypoglycemia"
+    name_vi: "Hạ đường huyết nặng (Glucose < 3.9 mmol/L)"
+    specialty: "endocrinology"
+    trigger_keywords: ["vã mồ hôi lạnh", "run tay", "lú lẫn", "mất ý thức", "glucose < 3.9"]
+    required_labs: ["glucose", "hba1c", "creatinine", "alt", "ast"]
+    workup_package:
+      - name: "Test đường huyết mao mạch tại giường ngay lập tức"
+        reason: "Xác định hạ đường huyết để tiêm truyền Glucose ưu trương 20-30% cấp cứu tức thì"
+        priority: "STAT"
+      - name: "Chức năng gan & Chức năng thận"
+        reason: "Tìm nguyên nhân chậm chuyển hóa thuốc hạ đường (suy giảm thanh thải sulfonylurea do suy thận/suy gan)"
+        priority: "URGENT"
+      - name: "Theo dõi đường huyết liên tục mỗi 30-60 phút"
+        reason: "Phát hiện hạ đường huyết tái phát do các thuốc có thời gian bán thải kéo dài"
+        priority: "STAT"
+    home_meds_to_hold: ["sulfonylurea", "glimepiride", "gliclazide", "glibenclamide", "insulin", "repaglinide"]
+    nursing_module_ids: ["M2", "M4", "M6"]
+
+  # 6. Thần kinh - Đột quỵ (Neurology - Stroke)
+  - syndrome_id: "syn-ischemic-stroke"
+    name_vi: "Nhồi máu não cấp (Giờ vàng tiêu sợi huyết / Lấy huyết khối)"
+    specialty: "neurology_stroke"
+    trigger_keywords: ["yếu liệt nửa người", "méo miệng", "nói đớ", "thất ngôn", "fast dương tính"]
+    required_labs: ["ct_brain", "glucose", "platelets", "inr", "aptt"]
+    workup_package:
+      - name: "CT sọ não không cản quang khẩn cấp"
+        reason: "Loại trừ xuất huyết não trước khi quyết định dùng thuốc tiêu sợi huyết r-tPA đường tĩnh mạch"
+        priority: "STAT"
+      - name: "Đông máu toàn bộ & Số lượng tiểu cầu"
+        reason: "Đảm bảo INR <= 1.7 và tiểu cầu >= 100 G/L thỏa mãn tiêu chuẩn an toàn tiêu sợi huyết"
+        priority: "STAT"
+      - name: "CTA mạch máu não (Cerebral Angiography)"
+        reason: "Phát hiện tắc mạch lớn (LVO) để kích hoạt can thiệp lấy huyết khối cơ học (EVT)"
+        priority: "STAT"
+    home_meds_to_hold: ["sedatives", "antihypertensives_abrupt_drop"]
+    nursing_module_ids: ["M1", "M2", "M6"]
+
+  - syndrome_id: "syn-ich"
+    name_vi: "Xuất huyết não cấp (Intracerebral Hemorrhage)"
+    specialty: "neurology_stroke"
+    trigger_keywords: ["đau đầu dữ dội", "nôn vọt", "hôn mê nhanh", "yếu liệt nửa người", "huyết áp rất cao"]
+    required_labs: ["ct_brain", "platelets", "inr", "aptt", "fibrinogen"]
+    workup_package:
+      - name: "CT sọ não không cản quang"
+        reason: "Xác định thể tích khối máu tụ (theo công thức ABC/2), vị trí xuất huyết và độ phù não"
+        priority: "STAT"
+      - name: "Đông máu toàn bộ và xét nghiệm thuốc kháng đông"
+        reason: "Chỉ định thuốc đảo ngược tác dụng kháng đông khẩn cấp (PCC, Vitamin K, Idarucizumab, Andexanet)"
+        priority: "STAT"
+      - name: "Theo dõi thang điểm Glasgow & Đồng tử mỗi 1 giờ"
+        reason: "Phát hiện sớm dấu hiệu tụt kẹt não để hội chẩn phẫu thuật giải áp mở sọ cấp cứu"
+        priority: "STAT"
+    home_meds_to_hold: ["aspirin", "clopidogrel", "warfarin", "rivaroxaban", "dabigatran", "apixaban", "enoxaparin", "heparin"]
+    nursing_module_ids: ["M1", "M2", "M6"]
+
+  - syndrome_id: "syn-seizure"
+    name_vi: "Cơn co giật / Động kinh liên tục"
+    specialty: "neurology_stroke"
+    trigger_keywords: ["co giật toàn thể", "sùi bọt mép", "trợn mắt", "cắn lưỡi", "sau cơn lú lẫn"]
+    required_labs: ["glucose", "na", "calcium", "magnesium", "abg", "eeg"]
+    workup_package:
+      - name: "Đường huyết mao mạch & Khí máu động mạch"
+        reason: "Loại trừ hạ đường huyết cấp và toan lactic do co cơ dữ dội"
+        priority: "STAT"
+      - name: "Điện giải đồ (Na+, Calci, Magie)"
+        reason: "Tìm căn nguyên rối loạn điện giải khởi phát cơn co giật (hạ natri máu, hạ calci máu)"
+        priority: "STAT"
+      - name: "Nồng độ thuốc chống động kinh trong máu (nếu đang điều trị)"
+        reason: "Đánh giá sự tuân thủ điều trị hoặc ngộ độc thuốc chống động kinh (Phenytoin, Valproate)"
+        priority: "URGENT"
+    home_meds_to_hold: ["tramadol", "bupropion", "theophylline", "clozapine", "fluoroquinolones"]
+    nursing_module_ids: ["M1", "M6", "M7"]
+
+  # 7. Cơ xương khớp - Lão khoa (Rheumatology - Geriatrics)
+  - syndrome_id: "syn-acute-gout"
+    name_vi: "Cơn viêm khớp gút cấp"
+    specialty: "rheumatology_geriatrics"
+    trigger_keywords: ["sưng đau khớp bàn ngón chân cái", "khớp sưng nóng đỏ đau dữ dội", "acid uric cao", "hạt tophi"]
+    required_labs: ["uric_acid", "crp", "creatinine", "egfr", "synovial_fluid"]
+    workup_package:
+      - name: "Acid uric & CRP / Tốc độ máu lắng"
+        reason: "Đánh giá mức độ phản ứng viêm hệ thống và nồng độ acid uric nền"
+        priority: "URGENT"
+      - name: "Chức năng thận (eGFR / Creatinine)"
+        reason: "Quyết định lựa chọn thuốc kháng viêm an toàn (Colchicine chỉnh liều, tránh NSAID nếu eGFR thấp)"
+        priority: "STAT"
+      - name: "Soi dịch khớp tìm tinh thể urat dưới kính hiển vi phân cực"
+        reason: "Tiêu chuẩn vàng chẩn đoán gút và loại trừ viêm khớp nhiễm khuẩn đồng thời"
+        priority: "ROUTINE"
+    home_meds_to_hold: ["allopurinol_start_during_flare", "aspirin_low_dose_adjustment", "hydrochlorothiazide"]
+    nursing_module_ids: ["M4", "M7", "M11"]
+
+  - syndrome_id: "syn-septic-arthritis"
+    name_vi: "Viêm khớp nhiễm khuẩn cấp"
+    specialty: "rheumatology_geriatrics"
+    trigger_keywords: ["sưng đau một khớp dữ dội", "tràn dịch khớp lớn", "sốt cao", "giới hạn vận động tuyệt đối"]
+    required_labs: ["synovial_analysis_gram_culture", "blood_culture", "crp", "procalcitonin", "cbc"]
+    workup_package:
+      - name: "Chọc hút dịch khớp xét nghiệm khẩn cấp (Gram, Tế bào, Cấy)"
+        reason: "Khẳng định nhiễm trùng khi bạch cầu dịch khớp > 50,000/mm3 và phân lập vi khuẩn gây bệnh"
+        priority: "STAT"
+      - name: "Cấy máu 2 vị trí trước khi dùng kháng sinh"
+        reason: "Phát hiện đường gieo rắc vi khuẩn qua đường máu (đặc biệt tụ cầu vàng S. aureus)"
+        priority: "STAT"
+      - name: "X-quang khớp và Siêu âm khớp"
+        reason: "Đánh giá tụ dịch, tổn thương sụn khớp và loại trừ viêm xương tủy xương kế cận"
+        priority: "URGENT"
+    home_meds_to_hold: ["immunosuppressants", "methotrexate", "biologics", "corticosteroid_intraarticular"]
+    nursing_module_ids: ["M4", "M5", "M7"]
+
+  - syndrome_id: "syn-frailty-fall"
+    name_vi: "Hội chứng suy yếu / Nguy cơ té ngã cao ở người cao tuổi"
+    specialty: "rheumatology_geriatrics"
+    trigger_keywords: ["té ngã", "chân yếu", "đi không vững", "lú lẫn nhẹ", "đa thuốc polypharmacy", "tuổi > 75"]
+    required_labs: ["cbc", "electrolytes", "creatinine", "vitamin_d", "xray_pelvis"]
+    workup_package:
+      - name: "X-quang khung chậu & khớp háng"
+        reason: "Loại trừ gãy cổ xương đùi kín đáo sau chấn thương ngã ở người loãng xương"
+        priority: "STAT"
+      - name: "Rà soát toàn diện danh mục thuốc (Beers Criteria / STOPP-START)"
+        reason: "Nhận diện và ngừng các thuốc an thần, hạ huyết áp quá mức hoặc kháng cholinergic gây té ngã"
+        priority: "URGENT"
+      - name: "Đo hạ huyết áp tư thế (Orthostatic BP)"
+        reason: "Xác định tụt huyết áp khi đứng là yếu tố nguy cơ hàng đầu gây chóng mặt mất thăng bằng"
+        priority: "URGENT"
+    home_meds_to_hold: ["sedatives", "benzodiazepines", "zolpidem", "antipsychotics", "anticholinergics"]
+    nursing_module_ids: ["M6", "M9", "M11"]
+
+  # 8. Truyền nhiễm (Infectious)
+  - syndrome_id: "syn-dengue-warning"
+    name_vi: "Sốt xuất huyết Dengue có dấu hiệu cảnh báo"
+    specialty: "infectious_disease"
+    trigger_keywords: ["sốt ngày 4-6", "đau bụng vùng gan", "nôn liên tục", "chảy máu chân răng", "hct tăng cao", "tiểu cầu tụt nhanh"]
+    required_labs: ["hct", "platelets", "ns1", "igm_igg_dengue", "alt", "ast", "albumin"]
+    workup_package:
+      - name: "Theo dõi công thức máu (Hct & Tiểu cầu) mỗi 6-12 giờ"
+        reason: "Phát hiện sớm tình trạng cô đặc máu (Hct tăng > 20%) và thoát huyết tương dẫn đến sốc Dengue"
+        priority: "STAT"
+      - name: "Siêu âm ổ bụng & màng phổi tại giường"
+        reason: "Tìm dấu hiệu dày thành túi mật, dịch màng phổi và dịch ổ bụng do tăng tính thấm thành mạch"
+        priority: "STAT"
+      - name: "Men gan & Chức năng thận"
+        reason: "Đánh giá tổn thương gan cấp và tổn thương cơ quan trong Dengue nặng"
+        priority: "URGENT"
+    home_meds_to_hold: ["aspirin", "nsaid", "ibuprofen", "anticoagulants", "antiplatelets"]
+    nursing_module_ids: ["M2", "M3", "M4"]
+
+  - syndrome_id: "syn-gram-negative-sepsis"
+    name_vi: "Nhiễm khuẩn huyết vi khuẩn Gram âm"
+    specialty: "infectious_disease"
+    trigger_keywords: ["rét run", "sốt cao", "huyết áp tụt", "lactate tăng", "procalcitonin cao", "nhiễm trùng đường niệu/tiêu hóa"]
+    required_labs: ["blood_culture", "lactate", "procalcitonin", "cbc", "creatinine", "abg"]
+    workup_package:
+      - name: "Cấy máu 2 bộ (4 chai) trước khi dùng kháng sinh"
+        reason: "Xác định chủng vi khuẩn Gram âm (E. coli, Klebsiella, Pseudomonas) và kháng sinh đồ"
+        priority: "STAT"
+      - name: "Lactate máu động mạch"
+        reason: "Chẩn đoán sốc nhiễm trùng (Lactate > 2 mmol/L dù đã bù đủ dịch) và theo dõi độ thanh thải"
+        priority: "STAT"
+      - name: "Cấy nước tiểu & X-quang phổi"
+        reason: "Xác định ổ nhiễm trùng khởi điểm để thực hiện kiểm soát nguồn nhiễm (source control)"
+        priority: "STAT"
+    home_meds_to_hold: ["metformin", "acei", "arb", "nsaid", "sglt2i"]
+    nursing_module_ids: ["M2", "M3", "M5"]
+
+  - syndrome_id: "syn-ssti"
+    name_vi: "Nhiễm trùng mô mềm da hoại tử / Viêm mô tế bào nặng"
+    specialty: "infectious_disease"
+    trigger_keywords: ["da sưng nóng đỏ đau", "lan nhanh", "phỏng nước", "đau vượt quá mức tổn thương", "lạo xạo dưới da"]
+    required_labs: ["cbc", "crp", "creatinine", "ck", "wound_culture", "blood_culture"]
+    workup_package:
+      - name: "Tính thang điểm LRINEC (Laboratory Risk Indicator for Necrotizing Fasciitis)"
+        reason: "Phân biệt viêm mô tế bào thông thường với viêm hoại tử cân cơ đe dọa cắt cụt chi / tử vong"
+        priority: "STAT"
+      - name: "X-quang mô mềm hoặc CT vùng tổn thương"
+        reason: "Tìm dấu hiệu sinh hơi dưới da đặc trưng của nhiễm trùng kỵ khí / Clostridium"
+        priority: "STAT"
+      - name: "Hội chẩn Ngoại khoa mở rộng thám sát phẫu thuật"
+        reason: "Cắt lọc ngoại khoa khẩn cấp là điều trị sống còn quyết định tiên lượng bệnh nhân"
+        priority: "STAT"
+    home_meds_to_hold: ["nsaid", "immunosuppressants", "corticosteroid"]
+    nursing_module_ids: ["M5", "M7", "M9"]
+
+  # 9. Huyết học (Hematology)
+  - syndrome_id: "syn-severe-anemia"
+    name_vi: "Thiếu máu nặng cấp tính / mạn tính (Hb < 7 g/dL)"
+    specialty: "hematology"
+    trigger_keywords: ["da xanh xao", "niêm mạc nhợt", "chóng mặt hoa mắt", "nhịp tim nhanh", "hb < 7", "mệt mỏi kiệt sức"]
+    required_labs: ["cbc", "ferritin", "iron_serum", "reticulocyte", "blood_smear", "blood_type"]
+    workup_package:
+      - name: "Định nhóm máu hệ ABO và Rh + Đọ chéo kháng thể"
+        reason: "Chuẩn bị sẵn sàng truyền khối hồng cầu lắng khi Hb < 7 g/dL hoặc có rối loạn huyết động"
+        priority: "STAT"
+      - name: "Hồng cầu lưới & Tiêu bản máu ngoại vi"
+        reason: "Đánh giá đáp ứng tủy xương và hình thái hồng cầu (đẳng bào, nhược bào, hồng cầu to)"
+        priority: "URGENT"
+      - name: "Ferritin, Sắt huyết thanh, Vitamin B12, Folate"
+        reason: "Xác định căn nguyên thiếu nguyên liệu tạo máu phổ biến để bổ sung trúng đích"
+        priority: "URGENT"
+    home_meds_to_hold: ["anticoagulants", "antiplatelets", "nsaid"]
+    nursing_module_ids: ["M2", "M4", "M8"]
+
+  - syndrome_id: "syn-itp"
+    name_vi: "Xuất huyết giảm tiểu cầu miễn dịch (ITP)"
+    specialty: "hematology"
+    trigger_keywords: ["xuất huyết dưới da", "chấm xuất huyết", "chảy máu chân răng", "tiểu cầu giảm sâu", "plt < 30"]
+    required_labs: ["cbc", "blood_smear", "inr", "aptt", "viral_screen"]
+    workup_package:
+      - name: "Kéo lam máu ngoại vi kiểm tra tiểu cầu bằng mắt"
+        reason: "Loại trừ hiện tượng giảm tiểu cầu giả tạo do kết cụm tiểu cầu với chất chống đông EDTA"
+        priority: "STAT"
+      - name: "Đông máu toàn bộ (PT, APTT, Fibrinogen)"
+        reason: "Khẳng định đông máu huyết tương hoàn toàn bình thường để phân biệt với DIC"
+        priority: "STAT"
+      - name: "Huyết thanh học virus (HIV, HCV, HBV, H. pylori)"
+        reason: "Tìm căn nguyên thứ phát gây phá hủy tiểu cầu qua trung gian miễn dịch"
+        priority: "URGENT"
+    home_meds_to_hold: ["aspirin", "clopidogrel", "nsaid", "anticoagulants", "valproate"]
+    nursing_module_ids: ["M2", "M4", "M6"]
+
+  - syndrome_id: "syn-dic"
+    name_vi: "Đông máu nội mạch rải rác (DIC)"
+    specialty: "hematology"
+    trigger_keywords: ["chảy máu đa vị trí", "vết bầm tím lớn", "d-dimer tăng vọt", "fibrinogen tụt", "tiểu cầu giảm"]
+    required_labs: ["d_dimer", "fibrinogen", "inr", "aptt", "platelets", "blood_smear"]
+    workup_package:
+      - name: "Bộ xét nghiệm đông máu đông tụ (PT, APTT, Fibrinogen, D-Dimer, PLT)"
+        reason: "Tính điểm chẩn đoán DIC theo tiêu chuẩn ISTH (phát hiện tiêu thụ yếu tố đông máu)"
+        priority: "STAT"
+      - name: "Kéo lam máu tìm mảnh vỡ hồng cầu (Schistocytes)"
+        reason: "Khẳng định tình trạng thiếu máu tán huyết vi mạch (MAHA)"
+        priority: "STAT"
+      - name: "Đánh giá và điều trị căn nguyên gốc (Nhiễm khuẩn huyết, Chấn thương, Sản khoa)"
+        reason: "Kiểm soát bệnh nền là nguyên tắc tiên quyết để đảo ngược vòng xoắn đông máu nội mạch"
+        priority: "STAT"
+    home_meds_to_hold: ["warfarin", "antiplatelets", "nsaid", "antifibrinolytics_without_indication"]
+    nursing_module_ids: ["M2", "M3", "M4"]
+
+  # 10. Dị ứng - Miễn dịch (Allergy - Immunology)
+  - syndrome_id: "syn-anaphylaxis"
+    name_vi: "Phản vệ cấp độ II - IV"
+    specialty: "allergy_immunology"
+    trigger_keywords: ["mề đay phù mạch", "khó thở thanh quản", "thở rít stridor", "tụt huyết áp sau tiêm/ăn", "nôn đau bụng"]
+    required_labs: ["tryptase", "abg", "ecg"]
+    workup_package:
+      - name: "Tiêm Adrenaline bắp (IM) ngay lập tức không trì hoãn"
+        reason: "Thuốc đầu tay sống còn duy nhất chống phù thanh môn, giãn mạch và trụy tim mạch"
+        priority: "STAT"
+      - name: "Theo dõi SpO2, Huyết áp, Nhịp tim liên tục tại phòng hồi sức"
+        reason: "Phát hiện phản vệ pha hai (biphasic anaphylaxis) xuất hiện sau 4 - 12 giờ"
+        priority: "STAT"
+      - name: "Định lượng Tryptase huyết thanh (tại thời điểm 1-2h sau khởi phát)"
+        reason: "Bằng chứng sinh học xác nhận sự hoạt hóa tế bào mast khẳng định chẩn đoán phản vệ"
+        priority: "ROUTINE"
+    home_meds_to_hold: ["beta_blockers", "acei", "nsaid", "causative_drug"]
+    nursing_module_ids: ["M1", "M2", "M4"]
+
+  - syndrome_id: "syn-sle-flare"
+    name_vi: "Đợt bùng phát Lupus ban đỏ hệ thống (SLE Flare)"
+    specialty: "allergy_immunology"
+    trigger_keywords: ["ban cánh bướm", "đau đa khớp", "sốt kéo dài", "tiểu đạm", "rụng tóc", "tiền sử sle"]
+    required_labs: ["ana", "dsdna", "c3_c4", "urinalysis", "protein_creatinine_urine", "cbc", "creatinine"]
+    workup_package:
+      - name: "Định lượng bổ thể C3, C4 & Kháng thể Anti-dsDNA"
+        reason: "Đánh giá mức độ hoạt động miễn dịch (C3/C4 giảm sâu và dsDNA tăng cao báo hiệu bùng phát)"
+        priority: "STAT"
+      - name: "Tổng phân tích nước tiểu & Tỉ số Protein/Creatinine niệu 24h"
+        reason: "Phát hiện sớm viêm cầu thận Lupus (Lupus Nephritis) để chỉ định sinh thiết thận"
+        priority: "STAT"
+      - name: "Công thức máu toàn bộ (CBC)"
+        reason: "Tìm giảm các dòng tế bào máu ngoại vi do kháng thể tự miễn (thiếu máu, giảm BC, giảm TC)"
+        priority: "URGENT"
+    home_meds_to_hold: ["sulfa", "cotrimoxazole", "minocycline", "hydralazine"]
+    nursing_module_ids: ["M3", "M4", "M9"]
+
+  - syndrome_id: "syn-acute-urticaria-angioedema"
+    name_vi: "Mề đay - Phù mạch cấp"
+    specialty: "allergy_immunology"
+    trigger_keywords: ["sẩn phù ngứa ngáy", "sưng môi", "sưng mi mắt", "phù mạch", "không khó thở"]
+    required_labs: ["cbc", "crp", "ige_total"]
+    workup_package:
+      - name: "Khám đánh giá đường thở trên và thanh môn"
+        reason: "Đảm bảo không có dấu hiệu khàn tiếng, nuốt vướng hoặc thở rít đe dọa tắc nghẽn đường thở"
+        priority: "STAT"
+      - name: "Rà soát thuốc mới dùng trong vòng 2 tuần (đặc biệt ACEi)"
+        reason: "Phát hiện phù mạch do thuốc ức chế men chuyển (chuyển hóa bradykinin) để ngừng vĩnh viễn"
+        priority: "URGENT"
+      - name: "Định lượng C1-esterase inhibitor (nếu phù mạch tái phát không ngứa)"
+        reason: "Loại trừ phù mạch thần kinh di truyền (Hereditary Angioedema)"
+        priority: "ROUTINE"
+    home_meds_to_hold: ["acei", "enalapril", "captopril", "lisinopril", "perindopril", "nsaid"]
+    nursing_module_ids: ["M1", "M4", "M7"]
+

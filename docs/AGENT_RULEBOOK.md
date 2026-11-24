@@ -12,8 +12,8 @@
 3. **Deterministic Safety Grid là Tối thượng (Bất biến 1):** LLM không bao giờ được phép ghi đè cảnh báo cấp độ `CRITICAL` hay `HARD BLOCK` từ `DeterministicSafetyGrid` (`core.clinical_domains.pharmacy.safety_grid`).
 4. **Không bao giờ Tự động Phê duyệt (Zero Auto-Approve - Bất biến 2):** Mọi y lệnh thuốc, chẩn đoán, lịch tiêm hay xuất viện bắt buộc phải đi qua Human Gate (`GATE_3`, `GATE_4`, `GATE_6`, `GATE_5`) với chữ ký xác nhận của nhân viên y tế có thẩm quyền.
 5. **Truy xuất Nguồn gốc 100% (Strict Provenance - Bất biến 3):** Mọi khuyến cáo điều trị của AI phải đính kèm `source_id` trỏ thẳng tới guideline chính thống trong `knowledge/`. Không có source $\rightarrow$ Không hiển thị.
-6. **Zero PHI/PII qua Airlock Gateway (Bất biến 4):** Mọi lệnh gọi tới LLM API bên ngoài bắt buộc phải đi qua `core.infrastructure.llm.gateway.llm_gateway`. Airlock sẽ tự động khử định danh (tên, SĐT, CCCD, ngày sinh) qua `pii_redactor` trước khi rời khỏi ranh giới hệ thống.
-7. **Event Store Bất biến (Append-Only - Bất biến 5):** Mọi Domain Event, quyết định lâm sàng và audit log được ghi nhận bất biến vào cơ sở dữ liệu Event Sourcing (`core.infrastructure.events.store`). Tuyệt đối cấm thao tác `UPDATE` hoặc `DELETE`.
+6. **Zero PHI/PII qua Airlock Gateway (Bất biến 4):** Mọi lệnh gọi tới LLM API bên ngoài bắt buộc phải đi qua `core.infrastructure.llm.gateway.llm_gateway`. Airlock sẽ tự động khử định danh (tên, SĐT, CCCD, ngày sinh) qua `pii_redactor` trước khi rời khỏi ranh giới hệ thống. Trạng thái ca bệnh duy trì tạm trong RAM; bản nháp lưu tại `ThinAIStore` với TTL 24h và hỗ trợ quyền xóa sạch (`purge_encounter_derived_data`).
+7. **Event Store & Audit Bất biến (Append-Only - Bất biến 5):** Mọi Domain Event, quyết định lâm sàng và audit log được ghi nhận bất biến vào cơ sở dữ liệu Event Sourcing (`core.infrastructure.events.store`) và `ai_audit_events` (lưu SHA-256 hash đầu vào, không lưu PHI). Tuyệt đối cấm thao tác `UPDATE` hoặc `DELETE` trên dữ liệu kiểm toán.
 8. **Phân định Ranh giới Quyền hạn Điều dưỡng (Bất biến 6):** Phân định rạch ròi giữa quyền tự chủ của điều dưỡng (`AUTONOMOUS` - đo sinh hiệu, hướng dẫn tập thở) và các can thiệp bắt buộc có y lệnh bác sĩ (`ORDER_REQUIRED` - tiêm truyền tĩnh mạch, dùng thuốc).
 9. **Safe Mode Fallback (Bất biến 7):** Khi thiếu dữ liệu xét nghiệm, mất kết nối hoặc độ tin cậy thấp $\rightarrow$ Chuyển trạng thái sang `degraded` hoặc `blocked`, chuyển giao quyền quyết định hoàn toàn cho nhân viên y tế.
 10. **Không phụ thuộc ngược (One-Way Dependency Rule):**
@@ -36,7 +36,7 @@ Hệ thống CarePulse được chuẩn hóa vật lý theo đúng 4 Trụ cột
 | **2. Agent Orchestration** (`core/agents/`) | Điều phối 5 Giai đoạn & 4 Human Gates | Clinical Orchestrator | `core/agents/orchestrator.py` |
 | | Chuỗi Interceptor tiền/hậu xử lý an toàn tác nhân | Agent Pipeline & Interceptors | `core/agents/pipeline.py` |
 | | Bộ nhớ làm việc chia sẻ theo đợt khám (Blackboard) | Encounter Blackboard | `core/agents/blackboard.py` |
-| | Cập nhật hoặc thêm 7 Clinical Agents độc lập | Clinical Agent Implementations | `core/agents/clinical/` (`diagnostic.py`, `order_builder.py`, `nursing_planner.py`, `delta_monitoring.py`, `discharge.py`, `nurse_assistant.py`, `pharmacist_consultant.py`) |
+| | Cập nhật hoặc thêm 8 Clinical Agents độc lập | Clinical Agent Implementations | `core/agents/clinical/` (`diagnostic.py`, `order_builder.py`, `nursing_planner.py`, `delta_monitoring.py`, `discharge.py`, `nurse_assistant.py`, `pharmacist_consultant.py`, `care_note_drafter.py`) |
 | **3. Clinical Bounded Contexts** (`core/clinical_domains/`) | Chẩn đoán NLP, tính điểm CURB-65, PSI, bộ lọc F0-F7 | Doctor Subsystem | `core/clinical_domains/doctor/` (`nlp.py`, `scoring.py`, `hybrid_pipeline.py`) |
 | | Thẩm định DDI, chỉnh liều suy thận eGFR, quyền lợi BHYT | Pharmacy Subsystem | `core/clinical_domains/pharmacy/` (`safety_grid.py`, `interactions.py`, `renal.py`, `bhyt.py`) |
 | | Kế hoạch chăm sóc NANDA-NIC-NOC, kiểm tra 5 Đúng | Nursing Subsystem | `core/clinical_domains/nursing/` (`care_plan_kb.py`, `order_checker.py`, `assistant/`) |
@@ -61,7 +61,7 @@ Trước khi commit bất kỳ thay đổi nào vào repo CarePulse, bạn bắt
 - [ ] **Bước 2: Không sửa `core/contracts.py`:** Không tự ý thay đổi các Human Gates (`GATE_3`, `GATE_4`, `GATE_6`, `GATE_5`).
 - [ ] **Bước 3: Không phá vỡ luồng Dependency:** Kiểm tra file của bạn không import từ tầng cao hơn (Presentation / Scripts) vào tầng thấp hơn (Core / Domain).
 - [ ] **Bước 4: Strict Provenance:** Bất kỳ Agent nào sinh dữ liệu đều phải kèm `source_id` hợp lệ.
-- [ ] **Bước 5: Chạy Test Suite thành công:** `export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH" && uv run pytest` phải vượt qua 100% tests.
+- [ ] **Bước 5: Chạy Test Suite thành công:** `export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH" && uv run pytest` phải vượt qua 100% tests (hiện tại: 303 passed).
 - [ ] **Bước 6: Build Frontend thành công:** `cd frontend && npm run build` phải build sạch không lỗi TypeScript.
 
 ---

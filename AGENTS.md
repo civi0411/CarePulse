@@ -57,7 +57,7 @@ flowchart TD
         end
         subgraph AGENTS ["2. Agent Layer (core/agents/)"]
             A1["ClinicalOrchestrator & Blackboard"]
-            A2["7 Clinical Agents (Diagnostic, OrderBuilder, ...)"]
+            A2["8 Clinical Agents (Diagnostic, OrderBuilder, ...)"]
             A3["AgentPipeline & Interceptors"]
         end
         subgraph CLINICAL ["3. Clinical Contexts (core/clinical_domains/)"]
@@ -74,10 +74,14 @@ flowchart TD
         end
     end
 
-    subgraph KNOWLEDGE ["Kho Tri thức (knowledge/)"]
-        K1["shared_standards/ (LOINC, ICD-10)"]
+    subgraph KNOWLEDGE ["Kho Tri thức Chuẩn (knowledge/)"]
+        K1["shared_standards/ (LOINC, ICD-10, Contraindications)"]
         K2["doctor/, pharmacist/, nurse/"]
-        K3["external_datasets/ (Offline Benchmark)"]
+    end
+
+    subgraph BENCHMARKS ["Bộ Dữ liệu Ngoại tuyến & Evals"]
+        B1["datasets/benchmarks/ (DDXPlus, WHO ICD-10)"]
+        B2["evals/datasets/ (Golden QA, Shadow Mode)"]
     end
 
     UI --> API
@@ -139,19 +143,25 @@ flowchart TD
   - `ward/`: Ngăn kéo hồ sơ bệnh phòng (Ward Drawer) hiển thị ca lâm sàng đính kèm, diễn tiến 5 giai đoạn, các thẻ y lệnh nháp, lịch trình tiêm truyền và hộp thoại ký số Human Gates (`GATE_3`, `GATE_4`, `GATE_6`, `GATE_5`).
   - `components/` & `features/`: Các thành phần trực quan hóa đồ thị Knowledge Graph, thẻ chỉ số sinh hiệu và theo dõi biến thiên cận lâm sàng.
 
-### 2.4. Phân tầng Hai Trụ Cột: Tri thức (KG) và Dữ liệu (DATA)
-Hệ thống phân tách triệt để và minh bạch thành 2 trụ cột đối ngẫu:
-1. **TRỤ CỘT 1: KG (Tri thức Y khoa Chuẩn hóa & Đồ thị Suy luận — `knowledge/`):**
-   - Dung lượng tinh gọn (< 5 MB), 100% human-readable (YAML, CSV cấu trúc), 100% kiểm soát phiên bản trong Git.
-   - Nằm tại `knowledge/shared_standards/`, `doctor/`, `pharmacist/`, `nurse/`.
-   - Độc lập với bệnh nhân cụ thể. Chứa quy tắc chẩn đoán, ontology quốc tế (LOINC, ICD-10 core), ma trận tương tác thuốc DDI, quy định BHYT, ngưỡng suy thận eGFR và giao thức chăm sóc NANDA/NIC/NOC.
-   - **Đây là nguồn DUY NHẤT để dựng Clinical Knowledge Graph trong bộ nhớ và lưới an toàn Deterministic.**
-2. **TRỤ CỘT 2: DATA (Cơ sở Dữ liệu Vận hành, Dược viện & Tài nguyên Runtime — `data/`):**
+### 2.4. Phân tầng Bốn Trụ Cột: DATA, KG, AI CORE và DATASETS/EVALS
+Hệ thống phân tách triệt để thành 4 trụ cột kiến trúc:
+1. **TRỤ CỘT 1: DATA (Cơ sở Dữ liệu Vận hành, Dược viện & Runtime — `data/`):**
    - Quản lý trong `data/` (được đưa vào `.gitignore`, ngoại trừ các tệp schema DDL và seed mẫu):
      - `data/patients/`: Cơ sở dữ liệu quan hệ hồ sơ bệnh nhân, đợt khám (`encounters`), sinh hiệu (`vitals`), xét nghiệm (`labs`), y lệnh (`orders`), phiếu chăm sóc (`care_notes`) và dữ liệu hạt giống demo (`seeds/clinical_cases.json`).
-     - `data/pharmacist/`: Cơ sở dữ liệu Dược viện & Quản lý thuốc (`hospital_formulary`), bảng tra cứu tương tác sâu (`ddinter.sqlite`), quy định thanh toán BHYT Thông tư 20/2022/TT-BYT, và tài liệu văn bản Dược gốc (`bronze/`).
-     - `data/nurse/`: Tài nguyên vận hành điều dưỡng gồm vector store FAISS (`faiss_index/`) và tài liệu quét thô OCR NANDA-NIC-NOC (`bronze/`).
-     - `data/benchmarks/`: Bộ dữ liệu nghiên cứu ngoại tuyến (DDXPlus 107 MB synthetic patients) và danh bạ toàn văn WHO ICD-10 (14.6 MB CSV / 13 MB JSON). Tuyệt đối không nạp trực tiếp vào đồ thị an toàn vận hành bệnh viện.
+     - `data/ai_state/`: `thin_ai_state.db` (Append-only EventStore, DerivedTimeline và AI Audit).
+     - `data/pharmacist/`: Cơ sở dữ liệu Dược viện & Quản lý thuốc (`formulary.db`), bảng tra cứu tương tác sâu (`ddinter.sqlite`), quy định thanh toán BHYT Thông tư 20/2022/TT-BYT, và tài liệu văn bản Dược gốc (`bronze/`).
+     - `data/nurse/`: Tài nguyên vận hành điều dưỡng gồm gold chunks (`data/nurse/gold/`) và tài liệu quét thô OCR NANDA-NIC-NOC (`bronze/`).
+     - `data/vector_store/`: Kho vector cục bộ Qdrant (`data/vector_store/qdrant_local/`).
+2. **TRỤ CỘT 2: KG (Tri thức Y khoa Chuẩn hóa & Đồ thị Suy luận — `knowledge/`):**
+   - Dung lượng tinh gọn (< 2 MB), 100% human-readable (YAML, CSV cấu trúc, English `snake_case`), 100% kiểm soát phiên bản trong Git.
+   - Nằm tại `knowledge/shared_standards/`, `doctor/`, `pharmacist/`, `nurse/`.
+   - Độc lập với bệnh nhân cụ thể. Chứa quy tắc chẩn đoán, ontology quốc tế (LOINC, ICD-10 core), ma trận tương tác thuốc DDI, quy định BHYT, ngưỡng suy thận eGFR, bảng chống chỉ định bệnh lý và giao thức chăm sóc NANDA/NIC/NOC.
+   - **Đây là nguồn DUY NHẤT để dựng Clinical Knowledge Graph trong bộ nhớ và lưới an toàn Deterministic.**
+3. **TRỤ CỘT 3: AI CORE (Bộ não Lâm sàng Co-Pilot — `core/`):**
+   - Điều phối đa tác nhân (`ClinicalOrchestrator`), 3-Tier RAG Engine, Phanh an toàn tiền định (`SafetyGrid`), Zero-PHI Airlock Gateway và bộ kiểm định Post-LLM Verifier.
+4. **TRỤ CỘT 4: DATASETS & EVALS (Bộ Dữ liệu Ngoại sinh & Kiểm định Chất lượng — `datasets/` & `evals/`):**
+   - `datasets/benchmarks/`: Bộ dữ liệu nghiên cứu ngoại tuyến (DDXPlus 107 MB synthetic patients, WHO ICD-10 full 14.6 MB CSV / 13 MB JSON, MIMIC-IV demo, PrimeKG). Tuyệt đối không nạp trực tiếp vào đồ thị an toàn vận hành bệnh viện.
+   - `evals/datasets/`: Bộ dữ liệu chuẩn đánh giá định kỳ (`pharmacy_golden_qa.jsonl`, `nursing_fake_care_notes.json`) và kịch bản kiểm toán lâm sàng Vinmec shadow mode.
 
 ---
 
@@ -230,18 +240,18 @@ Khi được giao nhiệm vụ bổ sung hoặc nâng cấp một tính năng, b
 Trước khi hoàn tất bất kỳ thay đổi nào, hãy thực hiện quy trình kiểm tra 3 bước tinh gọn:
 
 ```bash
-# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (228 passed, gồm 64+ test dược sĩ & 10 test kiến trúc hợp đồng AST)
+# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (651 passed, gồm QA Matrix v4.1, dược sĩ & kiến trúc hợp đồng AST)
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 uv run pytest -q
 
 # Bước 2: Kiểm tra biên dịch TypeScript của Frontend
 cd frontend && npm run build && cd ..
 
-# Bước 3: Tạo commit cục bộ trên branch hiện tại (vi)
+# Bước 3: Tạo commit cục bộ trên branch hiện tại (research)
 git status
 git add <các_file_thay_đổi>
 git commit -m "feat/fix/refactor: mô tả súc tích thay đổi"
 ```
 
 > **GHI CHÚ QUAN TRỌNG:**  
-> Mọi commit được lưu trữ an toàn tại local git repository trên branch `vi`. Không thực hiện lệnh `git push` lên máy chủ từ xa trừ khi có yêu cầu trực tiếp từ người dùng.
+> Mọi commit được lưu trữ an toàn tại local git repository trên branch `research`. Không thực hiện lệnh `git push` lên máy chủ từ xa trừ khi có yêu cầu trực tiếp từ người dùng.

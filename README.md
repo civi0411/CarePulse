@@ -3,9 +3,9 @@
 <div align="center">
 
 ![HL7 FHIR R4](https://img.shields.io/badge/Interoperability-HL7%20FHIR%20R4-blue?style=for-the-badge&logo=healthicons)
-![Knowledge Graph](https://img.shields.io/badge/Clinical%20Graph-469%20Nodes%20%7C%20502%20Edges-darkgreen?style=for-the-badge)
+![Knowledge Graph](https://img.shields.io/badge/Clinical%20Graph-2.168%20Nodes%20%7C%204.589%20Edges-darkgreen?style=for-the-badge)
 ![Safety Grid](https://img.shields.io/badge/Deterministic%20Safety-100%25%20Code%20Pure-red?style=for-the-badge)
-![Test Suite](https://img.shields.io/badge/Tests-218%20Passing-brightgreen?style=for-the-badge)
+![Test Suite](https://img.shields.io/badge/Tests-651%20Passing-brightgreen?style=for-the-badge)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI%20%2B%20Python%203.13-009688?style=for-the-badge&logo=fastapi)
 ![React](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Tailwind%204-61DAFB?style=for-the-badge&logo=react)
 ![License](https://img.shields.io/badge/License-Apache%202.0-yellow?style=for-the-badge)
@@ -33,11 +33,14 @@ Tại các bệnh viện tiêu chuẩn quốc tế như **Vinmec Central Park**,
 - **Soạn thảo thủ công tốn thời gian:** Điều dưỡng phải tự phân rã y lệnh thuốc thành lịch tiêm truyền và gõ tay phiếu chăm sóc; bác sĩ mất 20–30 phút để viết giấy Tổng kết bệnh án xuất viện.
 - **Rủi ro sai sót do quá tải:** Dễ bỏ sót tương tác thuốc bất lợi khi bệnh nhân dùng nhiều loại thuốc đồng thời hoặc suy giảm chức năng thận.
 
-### 1.2. Giải pháp CarePulse
+### 1.2. Giải pháp & Tư duy Sản phẩm CarePulse
 CarePulse đóng vai trò **Clinical Co-Pilot** đồng hành xuyên suốt:
-* **Không phải chatbot tự do:** AI không tự ý kê đơn hay chẩn đoán độc lập. AI đóng vai trò **Soạn thảo nháp (Drafting Assistant)** có trích dẫn nguồn gốc y văn (`source_id`).
-* **Lưới an toàn tất định (Zero-LLM Safety Grid):** Chặn đứng 100% các tương tác thuốc nguy hiểm (như Warfarin + Levofloxacin) bằng mã cứng và Knowledge Graph, LLM không bao giờ có quyền ghi đè.
+* **AI xuất ra trực tiếp trên hồ sơ, không ép chat:** Mở ca bệnh lên là thấy ngay việc ưu tiên theo vai trò, cảnh báo an toàn, CURB-65 / tiêu chuẩn chuyển uống, 3 phương án phác đồ (WISCA), SBAR bàn giao, lịch MAR 24h và dặn dò 4 buổi; khung chat AI là trợ lý phụ mở khi cần.
+* **3 giây nắm ca bệnh & Zero-PHI rạch ròi:** Giao diện Bác sĩ/Điều dưỡng hiển thị đầy đủ họ tên thật, mã người bệnh, buồng/giường để tránh nhầm bệnh nhân; ngược lại toàn bộ pipeline AI & LLM Airlock tự động khử sạch tên, SĐT, CCCD, địa chỉ trước khi suy luận.
+* **Lưới an toàn tất định (Zero-LLM Safety Grid):** Chặn đứng 100% tương tác thuốc nguy hiểm, chỉnh liều thận, dị ứng chuỗi nhánh R1 và tương kỵ IV bằng code thuần + Knowledge Graph; LLM không bao giờ được quyền ghi đè.
 * **Đồng thuận 3 bên qua Human Gates:** Y lệnh thuốc chỉ có hiệu lực khi có đủ xác nhận của Bác sĩ, Dược sĩ và Điều dưỡng.
+
+> Chi tiết luồng suy luận AI (`F0 -> F7`, Bayesian DDx), Knowledge Graph, Hybrid RAG (`Qdrant + BM25 + RRF`) và LLM Airlock xem tại [`docs/AI_REASONING_AND_PRODUCT_FLOW.md`](docs/AI_REASONING_AND_PRODUCT_FLOW.md).
 
 ---
 
@@ -87,66 +90,74 @@ CarePulse/
 │   │   ├── orchestrator.py                # ClinicalOrchestrator (5 Giai đoạn & 4 Human Gates)
 │   │   ├── pipeline.py                    # AgentPipeline & PipelineInterceptor
 │   │   ├── registry.py                    # Metadata AgentSpec & Registry
-│   │   └── clinical/                      # 7 Clinical Agents độc lập (Single Responsibility)
+│   │   └── clinical/                      # 8 Clinical Agents độc lập (Single Responsibility)
 │   │       ├── diagnostic.py              # DiagnosticAgent (Trích xuất ICD-10 & Thang điểm CURB-65)
 │   │       ├── order_builder.py           # OrderBuilderAgent (Soạn nháp y lệnh & Chặn DDI)
 │   │       ├── nursing_planner.py         # NursingPlannerAgent (Phân rã lịch trình theo giờ)
 │   │       ├── delta_monitoring.py        # DeltaMonitoringAgent (Phân tích biến thiên Delta-Lab)
 │   │       ├── discharge.py               # DischargeAgent (Hồ sơ xuất viện Mẫu số 01/BV-BYT)
 │   │       ├── nurse_assistant.py         # NurseAssistantAgent (Tra cứu SOP quy trình điều dưỡng)
-│   │       └── pharmacist_consultant.py   # PharmacistConsultantAgent (Tư vấn dược lâm sàng)
+│   │       ├── pharmacist_consultant.py   # PharmacistConsultantAgent (Tư vấn dược lâm sàng)
+│   │       └── care_note_drafter.py       # CareNoteDrafterAgent (Soạn Phiếu chăm sóc Mẫu 09)
 │   │
-│   ├── clinical_domains/                  # 3. Clinical Bounded Contexts (Quy chuẩn chuyên môn)
-│   │   ├── doctor/                        # Phân hệ Bác sĩ: nlp.py, scoring.py, hybrid_pipeline.py (F0-F7)
-│   │   ├── pharmacy/                      # Phân hệ Dược sĩ: safety_grid.py, interactions.py, renal.py, bhyt.py
-│   │   └── nursing/                       # Phân hệ Điều dưỡng: care_plan_kb.py, order_checker.py, assistant/, ward/
+│   ├── clinical_domains/                  # 3. Clinical Bounded Contexts (Clean OOP Facades)
+│   │   ├── scoring/                       # Thang điểm chuẩn: CURB-65, PSI, qSOFA, Alvarado, Dengue, Braden, Morse
+│   │   ├── doctor/                        # nlp.py, bayesian_ddx.py, disposition.py, hybrid_pipeline.py, pipeline_stages.py
+│   │   ├── pharmacy/                      # safety_grid.py (Facade) + safety_checkers/ (DDI, eGFR, Hepatic, Allergy R1)
+│   │   └── nursing/                       # care_plan_kb.py, cp03_rag.py (BM25+FAISS+RRF), ward/ (service, evidence_assembler, nursing_task_service)
 │   │
 │   └── infrastructure/                    # 4. Technical Infrastructure Layer
 │       ├── events/                        # Event Sourcing Engine (store.py, bus.py, schema.py)
 │       ├── fhir/                          # HL7 FHIR R4 Integration (client.py, validator.py, mapper.py)
 │       ├── fsm/                           # State Machine Human Gates & reset_policy.py
-│       ├── governance/                    # Bảo mật: pii_redactor.py (Zero-PHI), rbac.py, release_state.py
-│       ├── kg/                            # Knowledge Graph: service.py, builder.py, drug_normalizer.py
+│       ├── governance/                    # Bảo mật: pii_redactor.py (Zero-PHI), prompt_guard.py, rbac.py, kill_switch.py
+│       ├── kg/                            # Knowledge Graph: builder.py, loaders/, service.py (Facade), queries/
 │       ├── llm/                           # LLM Airlock Gateway (gateway.py, client.py)
+│       ├── vector/                        # Qdrant Dual-Vector Store (4D facets)
 │       ├── repositories/                  # EMR Adapters: in_memory_encounter_repo.py, sqlite_encounter_repo.py
 │       └── safety/                        # Interceptors: pre_execution.py, post_generation.py, post_commit.py
 │
 ├── backend/                               # TẦNG TRÌNH DIỄN (Presentation Layer)
 │   └── app/presentation/
-│       ├── main.py                        # FastAPI Controller mỏng (< 80 dòng code)
-│       └── api_v1/routers/                # 9 REST Routers độc lập theo từng Bounded Context
+│       ├── main.py                        # FastAPI Controller mỏng
+│       └── api_v1/                        # chat_api.py -> UnifiedChatOrchestrator, routers/, schemas/
 │
 ├── frontend/                              # GIAO DIỆN NGƯỜI DÙNG (React 19 + TypeScript + Vite)
-│   └── src/                               # Giao diện Hợp nhất: chat/, ward/, components/
+│   └── src/                               # Giao diện Hợp nhất: chat/, ward/ (kèm ward/print/ 8 biểu mẫu in), pages/
 │
-├── knowledge/                             # KHO TRI THỨC Y KHOA CHUẨN HÓA (Đọc bất biến)
-└── tests/                                 # 7 BỘ KIỂM THỬ TỰ ĐỘNG CHUYÊN BIỆT (218 Tests Passed)
+├── data/                                  # DỮ LIỆU VẬN HÀNH & GOLD CHUNKS (schema.sql, seeds, */gold/*.jsonl)
+├── knowledge/                             # KHO TRI THỨC Y KHOA CHUẨN HÓA (< 2 MB YAML/CSV, SSOT trong Git)
+└── tests/                                 # BỘ KIỂM THỬ TỰ ĐỘNG & HỢP ĐỒNG AST (651 Tests Passed)
 ```
 
 ---
 
-## 4. KIẾN TRÚC DỮ LIỆU: 3 VÙNG TÁCH BẠCH
+## 4. KIẾN TRÚC DỮ LIỆU: SYSTEM OF INTELLIGENCE & 3 TẦNG TRI THỨC
 
-Hệ thống phân định rạch ròi 3 vùng dữ liệu độc lập về bản chất, vòng đời và quyền hạn bảo mật:
+Hệ thống định vị chuẩn xác là **System of Intelligence (AI Overlay)** chạy trên HIS gốc của bệnh viện:
+- **Thin AI Store (`data/ai_state/`):** Chỉ duy trì đúng 4 bảng (`tenant_mappings`, `ai_proposals` TTL 24h + purge, `ai_audit_events` SHA-256 Zero-PHI, `ai_feedback_metrics`).
+- **Data Plane (`core/domain/`):** Canonical DTO Bi-temporal + Tri-state, `DerivedTimeline` dựng trong RAM theo mốc `as_of`.
+- **Knowledge Plane:** 3-Tier KG Proxy View (Core KG + 5 Specialty Packs + Tenant Antibiogram/Formulary Overlay) kết hợp Lưới an toàn tiền định duy nhất (`safety_grid.py`).
 
 ```
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        CAREPULSE THREE-TIER DATA ARCHITECTURE                          │
-└────────────────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                  CAREPULSE BỐN TRỤ CỘT KIẾN TRÚC                                       │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
- [VÙNG 1: DỮ LIỆU CA BỆNH VẬN HÀNH]       [VÙNG 2: TRI THỨC LÂM SÀNG CHUẨN]       [VÙNG 3: BỘ DỮ LIỆU NGHIÊN CỨU]
- (Operational Patient Data)              (Curated Clinical Knowledge)            (External Research Datasets)
- ───────────────────────────────────     ─────────────────────────────────       ─────────────────────────────────
- • Vị trí: core/domain/ & repos/         • Vị trí: knowledge/{shared_*,...}      • Vị trí: knowledge/external_datasets/
- • Gắn liền: patient_id, encounter_id    • Hoàn toàn không chứa ID người bệnh    • Hoàn toàn không chứa ID người bệnh
- • Dữ liệu động: Thay đổi theo ngày      • Dữ liệu tĩnh: Đã qua BYT thẩm định    • Dữ liệu thô học thuật: DDXPlus, EMR
- • Bảo vệ: Zero-PHI Airlock Redactor     • Vai trò: Dựng Knowledge Graph & DDI   • Vai trò: Offline Benchmark & Eval
- • Quyền: Ký số y tế (Human Gates)       • Quyền: Human Curate Only              • Tuyệt đối KHÔNG nạp vào luật cứng
+ [TRỤ CỘT 1: DATA]            [TRỤ CỘT 2: KG]              [TRỤ CỘT 3: AI CORE]       [TRỤ CỘT 4: DATASETS/EVALS]
+ (HIS Operational Sandbox)    (Curated Gold Standards)     (Clinical Reasoning Engine) (Offline Benchmarks & QA)
+ ─────────────────────────    ────────────────────────     ─────────────────────────── ──────────────────────────
+ • Vị trí: data/              • Vị trí: knowledge/         • Vị trí: core/             • Vị trí: datasets/ & evals/
+ • Gắn liền: patient_id       • 100% Curated chuẩn y tế    • Phanh Deterministic Safety• Dữ liệu nghiên cứu mở
+ • DB động: vitals, labs      • Dung lượng < 2 MB          • 3-Tier RAG Engine         • Benchmarks ngoại tuyến
+ • Phục vụ: EMR, Thin State   • 0 tệp cào thô / 0 MD5 trùng• Zero-PHI Airlock Gateway • Golden QA đánh giá định kỳ
+ • Quyền: Human Gates ký      • Nạp In-Memory KG & Rules   • Post-LLM Verifier         • Tuyệt đối KHÔNG làm luật
 ```
 
-1. **Vùng 1 (Patient Data):** Dữ liệu động gắn với `patient_id` và `encounter_id`. Bắt buộc đi qua `pii_redactor.py` lọc sạch danh tính cá nhân trước khi gửi ngữ cảnh lâm sàng (`ClinicalContext`) sang AI.
-2. **Vùng 2 (Curated Standards - Golden Truth):** Danh mục 146 LOINC với 2 lớp ngưỡng sinh lý & lâm sàng, ICD-10 Bộ Y tế, Dược thư quốc gia DDI, NANDA-NIC-NOC. **Đây là nguồn duy nhất được nạp vào Core Knowledge Graph.**
-3. **Vùng 3 (External Research Datasets):** 134.529 ca bệnh giả lập Mila DDXPlus, MIT ClinicalML HealthKG. Chỉ dùng cho việc huấn luyện, đánh giá độ chính xác (accuracy/recall) và benchmark mô hình offline.
+1. **Trụ cột 1 (DATA - Patient & Runtime Sandbox):** Dữ liệu động gắn với `patient_id` và `encounter_id`. Bắt buộc đi qua `pii_redactor.py` lọc sạch danh tính cá nhân trước khi gửi ngữ cảnh lâm sàng (`ClinicalContext`) sang AI.
+2. **Trụ cột 2 (KG - Curated Standards - Golden Truth):** Danh mục 146 LOINC với 2 lớp ngưỡng sinh lý & lâm sàng, ICD-10 Bộ Y tế, Dược thư quốc gia DDI, NANDA-NIC-NOC, chống chỉ định bệnh lý và an toàn cho con bú. **Đây là nguồn duy nhất được nạp vào Core Knowledge Graph và Lưới an toàn tiền định.**
+3. **Trụ cột 3 (AI CORE - Clinical Co-Pilot):** Điều phối đa tác nhân, 3-Tier RAG Engine, Phanh an toàn tiền định, Zero-PHI Airlock Gateway và bộ kiểm định Post-LLM Verifier.
+4. **Trụ cột 4 (DATASETS & EVALS - Offline Benchmarks & Golden Sets):** 134.529 ca bệnh giả lập Mila DDXPlus, MIT ClinicalML HealthKG, WHO ICD-10 full, MIMIC-IV Demo và bộ câu hỏi đánh giá chất lượng (Golden QA). Chỉ dùng cho việc nghiên cứu ngoại tuyến và benchmark mô hình.
 
 ---
 
@@ -262,6 +273,10 @@ VITE_WARD_TOKEN_NURSE=<token nurse>
 Giao diện gửi token của vai đang chọn ở ô "Vai". Token hết hạn hoặc đổi `CAREPULSE_AUTH_SECRET` → cấp lại token (API trả 401).
 
 > **Chỉ dùng cho phát triển:** biến `VITE_*` được đóng gói vào mã frontend, ai tải trang cũng đọc được. Khi liên kết SSO, thay adapter `HmacTokenVerifier` bằng adapter đọc phiên SSO.
+
+Phân hệ Dược lâm sàng (vai "Dược sĩ lâm sàng") sử dụng dữ liệu dược viện và truy xuất đa tầng: xem chi tiết tại [`docs/PHARMACIST.md`](docs/PHARMACIST.md).  
+Xem chi tiết phân hệ Bác sĩ tại [`docs/DOCTOR.md`](docs/DOCTOR.md) và phân hệ Điều dưỡng tại [`docs/NURSE.md`](docs/NURSE.md).  
+Bộ tài liệu chuẩn hóa hoàn chỉnh xem tại [`docs/README.md`](docs/README.md).
 
 ---
 

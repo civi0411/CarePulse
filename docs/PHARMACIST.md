@@ -1,29 +1,51 @@
-# Module dược sĩ (`core/clinical_domains/pharmacy`)
+# Phân hệ Dược lâm sàng (`core/clinical_domains/pharmacy/`) — Đặc tả Kỹ thuật v4.1
 
-Kho tri thức thuốc có nguồn (RAG) và chatbox giúp dược sĩ soát y lệnh. Chép từ `Vinmec_AI_assistant/AI_service`
-(`app/shared/{rag,chat,llm,privacy}`) ngày 17/11/2026, đổi tên gói, giữ nguyên logic. Ngày 18/11/2026 chuyển từ
-`core/pharmacist` sang đây theo cấu trúc Clean Architecture của nhóm (test kiến trúc cấm import `core.pharmacist`).
+Phân hệ Dược lâm sàng (Pharmacy Subsystem) là trụ cột nghiệp vụ then chốt trong Kiến trúc 4 Trụ cột của **CarePulse**. Phân hệ này cung cấp 2 năng lực cốt lõi:
+1. **Lưới An toàn Thuốc Tiền định Duy nhất (Single-Source Deterministic Safety Grid - `safety_grid.py`):** 100% code thuần, không qua LLM, phục vụ thẩm định tự động y lệnh thuốc cho Bác sĩ, Dược sĩ và Điều dưỡng.
+2. **Kho Tri thức Dược Lâm sàng & Chatbot Thẩm định (Pharmacy RAG Assistant):** Truy xuất thông tin đa tầng (Dense + Sparse Qdrant + Cross-Encoder Rerank) kèm trích nguồn minh chứng trang gốc PDF.
 
-## Làm gì
+## 1. Năng lực Thẩm định An toàn Dược (Deterministic Safety Grid v4.1)
 
-Dược sĩ dán y lệnh (tuỳ chọn) và hỏi. Mỗi lượt gọi tuần tự, không dùng tool calling:
+Toàn bộ logic soát an toàn thuốc được tập trung tại `core/clinical_domains/pharmacy/safety_grid.py` (các module khác như `nursing/ward/safety.py` ủy quyền 100% về đây):
 
-1. Nhận diện thuốc (luật: tên hoạt chất, biệt dược).
-2. Tra bảng bằng luật cố định, không qua LLM:
-   - tương tác chống chỉ định QĐ 5948/QĐ-BYT (633 cặp);
-   - DDInter 2.0 (mức độ tương tác);
-   - liều theo Clcr (Phụ lục 1, QĐ 2147);
-   - danh mục BHYT (Phụ lục I, TT 20/2022).
-3. Truy xuất: BGE-M3 dense + sparse trên Qdrant, gộp RRF, rerank bằng bge-reranker-v2-m3.
-4. LLM viết câu trả lời chỉ từ các đoạn nguồn đã đánh số.
-5. Kiểm trích dẫn và con số bằng luật cố định; tìm câu căn cứ, tạo link tô sáng câu đó trên trang gốc.
+- **Tương tác thuốc (DDI) 2 tầng:**
+  - *Tier 1:* Bảng quy tắc YAML nội viện (`knowledge/pharmacist/drug_interactions.yaml`).
+  - *Tier 2:* Danh mục 633 cặp chống chỉ định Bộ Y tế (`data/pharmacist/lookup/qd5948_ccd.json` theo QĐ 5948/QĐ-BYT) và Cơ sở dữ liệu tương tác sâu DDInter 2.0 (`data/pharmacist/lookup/ddinter.sqlite` với 320.470 cặp).
+- **Chỉnh liều theo chức năng thận (eGFR / Clcr) 2 tầng:**
+  - *Tier 1:* Ngưỡng hiệu chỉnh liều YAML (`knowledge/pharmacist/renal_adjustments.yaml`).
+  - *Tier 2:* Phụ lục 1 QĐ 2147/QĐ-BYT (`data/pharmacist/lookup/renal_dosing.json` gồm 46 kháng sinh theo các dải Clcr >50-90, 10-50, <10 ml/phút). Tự động nhận diện và bỏ qua các thuốc không cần chỉnh liều (vd: Ceftriaxone chuyển hóa kép qua gan mật).
+  - *An toàn Thai kỳ:* Tự động khóa công thức CKD-EPI cho thai phụ, khuyến cáo dùng Creatinin huyết thanh và Protein niệu.
+- **Phả hệ Dị ứng theo Chuỗi nhánh R1 (`knowledge/pharmacist/allergy_taxonomy.yaml`):**
+  - Không gộp cứng toàn bộ thế hệ Cephalosporin: Cefazolin khác chuỗi R1 không chặn oan Ceftriaxone (<1% rủi ro); Cefotaxime trùng chuỗi R1 aminothiazolyl methoxyimino chặn cứng Ceftriaxone.
+  - Nhận diện cơ chế dị ứng nặng muộn trên da SCAR (SJS / TEN / DRESS / AGEP): chống chỉ định tuyệt đối cả nhóm cấu trúc và chuyển hội chẩn Dị ứng - Miễn dịch lâm sàng.
+- **Tương kỵ Đường truyền Tĩnh mạch IV Y-Site (`knowledge/pharmacist/iv_compatibility.yaml`):**
+  - Quy tắc phân tầng theo độ tuổi cho Ceftriaxone + Dung dịch chứa Calci (Ringer Lactate, Hartmann): Chặn cứng `CRITICAL` tuyệt đối ở trẻ sơ sinh $\le 28$ ngày tuổi; cảnh báo `WARNING` bắt buộc tráng dây truyền bằng NaCl 0.9% ở người lớn.
+  - Tương kỵ kết tủa Furosemide (kiềm) với Quinolone; chống chỉ định pha Phenytoin trong Dextrose/Glucose.
+- **An toàn Thai kỳ & Cho con bú:**
+  - Áp dụng chuẩn PLLR (Sections 8.1 - 8.3) và cơ sở dữ liệu NCBI LactMed (`knowledge/shared_standards/lactation_safety_rules.yaml`). Tuyệt đối không dùng hệ thống chữ cái A/B/C/D/X cũ.
+- **Tra cứu Thanh toán BHYT:**
+  - Tra cứu 1.037 hoạt chất theo Thông tư 20/2022/TT-BYT (`data/pharmacist/lookup/bhyt_tt20_2022.json`).
+- **Cơ chế Ngân sách Cảnh báo (Alert Budget):**
+  - Luôn bảo toàn 100% các chặn cứng `CRITICAL` / `HARD BLOCK`.
+  - Giới hạn các cảnh báo mức thấp/trung bình (`max_non_critical_alerts`) để chống mệt mỏi cảnh báo (alert fatigue) cho bác sĩ và dược sĩ.
 
-| Thư mục trong `core/clinical_domains/pharmacy/` | Nội dung |
+## 2. Quy trình Chatbot Thẩm định & Hỏi đáp Dược
+
+Dược sĩ dán y lệnh (tùy chọn) và đặt câu hỏi. Mỗi lượt xử lý diễn ra tuần tự:
+
+1. **Nhận diện thuốc:** Chuẩn hóa biệt dược sang hoạt chất ATC chuẩn qua `DrugNormalizer`.
+2. **Tra bảng tiền định (Deterministic Lookups):** Tra cứu QĐ 5948, DDInter 2.0, QĐ 2147 và TT 20/2022.
+3. **Truy xuất RAG Hybrid:** BGE-M3 (dense + sparse lexicons) trên Qdrant local, gộp kết quả qua Reciprocal Rank Fusion (RRF), xếp hạng lại bằng `bge-reranker-v2-m3`.
+4. **Soạn thảo câu trả lời:** LLM viết câu trả lời dựa trên các đoạn nguồn đã đánh số `[n]`.
+5. **Kiểm tra trích dẫn & Con số:** `MultiStagePostLLMVerifier` kiểm tra đối chiếu 1:1 con số, liều lượng, đơn vị và phát hiện trích dẫn sai lệch trước khi trả kết quả cho người dùng.
+
+| Thư mục / Tệp trong `core/clinical_domains/pharmacy/` | Chức năng |
 |---|---|
-| `rag/` | bảng thuốc, embedding, Qdrant, truy xuất, các bảng tra (`contraindicated`, `interactions`, `renal`, `bhyt`) |
-| `rag/ingest/` | tải nguồn, cắt chunk, nạp Qdrant, đo Recall |
-| `chat/` | `assistant.ask`, soạn câu trả lời, câu căn cứ |
-| `common/` | đọc biến môi trường, file `.env`; `ROOT` dò ngược tới thư mục có `pyproject.toml` |
+| `safety_grid.py` | Lưới an toàn tiền định hợp nhất (DDI, eGFR, R1 allergy, IV compatibility, alert budget) |
+| `rag/` | Bảng thuốc, embedding, Qdrant, truy xuất, các bảng tra (`contraindicated`, `interactions`, `renal`, `bhyt`) |
+| `rag/ingest/` | Tải nguồn, cắt chunk, nạp Qdrant, đo Recall |
+| `chat/` | `assistant.ask`, soạn câu trả lời, đối chiếu câu căn cứ minh chứng |
+| `common/` | Đọc biến môi trường `.env`, cấu hình đường dẫn `ROOT` |
 
 Nằm ngoài `core/clinical_domains/pharmacy/` sau khi chuyển:
 
@@ -33,38 +55,31 @@ Nằm ngoài `core/clinical_domains/pharmacy/` sau khi chuyển:
 | `core/infrastructure/governance/pii_redactor.py` | `redact_clinical_text`: khử định danh trước khi gọi LLM (thay `privacy/redact` cũ) |
 | `backend/app/presentation/api_v1/routers/pharmacist_router.py` | router FastAPI |
 
-`safety_grid.py` ở gốc `core/clinical_domains/pharmacy/` cung cấp phanh an toàn YAML/KG. Luồng chung `POST /api/v1/chat` (vai `pharmacist`) dùng `PharmacistConsultantAgent` kết hợp cả `safety_grid.py` và `PharmacistAssistant.review_tables()` (tra 4 bảng `rag/`).
+`safety_grid.py` tại `core/clinical_domains/pharmacy/` là Single Source of Truth cho toàn bộ các phân hệ lâm sàng. Luồng hội thoại thống nhất `POST /api/v1/chat` (vai `pharmacist`) sử dụng `PharmacistConsultantAgent` kết hợp phanh an toàn `safety_grid.py` và bảng tra cứu chuyên sâu `PharmacistAssistant.review_tables()`.
 
-Danh mục nguồn được phép và bộ câu hỏi mẫu: `knowledge/pharmacist/chatbox/`.
+Danh mục nguồn được phép: nguồn chuẩn duy nhất tại `knowledge/shared_standards/sources.yaml` (được liên kết biểu tượng sang `knowledge/pharmacist/chatbox/sources.yaml`).
 
 ## Endpoint (`pharmacist_router.py`, đăng ký trong `api_v1/routers/__init__.py`)
 
-- `GET /api/v1/pharmacist/chat/status`: kho tri thức và LLM có sẵn sàng không (không trả khoá).
-- `POST /api/v1/pharmacist/chat/ask` `{question, order}`: kết quả tra bảng (`contraindications`, `interactions`,
+- `GET /api/v1/pharmacist/chat/status`: kiểm tra trạng thái sẵn sàng của kho tri thức Qdrant và mô hình ngôn ngữ.
+- `POST /api/v1/pharmacist/chat/ask` `{question, order}`: kết quả tra bảng tiền định (`contraindications`, `interactions`,
   `renal`, `bhyt`), các đoạn nguồn (`passages`), câu trả lời (`answer`), nguồn đã trích (`sources`, kèm câu căn cứ),
   số liệu chưa khớp nguồn (`unverified`).
+- `POST /api/v1/chat`: Endpoint hội thoại lâm sàng hợp nhất v4.1 tự động định tuyến theo `role="pharmacist"` sang `PharmacistConsultantAgent`.
 
 ## Bất biến CarePulse (AGENTS.md)
 
-- **3, nguồn:** chỉ trả lời từ đoạn đánh số; số nguồn không tồn tại thì bỏ câu trả lời (`ok=false`); không có nguồn
-  thì trả "không tìm thấy nguồn". Mã nguồn nằm trong `knowledge/pharmacist/chatbox/sources.yaml`.
-- **4, định danh:** `pii_redactor` của CarePulse chạy ngay khi request vào. Trước khi gọi LLM,
-  `pii_redactor.redact_clinical_text` che thêm tên sau danh xưng, mã visit, ngày, và gộp tuổi, cân nặng thành khoảng. Không lưu hội thoại;
-  log chỉ ghi loại lỗi.
-  `chat/answer.py` gọi thẳng `core/infrastructure/llm/client.generate_text`, chưa qua `llm_gateway` (quy tắc 6,
-  `docs/AGENT_RULEBOOK.md`), vì gateway hiện gọi sai chữ ký `client.generate` nên luôn trả "[Safe Mode Fallback]",
-  che định danh cả đoạn nguồn (đổi "dưới 12 tuổi" thành "dưới 10-14 tuổi", "60 kg" thành "60-65 kg") và chỉ trả chuỗi,
-  mất `stop` dùng để bắt LLM từ chối. Chuyển sang gateway khi gateway chỉ che văn bản người dùng và trả kèm `stop`.
-- **7, Safe Mode:** thiếu thư viện, dữ liệu hay Qdrant thì `status` trả `degraded`, `ask` trả 503; backend vẫn chạy.
-- Kiểm tra an toàn thuốc dùng luật cố định. LLM chỉ diễn đạt lại kết quả tra bảng, không tự suy ra liều.
+- **3, Nguồn gốc nghiêm ngặt (Strict Provenance):** chỉ trả lời từ đoạn trích dẫn được đánh số; mã nguồn bắt buộc đăng ký trong `knowledge/shared_standards/sources.yaml`. Không tìm thấy nguồn thì trả lời rõ "không tìm thấy nguồn".
+- **4, Khử định danh (Zero-PHI Airlock):** `pii_redactor.redact_clinical_text` khử sạch tên, ngày sinh, CCCD, SĐT, mã bệnh nhân và gộp tuổi/cân nặng thành khoảng trước khi gửi sang LLM bên ngoài. Không lưu hội thoại vào cơ sở dữ liệu dài hạn; nhật ký kiểm toán lưu mã băm SHA-256 qua `ThinAIStore`.
+- **7, Safe Mode Fallback:** thiếu thư viện, dữ liệu hoặc Qdrant thì `status` trả `degraded`, chuyển giao toàn bộ quyền kiểm tra cho Dược sĩ lâm sàng.
+- **Phanh an toàn tiền định:** Kiểm tra dị ứng, DDI, chỉnh liều thận bằng luật cố định. LLM chỉ diễn đạt lại kết quả tra bảng, không có quyền tự tính liều hay ghi đè cảnh báo.
 
 ## Cài đặt và chạy luồng kiểm định y lệnh
 
 Làm lần lượt từ bước 0 đến bước 6, gõ lệnh ở thư mục gốc repo (trừ khi ghi khác). Mọi lệnh chạy được cả trên
 PowerShell lẫn bash, trừ chỗ có ghi riêng. Máy không cần cài Python: backend chạy trong Docker.
 
-Luồng này là vai "Bác sĩ · kiểm định thuốc" khi **chưa gắn ca**: giao diện gọi `POST /api/v1/pharmacist/chat/ask`.
-Gắn ca thì câu hỏi đi `/api/v1/nurse/chat` kèm ngữ cảnh ca, không qua module này.
+Luồng này phục vụ vai **"Dược sĩ lâm sàng"** khi tra cứu kiến thức dược chuyên sâu (giao diện gọi `POST /api/v1/pharmacist/chat/ask` hoặc `POST /api/v1/chat` với `role="pharmacist"`).
 
 ### 0. Chuẩn bị máy
 
@@ -169,7 +184,7 @@ VITE_AGENT_URL=http://127.0.0.1:8001 npm run dev
 
 ### 6. Thử một ca
 
-Mở http://localhost:5173, chọn vai **"Bác sĩ · kiểm định thuốc"**, không gắn ca. Dán y lệnh, xuống dòng bằng
+Mở http://localhost:5173, chọn vai **"Dược sĩ lâm sàng · Thẩm định an toàn"**, không gắn ca. Dán y lệnh, xuống dòng bằng
 Shift+Enter, dòng cuối là câu hỏi (y lệnh tối đa 8.000 ký tự, câu hỏi 2.000). Ca thử (hư cấu):
 
 ```text

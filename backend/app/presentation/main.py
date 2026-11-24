@@ -2,6 +2,8 @@
 CarePulse FastAPI Main Application.
 Bootstraps FastAPI, CORS middleware, and mounts modular presentation routers.
 """
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -21,13 +23,15 @@ app = FastAPI(
     description="Backend API phục vụ Doctor Workstation, Pharmacist Console và Nurse Station (Tích hợp AI Safety Shield & Human Gates)"
 )
 
-# Cấu hình CORS an toàn theo tiêu chuẩn W3C
+# Cấu hình CORS an toàn: không dùng wildcard '*' cùng allow_credentials=True
+_cors_raw = os.getenv("CAREPULSE_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+_cors_origins = [o.strip() for o in _cors_raw.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 # Đăng ký tập trung toàn bộ router miền API v1

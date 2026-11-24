@@ -623,6 +623,10 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             return []
 
         type_set = set(doc_types or ([doc_type] if doc_type else []))
+        if "sop_procedure" in type_set or "nursing_sop" in type_set:
+            type_set.add("sop_procedure")
+            type_set.add("nursing_sop")
+
         drug_set = set(drugs or [])
         tokens = set(re.findall(r"\w+", query.lower()))
         scored: List[Tuple[float, Dict[str, Any]]] = []
@@ -638,9 +642,13 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             text = (c.get("text") or c.get("content") or "").lower()
             title = (c.get("title") or c.get("doc_title") or "").lower()
             combined = f"{title} {text}"
-            overlap = sum(1 for tok in tokens if tok in combined)
-            if overlap > 0:
-                score = round(overlap / (len(tokens) + 1e-5), 4)
+            base_overlap = sum(1 for tok in tokens if tok in combined)
+            if base_overlap > 0:
+                drug_val = str(c.get("drug") or "").lower()
+                drug_match = 1 if (drug_val and drug_val in tokens) or any(d.lower() in tokens for d in (c.get("drugs_mentioned") or [])) else 0
+                title_match = sum(1 for tok in tokens if tok in title)
+                effective_overlap = base_overlap + (3 * drug_match) + (2 * title_match)
+                score = min(1.0, round(effective_overlap / (len(tokens) + 1e-5), 4))
                 c_copy = dict(c)
                 c_copy["score"] = score
                 scored.append((score, c_copy))
@@ -713,6 +721,8 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                             if dtype in ("label", "monograph"):
                                 dtype = "drug_monograph"
                             d["doc_type"] = dtype
+                            d["title"] = d.get("doc_title") or d.get("title") or "Dược thư Quốc gia"
+                            d["section_title"] = d.get("section_title") or ""
                             chunks.append(d)
                 except Exception as e:
                     logger.debug("Failed loading pharmacy gold chunks: %s", e)
@@ -729,17 +739,24 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                                 d = json.loads(line)
                                 d["domain"] = "nursing"
                                 if "m1" in fname:
-                                    d["doc_type"] = "nursing_sop"
+                                    d["doc_type"] = "sop_procedure"
                                     d["source_id"] = "src-nurse-cp03"
+                                    van_ban = d.get("nguon", {}).get("ma_van_ban", "Quy trình Điều dưỡng CP03")
+                                    d["title"] = f"Quy trình {van_ban}"
+                                    d["section_title"] = f"Mục {d.get('nguon', {}).get('muc', '1')}"
                                 elif "qt" in fname:
                                     d["doc_type"] = "nursing_care_pathway"
                                     d["source_id"] = "src-nurse-cp03"
+                                    d["title"] = d.get("title") or f"Lộ trình Chăm sóc {fname}"
                                 elif "nic" in fname:
                                     d["doc_type"] = "nic_handbook"
                                     d["source_id"] = "src-nic-noc-7th"
+                                    d["title"] = d.get("title") or "Sổ tay Can thiệp Điều dưỡng NIC"
                                 else:
                                     d["doc_type"] = "nanda_care_plan"
                                     d["source_id"] = "src-nanda-i-2023"
+                                    d["title"] = d.get("title") or "Kế hoạch Chăm sóc NANDA-I / NIC / NOC"
+                                    d["section_title"] = d.get("meta", {}).get("ma_nanda") or ""
                                 chunks.append(d)
                     except Exception as e:
                         logger.debug("Failed loading nursing gold chunks: %s", e)

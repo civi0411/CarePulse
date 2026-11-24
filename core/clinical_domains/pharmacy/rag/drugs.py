@@ -6,10 +6,13 @@ Bảng tạm, chưa qua dược sĩ rà. Về sau thay bằng bảng dựng từ
 """
 from __future__ import annotations
 
-import re
-import unicodedata
+import logging
 from dataclasses import dataclass
 from pathlib import Path
+import re
+import unicodedata
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -21,6 +24,7 @@ class Drug:
     aliases: tuple[str, ...] = ()   # cách viết tiếng Việt, biệt dược hay gặp
     routes: tuple[str, ...] = ()    # đường dùng ưu tiên khi chọn nhãn openFDA
     titles: tuple[str, ...] = ()    # tên chương LiverTox/LactMed nếu khác tên hoạt chất
+    atc: str = ""              # mã phân loại ATC chuẩn quốc tế
 
 
 _IV = ("INTRAVENOUS", "INTRAMUSCULAR")
@@ -119,11 +123,12 @@ def load_drugs_from_catalogue(catalogue_path: Path | None = None) -> list[Drug]:
                     aliases = tuple(dict.fromkeys(aliases_list))
                     routes = tuple(item.get("routes", ()))
                     titles = tuple(item.get("titles", ()))
-                    loaded.append(Drug(key=k, vi=vi, fda=fda, parts=parts, aliases=aliases, routes=routes, titles=titles))
+                    atc = str(item.get("atc_code") or "")
+                    loaded.append(Drug(key=k, vi=vi, fda=fda, parts=parts, aliases=aliases, routes=routes, titles=titles, atc=atc))
                 if loaded:
                     return loaded
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug("Failed loading drugs from catalogue: %s", e)
     return _DEFAULT_DRUGS
 
 

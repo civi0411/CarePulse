@@ -6,11 +6,14 @@ Collection này chỉ chứa tri thức mở. Không bao giờ ghi dữ liệu n
 from __future__ import annotations
 
 import json
-import re
+import logging
 from pathlib import Path
+import re
 from types import SimpleNamespace
 
 from qdrant_client import QdrantClient, models
+
+logger = logging.getLogger(__name__)
 
 from . import config
 from .embedder import Embedder
@@ -42,6 +45,20 @@ class GoldJsonlClient:
         doc_types: list[str] | None = None,
         limit: int = config.CANDIDATES,
     ) -> list[dict]:
+        try:
+            from core.infrastructure.vector.qdrant_store import get_unified_vector_store
+            hits = get_unified_vector_store().search_chunks(
+                query=query,
+                domain="pharmacy",
+                drugs=drugs,
+                doc_types=doc_types,
+                limit=limit,
+            )
+            if hits:
+                return [{k: v for k, v in h.items() if k not in SKIP_FIELDS} for h in hits]
+        except Exception as e:
+            logger.debug("Failed searching chunks in UnifiedQdrantStore from GoldJsonlClient: %s", e)
+
         tokens = set(re.findall(r"\w+", query.lower()))
         drug_set = set(drugs or [])
         type_set = set(doc_types or [])
@@ -80,9 +97,13 @@ def ensure_collection(client: QdrantClient, dim: int, name: str = config.COLLECT
         vectors_config={"dense": models.VectorParams(size=dim, distance=models.Distance.COSINE)},
         sparse_vectors_config={"sparse": models.SparseVectorParams()},
     )
-    for field in INDEXED_FIELDS:
-        client.create_payload_index(name, field_name=field,
-                                    field_schema=models.PayloadSchemaType.KEYWORD)
+    if config.QDRANT_URL:
+        for field in INDEXED_FIELDS:
+            client.create_payload_index(
+                name,
+                field_name=field,
+                field_schema=models.PayloadSchemaType.KEYWORD,
+            )
 
 
 def upsert_chunks(client: QdrantClient, embedder: Embedder, chunks: list[dict],

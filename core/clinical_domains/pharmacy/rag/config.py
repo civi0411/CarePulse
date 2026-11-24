@@ -15,16 +15,19 @@ DATA = Path(_get("PHARMACIST_DATA_DIR", str(ROOT / "data" / "pharmacist")))
 CHATBOX_KB = ROOT / "knowledge" / "pharmacist" / "chatbox"
 # Danh mục nguồn được phép (Bất biến 3, AGENTS.md): dùng chung knowledge/sources.yaml. Không đọc qua symlink
 # chatbox/sources.yaml: Windows checkout với core.symlinks=false biến nó thành tệp chữ "../../sources.yaml".
-SOURCES = ROOT / "knowledge" / "sources.yaml"
-GOLDEN_SET = CHATBOX_KB / "golden_set.jsonl"     # bộ câu hỏi mẫu đo Recall
+_SHARED_SOURCES = ROOT / "knowledge" / "shared_standards" / "sources.yaml"
+SOURCES = _SHARED_SOURCES if _SHARED_SOURCES.exists() else (ROOT / "knowledge" / "sources.yaml")
+_EVAL_GOLDEN = ROOT / "evals" / "datasets" / "pharmacy_golden_qa.jsonl"
+GOLDEN_SET = _EVAL_GOLDEN if _EVAL_GOLDEN.exists() else (CHATBOX_KB / "golden_set.jsonl")
 BRONZE = DATA / "bronze"   # file gốc tải về, không sửa
 GOLD = DATA / "gold"       # chunk đã cắt, sẵn sàng embed
 LOOKUP = DATA / "lookup"   # bảng tra (tương tác thuốc), không nằm trong vector
 
 # Qdrant: để trống QDRANT_URL thì dùng chế độ file cục bộ (không cần Docker).
 QDRANT_URL = _get("QDRANT_URL", "")
-QDRANT_PATH = _get("QDRANT_PATH", str(DATA / "qdrant_local"))
-COLLECTION = _get("QDRANT_COLLECTION", "knowledge_v1")
+DEFAULT_QDRANT = ROOT / "data" / "vector_store" / "qdrant_local"
+QDRANT_PATH = _get("QDRANT_PATH", str(DEFAULT_QDRANT if DEFAULT_QDRANT.exists() else (DATA / "qdrant_local")))
+COLLECTION = _get("QDRANT_COLLECTION", "carepulse_clinical_v1")
 
 # Phiên bản. Đổi một trong hai thì chunk_id đổi theo, tức là phải embed lại.
 EMBEDDING_MODEL = _get("EMBEDDING_MODEL", "BAAI/bge-m3")

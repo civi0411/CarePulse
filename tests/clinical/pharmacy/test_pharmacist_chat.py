@@ -132,3 +132,17 @@ def test_chat_status_hides_key(fake_engine, monkeypatch):
     body = TestClient(app).get("/api/v1/pharmacist/chat/status").json()
     assert body["status"] == "ok" and body["llm"] and body["llm_provider"] == "nim"
     assert "secret-test-key" not in json.dumps(body)
+
+
+def test_pharmacist_assistant_deterministic_review_tables():
+    """Kiểm tra tra cứu 4 bảng cố định (DDInter, QĐ 5948, Clcr, BHYT) hoàn toàn độc lập với Qdrant."""
+    from core.clinical_domains.pharmacy.chat.assistant import pharmacist_assistant
+    res = pharmacist_assistant.review_tables(
+        question="Kiểm tra tương tác thuốc và chỉnh liều khi Clcr 35 ml/phút",
+        order_text="Warfarin 5mg uống 1 viên\nLevofloxacin 500mg IV\nVancomycin 1g IV"
+    )
+    assert len(res["drugs"]) >= 2
+    assert "interactions" in res
+    assert "source_ids" in res
+    assert "S-DDINTER" in res["source_ids"]
+

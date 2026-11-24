@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.clinical_domains.nursing.assistant.knowledge import CP03_DIR
-from core.clinical_domains.nursing.routing import GENERAL, TaskRouter, load_routing_config
+from core.infrastructure.routing import GENERAL, TaskRouter, load_routing_config
 from core.clinical_domains.pharmacy.common import env
 from core.infrastructure.governance.pii_redactor import pii_redactor
 

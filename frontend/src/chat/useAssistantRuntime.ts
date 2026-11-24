@@ -56,7 +56,7 @@ function convert(m: Msg): ThreadMessageLike {
 const settle = (msgs: Msg[]): Msg[] => msgs.map((x) => (x.role === 'assistant' && x.running
   ? { ...x, running: false, error: x.answer || x.pharm ? undefined : 'Đã dừng khi chuyển hồ sơ.', steps: x.steps.map((s) => ({ ...s, done: true })) } : x))
 
-// Vai "Bác sĩ · kiểm định thuốc" khi hỏi kiến thức chung → trợ lý dược sĩ; còn lại → trợ lý chatbox
+// Vai Dược sĩ lâm sàng khi hỏi kiến thức chung → trợ lý dược sĩ; còn lại → trợ lý chatbox theo vai
 // (đã gắn ca thì chatbox định tuyến tới công cụ theo ca: y lệnh, soát thuốc, kế hoạch, phiếu chăm sóc).
 // onAnswer: báo khi có câu trả lời xong (để ghi lịch sử thao tác trong phiên, không kèm câu hỏi).
 // convKey: khóa phiên trò chuyện (mỗi người bệnh có nhiều phiên). onSend: báo câu hỏi đã lọc định danh để đặt tên phiên (chỉ RAM).
@@ -112,7 +112,7 @@ export function useAssistantRuntime(role: RoleKey, caseId: string | null, onAnsw
     const finish = (k: string, ms?: number) => patch((b) => ({ steps: b.steps.map((s) => (s.key === k ? { ...s, done: true, ms } : s)) }))
     let result: BotMsg | null = null
     try {
-      if (roleRef.current !== 'nurse' && !askedFor) {
+      if (roleRef.current === 'pharmacist' && !askedFor) {
         start('pharmacist_ask')
         const { question, order } = splitOrderAndQuestion(l1.text)
         const reused = order ? '' : lastOrder.current // tin chỉ có câu hỏi: dùng lại y lệnh của tin trước trong phiên

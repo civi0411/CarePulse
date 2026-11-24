@@ -22,13 +22,124 @@ export type Lab = { loinc: string; name: string; value: number; unit: string; mi
 export type Curb65 = { score: number; items: { code: string; label: string; hit: boolean }[]; sources: string[] }
 export type StepDown = { met: boolean; items: { label: string; ok: boolean }[]; sources: string[] }
 export type Assessment = { curb65?: Curb65; stepDown?: StepDown }
+export type RegimenOptionBrief = {
+  option_id: string; strategy_label: string; recommended_orders: Record<string, string>[]
+  wisca_coverage_range: number[]; safety_tier: string; clinical_rationale: string
+  why_choose_this: string[]; trade_offs_and_risks: string[]
+}
+export type ProductFlowStepBrief = {
+  step_number: number; step_code: string; title_vi: string; gate_id?: string | null
+  owner_roles: string[]; status: string; summary_vi: string
+}
+export type RoleFocusedDirectiveBrief = {
+  role: string; role_title_vi: string; primary_gate: string; headline_vi: string
+  priority_tasks: string[]; safety_watch_items: string[]; permitted_mutations: string[]
+}
+export type ClinicalBrief = {
+  encounter_id: string; encounter_type: 'inpatient' | 'outpatient' | 'emergency'; is_inpatient: boolean
+  care_mode_label: string
+  product_flow_steps?: ProductFlowStepBrief[]
+  role_directives?: Record<string, RoleFocusedDirectiveBrief>
+  department_hub?: { department_id: string; display_name_vi: string; lead_focus: string; nursing_core_protocols: string[] } | null
+  disease_clusters?: { cluster_id: string; display_name_vi: string; key_safety_traps: string[]; family_education_focus: string[] }[]
+  regimen_options?: RegimenOptionBrief[]
+  sbar_handover?: { situation: string; background: string; assessment: string; recommendation: string; pending_tasks: string[] }
+  nursing_handover_mar?: {
+    care_level: string; vital_signs_summary: string; administered_medications_today: string[]; pending_medications_today: string[]
+    invasive_lines: { type: string; site: string; status: string }[]; special_care_alerts: string[]
+  } | null
+  caregiver_instructions?: {
+    title: string; daily_medication_schedule: { time_of_day: string; instructions: string }[]
+    dietary_rules: string[]; five_red_flags_go_to_hospital_immediately: string[]
+  }
+  pk_tail_watch?: {
+    drug: string; target_trough: string; current_trough?: string; auc_mic_target?: string
+    renal_warning?: string; next_sample_time?: string; status: 'OPTIMAL' | 'WARNING' | 'CRITICAL' | 'MONITORING'
+  } | null
+  bedside_devices?: {
+    device_id: string; device_type: string; label: string; current_reading: string
+    connection_status: 'CONNECTED' | 'DISCONNECTED' | 'ALERT'; last_sync: string
+  }[]
+}
 export type CaseRecord = CaseHead & {
   chiefComplaint: string; history: string; homeMeds: string[]; nursing: { braden?: number; morse?: number }
   vitals: Vital[]; vitalsSource: string; labs: Lab[]; labsSource: string; assessment: Assessment
-  sources: Record<string, SourceBrief>
+  sources: Record<string, SourceBrief>; clinicalBrief?: ClinicalBrief; evidenceBundle?: EvidenceBundle
+}
+
+export type RejectedOption = {
+  candidate_name: string
+  candidate_type: 'drug' | 'route' | 'dose' | 'regimen' | 'diagnostic_hypothesis'
+  reason: string
+  contraindication_code: string
+  trigger_values?: Record<string, unknown>
+  source_id: string
+  alternative_suggested?: string
+}
+
+export type CoverageStatus = {
+  pharmacy_gold_covered: boolean
+  paraclinical_pending: string[]
+  safety_fail_closed: boolean
+  fail_closed_reasons: string[]
+  stat_break_glass_available: boolean
+}
+
+export type HypothesisFalsification = {
+  candidate_icd: string
+  candidate_name: string
+  supporting_evidence: string[]
+  refuting_or_missing: string[]
+  unexplained_findings: string[]
+  falsification_score: number
+}
+
+export type FactItem = {
+  fact_id: string
+  claim: string
+  authority_tier: 'TIER_A' | 'TIER_B' | 'TIER_C'
+  valid_time?: string
+  status: 'confirmed' | 'provisional' | 'refuted'
+  source_id: string
+  source_ref?: string
+}
+
+export type EvidenceBundle = {
+  coverage_status: CoverageStatus
+  rejected_options: RejectedOption[]
+  falsifications: HypothesisFalsification[]
+  facts: FactItem[]
+  retrieval_mode?: 'NORMAL' | 'DEGRADED' | string
 }
 
 export type SheetStatus = 'draft' | 'official' | 'degraded'
+
+export type FiveRights = {
+  right_patient: boolean
+  right_drug: boolean
+  right_dose: boolean
+  right_route: boolean
+  right_time: boolean
+  second_nurse_id?: string | null
+  verified_at?: string | null
+}
+
+export type NursingTaskItem = {
+  task_id: string
+  encounter_id: string
+  order_id?: string | null
+  task_type: 'MEDICATION_ADMINISTRATION' | 'VITAL_SIGNS_MONITORING' | 'BLOOD_DRAW_LAB' | 'BEDSIDE_DEVICE_CARE' | 'CARE_PLAN_INTERVENTION'
+  title: string
+  description?: string
+  scheduled_time: string
+  status: 'PENDING' | 'COMPLETED' | 'HELD' | 'CANCELLED'
+  requires_double_check: boolean
+  double_check_nurse_id?: string | null
+  executed_by?: string | null
+  executed_at?: string | null
+  five_rights?: FiveRights | null
+  lock_reason?: string | null
+}
 export type Finding = { level: 'block' | 'warning' | 'info'; kind: string; severity: string; title: string; text: string; action: string; sources: string[] }
 export type Note = { text: string; sources: string[] }
 export type Comment = { role: RoleKey; text: string; rev: number; n: number; at: string }
@@ -41,6 +152,7 @@ export type OrderLine = {
   confirm: Record<RoleKey, string | null>; edited: boolean  // mã người dùng đã xác nhận ở từng vai
   history: { rev: number; at: string; reason: string; changes: Record<string, { from: string; to: string }> }[]
   comments: Comment[]; removed: boolean; removeReason: string; safetyChanged: boolean
+  overridden?: boolean; override_reason?: string; override_note?: string; overridden_by?: string
 }
 export type SourceBrief = { id: string; title: string; ref?: string; issuer?: string; year?: number; scope?: string; access?: string; known: boolean }
 export type NurseRequest = { id: string; text: string; status: 'open' | 'accepted' | 'dismissed'; at: string; lineId: string | null; authority: Authority }
@@ -49,6 +161,9 @@ export type Sheet = {
   pathway: { id: string; title: string; day: number; phase: string; goals: string[]; sources: string[] } | null
   lines: OrderLine[]; homeMedsOutside: string[]; officialAt: string | null; wasOfficial: boolean; assessment: Assessment
   summary: OrderSummary; requests: NurseRequest[]; sources: Record<string, SourceBrief>
+  stat_break_the_glass?: boolean; is_outpatient?: boolean; post_audit_tickets?: Record<string, unknown>[]
+  safety_version?: number; operating_mode?: string
+  evidenceBundle?: EvidenceBundle
 }
 export type LineFields = Pick<OrderLine, 'kind' | 'drug' | 'dose' | 'route' | 'frequency' | 'duration' | 'text' | 'reason'>
 
@@ -108,16 +223,65 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
 const post = <T,>(path: string, body: unknown) => call<T>(path, { method: 'POST', body: JSON.stringify(body) })
 const p = (cid: string) => `/patients/${encodeURIComponent(cid)}`
 
+export type ClsEventRequest = {
+  tier: 'TIER_A_CERTIFIED' | 'TIER_B_PRELIMINARY' | 'TIER_C_AI_MODEL'
+  modality: 'blood_lab' | 'microbiology_ast' | 'imaging' | 'ecg' | 'pathology' | 'bedside'
+  code: string
+  name: string
+  value?: number
+  unit?: string
+  text_value?: string
+  data_payload?: Record<string, unknown>
+  status?: 'final' | 'preliminary' | 'corrected' | 'retracted'
+  supersedes_fact_id?: string
+}
+
+export type ClsTriggerResult = {
+  encounter_id: string
+  event_id: string
+  processed_at: string
+  status: 'SUCCESS_COMMITTED' | 'PENDING_CLINICIAN_CONFIRM' | 'BLOCKED_BY_SAFETY' | 'RETRACTED_STALE'
+  diagnosis_diff?: {
+    action: string
+    target_department?: string
+    reason?: string
+    confidence?: number
+  }
+  order_diffs: {
+    action: string
+    drug: string
+    proposed_change?: string
+    reason?: string
+    confidence_level?: string
+  }[]
+  safety_alerts: {
+    level?: string
+    title?: string
+    message?: string
+  }[]
+  nursing_mar_diffs?: {
+    instruction_type: string
+    reason?: string
+    target_tasks?: string[]
+  }[]
+  toast_notification?: string
+}
+
 export const ward = {
   patients: () => call<CaseListItem[]>('/patients'),
   record: (cid: string) => call<CaseRecord>(p(cid)),
   orders: (cid: string) => call<Sheet>(`${p(cid)}/orders`),
-  addLine: (cid: string, line: LineFields) => post<Sheet>(`${p(cid)}/orders/lines`, { line }),
-  editLine: (cid: string, lid: string, changes: Partial<LineFields>, reason: string) =>
-    post<Sheet>(`${p(cid)}/orders/lines/${lid}/edit`, { changes, reason }),
-  removeLine: (cid: string, lid: string, reason: string) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/remove`, { reason }),
-  confirm: (cid: string, lid: string, value = true) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/confirm`, { value }),
+  addLine: (cid: string, line: LineFields, expected_version?: number) =>
+    post<Sheet>(`${p(cid)}/orders/lines`, { line, expected_version }),
+  editLine: (cid: string, lid: string, changes: Partial<LineFields>, reason: string, expected_version?: number) =>
+    post<Sheet>(`${p(cid)}/orders/lines/${lid}/edit`, { changes, reason, expected_version }),
+  removeLine: (cid: string, lid: string, reason: string, expected_version?: number) =>
+    post<Sheet>(`${p(cid)}/orders/lines/${lid}/remove`, { reason, expected_version }),
+  confirm: (cid: string, lid: string, value = true, expected_version?: number) =>
+    post<Sheet>(`${p(cid)}/orders/lines/${lid}/confirm`, { value, expected_version }),
   comment: (cid: string, lid: string, text: string) => post<Sheet>(`${p(cid)}/orders/lines/${lid}/comment`, { text }),
+  statBreakTheGlass: (cid: string, reason: string, expected_version?: number) =>
+    post<Sheet>(`${p(cid)}/orders/stat-break-the-glass`, { reason, expected_version }),
   fhir: (cid: string) => call<Record<string, unknown>>(`${p(cid)}/orders/export/fhir`),
   printed: (cid: string) => post<{ ok: boolean }>(`${p(cid)}/orders/export/print`, {}),
   careplan: (cid: string) => call<CarePlanState>(`${p(cid)}/careplan`),
@@ -128,7 +292,21 @@ export const ward = {
   classify: (text: string) => post<Authority>('/classify', { text }),
   viewed: (cid: string) => post<{ ok: boolean }>(`${p(cid)}/viewed`, {}),
   activity: (cid: string) => call<ActivityEvent[]>(`${p(cid)}/activity`),
+  tasks: (cid: string) => call<NursingTaskItem[]>(`${p(cid)}/tasks`),
+  completeTask: (cid: string, tid: string, fiveRights?: FiveRights, secondNurseId?: string, expected_version?: number) =>
+    post<NursingTaskItem>(`${p(cid)}/tasks/${tid}/complete`, { five_rights: fiveRights, second_nurse_id: secondNurseId, expected_version }),
+  holdTask: (cid: string, tid: string, reason: string, expected_version?: number) =>
+    post<NursingTaskItem>(`${p(cid)}/tasks/${tid}/hold`, { reason, expected_version }),
+  overrideHardStop: (cid: string, lid: string, reason_code: string, note = '', expected_safety_version?: number) =>
+    post<Sheet>(`${p(cid)}/orders/${lid}/override`, { reason_code, note, expected_safety_version }),
+  updateDiagnosis: (cid: string, icd10: string, title: string, reason = '', comorbidities?: string[]) =>
+    post<{ ok: boolean; sheet: Sheet }>(`${p(cid)}/diagnosis`, { icd10, title, reason, comorbidities }),
   note: (cid: string) => call<{ note: CareNote; headline: string }>(`${p(cid)}/note`),
+  postClsEvent: (cid: string, event: ClsEventRequest) => post<ClsTriggerResult>(`${p(cid)}/cls-event`, event),
+  discharge: (cid: string) => post<{ ok: boolean; encounter_id: string; ttl_hours: number }>(`${p(cid)}/discharge`, {}),
+  killSwitches: () => call<{ switches: Record<string, boolean>; audit_trail: { timestamp: string; action: string; feature_name: string; updated_by: string; reason: string }[] }>('/governance/kill-switches'),
+  setKillSwitch: (feature_name: string, enabled: boolean, reason?: string) =>
+    post<{ ok: boolean; feature_name: string; enabled: boolean; changed: boolean }>(`/governance/kill-switches/${feature_name}`, { enabled, reason }),
   reset: () => post<{ ok: boolean }>('/reset', {}),
 }
 

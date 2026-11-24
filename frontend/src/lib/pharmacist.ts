@@ -1,5 +1,5 @@
-// Client cho chatbox trợ lý dược sĩ (core/pharmacist): POST /api/v1/pharmacist/chat/ask. Dùng ở vai "Bác sĩ · kiểm định thuốc".
-// Chép từ Vinmec_AI_assistant/FE/src/lib/aiService.ts. Nội dung chỉ đi trong thân request, không lưu hội thoại.
+// Client cho chatbox trợ lý dược sĩ (core/pharmacist): POST /api/v1/pharmacist/chat/ask (vai Dược sĩ lâm sàng).
+// Nội dung chỉ đi trong thân request, không lưu hội thoại.
 import { ApiError } from './api'
 
 const ROOT = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')

@@ -29,8 +29,8 @@ export type Answer = Base & (
   | { kind: 'clarify'; question: string; options: { task: string; label: string }[] }
   | CaseAnswer
 )
-// Câu trả lời khi đã gắn ngữ cảnh ca: thẻ chức năng (y lệnh, soát thuốc, kế hoạch, phiếu chăm sóc, tóm tắt).
-export type CaseView = 'orders' | 'safety' | 'plan' | 'note' | 'summary'
+// Câu trả lời khi đã gắn ngữ cảnh ca: thẻ chức năng (y lệnh, soát thuốc, kế hoạch, phiếu chăm sóc, tóm tắt, chẩn đoán, cận lâm sàng).
+export type CaseView = 'orders' | 'safety' | 'plan' | 'note' | 'summary' | 'diagnosis' | 'paraclinical'
 export type CaseAnswer = {
   kind: 'case'; view: CaseView; caseId: string; headline: string
   case: { id: string; label: string; room: string; bed: string; sex: string; age: number; treatmentDay: number; allergies: string[]
@@ -38,6 +38,42 @@ export type CaseAnswer = {
   findings?: (Finding & { lineId: string; order: string })[]; homeMedsOutside?: string[]; sources?: Record<string, SourceBrief>
   egfr?: number | null; allergies?: string[]
   note?: CareNote; text?: string
+  disposition?: { recommendation: string; severity_tier: string; primary_justification: string }
+  primary_diagnosis?: { icd10: string; name_vi: string; probability?: number }
+  differential_diagnoses?: { icd10: string; condition_name_vi?: string; score?: number; matching_score?: number }[]
+  prerequisite_orders?: {
+    workup_orders?: { name: string; priority: string; rationale?: string; pre_medication_mandatory?: boolean }[]
+    treatment_orders?: { drug_generic: string; dose?: string; route?: string; frequency?: string }[]
+    nursing_orders?: Record<string, string>
+  }
+  blood_labs?: Record<string, any>
+  urinalysis_labs?: Record<string, any>
+  microbiology_ast?: {
+    organism_name: string
+    specimen: string
+    colony_count?: string
+    antibiotic_name: string
+    mic_value?: number
+    mic_unit?: string
+    interpretation: 'S' | 'I' | 'R'
+    guideline_standard?: string
+  }[]
+  service_requests?: {
+    request_id: string
+    service_name: string
+    modality: string
+    priority: string
+    clinical_indication?: string
+    specimen_source?: string
+    status?: string
+  }[]
+  diagnostic_reports?: {
+    report_id: string
+    report_title: string
+    modality: string
+    findings: string
+    impression: string
+  }[]
 }
 export type CareNote = {
   form: { title: string; code: string; writer: string; template: string }

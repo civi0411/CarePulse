@@ -93,7 +93,7 @@ export function PharmacistAnswer({ r, msgId, reusedOrder }: { r: PharmReply; msg
 
   return (
     <div className="answer text-[15px]" data-mod="3">
-      <div className="mod"><b>3</b>Trợ lý dược sĩ · kiểm định thuốc</div>
+      <div className="mod"><b>3</b>Trợ lý Dược sĩ lâm sàng · Thẩm định an toàn thuốc</div>
       {reusedOrder && (
         <p className="m-0 rounded-md bg-soft px-2 py-1 text-[13px] text-ink-2">
           Tin này chỉ có câu hỏi nên dùng lại y lệnh của tin trước ({reusedOrder} dòng). Y lệnh chỉ giữ trong phiên này;

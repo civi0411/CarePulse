@@ -3,59 +3,42 @@
 //  - Giữa: trợ lý, đã gắn ngữ cảnh ca.
 //  Bấm một mục hồ sơ: mục đó thay chỗ khung trợ lý ở giữa (toàn màn). Bấm "Trò chuyện mới" hoặc một phiên: quay về trợ lý.
 // Màn hẹp: thanh trái thành ngăn kéo.
-import { AlertCircle, ArrowLeft, ClipboardList, FileText, History, LayoutList, Menu, MessageSquare, NotebookPen, Plus, RefreshCw } from 'lucide-react'
+import { AlertCircle, ArrowLeft, ClipboardList, FileText, History, LayoutList, Menu, MessageSquare, Plus, Printer } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../components/ui/button'
-import type { CareNote } from '../lib/api'
 import type { RoleKey } from '../lib/roles'
 import { ward, type CaseListItem } from '../lib/ward'
 import { Activity } from '../ward/Activity'
-import { CarePlanTree } from '../ward/CarePlanTree'
 import { RoleCtx, WorkspaceCtx } from '../ward/CaseAnswer'
 import { useCarePlan, useCase } from '../ward/live'
-import { NoteSheet } from '../ward/NoteSheet'
 import { Overview } from '../ward/Overview'
+import { PrintTemplatesModal } from '../ward/PrintTemplates'
 import type { WorkTab } from '../ward/tabs'
 import { ErrorNote } from '../ward/bits'
 
 const Orders = lazy(() => import('../ward/Orders').then((m) => ({ default: m.Orders })))
-const NursingPlan = lazy(() => import('../ward/NursingPlan').then((m) => ({ default: m.NursingPlan })))
+const UnifiedNursing = lazy(() => import('../ward/UnifiedNursing').then((m) => ({ default: m.UnifiedNursing })))
 
 export type ChatSession = { id: string; title: string; at: number }
 
 const ITEMS: { key: WorkTab; label: string; icon: typeof FileText }[] = [
   { key: 'overview', label: 'Tổng quan', icon: LayoutList },
   { key: 'orders', label: 'Y lệnh', icon: FileText },
-  { key: 'plan', label: 'Kế hoạch điều dưỡng', icon: ClipboardList },
-  { key: 'note', label: 'Phiếu chăm sóc', icon: NotebookPen },
+  { key: 'nursing', label: 'Hồ sơ Điều dưỡng', icon: ClipboardList },
   { key: 'history', label: 'Lịch sử thao tác', icon: History },
 ]
-const TITLE: Record<WorkTab, string> = { overview: 'Tổng quan', orders: 'Y lệnh', plan: 'Kế hoạch điều dưỡng', note: 'Phiếu chăm sóc', history: 'Lịch sử thao tác' }
+const TITLE: Record<WorkTab, string> = {
+  overview: 'Tổng quan',
+  orders: 'Phiếu Y lệnh & An toàn Dược',
+  nursing: 'Hồ sơ & Chăm sóc Điều dưỡng',
+  history: 'Lịch sử thao tác',
+  plan: 'Hồ sơ & Chăm sóc Điều dưỡng',
+  note: 'Hồ sơ & Chăm sóc Điều dưỡng',
+}
 
 const ago = (t: number) => {
   const m = Math.round((Date.now() - t) / 60000)
   return m < 1 ? 'vừa xong' : m < 60 ? `${m} phút trước` : new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-}
-
-function NoteTab({ cid, onToast }: { cid: string; onToast: (m: string) => void }) {
-  const [note, setNote] = useState<CareNote | null>(null)
-  const [err, setErr] = useState<string | null>(null)
-  const [n, setN] = useState(0)
-  useEffect(() => {
-    setNote(null)
-    ward.note(cid).then((r) => setNote(r.note)).catch((e) => setErr(e instanceof Error ? e.message : 'Không dựng được phiếu'))
-  }, [cid, n])
-  if (err) return <ErrorNote msg={err} onClose={() => setErr(null)} />
-  if (!note) return <p className="note m-0">Đang dựng nháp phiếu chăm sóc…</p>
-  return (
-    <div className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        {!note.ordersOfficial && <span className="text-[12.5px] text-warn">Y lệnh chưa chính thức: phần thực hiện y lệnh còn trống.</span>}
-        <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setN((x) => x + 1)} title="Dựng lại từ hồ sơ (mất phần đã sửa)"><RefreshCw />Dựng lại</Button>
-      </div>
-      <NoteSheet key={n} note={note} onToast={onToast} />
-    </div>
-  )
 }
 
 function Sidebar({ cid, head, cases, tab, onTab, sessions, activeSession, onSession, onNew, onBack, onSwitch, hint }: {
@@ -134,7 +117,11 @@ export function PatientWorkspace({ cid, cases, role, tab, setTab, chat, sessions
   const { rec, sheet, err, update, reload } = useCase(cid)
   const { plan } = useCarePlan(cid)
   const [drawer, setDrawer] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [printModalOpen, setPrintModalOpen] = useState(false)
   const head = cases?.find((c) => c.id === cid) ?? null
+
+  const effectiveTab: WorkTab = (tab === 'plan' || tab === 'note') ? 'nursing' : (tab ?? (role === 'nurse' ? 'nursing' : 'overview'))
 
   // Ghi nhật ký một lượt mở hồ sơ (vai + thời điểm). Chặn ghi đôi khi React StrictMode chạy effect hai lần.
   const logged = useRef('')
@@ -145,12 +132,6 @@ export function PatientWorkspace({ cid, cases, role, tab, setTab, chat, sessions
     ward.viewed(cid).catch(() => {})
   }, [cid, role])
   useEffect(() => { setDrawer(false) }, [cid])
-  useEffect(() => {
-    if (!tab) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setTab(null) }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [tab, setTab])
 
   const openTab = useMemo(() => (t: WorkTab) => { setTab(t); setDrawer(false) }, [setTab])
   const ws = useMemo(() => ({ openTab }), [openTab])
@@ -162,19 +143,21 @@ export function PatientWorkspace({ cid, cases, role, tab, setTab, chat, sessions
     const s = sheet.summary
     hint.orders = sheet.status === 'official' ? 'chính thức' : s.blocked ? `${s.blocked} bị chặn` : s.lines ? `${s.fullyConfirmed}/${s.lines}` : 'trống'
   }
-  if (plan) hint.plan = plan.locked ? 'khóa' : plan.plan ? `bản ${plan.plan.version}` : 'chưa lập'
+  if (plan) hint.nursing = plan.locked ? 'khóa' : plan.plan ? `bản ${plan.plan.version}` : 'chưa lập'
 
   const side = (
-    <Sidebar cid={cid} head={head} cases={cases} tab={tab} onTab={openTab} hint={hint}
-      sessions={sessions} activeSession={activeSession} onSession={(id) => { onSession(id); setTab(null); setDrawer(false) }} onNew={() => { onNewSession(); setTab(null); setDrawer(false) }}
+    <Sidebar cid={cid} head={head} cases={cases} tab={effectiveTab} onTab={openTab} hint={hint}
+      sessions={sessions} activeSession={activeSession}
+      onSession={(id) => { onSession(id); setChatOpen(true); setDrawer(false) }}
+      onNew={() => { onNewSession(); setChatOpen(true); setDrawer(false) }}
       onBack={onBack} onSwitch={onSwitch} />
   )
 
   return (
     <RoleCtx.Provider value={role}>
       <WorkspaceCtx.Provider value={ws}>
-        <div className="wsx">
-          <aside className="wsx-side hidden lg:flex">{side}</aside>
+        <div className="wsx flex h-full min-h-0 w-full overflow-hidden">
+          <aside className="wsx-side hidden lg:flex shrink-0">{side}</aside>
           {drawer && (
             <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal aria-label="Hồ sơ và phiên trò chuyện">
               <div className="absolute inset-0 bg-black/30" onClick={() => setDrawer(false)} aria-hidden />
@@ -182,37 +165,89 @@ export function PatientWorkspace({ cid, cases, role, tab, setTab, chat, sessions
             </div>
           )}
 
-          {!tab && <section className="wsx-chat" aria-label="Trợ lý theo ca">
-            <div className="flex items-center gap-2 border-b border-line px-3 py-2 lg:hidden">
-              <button type="button" className="sb-icon" onClick={() => setDrawer(true)} aria-label="Mở hồ sơ và phiên trò chuyện"><Menu className="size-4" /></button>
-              <b className="truncate text-[14px]">{head?.label ?? cid}</b>
-              {head && head.allergies.length > 0 && <span className="text-[12px] font-medium text-danger">Dị ứng: {head.allergies.join(', ')}</span>}
-            </div>
-            {chat}
-          </section>}
+          {/* Central Clinical Artifact Panel */}
+          <section className="wsx-panel flex-1 flex flex-col min-w-0 min-h-0" aria-label={TITLE[effectiveTab]}>
+            <header className="flex items-center gap-2 border-b border-line px-4 py-2.5 bg-paper shrink-0">
+              <button type="button" className="sb-icon lg:hidden" onClick={() => setDrawer(true)} aria-label="Mở hồ sơ và phiên trò chuyện"><Menu className="size-4" /></button>
+              <h2 className="m-0 flex-1 font-sans text-[15px] font-semibold tracking-normal truncate">
+                {TITLE[effectiveTab]}
+                <span className="ml-2 font-normal text-muted">· {head?.label ?? cid}</span>
+                {head?.room && <span className="ml-1 text-xs text-muted font-normal">({head.room} - {head.bed})</span>}
+                {dx && <span className="ml-2 text-xs font-mono bg-soft border border-line px-1.5 py-0.5 rounded text-ink-2 hidden sm:inline">{dx.icd10} {dx.title.split(' (')[0]}</span>}
+              </h2>
 
-          {tab && (
-            <section className="wsx-panel" aria-label={TITLE[tab]}>
-              <header className="flex items-center gap-2 border-b border-line px-4 py-2.5">
-                <button type="button" className="sb-icon lg:hidden" onClick={() => setDrawer(true)} aria-label="Mở hồ sơ và phiên trò chuyện"><Menu className="size-4" /></button>
-                <h2 className="m-0 flex-1 font-sans text-[15px] font-semibold tracking-normal">{TITLE[tab]}<span className="ml-2 font-normal text-muted">· {head?.label ?? cid}</span></h2>
-                <Button size="sm" variant="outline" onClick={() => setTab(null)}><MessageSquare />Về trò chuyện</Button>
-              </header>
-              <div className="min-h-0 flex-1 overflow-y-auto">
-               <div className="mx-auto w-full max-w-[980px] p-4 sm:p-6">
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-line text-ink hover:bg-soft text-[12.5px] font-medium"
+                  onClick={() => setPrintModalOpen(true)}
+                  title="Mở 8 biểu mẫu in và xuất bản y tế Bộ Y tế"
+                >
+                  <Printer className="size-3.5 mr-1 text-muted" />
+                  <span className="hidden sm:inline">In Biểu Mẫu</span>
+                </Button>
+                <Button
+                  size="sm"
+                  variant={chatOpen ? 'default' : 'outline'}
+                  className={chatOpen ? 'bg-primary text-white font-medium' : 'border-line text-ink font-medium'}
+                  onClick={() => setChatOpen(!chatOpen)}
+                >
+                  <MessageSquare className="size-4 mr-1.5" />
+                  {chatOpen ? 'Thu gọn AI ✕' : 'Hỏi Trợ lý AI'}
+                </Button>
+              </div>
+            </header>
+
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <div className="mx-auto w-full max-w-[1020px] p-4 sm:p-6">
                 {err && <ErrorNote msg={err} onClose={() => {}} />}
                 {!rec || !sheet ? (!err && <p className="note m-0">Đang tải hồ sơ…</p>) : (
                   <Suspense fallback={<p className="note m-0">Đang tải…</p>}>
-                    {tab === 'overview' && <Overview rec={rec} />}
-                    {tab === 'orders' && <Orders cid={cid} role={role} sheet={sheet} rec={rec} onSheet={update} onToast={onToast} />}
-                    {tab === 'plan' && <div className="grid gap-3"><NursingPlan cid={cid} role={role} version={sheet.version} onToast={onToast} onChanged={reload} />{dx && <CarePlanTree icd={dx.icd10} />}</div>}
-                    {tab === 'note' && <NoteTab cid={cid} onToast={onToast} />}
-                    {tab === 'history' && <Activity cid={cid} />}
+                    {effectiveTab === 'overview' && <Overview rec={rec} onReload={reload} onToast={onToast} />}
+                    {effectiveTab === 'orders' && <Orders cid={cid} role={role} sheet={sheet} rec={rec} onSheet={update} onToast={onToast} />}
+                    {effectiveTab === 'nursing' && (
+                      <UnifiedNursing
+                        cid={cid}
+                        role={role}
+                        sheet={sheet}
+                        rec={rec}
+                        onToast={onToast}
+                        onChanged={reload}
+                        initialSubTab={tab === 'note' ? 'note' : 'plan'}
+                      />
+                    )}
+                    {effectiveTab === 'history' && <Activity cid={cid} />}
                   </Suspense>
                 )}
-               </div>
               </div>
-            </section>
+            </div>
+          </section>
+
+          {/* Side-Car AI Copilot Assistant (Collapsible / Split-View) */}
+          {chatOpen && (
+            <aside className="w-full lg:w-[420px] xl:w-[460px] border-l border-line flex flex-col bg-card shrink-0 fixed inset-y-0 right-0 z-30 lg:static lg:z-auto shadow-2xl lg:shadow-none animate-in slide-in-from-right duration-200">
+              <div className="flex items-center justify-between border-b border-line px-3 py-2 bg-paper shrink-0">
+                <span className="font-semibold text-[13.5px] flex items-center gap-1.5 text-ink">
+                  <MessageSquare className="size-4 text-primary" /> Trợ lý AI Lâm sàng Copilot
+                </span>
+                <button type="button" onClick={() => setChatOpen(false)} className="ghost p-1 text-muted hover:text-ink" aria-label="Đóng trợ lý">
+                  ✕
+                </button>
+              </div>
+              <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+                {chat}
+              </div>
+            </aside>
+          )}
+
+          {/* Biểu Mẫu In Bệnh Viện */}
+          {printModalOpen && rec && sheet && (
+            <PrintTemplatesModal
+              onClose={() => setPrintModalOpen(false)}
+              rec={rec}
+              sheet={sheet}
+            />
           )}
         </div>
       </WorkspaceCtx.Provider>

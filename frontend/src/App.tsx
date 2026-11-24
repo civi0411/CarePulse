@@ -1,5 +1,5 @@
 import { AssistantRuntimeProvider } from '@assistant-ui/react'
-import { FlaskConical, Moon, RotateCcw, SquarePen, Sun, UsersRound, WifiOff } from 'lucide-react'
+import { FlaskConical, Moon, RotateCcw, ShieldAlert, SquarePen, Sun, UsersRound, WifiOff } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { answerLabel } from './chat/renderers'
 import { SourceDrawer, type DrawerTarget } from './chat/SourceDrawer'
@@ -15,6 +15,7 @@ import { getActingRole, setActingRole, ward, type CaseListItem } from './lib/war
 import { PatientPicker } from './pages/PatientPicker'
 import { PatientWorkspace, type ChatSession } from './pages/PatientWorkspace'
 import { CASE_PLACEHOLDER, caseActions } from './ward/actions'
+import { KillSwitchModal } from './ward/KillSwitchModal'
 import type { WorkTab } from './ward/tabs'
 
 // Ca đêm: chỉ lưu lựa chọn giao diện (không phải nội dung chat) để mở lại vẫn giữ.
@@ -89,6 +90,7 @@ export function App() {
   const health = useHealth()
   const [drawer, setDrawer] = useState<DrawerTarget>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const [killSwitchOpen, setKillSwitchOpen] = useState(false)
   const [reloadKey, setReloadKey] = useState(0) // khôi phục dữ liệu minh họa → dựng lại trang hồ sơ
   const roleRef = useRef(role)
   roleRef.current = role
@@ -164,16 +166,25 @@ export function App() {
               <span className="brand-mark"><Duck size={26} /></span>
               <span className="hidden min-w-0 leading-tight sm:block">
                 <span className="block font-display text-[17px] font-bold tracking-tight">Care<span className="text-mint">Pulse</span></span>
-                <span className="block truncate text-[12px] text-muted">Trợ lý y lệnh và kế hoạch điều dưỡng</span>
+                <span className="block truncate text-[12px] text-muted">Trợ lý Lâm sàng cho Bác sĩ · Dược sĩ · Điều dưỡng</span>
               </span>
             </button>
             <label className="flex items-center gap-1.5 text-[13px] text-muted">
               <span className="hidden md:inline">Vai</span>
-              <select className="field max-w-[160px] font-semibold text-ink sm:max-w-none" value={role} onChange={(e) => { const r = e.target.value as RoleKey; setActingRole(r); setRole(r) }} aria-label="Vai đang dùng">
+              <select className="field max-w-[160px] font-semibold text-ink sm:max-w-none" value={role} onChange={(e) => { const r = e.target.value as RoleKey; setActingRole(r); setRole(r); refreshCases() }} aria-label="Vai đang dùng">
                 {ROLES.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
               </select>
             </label>
             <SourcesMenu sources={health.sources} offline={health.offline} />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Chốt an toàn lâm sàng"
+              title="Quản trị công tắc an toàn Kill Switches"
+              onClick={() => setKillSwitchOpen(true)}
+            >
+              <ShieldAlert className="size-4 text-rose-600" />
+            </Button>
             <Button variant="ghost" size="icon-sm" aria-label="Nạp lại dữ liệu gốc" title="Nạp lại dữ liệu gốc từ data/patients" onClick={resetDemo}><RotateCcw /></Button>
             <Button variant="ghost" size="icon-sm" aria-label={night ? 'Tắt chế độ ca đêm' : 'Bật chế độ ca đêm'} title="Ca đêm" onClick={() => setNight(!night)}>{night ? <Sun /> : <Moon />}</Button>
             {chatPage && <Button variant="outline" size="sm" aria-label="Hỏi mới" onClick={newChat}><SquarePen /><span className="hidden sm:inline">Hỏi mới</span></Button>}
@@ -215,6 +226,13 @@ export function App() {
           </main>
         </div>
         <SourceDrawer target={drawer} onClose={closeDrawer} />
+        {killSwitchOpen && (
+          <KillSwitchModal
+            open={killSwitchOpen}
+            onClose={() => setKillSwitchOpen(false)}
+            onToast={setToast}
+          />
+        )}
         {toast && <div role="status" className="fixed bottom-24 left-1/2 z-50 max-w-[calc(100%-32px)] -translate-x-1/2 rounded-xl bg-ink px-4 py-2.5 text-[14px] text-bg">{toast}</div>}
       </ChatCtx.Provider>
     </AssistantRuntimeProvider>

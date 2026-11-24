@@ -9,7 +9,11 @@ export type ActivityGroup = 'record' | 'orders' | 'plan' | 'chat' | 'system'
 export type ActivityItem = { id: string; at: string; group: ActivityGroup; title: string; actor: string; session?: boolean }
 
 export const ACTOR_LABEL: Record<string, string> = {
-  attending_physician: 'BS · viết y lệnh', drug_reviewing_physician: 'BS · kiểm định thuốc', charge_nurse: 'Điều dưỡng', system: 'Hệ thống',
+  attending_physician: 'Bác sĩ',
+  clinical_pharmacist: 'Dược sĩ lâm sàng',
+  drug_reviewing_physician: 'Dược sĩ lâm sàng',
+  charge_nurse: 'Điều dưỡng',
+  system: 'Hệ thống',
 }
 const SAFETY: Record<string, string> = { ok: 'đã soát, không vấn đề', warning: 'có cảnh báo', blocked: 'bị luật an toàn chặn' }
 const KIND: Record<string, string> = { drug: 'thuốc', lab: 'xét nghiệm', monitor: 'theo dõi', other: 'khác' }

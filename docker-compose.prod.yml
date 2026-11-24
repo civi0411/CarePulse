@@ -1,0 +1,183 @@
+# ==============================================================================
+# CAREPULSE PRODUCTION ORCHESTRATION STACK (DOCKER-COMPOSE.PROD.YML)
+# Chuẩn hóa 5 Dịch vụ Production: web (Nginx) -> api (FastAPI Stateless)
+#                                -> pgbouncer -> postgres (EventStore & EMR)
+#                                -> qdrant-server (carepulse_clinical_v1)
+# Quy chuẩn Vận hành Bệnh viện: Sẵn sàng Scale 800 - 8.000 Bệnh nhân nội trú
+# ==============================================================================
+version: '3.8'
+
+services:
+  # 1. Reverse Proxy & Static Web Server (Nginx Alpine)
+  web:
+    image: nginx:1.25-alpine
+    container_name: carepulse_prod_web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./docker/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - carepulse_prod_net
+
+  # 2. Stateless Application API (FastAPI + Uvicorn Multi-Workers)
+  api:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: carepulse_prod_api
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      - CAREPULSE_ENV=production
+      - CAREPULSE_ORDER_MODE=two_lane
+      - DATABASE_URL=postgresql://carepulse_app:carepulse_prod_secret@pgbouncer:6432/carepulse_prod
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - QDRANT_COLLECTION=carepulse_clinical_v1
+      - CAREPULSE_KILL_SWITCH_ENABLE_LLM_LANE2=true
+      - CAREPULSE_KILL_SWITCH_ENABLE_TWO_LANE_ORDERS=true
+      - CAREPULSE_KILL_SWITCH_ENABLE_MAR_SOFT_HOLD=true
+      - CAREPULSE_KILL_SWITCH_ENABLE_TIER_C_VISION=true
+      - CAREPULSE_KILL_SWITCH_GLOBAL_MAINTENANCE_BYPASS=false
+    volumes:
+      - ./knowledge:/app/knowledge:ro
+      - ai_state_data:/app/data/ai_state
+    depends_on:
+      pgbouncer:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4096M
+    networks:
+      - carepulse_prod_net
+
+  # 3. High-Concurrency Connection Pooler (PgBouncer)
+  # Quản lý 800 - 8.000 kết nối từ các API workers tới cơ sở dữ liệu quan hệ
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.22.0
+    container_name: carepulse_prod_pgbouncer
+    restart: unless-stopped
+    expose:
+      - "6432"
+    environment:
+      - DB_USER=carepulse_app
+      - DB_PASSWORD=carepulse_prod_secret
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=carepulse_prod
+      - POOL_MODE=transaction
+      - MAX_CLIENT_CONN=2000
+      - DEFAULT_POOL_SIZE=50
+      - MIN_POOL_SIZE=10
+      - RESERVE_POOL_SIZE=10
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 6432 -U carepulse_app -d carepulse_prod || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - carepulse_prod_net
+
+  # 4. Relational Database & Immutable Event Store (PostgreSQL 16)
+  postgres:
+    image: postgres:16-alpine
+    container_name: carepulse_prod_postgres
+    restart: unless-stopped
+    expose:
+      - "5432"
+    environment:
+      - POSTGRES_DB=carepulse_prod
+      - POSTGRES_USER=carepulse_app
+      - POSTGRES_PASSWORD=carepulse_prod_secret
+    command: >
+      postgres
+      -c max_connections=300
+      -c shared_buffers=1024MB
+      -c effective_cache_size=3072MB
+      -c maintenance_work_mem=256MB
+      -c checkpoint_completion_target=0.9
+      -c wal_buffers=16MB
+      -c default_statistics_target=100
+      -c random_page_cost=1.1
+      -c effective_io_concurrency=200
+      -c work_mem=16MB
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carepulse_app -d carepulse_prod"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4096M
+    networks:
+      - carepulse_prod_net
+
+  # 5. Production Qdrant Vector Engine (carepulse_clinical_v1)
+  qdrant:
+    image: qdrant/qdrant:v1.12.0
+    container_name: carepulse_prod_qdrant
+    restart: unless-stopped
+    expose:
+      - "6333"
+      - "6334"
+    environment:
+      - QDRANT__SERVICE__HTTP_PORT=6333
+      - QDRANT__SERVICE__GRPC_PORT=6334
+      - QDRANT__STORAGE__ON_DISK_PAYLOAD=true
+    volumes:
+      - qdrant_prod_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:6333/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2048M
+    networks:
+      - carepulse_prod_net
+
+volumes:
+  postgres_prod_data:
+    name: carepulse_prod_postgres_data
+  qdrant_prod_data:
+    name: carepulse_prod_qdrant_data
+  ai_state_data:
+    name: carepulse_prod_ai_state_data
+
+networks:
+  carepulse_prod_net:
+    name: carepulse_prod_network
+    driver: bridge
+

@@ -9,10 +9,11 @@ import { STATUS_LABEL, type CaseListItem } from '../lib/ward'
 import { cn } from '../lib/utils'
 import { Progress } from '../ward/bits'
 
-type Filter = 'all' | 'mine' | 'blocked' | 'allergy' | 'plan' | 'requests' | 'discharged'
+type Filter = 'all' | 'mine' | 'outpatient' | 'blocked' | 'allergy' | 'plan' | 'requests' | 'discharged'
 const FILTERS: { key: Filter; label: string; test: (c: CaseListItem, r: RoleKey) => boolean }[] = [
   { key: 'all', label: 'Tất cả', test: () => true },
   { key: 'mine', label: 'Chờ vai tôi xác nhận', test: (c, r) => c.orders.lines > 0 && (c.orders.confirmed[r] ?? 0) < c.orders.lines },
+  { key: 'outpatient', label: 'Ngoại trú (TT 52)', test: (c) => !c.bed || c.bed === 'Ngoại trú' || c.room.toLowerCase().includes('khám') },
   { key: 'blocked', label: 'Có dòng bị chặn', test: (c) => c.orders.blocked > 0 },
   { key: 'allergy', label: 'Có dị ứng', test: (c) => c.allergies.length > 0 },
   { key: 'plan', label: 'Chưa lập kế hoạch ĐD', test: (c) => c.plan === 'none' },
@@ -47,17 +48,44 @@ function PatientCard({ c, role, onOpen, highlight }: { c: CaseListItem; role: Ro
         <p className="m-0 mt-2 text-[14px] leading-snug"><span className="code mr-1 !text-ink-2">{dx.icd10}</span>{dx.title.split(' (')[0]}
           {dx.known === false && <span className="ml-1.5 rounded bg-soft px-1.5 text-[11.5px] text-muted">mã chưa có trong danh mục ICD-10</span>}</p>
         {others.length > 0 && <p className="m-0 text-[12.5px] text-muted">Kèm: {others.map((d) => `${d.icd10} ${d.title.split(' (')[0]}`).join('; ')}</p>}
-        <div className="mt-2 mb-2.5 flex flex-wrap gap-1">
-          {c.dischargedAt && <span className="rounded-full bg-soft px-2 py-0.5 text-[12px] font-semibold text-ink-2">Đã ra viện {new Date(c.dischargedAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}</span>}
-          {c.allergies.length > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-danger-soft px-2 py-0.5 text-[12px] font-semibold text-danger"><AlertOctagon className="size-3" aria-hidden />Dị ứng: {c.allergies.join(', ')}</span>}
-          <span className={cn('rounded-full px-2 py-0.5 text-[12px] font-semibold', o.status === 'official' ? 'bg-ok-soft text-ok' : o.status === 'degraded' || c.mode === 'manual' ? 'bg-warn-soft text-warn' : 'bg-soft text-ink-2')}>
+        <div className="mt-2.5 mb-2.5 flex flex-wrap gap-1.5">
+          {(!c.bed || c.bed === 'Ngoại trú' || c.room.toLowerCase().includes('khám')) && (
+            <span className="rounded-full bg-sky-500/15 text-sky-700 px-2.5 py-0.5 text-[11.5px] font-bold border border-sky-500/30">
+              Ngoại trú (TT 52)
+            </span>
+          )}
+          {c.dischargedAt && (
+            <span className="rounded-full bg-soft px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-2 border border-line">
+              Đã ra viện
+            </span>
+          )}
+          {c.allergies.length > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-danger-soft px-2.5 py-0.5 text-[11.5px] font-bold text-danger border border-danger/30">
+              <AlertOctagon className="size-3" aria-hidden /> Dị ứng: {c.allergies.join(', ')}
+            </span>
+          )}
+          <span className={cn('rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold border', o.status === 'official' ? 'bg-ok-soft text-ok border-ok/30' : o.status === 'degraded' || c.mode === 'manual' ? 'bg-warn-soft text-warn border-warn/30' : 'bg-soft text-ink-2 border-line')}>
             Y lệnh: {c.mode === 'manual' && o.status !== 'official' ? 'Bác sĩ tự kê' : STATUS_LABEL[o.status]}
           </span>
-          {o.blocked > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-danger px-2 py-0.5 text-[12px] font-bold text-white"><CircleSlash className="size-3" aria-hidden />{o.blocked} dòng bị chặn</span>}
-          {o.warnings > 0 && <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[12px] font-semibold text-warn">{o.warnings} cảnh báo</span>}
-          <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px]', c.plan === 'saved' ? 'bg-[var(--mint-soft)] text-[var(--mint-ink)]' : 'bg-soft text-muted')}>
-            <ClipboardList className="size-3" aria-hidden />{c.plan === 'saved' ? 'Có kế hoạch ĐD' : 'Chưa có kế hoạch ĐD'}</span>
-          {c.openRequests > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-[var(--mint-soft)] px-2 py-0.5 text-[12px] text-[var(--mint-ink)]"><Workflow className="size-3" aria-hidden />{c.openRequests} đề nghị chờ</span>}
+          {o.blocked > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-danger px-2.5 py-0.5 text-[11.5px] font-bold text-white shadow-xs">
+              <CircleSlash className="size-3" aria-hidden /> {o.blocked} dòng bị chặn
+            </span>
+          )}
+          {o.warnings > 0 && (
+            <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[11.5px] font-semibold text-warn border border-warn/30">
+              {o.warnings} cảnh báo
+            </span>
+          )}
+          <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] border', c.plan === 'saved' ? 'bg-[var(--mint-soft)] text-[var(--mint-ink)] border-[var(--mint-soft)] font-medium' : 'bg-soft text-muted border-line')}>
+            <ClipboardList className="size-3" aria-hidden />
+            {c.plan === 'saved' ? 'Hồ sơ ĐD: Đã lập' : 'Hồ sơ ĐD: Chưa lập'}
+          </span>
+          {c.openRequests > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--mint-soft)] px-2 py-0.5 text-[11.5px] text-[var(--mint-ink)] font-semibold border border-[var(--mint-soft)]">
+              <Workflow className="size-3" aria-hidden /> {c.openRequests} đề nghị
+            </span>
+          )}
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-line-2 pt-2">
           {o.lines ? <Progress done={o.fullyConfirmed} total={o.lines} /> : <span className="text-[12.5px] text-muted">Chưa có dòng y lệnh</span>}

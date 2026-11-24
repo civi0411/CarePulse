@@ -102,14 +102,16 @@ def feedback(req: FeedbackRequest):
 def status():
     docs = assistant.retriever.documents()
     pharm_linked, pharm_chunks = False, 0
+    import logging
+    _log = logging.getLogger("NurseRouter")
     try:
         from core.clinical_domains.pharmacy.rag import config as pharm_cfg
         gold_file = pharm_cfg.GOLD / "chunks.jsonl"
         if gold_file.exists():
             pharm_linked = True
             pharm_chunks = 3126
-    except Exception:
-        pass
+    except (ImportError, OSError) as exc:
+        _log.debug("Pharmacy chunks check skipped: %s", exc)
 
     kg_linked, kg_nodes, kg_edges = False, 0, 0
     try:
@@ -117,8 +119,8 @@ def status():
         st = kg_service.get_stats()
         kg_nodes, kg_edges = st.get("total_nodes", 0), st.get("total_edges", 0)
         kg_linked = kg_nodes > 0
-    except Exception:
-        pass
+    except (ImportError, RuntimeError) as exc:
+        _log.debug("KG stats check skipped: %s", exc)
 
     llm_linked, llm_detail = False, "Chưa cấu hình khóa: chỉ trả đoạn nguồn trích nguyên văn"
     try:
@@ -127,8 +129,8 @@ def status():
         if cfg.api_key:
             llm_linked = True
             llm_detail = f"Đã kết nối ({cfg.provider} · {cfg.model}) — tổng hợp có kiểm trích dẫn"
-    except Exception:
-        pass
+    except (ImportError, OSError, RuntimeError) as exc:
+        _log.debug("LLM config check skipped: %s", exc)
 
     return {"sources": [
         {"key": "documents", "label": "Quy trình điều dưỡng (CP03 · M1)", "usedBy": "Module 1 · Tra cứu", "linked": True,

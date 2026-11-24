@@ -11,10 +11,12 @@ F6: Deterministic Safety Veto & Context Budget Packer (loại trừ thuốc HARD
 F7: Output Schema, Allow-list & Human Gate Enforcer (bảo vệ cổng an toàn)
 """
 import logging
+from pathlib import Path
 from typing import Dict, Any, List, Optional
 from dataclasses import dataclass, field
 import networkx as nx
 
+from core.domain.encounter import Encounter, ClinicalDiagnosis
 from core.clinical_domains.doctor.nlp import ClinicalNLPResult, clinical_nlp_extractor
 from core.clinical_domains.doctor.scoring import (
     calculate_curb65,
@@ -23,25 +25,67 @@ from core.clinical_domains.doctor.scoring import (
     calculate_qsofa,
     check_red_flags
 )
-from core.clinical_domains.pharmacy.safety_grid import DeterministicSafetyGrid
+from core.clinical_domains.doctor.disposition import DispositionEngine, DispositionDecision
+from core.clinical_domains.doctor.initial_orders import InitialOrdersBuilder, PrerequisiteOrdersResult
+from core.clinical_domains.doctor.bayesian_ddx import bayesian_ddx_engine, BayesianBeliefState
+from core.domain.ports import FilterContext, get_drug_safety_checker, register_diagnostic_pipeline
+from core.infrastructure.kg.context_assembler import (
+    ContextAssembler,
+    context_assembler,
+    VerifiedClinicalContext,
+    CitationValidationResult,
+)
 
 logger = logging.getLogger("HybridRAGFilterPipeline")
 
+
 @dataclass
-class FilterContext:
-    patient_id: str = "anon-patient"
-    age: int = 65
-    sex: str = "ALL"
-    symptoms: List[str] = field(default_factory=list)
-    vitals: Dict[str, Any] = field(default_factory=dict)
-    lab_results: Dict[str, float] = field(default_factory=dict)
-    active_meds: List[str] = field(default_factory=list)
-    allergies: List[str] = field(default_factory=list)
+class DiagnosticCandidateDTO:
+    icd10: str
+    condition_name_vi: str
+    match_score: float
+    must_not_miss: bool
+    rationale: str
+    matched_symptoms: List[str] = field(default_factory=list)
+
+
+@dataclass
+class ClinicalDecisionPackage:
+    """Gói quyết định lâm sàng toàn diện 3 đầu ra cốt lõi cho AI Agent & LLMs."""
+    encounter_id: str
+    patient_id: str
+    primary_diagnosis: ClinicalDiagnosis
+    differential_diagnoses: List[DiagnosticCandidateDTO]
+    active_questions: List[Dict[str, Any]]
+    suggested_workup: List[Dict[str, Any]]
+    disposition: DispositionDecision
+    initial_orders: PrerequisiteOrdersResult
+    verified_context: VerifiedClinicalContext
+    llm_prompt: str
+    gate_required: str = "GATE_3"
 
 class HybridRAGFilterPipeline:
-    def __init__(self, knowledge_graph: Optional[nx.MultiDiGraph] = None, safety_grid: Optional[DeterministicSafetyGrid] = None):
+    def __init__(self, knowledge_graph: Optional[nx.MultiDiGraph] = None, safety_grid: Optional[Any] = None):
         self.kg = knowledge_graph
-        self.safety_grid = safety_grid or DeterministicSafetyGrid(knowledge_graph=self.kg)
+        self.safety_grid = safety_grid or get_drug_safety_checker()
+        self.disposition_engine = DispositionEngine()
+        self.initial_orders_builder = InitialOrdersBuilder(safety_grid=self.safety_grid)
+        self.empirical_weights: Dict[str, Dict[str, float]] = self._load_empirical_weights()
+
+    def _load_empirical_weights(self) -> Dict[str, Dict[str, float]]:
+        """Nạp trọng số xác suất điều kiện P(Symptom | Disease) từ EMR Health KG Benchmark nếu có."""
+        w_path = Path("knowledge/doctor/symptom_empirical_weights.yaml")
+        if not w_path.exists():
+            w_path = Path(__file__).resolve().parents[3] / "knowledge" / "doctor" / "symptom_empirical_weights.yaml"
+        if w_path.is_file():
+            try:
+                import yaml
+                with open(w_path, encoding="utf-8") as f:
+                    data = yaml.safe_load(f) or {}
+                    return data.get("disease_symptom_probabilities", {})
+            except Exception as e:
+                logger.debug(f"Optional empirical symptom weights not loaded: {e}")
+        return {}
 
     # =========================================================================
     # F0: PII Redactor & Lab Sanity Bounds Gate
@@ -145,171 +189,98 @@ class HybridRAGFilterPipeline:
     # =========================================================================
     # F3: Multi-Source Subgraph Scorer & Must-Not-Miss Pinning
     # =========================================================================
+    @staticmethod
+    @staticmethod
+    def match_symptom_tokens(u: str, n: str) -> bool:
+        from core.clinical_domains.doctor.pipeline_stages import match_symptom_tokens
+        return match_symptom_tokens(u, n)
+
     def apply_f3_subgraph_and_ddx_ranking(self, context: FilterContext, candidate_conditions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """Tính điểm khớp triệu chứng và ghim các bệnh cấp cứu nguy kịch (Must-Not-Miss)."""
-        scored_candidates = []
+        from core.clinical_domains.doctor.pipeline_stages import score_and_rank_ddx
         norm_symps = self.apply_f1_evidence_normalizer(context.symptoms)
-        has_critical_vitals = context.vitals.get("spo2", 100) < 92 or context.vitals.get("sbp", 120) < 90
-
-        for cond in candidate_conditions:
-            icd = cond["icd10"]
-            score = 0.1  # Base prior
-            matched_symptoms = []
-
-            if self.kg and self.kg.has_node(icd):
-                # Duyệt các triệu chứng mà bệnh này có
-                for _, s_node, edge_data in self.kg.out_edges(icd, data=True):
-                    if edge_data.get("relation") == "PRESENTS_SYMPTOM":
-                        w = edge_data.get("weight", 0.8)
-                        for user_s in norm_symps:
-                            if user_s.lower() in s_node.lower() or s_node.lower() in user_s.lower():
-                                score += w
-                                matched_symptoms.append(s_node)
-
-            # Ghim cứng nếu là bệnh must_not_miss và bệnh nhân có cờ đỏ hoặc triệu chứng khớp
-            is_pinned = cond.get("must_not_miss", False) and (has_critical_vitals or len(matched_symptoms) > 0)
-            if is_pinned and score < 0.4:
-                score = 0.45  # Boost score to remain visible in Top DDx
-
-            cond_copy = dict(cond)
-            cond_copy["matching_score"] = round(min(score, 0.99), 2)
-            cond_copy["matched_symptoms"] = list(set(matched_symptoms))
-            cond_copy["is_pinned_emergency"] = is_pinned
-            scored_candidates.append(cond_copy)
-
-        scored_candidates.sort(key=lambda x: x["matching_score"], reverse=True)
-        return scored_candidates[:5]  # Top 5 DDx
+        top_5, belief_state = score_and_rank_ddx(
+            kg=self.kg,
+            empirical_weights=self.empirical_weights,
+            context=context,
+            norm_symps=norm_symps,
+            candidate_conditions=candidate_conditions,
+        )
+        self._last_belief_state = belief_state
+        return top_5
 
     # =========================================================================
     # F4: Active Questioning & Discriminating Workup Selector
     # =========================================================================
     def apply_f4_active_questions_and_workup(self, top_candidates: List[Dict[str, Any]], current_symptoms: List[str]) -> Dict[str, Any]:
         """Chọn câu hỏi khai thác bệnh sử và bộ xét nghiệm LOINC phân tách DDx."""
-        suggested_questions = []
-        urgent_labs = []
-        diagnostic_labs = []
-        baseline_labs = []
-        seen_loincs = set()
-
-        if top_candidates and self.kg:
-            primary_icd = top_candidates[0]["icd10"]
-            # 1. Tìm các xét nghiệm liên kết từ triệu chứng và bệnh
-            if self.kg.has_node(primary_icd):
-                for _, target, edge_data in self.kg.out_edges(primary_icd, data=True):
-                    if edge_data.get("relation") == "MONITORED_BY":
-                        if target not in seen_loincs:
-                            seen_loincs.add(target)
-                            diagnostic_labs.append({
-                                "loinc": target,
-                                "name": self.kg.nodes[target].get("name_vi", target),
-                                "role": "MONITORING",
-                                "frequency": edge_data.get("frequency", "daily")
-                            })
-
-            # Duyệt từ các cạnh symptom -> lab
-            for s in current_symptoms:
-                if self.kg.has_node(s):
-                    for _, lab_node, edge_data in self.kg.out_edges(s, data=True):
-                        if edge_data.get("relation") == "INDICATES_WORKUP":
-                            if lab_node not in seen_loincs:
-                                seen_loincs.add(lab_node)
-                                p = edge_data.get("priority", "high")
-                                lab_item = {
-                                    "loinc": lab_node,
-                                    "name": self.kg.nodes[lab_node].get("name_vi", lab_node),
-                                    "priority": p,
-                                    "role": edge_data.get("role", "MANDATORY_CONFIRM"),
-                                    "rationale": edge_data.get("rationale", "")
-                                }
-                                if p == "urgent":
-                                    urgent_labs.append(lab_item)
-                                elif p == "high":
-                                    diagnostic_labs.append(lab_item)
-                                else:
-                                    baseline_labs.append(lab_item)
-
-            # 2. Câu hỏi khám bệnh phân tách (Active Questioning)
-            for eid in ["E_77", "E_91", "E_220", "E_48"]:
-                if eid not in current_symptoms and self.kg.has_node(eid):
-                    q_data = self.kg.nodes[eid]
-                    suggested_questions.append({
-                        "evidence_code": eid,
-                        "question_vi": q_data.get("question_vi", q_data.get("question_en", eid)),
-                        "rationale": f"Phân tách chẩn đoán giữa {top_candidates[0].get('name_vi')} và các bệnh tương đồng."
-                    })
-                if len(suggested_questions) >= 3:
-                    break
-
-        return {
-            "suggested_questions": suggested_questions,
-            "workup_panel": {
-                "urgent_stat": urgent_labs,
-                "diagnostic": diagnostic_labs,
-                "baseline_safety": baseline_labs
-            }
-        }
+        from core.clinical_domains.doctor.pipeline_stages import select_active_questions_and_workup
+        return select_active_questions_and_workup(
+            kg=self.kg,
+            belief_state=getattr(self, "_last_belief_state", None),
+            top_candidates=top_candidates,
+            current_symptoms=current_symptoms,
+        )
 
     # =========================================================================
     # F5: Guideline Section & Provenance Retriever
     # =========================================================================
     def apply_f5_guideline_provenance(self, primary_icd: str, curb65_score: int) -> Dict[str, Any]:
         """Truy xuất hướng dẫn Bộ Y tế và gán source_id bắt buộc (Bất biến #3)."""
-        if primary_icd == "J18.9":
-            site_of_care = "Điều trị ngoại trú" if curb65_score <= 1 else ("Nội trú thông thường" if curb65_score == 2 else "Nội trú nặng / ICU")
-            return {
-                "source_id": "src-by-cap-2020",
-                "guideline_title": "Quyết định 4815/QĐ-BYT: Hướng dẫn chẩn đoán và điều trị Viêm phổi mắc phải cộng đồng",
-                "curb65_score": curb65_score,
-                "site_of_care": site_of_care,
-                "recommended_regimen_ref": "inpatient_ward_moderate",
-                "step_down_criteria_available": True
-            }
-        return {
-            "source_id": "src-moh-general",
-            "guideline_title": "Hướng dẫn chẩn đoán và điều trị bệnh học Nội khoa tổng quát",
-            "curb65_score": curb65_score,
-            "site_of_care": "Theo dõi nội viện"
-        }
+        from core.clinical_domains.doctor.pipeline_stages import retrieve_guideline_provenance
+        return retrieve_guideline_provenance(primary_icd, curb65_score)
 
     # =========================================================================
     # F6: Deterministic Safety Veto & Context Budget Packer
     # =========================================================================
-    def apply_f6_safety_veto_and_packer(self, proposed_drugs: List[str], active_meds: List[str], egfr: Optional[float], allergies: List[str]) -> Dict[str, Any]:
+    def apply_f6_safety_veto_and_packer(
+        self,
+        proposed_drugs: List[str],
+        active_meds: List[str],
+        egfr: Optional[float],
+        allergies: List[str],
+        comorbidities: Optional[List[str]] = None,
+        is_pregnant: bool = False,
+        is_lactating: bool = False,
+        trimester: Optional[int] = None,
+    ) -> Dict[str, Any]:
         """Chạy lưới an toàn tất định: loại bỏ 100% thuốc HARD BLOCK trước khi đóng gói context cho LLM."""
-        safe_drugs = []
-        vetoed_drugs = []
-        safety_warnings = []
+        from core.clinical_domains.doctor.pipeline_stages import apply_safety_veto_and_packer
+        return apply_safety_veto_and_packer(
+            safety_grid=self.safety_grid,
+            proposed_drugs=proposed_drugs,
+            active_meds=active_meds,
+            egfr=egfr,
+            allergies=allergies,
+            comorbidities=comorbidities,
+            is_pregnant=is_pregnant,
+            is_lactating=is_lactating,
+            trimester=trimester,
+        )
 
-        for drug in proposed_drugs:
-            safety_res = self.safety_grid.check_drug_safety(proposed_drug=drug, active_meds=active_meds, egfr=egfr)
-            allergy_res = self.safety_grid.check_allergy(drug=drug, allergies=allergies)
+    @staticmethod
+    def _is_finding_explained_by_comorbidities(finding: str, comorbidities: List[str]) -> bool:
+        from core.clinical_domains.doctor.pipeline_stages import is_finding_explained_by_comorbidities
+        return is_finding_explained_by_comorbidities(finding, comorbidities)
 
-            # Nếu có bất kỳ HARD BLOCK nào (DDI hoặc Dị ứng trực tiếp)
-            if not safety_res["safe"] or not allergy_res["safe"]:
-                vetoed_drugs.append({
-                    "drug": drug,
-                    "blocks": safety_res["hard_blocks"] + allergy_res["blocks"],
-                    "action": "ELIMINATED_FROM_CONTEXT"
-                })
-            else:
-                safe_drugs.append(drug)
-                safety_warnings.extend(safety_res["warnings"] + allergy_res["warnings"])
-
-        # Nếu Levofloxacin bị chặn cứng do Warfarin, tự động đề xuất phác đồ an toàn thay thế từ Guideline
-        suggested_alternative = None
-        if any("levofloxacin" in v["drug"].lower() for v in vetoed_drugs):
-            suggested_alternative = {
-                "regimen": ["Ceftriaxone", "Azithromycin"],
-                "rationale": "Phác đồ thay thế an toàn theo QĐ 4815/QĐ-BYT (không ức chế CYP2C9, tránh tương tác xuất huyết với Warfarin)."
-            }
-
-        return {
-            "safe_drugs": safe_drugs,
-            "vetoed_drugs": vetoed_drugs,
-            "safety_warnings": safety_warnings,
-            "suggested_alternative": suggested_alternative,
-            "veto_active": len(vetoed_drugs) > 0
-        }
+    def evaluate_falsification(
+        self,
+        candidate_icd: str,
+        candidate_name: str,
+        symptoms: List[str],
+        vitals: Dict[str, Any],
+        labs: Dict[str, Any],
+        comorbidities: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        from core.clinical_domains.doctor.pipeline_stages import evaluate_falsification
+        return evaluate_falsification(
+            candidate_icd=candidate_icd,
+            candidate_name=candidate_name,
+            symptoms=symptoms,
+            vitals=vitals,
+            labs=labs,
+            comorbidities=comorbidities,
+        )
 
     # =========================================================================
     # F7: Output Schema, Allow-list & Human Gate Enforcer
@@ -426,11 +397,12 @@ class HybridRAGFilterPipeline:
             systolic_bp_low=sbp <= 100
         )
 
-        # 5. Red Flags & Panic Lab Values (ISO 15189)
+        # 5. Red Flags & Panic Lab Values (ISO 15189 & Sản khoa)
         red_flags_res = check_red_flags(
             symptoms=context.symptoms,
             vitals=vitals,
-            labs=context.lab_results
+            labs=context.lab_results,
+            is_pregnant=context.is_pregnant,
         )
 
         # F4: Active Questioning & LOINC Workup
@@ -445,6 +417,65 @@ class HybridRAGFilterPipeline:
             curb65_score=curb_res.get("score", 1)
         )
 
+        # F5b: Triage & Inpatient vs Outpatient Disposition Engine
+        primary_icd = primary_cond.get("icd10", "J18.9")
+        disposition_res = self.disposition_engine.evaluate(
+            condition_icd10=primary_icd,
+            vitals=vitals,
+            labs=context.lab_results,
+            age=context.age,
+            is_pregnant=context.is_pregnant,
+            symptoms=context.symptoms,
+        )
+
+        # F5c: Prerequisite Initial Orders Builder (Workup, Treatment, Nursing)
+        orders_res = self.initial_orders_builder.build(
+            condition_icd10=primary_icd,
+            disposition=disposition_res.recommendation,
+            active_meds=context.active_meds,
+            allergies=context.allergies,
+            egfr=context.lab_results.get("egfr"),
+            is_pregnant=context.is_pregnant,
+            comorbidities=context.comorbidities,
+            is_lactating=context.is_lactating,
+            trimester=context.trimester,
+        )
+
+        # Tách bạch 2 tầng chẩn đoán: Calibrated (13 Gold Cards) vs Broad Uncalibrated (PrimeKG/DDXPlus) + ghim Must-Not-Miss
+        from core.clinical_domains.doctor.disposition import load_disease_card
+        calibrated_candidates = []
+        broad_uncalibrated_suggestions = []
+        must_not_miss_pinned = []
+        for cand in ranked_ddx:
+            icd_c = str(cand.get("icd10", "")).upper()
+            has_gold = load_disease_card(icd_c) is not None
+            enriched = dict(cand)
+            if has_gold:
+                enriched["confidence_tier"] = "HUMAN_REVIEWED"
+                enriched["calibration_status"] = "CALIBRATED_GOLD_CARD"
+                calibrated_candidates.append(enriched)
+            else:
+                enriched["confidence_tier"] = "SYNTHETIC_PRIOR / BROAD_CANDIDATE"
+                enriched["calibration_status"] = "UNCALIBRATED_BROAD"
+                broad_uncalibrated_suggestions.append(enriched)
+            if enriched.get("must_not_miss"):
+                must_not_miss_pinned.append(enriched)
+
+        # F3b: Đánh giá giả thuyết phản nghiệm (Hypothesis Falsification / Pro vs. Con) cho Top-3 DDx
+        falsifications = []
+        for cand in ranked_ddx[:3]:
+            c_icd = cand.get("icd10", "")
+            c_name = cand.get("title", c_icd)
+            hf = self.evaluate_falsification(
+                candidate_icd=c_icd,
+                candidate_name=c_name,
+                symptoms=context.symptoms,
+                vitals=vitals,
+                labs=context.lab_results,
+                comorbidities=context.comorbidities,
+            )
+            falsifications.append(hf)
+
         candidate_result = {
             "curb65": curb_res,
             "psi": psi_res,
@@ -453,6 +484,10 @@ class HybridRAGFilterPipeline:
             "red_flags": red_flags_res,
             "primary_diagnosis": primary_cond,
             "differential_diagnoses": ranked_ddx[:5],
+            "calibrated_candidates": calibrated_candidates[:5],
+            "broad_uncalibrated_suggestions": broad_uncalibrated_suggestions[:5],
+            "must_not_miss_pinned": must_not_miss_pinned[:3],
+            "falsifications": falsifications,
             "active_questions": f4_res.get("suggested_questions", []),
             "workup_panel": f4_res.get("workup_panel", {}),
             "suggested_workup": [
@@ -463,8 +498,12 @@ class HybridRAGFilterPipeline:
                     f4_res.get("workup_panel", {}).get("baseline_safety", [])
                 )
             ],
+            "disposition": disposition_res.to_dict(),
+            "prerequisite_orders": orders_res.to_dict(),
             "guideline": f5_res,
-            "f0_anomalies": f0_res.get("lab_anomalies", [])
+            "f0_anomalies": f0_res.get("lab_anomalies", []),
+            "bayesian_belief_state": self._last_belief_state.model_dump() if getattr(self, "_last_belief_state", None) else None,
+            "system_entropy": self._last_belief_state.entropy if getattr(self, "_last_belief_state", None) else 0.0,
         }
 
         # F7: Output Guard & Human Gate Binding
@@ -473,6 +512,152 @@ class HybridRAGFilterPipeline:
             allowed_diagnoses=allowed_icds
         )
         return f7_res
+
+    # =========================================================================
+    # END-TO-END CLINICAL EVALUATOR (Encounter -> 3 Core Outputs + LLM Context)
+    # =========================================================================
+    def evaluate_encounter(self, encounter: Encounter) -> ClinicalDecisionPackage:
+        """Đánh giá toàn diện hồ sơ bệnh nhân Encounter thành Gói Quyết Định 3 Đầu Ra Cốt Lõi.
+        
+        Quy trình chuẩn hóa lâm sàng thuần Việt:
+        1. Nhân khẩu học: Tuổi, giới tính, tình trạng thai kỳ / sản phụ.
+        2. Tiền sử & Nguy cơ: Bệnh nền, tiền sử dùng thuốc mãn tính, tiền sử dị ứng thuốc.
+        3. Triệu chứng & Bệnh sử: Khai thác qua Clinical NLP & NegEx, nhận diện thực thể và phủ định.
+        4. Cận lâm sàng: Toàn bộ chỉ số từ khoa xét nghiệm (LOINC + flat lab values).
+        5. Tạo Gói Quyết Định:
+           - Chẩn đoán lâm sàng & DDx (Primary ICD-10 và top 5 chẩn đoán phân biệt)
+           - Phán đoán luồng điều trị (Ngoại trú, Nội trú bệnh phòng, Cấp cứu Hồi sức tích cực)
+           - Y lệnh tiên quyết đầu tiên (CLS bắt buộc trước điều trị, Thuốc kinh nghiệm tuyến 1 qua phanh an toàn DDI/thận/sản khoa, Kế hoạch chăm sóc điều dưỡng)
+        6. Ngữ cảnh kiểm chứng Fail-Closed Gate F7: Cung cấp catalog [FACT-xxx] sẵn sàng cho LLMs.
+        """
+        vitals = encounter.vitals or {}
+        labs_raw = encounter.lab_results or {}
+        labs_flat: Dict[str, float] = {}
+        for k, v in labs_raw.items():
+            if isinstance(v, (int, float)):
+                labs_flat[str(k).lower()] = float(v)
+            elif isinstance(v, dict) and "value" in v and isinstance(v["value"], (int, float)):
+                labs_flat[str(k).lower()] = float(v["value"])
+                if "name" in v:
+                    labs_flat[str(v["name"]).lower()] = float(v["value"])
+
+        # Triệu chứng lâm sàng (kết hợp symptoms và chief_complaint qua NLP)
+        extracted_symptoms: List[str] = list(encounter.symptoms)
+        if encounter.chief_complaint:
+            nlp_res = clinical_nlp_extractor.extract(encounter.chief_complaint)
+            for s in nlp_res.positive_symptoms:
+                if s not in extracted_symptoms:
+                    extracted_symptoms.append(s)
+
+        # Kiểm tra trạng thái sản phụ và tiền sử
+        is_pregnant = getattr(encounter, "is_pregnant", False)
+        if not is_pregnant and encounter.gender in ("female", "nu", "F"):
+            is_pregnant = bool(encounter.metadata.get("pregnancy", encounter.metadata.get("is_pregnant", False)))
+
+        trimester = getattr(encounter, "trimester", None) or encounter.metadata.get("trimester")
+        is_lactating = getattr(encounter, "is_lactating", False) or bool(encounter.metadata.get("is_lactating", False))
+        comorbidities = getattr(encounter, "comorbidities", []) or encounter.metadata.get("comorbidities", [])
+        allergy_details = getattr(encounter, "allergy_details", []) or encounter.metadata.get("allergy_details", [])
+        genetic_traits = getattr(encounter, "genetic_traits", {}) or encounter.metadata.get("genetic_traits", {})
+
+        # Khởi tạo FilterContext
+        filter_ctx = FilterContext(
+            patient_id=encounter.patient_id,
+            age=encounter.age,
+            sex="M" if encounter.gender in ("male", "nam", "M") else ("F" if encounter.gender in ("female", "nu", "F") else "ALL"),
+            is_pregnant=is_pregnant,
+            trimester=trimester,
+            is_lactating=is_lactating,
+            comorbidities=comorbidities,
+            allergy_details=allergy_details,
+            genetic_traits=genetic_traits,
+            symptoms=extracted_symptoms,
+            vitals=vitals,
+            lab_results=labs_flat,
+            active_meds=encounter.active_medications,
+            allergies=encounter.allergies,
+        )
+
+        pipeline_res = self.execute_diagnostic_pipeline(filter_ctx)
+
+        # 1. Chẩn đoán lâm sàng
+        primary_data = pipeline_res.get("primary_diagnosis", {})
+        primary_diag = ClinicalDiagnosis(
+            icd10=primary_data.get("icd10", "J18.9"),
+            title=primary_data.get("name_vi", primary_data.get("title", "Viêm phổi")),
+            is_primary=True,
+            probability=float(primary_data.get("matching_score", primary_data.get("probability", 0.88))),
+            source_id=pipeline_res.get("guideline", {}).get("source_id", "src-by-cap-2020"),
+        )
+
+        ddx_dtos: List[DiagnosticCandidateDTO] = []
+        for c in pipeline_res.get("differential_diagnoses", []):
+            if isinstance(c, dict):
+                score = float(c.get("matching_score", c.get("probability", 0.0)))
+                ddx_dtos.append(
+                    DiagnosticCandidateDTO(
+                        icd10=c.get("icd10", "UNKNOWN"),
+                        condition_name_vi=c.get("name_vi", c.get("title", c.get("name_en", "Bệnh chưa xác định"))),
+                        match_score=score,
+                        must_not_miss=bool(c.get("must_not_miss", False)),
+                        rationale=c.get("rationale", f"Khớp triệu chứng: {', '.join(c.get('matched_symptoms', []))}"),
+                        matched_symptoms=c.get("matched_symptoms", []),
+                    )
+                )
+
+        # 2. Phán đoán luồng điều trị
+        disposition_res = self.disposition_engine.evaluate(
+            condition_icd10=primary_diag.icd10,
+            vitals=vitals,
+            labs=labs_flat,
+            age=encounter.age,
+            is_pregnant=is_pregnant,
+            symptoms=extracted_symptoms,
+        )
+
+        # Chuẩn hóa recommendation cho DTO: nếu ICU_ADMISSION thì biểu diễn tương thích ICU_EMERGENCY
+        if disposition_res.recommendation == "ICU_ADMISSION":
+            disposition_res.recommendation = "ICU_EMERGENCY"
+
+        # 3. Y lệnh tiên quyết đầu tiên
+        orders_res = self.initial_orders_builder.build(
+            condition_icd10=primary_diag.icd10,
+            disposition=disposition_res.recommendation,
+            active_meds=encounter.active_medications,
+            allergies=encounter.allergies,
+            egfr=labs_flat.get("egfr"),
+            is_pregnant=is_pregnant,
+            is_lactating=is_lactating,
+            trimester=trimester,
+            comorbidities=comorbidities,
+        )
+
+        # 4. Ngữ cảnh kiểm chứng Fail-Closed Gate F7 cho LLMs
+        verified_ctx = context_assembler.assemble(
+            encounter=encounter,
+            target_condition=primary_diag.icd10,
+            candidate_icds=[c.icd10 for c in ddx_dtos],
+        )
+
+        prompt = context_assembler.build_llm_prompt(verified_ctx)
+
+        return ClinicalDecisionPackage(
+            encounter_id=encounter.encounter_id,
+            patient_id=encounter.patient_id,
+            primary_diagnosis=primary_diag,
+            differential_diagnoses=ddx_dtos,
+            active_questions=pipeline_res.get("active_questions", []),
+            suggested_workup=pipeline_res.get("suggested_workup", []),
+            disposition=disposition_res,
+            initial_orders=orders_res,
+            verified_context=verified_ctx,
+            llm_prompt=prompt,
+            gate_required="GATE_3",
+        )
+
+    def validate_llm_citations(self, llm_output: str, context: VerifiedClinicalContext) -> CitationValidationResult:
+        """Cổng kiểm toán F7: đảm bảo LLM không tự bịa thông tin và trích dẫn 100% fact_id."""
+        return context_assembler.validate_llm_citations(llm_output=llm_output, context=context)
 
 
 _GLOBAL_PIPELINE: Optional[HybridRAGFilterPipeline] = None
@@ -488,6 +673,7 @@ def get_hybrid_pipeline() -> HybridRAGFilterPipeline:
         except Exception as e:
             logger.warning(f"Không thể khởi tạo Knowledge Graph cho pipeline: {e}")
             _GLOBAL_PIPELINE = HybridRAGFilterPipeline()
+        register_diagnostic_pipeline(_GLOBAL_PIPELINE)
     return _GLOBAL_PIPELINE
 
 HybridFilterPipeline = HybridRAGFilterPipeline

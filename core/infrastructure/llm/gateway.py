@@ -10,6 +10,7 @@ from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
 from core.infrastructure.governance.pii_redactor import pii_redactor
+from core.infrastructure.governance.prompt_guard import prompt_guard, PromptInjectionDetectedError
 
 logger = logging.getLogger("LLMGateway")
 
@@ -19,11 +20,39 @@ class LLMGateway(ABC):
 
     def generate(self, prompt: str, system_prompt: str = "") -> str:
         """
-        Airlock Pattern: Tự động che định danh trước khi gửi tới API bên ngoài.
+        Airlock Pattern: Tự động che định danh và quét prompt injection trước khi gửi tới API bên ngoài.
         """
+        guard_res = prompt_guard.inspect(prompt)
+        if not guard_res.is_safe:
+            logger.warning("Prompt injection detected in LLMGateway: %s", guard_res.detected_patterns)
+            raise PromptInjectionDetectedError(f"Prompt injection detected: {', '.join(guard_res.detected_patterns)}")
+
         clean_prompt = self._airlock_scrub(prompt)
         clean_system = self._airlock_scrub(system_prompt) if system_prompt else ""
         return self._do_generate(clean_prompt, clean_system)
+
+    def generate_verified(
+        self,
+        prompt: str,
+        fact_catalog: Dict[str, str],
+        critical_safety_facts: Optional[Dict[str, List[str]]] = None,
+        disallowed_phi_names: Optional[List[str]] = None,
+        system_prompt: str = "",
+        deterministic_fallback_fn: Optional[Any] = None,
+    ):
+        """
+        Grounded + Multi-Stage Verifier (V0-V4): Sinh phản hồi và tự động kiểm định chống ảo giác/rò PHI.
+        Nếu vi phạm, tự động chuyển sang Fallback tiền định.
+        """
+        raw_text = self.generate(prompt=prompt, system_prompt=system_prompt)
+        from core.infrastructure.llm.verifier import post_llm_verifier
+        return post_llm_verifier.verify_or_fallback(
+            llm_text=raw_text,
+            fact_catalog=fact_catalog,
+            critical_safety_facts=critical_safety_facts,
+            disallowed_phi_names=disallowed_phi_names,
+            deterministic_fallback_fn=deterministic_fallback_fn,
+        )
 
     def generate_grounded(
         self,
@@ -37,9 +66,21 @@ class LLMGateway(ABC):
         giữ nguyên 100% số liệu y khoa trong `trusted_sources` và trả về `LLMResult(text, stop)`.
         """
         from core.infrastructure.llm import client as ph_client
+        guard_res = prompt_guard.inspect(user_context)
+        if not guard_res.is_safe:
+            logger.warning("Prompt injection detected in LLMGateway.generate_grounded: %s", guard_res.detected_patterns)
+            raise PromptInjectionDetectedError(f"Prompt injection detected: {', '.join(guard_res.detected_patterns)}")
         clean_user = self._airlock_scrub(user_context)
         full_prompt = f"{trusted_sources}\n\n{clean_user}".strip() if trusted_sources else clean_user
-        return ph_client.generate_text(system=system_prompt, prompt=full_prompt, max_tokens=max_tokens)
+        res = ph_client.generate_text(system=system_prompt, prompt=full_prompt, max_tokens=max_tokens)
+        if res and hasattr(res, "text") and res.text:
+            from core.infrastructure.llm.verifier import post_llm_verifier
+            from core.infrastructure.llm.client import LLMResult
+            v0_text = post_llm_verifier._scrub_foreign_tokens(res.text)
+            v2_text = post_llm_verifier._normalize_mass_units(v0_text)
+            v4_res = pii_redactor.redact_clinical_text(v2_text)
+            return LLMResult(text=v4_res.text, stop=res.stop)
+        return res
 
     def _airlock_scrub(self, text: str) -> str:
         """Kiểm tra và khử sạch PII/PHI."""

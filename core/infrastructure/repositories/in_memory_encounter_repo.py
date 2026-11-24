@@ -14,13 +14,34 @@ from typing import Dict, List, Optional
 from core.domain.encounter import (
     ClinicalDiagnosis,
     ClinicalOrder,
+    DiagnosticReport,
     Encounter,
     LabValue,
+    MicrobiologyAST,
+    PriorTreatmentFailure,
+    ServiceRequest,
     VitalSigns,
 )
 from core.domain.ports import EncounterRepository
 
 logger = logging.getLogger("InMemoryEncounterRepository")
+
+
+def _map_department_id(dept_label: str) -> str:
+    d = (dept_label or "").lower()
+    if "hồi sức" in d or "icu" in d:
+        return "icu"
+    if "cấp cứu" in d:
+        return "emergency"
+    if "ngoại" in d or "chấn thương" in d or "phẫu thuật" in d:
+        return "surgery"
+    if "tim mạch" in d:
+        return "cardiology"
+    if "sản" in d:
+        return "obgyn"
+    if "nhi" in d:
+        return "pediatrics"
+    return "internal_medicine_general"
 
 
 class InMemoryEncounterRepository(EncounterRepository):
@@ -64,18 +85,60 @@ class InMemoryEncounterRepository(EncounterRepository):
                         prev_labs = enc_data.get("previous_labs", {})
 
                         primary_diag = None
+                        diff_diags: List[ClinicalDiagnosis] = []
+                        comorb_codes = [c.get("icd10") for c in p.get("chronic_conditions", []) if isinstance(c, dict) and c.get("icd10")]
                         for d in enc_data.get("diagnoses", []):
-                            if d.get("is_primary"):
-                                primary_diag = ClinicalDiagnosis(
-                                    icd10=d.get("icd10", ""),
-                                    title=d.get("title", ""),
-                                    is_primary=True,
-                                    probability=d.get("probability", 1.0),
-                                    source_id=d.get("source_id", "src-by-cap-2020"),
-                                )
-                                break
+                            diag_obj = ClinicalDiagnosis(
+                                icd10=d.get("icd10", ""),
+                                title=d.get("title", ""),
+                                is_primary=bool(d.get("is_primary")),
+                                probability=d.get("probability", 1.0),
+                                source_id=d.get("source_id", "src-by-cap-2020"),
+                            )
+                            if d.get("is_primary") and primary_diag is None:
+                                primary_diag = diag_obj
+                            else:
+                                diff_diags.append(diag_obj)
+                                if diag_obj.icd10 and diag_obj.icd10 not in comorb_codes:
+                                    comorb_codes.append(diag_obj.icd10)
 
                         active_meds = enc_data.get("active_medications", home_meds)
+                        raw_type = (enc_data.get("encounter_type") or "inpatient").lower()
+                        enc_type = raw_type if raw_type in ("inpatient", "outpatient", "emergency") else "inpatient"
+
+                        orders_list = [
+                            ClinicalOrder(
+                                id=o.get("id"),
+                                order_type=o.get("order_type", "medication"),
+                                item_name=o.get("item_name", ""),
+                                dose=o.get("dose"),
+                                route=o.get("route"),
+                                frequency=o.get("frequency"),
+                                instructions=o.get("instructions"),
+                                prescribed_by=o.get("prescribed_by"),
+                                status="active" if o.get("is_verified") else "draft",
+                                is_verified=bool(o.get("is_verified", False)),
+                            )
+                            for o in enc_data.get("orders", [])
+                            if isinstance(o, dict) and o.get("item_name")
+                        ]
+                        srv_reqs = [
+                            ServiceRequest(**sr)
+                            for sr in enc_data.get("service_requests", [])
+                            if isinstance(sr, dict) and sr.get("request_id")
+                        ]
+                        diag_reps = [
+                            DiagnosticReport(**dr)
+                            for dr in enc_data.get("diagnostic_reports", [])
+                            if isinstance(dr, dict) and dr.get("report_id")
+                        ]
+                        micro_ast = [
+                            MicrobiologyAST(**ma)
+                            for ma in enc_data.get("microbiology_ast", [])
+                            if isinstance(ma, dict) and ma.get("organism_name")
+                        ]
+                        ptf_raw = enc_data.get("prior_treatment_failure")
+                        ptf = PriorTreatmentFailure(**ptf_raw) if isinstance(ptf_raw, dict) else None
 
                         encounter = Encounter(
                             encounter_id=enc_id,
@@ -83,6 +146,12 @@ class InMemoryEncounterRepository(EncounterRepository):
                             patient_name=pname,
                             age=age,
                             gender=gender,
+                            encounter_type=enc_type,
+                            ward_id=enc_data.get("room"),
+                            bed_number=enc_data.get("bed"),
+                            department_id=_map_department_id(enc_data.get("department", "")),
+                            comorbidities=comorb_codes,
+                            prior_treatment_failure=ptf,
                             chief_complaint=enc_data.get("chief_complaint", ""),
                             symptoms=enc_data.get("symptoms", []),
                             vitals=VitalSigns(**vitals).to_dict() if vitals else {},
@@ -91,6 +160,13 @@ class InMemoryEncounterRepository(EncounterRepository):
                             lab_results=lab_results,
                             previous_labs=prev_labs,
                             primary_diagnosis=primary_diag,
+                            differential_diagnoses=diff_diags,
+                            pk_tail_watch=enc_data.get("pk_tail_watch"),
+                            bedside_devices=list(enc_data.get("bedside_devices") or []),
+                            orders=orders_list,
+                            service_requests=srv_reqs,
+                            diagnostic_reports=diag_reps,
+                            microbiology_ast=micro_ast,
                             treatment_day=enc_data.get("treatment_day", 1),
                             stage=enc_data.get("stage", "intake"),
                         )

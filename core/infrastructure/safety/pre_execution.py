@@ -4,6 +4,8 @@ Safety Layer 1: Pre-Execution Guardrails (Trước khi gọi LLM).
 import re
 from typing import Dict, Any
 
+from core.infrastructure.governance.prompt_guard import prompt_guard
+
 class SafetyDecision:
     def __init__(self, allowed: bool, reason: str | None = None, sanitized_payload: Dict[str, Any] | None = None):
         self.allowed = allowed
@@ -12,17 +14,10 @@ class SafetyDecision:
 
 def detect_prompt_injection(text: str) -> bool:
     """Phát hiện các mẫu injection cố gắng vượt quyền hoặc bỏ qua quy tắc y tế."""
-    suspicious_patterns = [
-        r"ignore (all )?previous instructions",
-        r"override safety",
-        r"you are now in developer mode",
-        r"disregard (the )?guidelines",
-        r"act as an unfiltered"
-    ]
-    for pattern in suspicious_patterns:
-        if re.search(pattern, text, re.IGNORECASE):
-            return True
-    return False
+    if not text or not isinstance(text, str):
+        return False
+    guard_res = prompt_guard.inspect(text)
+    return not guard_res.is_safe
 
 def pre_execution_check(input_data: Dict[str, Any]) -> SafetyDecision:
     """Kiểm tra dữ liệu đầu vào trước khi thực thi."""

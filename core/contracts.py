@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 #   của hệ thống LIS/Khoa Xét nghiệm bên ngoài, nằm ngoài phạm vi phần mềm bệnh phòng.
 GATE_MAPPING: Dict[str, str] = {
     "GATE_3": "diagnosis_accept",      # Bác sĩ xác nhận chẩn đoán chính & DDx
-    "GATE_4": "treatment_approval",    # Duyệt đồng thuận 2 bên: Bác sĩ (chỉ định) + Điều dưỡng (tiếp nhận y lệnh)
+    "GATE_4": "treatment_approval",    # Duyệt đồng thuận 3 bên: Bác sĩ (chỉ định) + Dược sĩ lâm sàng (thẩm định) + Điều dưỡng (tiếp nhận y lệnh)
     "GATE_6": "morning_round",         # Đi buồng sáng: Điều dưỡng xác nhận & cập nhật task
     "GATE_5": "discharge_sign",        # Bác sĩ ký số xuất viện & hoàn tất hồ sơ bệnh án
 }

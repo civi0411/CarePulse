@@ -12,16 +12,30 @@
       "gender": "male",
       "blood_type": "O+",
       "chronic_conditions": [
-        {"icd10": "I48", "title": "Rung nhĩ và cuồng nhĩ"},
-        {"icd10": "I10", "title": "Tăng huyết áp vô căn"}
+        {
+          "icd10": "I48",
+          "title": "Rung nhĩ và cuồng nhĩ"
+        },
+        {
+          "icd10": "I10",
+          "title": "Tăng huyết áp vô căn"
+        }
       ],
-      "known_allergies": ["Penicillin"],
-      "home_medications": ["Warfarin 3mg", "Amlodipine 5mg"],
+      "known_allergies": [
+        "Penicillin"
+      ],
+      "home_medications": [
+        "Warfarin 3mg",
+        "Amlodipine 5mg"
+      ],
       "encounters": [
         {
           "encounter_id": "enc-V2611-0042-01",
           "ward_case_id": "ca-01",
-          "active_medications": ["Warfarin 3mg", "Amlodipine 5mg"],
+          "active_medications": [
+            "Warfarin 3mg",
+            "Amlodipine 5mg"
+          ],
           "encounter_type": "inpatient",
           "admitted_at": "2026-11-18T07:40:00+07:00",
           "discharged_at": null,
@@ -32,7 +46,11 @@
           "stage": "intake",
           "chief_complaint": "Sốt 3 ngày, ho khạc đờm vàng đục, khó thở khi gắng sức",
           "history": "Rung nhĩ đang dùng warfarin, tăng huyết áp. Lần đầu nằm viện vì viêm phổi.",
-          "symptoms": ["Sốt cao", "Ho đờm", "Khó thở khi gắng sức"],
+          "symptoms": [
+            "Sốt cao",
+            "Ho đờm",
+            "Khó thở khi gắng sức"
+          ],
           "confused": false,
           "vitals": {
             "temp": 38.8,
@@ -43,12 +61,42 @@
             "spo2": 93
           },
           "labs": {
-            "1988-5": {"name": "CRP", "value": 86.0, "unit": "mg/L", "flag": "critical"},
-            "6690-2": {"name": "WBC", "value": 14.2, "unit": "G/L", "flag": "high"},
-            "33914-3": {"name": "eGFR", "value": 48.0, "unit": "mL/min/1.73m2", "flag": "low"},
-            "3094-0": {"name": "BUN", "value": 7.8, "unit": "mmol/L", "flag": "high"},
-            "6301-6": {"name": "INR", "value": 2.45, "unit": "ratio", "flag": "normal"},
-            "777-3": {"name": "Platelets", "value": 210.0, "unit": "G/L", "flag": "normal"}
+            "1988-5": {
+              "name": "CRP",
+              "value": 86.0,
+              "unit": "mg/L",
+              "flag": "critical"
+            },
+            "6690-2": {
+              "name": "WBC",
+              "value": 14.2,
+              "unit": "G/L",
+              "flag": "high"
+            },
+            "33914-3": {
+              "name": "eGFR",
+              "value": 48.0,
+              "unit": "mL/min/1.73m2",
+              "flag": "low"
+            },
+            "3094-0": {
+              "name": "BUN",
+              "value": 7.8,
+              "unit": "mmol/L",
+              "flag": "high"
+            },
+            "6301-6": {
+              "name": "INR",
+              "value": 2.45,
+              "unit": "ratio",
+              "flag": "normal"
+            },
+            "777-3": {
+              "name": "Platelets",
+              "value": 210.0,
+              "unit": "G/L",
+              "flag": "normal"
+            }
           },
           "lab_results_flat": {
             "crp": 86.0,
@@ -109,7 +157,207 @@
             "braden_score": 17,
             "morse_score": 35,
             "notes": "Ho khạc đờm nhiều, khó thở nhẹ khi đổi tư thế, người nhà lo lắng."
-          }
+          },
+          "service_requests": [
+            {
+              "request_id": "req-0042-bc-01",
+              "encounter_id": "enc-V2611-0042-01",
+              "service_code": "600-7",
+              "service_name": "Cấy máu 2 vị trí (2 chai kỵ khí + hiếu khí)",
+              "modality": "microbiology",
+              "category": "Cấy vi sinh trước KS",
+              "priority": "STAT",
+              "specimen_source": "Máu tĩnh mạch ngoại vi 2 bên",
+              "clinical_indication": "Viêm phổi sốt 38.8C, bạch cầu tăng cao, bắt buộc cấy máu trước liều kháng sinh IV đầu tiên",
+              "ordered_by": "BS. Nguyễn Văn A",
+              "ordered_at": "2026-11-18T08:00:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0042-sputum-01",
+              "encounter_id": "enc-V2611-0042-01",
+              "service_code": "6463-4",
+              "service_name": "Nhuộm soi Gram và Nuôi cấy đờm, Kháng sinh đồ",
+              "modality": "microbiology",
+              "category": "Cấy vi sinh trước KS",
+              "priority": "STAT",
+              "specimen_source": "Đờm mủ đục",
+              "clinical_indication": "Ho khạc đờm vàng đục 3 ngày, định danh vi khuẩn đường hô hấp dưới",
+              "ordered_by": "BS. Nguyễn Văn A",
+              "ordered_at": "2026-11-18T08:05:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0042-cxr-01",
+              "encounter_id": "enc-V2611-0042-01",
+              "service_code": "36554-4",
+              "service_name": "Chụp X-quang ngực thẳng số hóa (PA view)",
+              "modality": "imaging",
+              "category": "Chẩn đoán hình ảnh",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Rale ẩm đáy phổi phải, chẩn đoán xác định viêm phổi thùy và loại trừ tràn dịch",
+              "ordered_by": "BS. Nguyễn Văn A",
+              "ordered_at": "2026-11-18T08:10:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0042-ecg-01",
+              "encounter_id": "enc-V2611-0042-01",
+              "service_code": "11524-6",
+              "service_name": "Điện tâm đồ 12 chuyển đạo tại giường",
+              "modality": "functional",
+              "category": "Thăm dò chức năng",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Tiền sử rung nhĩ, nhịp tim nhanh 102 l/p, kiểm tra khoảng QTc trước khi dùng kháng sinh",
+              "ordered_by": "BS. Nguyễn Văn A",
+              "ordered_at": "2026-11-18T08:12:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0042-blood-01",
+              "encounter_id": "enc-V2611-0042-01",
+              "service_code": "PANEL-CAP-STAT",
+              "service_name": "Bộ xét nghiệm Máu cấp cứu: CBC, CRP, BUN, Creatinine, eGFR, Điện giải đồ, INR",
+              "modality": "blood_lab",
+              "category": "Biomarker & Chức năng tạng",
+              "priority": "STAT",
+              "specimen_source": "Máu tĩnh mạch",
+              "clinical_indication": "Đánh giá mức độ phản ứng viêm, suy thận, thăng bằng điện giải và chức năng đông máu",
+              "ordered_by": "BS. Nguyễn Văn A",
+              "ordered_at": "2026-11-18T08:00:00+07:00",
+              "status": "REPORTED"
+            }
+          ],
+          "diagnostic_reports": [
+            {
+              "report_id": "rep-0042-cxr-01",
+              "encounter_id": "enc-V2611-0042-01",
+              "request_id": "req-0042-cxr-01",
+              "modality": "imaging",
+              "report_title": "Kết quả X-quang ngực thẳng kỹ thuật số (CXR)",
+              "technique": "Chụp X-quang ngực tư thế đứng sau - trước (PA) với hệ thống kỹ thuật số DR",
+              "findings": "Thâm nhiễm đông đặc nhu mô phế nang thùy dưới phổi phải, bên trong có hình ảnh phế quản hơi đồ (air bronchogram) rõ nét. Góc sườn hoành hai bên sáng nhọn, không thấy tràn dịch màng phổi. Bóng tim to nhẹ sang trái (chỉ số tim - ngực CTR = 0.55). Không thấy tràn khí màng phổi hay tổn thương cung xương sườn.",
+              "impression": "Hình ảnh viêm phổi thùy dưới phổi phải (Lobar Pneumonia) / Bóng tim to nhẹ (nghĩ do bệnh tim nền rung nhĩ và tăng huyết áp).",
+              "recommendation": "Đề nghị chụp phim kiểm tra sau 5-7 ngày điều trị kháng sinh hoặc khi có diễn tiến lâm sàng bất thường.",
+              "performer_name": "BS. CKI Lê Hoàng Long - Khoa Chẩn đoán Hình ảnh",
+              "reported_at": "2026-11-18T09:15:00+07:00",
+              "data_json": {
+                "ctr": 0.55,
+                "consolidation_lobe": "right_lower_lobe",
+                "air_bronchogram": true,
+                "pleural_effusion": false
+              }
+            },
+            {
+              "report_id": "rep-0042-ecg-01",
+              "encounter_id": "enc-V2611-0042-01",
+              "request_id": "req-0042-ecg-01",
+              "modality": "functional",
+              "report_title": "Báo cáo Điện tâm đồ 12 chuyển đạo (12-lead ECG)",
+              "technique": "Ghi điện tâm đồ 12 chuyển đạo tại giường tốc độ 25 mm/s, biên độ 10 mm/mV",
+              "findings": "Mất hoàn toàn sóng P bình thường, thay thế bằng các sóng f lăn tăn không đều về biên độ và tần số. Khoảng R-R hoàn toàn không đều. Tần số thất dao động từ 88 đến 118 l/p, trung bình 102 chu kỳ/phút. Trục điện tim trung gian (+45 độ). Thời gian QRS hẹp (82 ms). Không có biến đổi ST chênh lên hay chênh xuống cấp tính. Khoảng QT = 370 ms, QTc theo Bazett = 428 ms (trong giới hạn bình thường).",
+              "impression": "Rung nhĩ đáp ứng thất nhanh (Atrial Fibrillation with Rapid Ventricular Response - AF with RVR). Khoảng QTc trong ngưỡng an toàn, cho phép dùng kháng sinh theo dõi sát.",
+              "recommendation": "Kiểm soát tần số thất và tiếp tục theo dõi điện tim mỗi ngày.",
+              "performer_name": "BS. CKI Trần Minh Đức - Đơn nguyên Tim mạch Can thiệp",
+              "reported_at": "2026-11-18T08:35:00+07:00",
+              "data_json": {
+                "rhythm": "atrial_fibrillation",
+                "ventricular_rate": 102,
+                "qrs_duration_ms": 82,
+                "qtc_ms": 428,
+                "st_elevation": false
+              }
+            }
+          ],
+          "microbiology_ast": [
+            {
+              "organism_name": "Streptococcus pneumoniae",
+              "specimen": "Đờm mủ",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Ceftriaxone",
+              "mic_value": 0.5,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Streptococcus pneumoniae",
+              "specimen": "Đờm mủ",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Levofloxacin",
+              "mic_value": 0.5,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Streptococcus pneumoniae",
+              "specimen": "Đờm mủ",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Clarithromycin",
+              "mic_value": 2.0,
+              "mic_unit": "mg/L",
+              "interpretation": "R",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Streptococcus pneumoniae",
+              "specimen": "Đờm mủ",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Vancomycin",
+              "mic_value": 0.5,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Streptococcus pneumoniae",
+              "specimen": "Đờm mủ",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Amoxicillin",
+              "mic_value": 0.5,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            }
+          ],
+          "pk_tail_watch": {
+            "drug": "Warfarin 3mg (đang dùng nền · tương tác kháng sinh)",
+            "target_trough": "INR mục tiêu 2.0 - 3.0 (Rung nhĩ)",
+            "current_trough": "INR 2.45 (Lúc nhập viện)",
+            "auc_mic_target": "Theo dõi INR sau 48-72h khi phối hợp kháng sinh",
+            "renal_warning": "eGFR 48 mL/min/1.73m2 — theo dõi Creatinine và dấu hiệu xuất huyết mỗi 24-48h",
+            "next_sample_time": "06:00 ngày điều trị 2 (định lượng lại INR)",
+            "status": "MONITORING"
+          },
+          "bedside_devices": [
+            {
+              "device_id": "DEV-P312-SPO2",
+              "device_type": "SPO2",
+              "label": "Máy đo SpO2 liên tục tại giường G.05",
+              "current_reading": "93% (Khí phòng)",
+              "connection_status": "CONNECTED",
+              "last_sync": "Đồng bộ HL7 FHIR DeviceMetric"
+            },
+            {
+              "device_id": "DEV-P312-NIBP",
+              "device_type": "NIBP",
+              "label": "Huyết áp tự động NIBP (Chu kỳ 60 phút)",
+              "current_reading": "118/72 mmHg",
+              "connection_status": "CONNECTED",
+              "last_sync": "Đồng bộ buồng P.312"
+            },
+            {
+              "device_id": "DEV-P312-PUMP",
+              "device_type": "INFUSION_PUMP",
+              "label": "Đường truyền tĩnh mạch ngoại vi (Cánh tay trái)",
+              "current_reading": "Clarithromycin 500mg IV truyền 60 phút",
+              "connection_status": "CONNECTED",
+              "last_sync": "Đang theo dõi cữ truyền"
+            }
+          ]
         },
         {
           "encounter_id": "enc-V2611-0042-02",
@@ -124,7 +372,10 @@
           "stage": "discharge",
           "chief_complaint": "Tái khám sau xuất viện điều trị viêm phổi, kiểm tra chức năng thận và INR",
           "history": "Đã hoàn thành đợt kháng sinh uống Cefuroxime sau xuất viện. Hết sốt, hết khó thở.",
-          "symptoms": ["Không còn sốt", "Hết ho đờm"],
+          "symptoms": [
+            "Không còn sốt",
+            "Hết ho đờm"
+          ],
           "confused": false,
           "vitals": {
             "temp": 36.6,
@@ -135,10 +386,30 @@
             "spo2": 98
           },
           "labs": {
-            "1988-5": {"name": "CRP", "value": 8.5, "unit": "mg/L", "flag": "normal"},
-            "6690-2": {"name": "WBC", "value": 6.8, "unit": "G/L", "flag": "normal"},
-            "33914-3": {"name": "eGFR", "value": 55.0, "unit": "mL/min/1.73m2", "flag": "normal"},
-            "6301-6": {"name": "INR", "value": 2.2, "unit": "ratio", "flag": "normal"}
+            "1988-5": {
+              "name": "CRP",
+              "value": 8.5,
+              "unit": "mg/L",
+              "flag": "normal"
+            },
+            "6690-2": {
+              "name": "WBC",
+              "value": 6.8,
+              "unit": "G/L",
+              "flag": "normal"
+            },
+            "33914-3": {
+              "name": "eGFR",
+              "value": 55.0,
+              "unit": "mL/min/1.73m2",
+              "flag": "normal"
+            },
+            "6301-6": {
+              "name": "INR",
+              "value": 2.2,
+              "unit": "ratio",
+              "flag": "normal"
+            }
           },
           "lab_results_flat": {
             "crp": 8.5,
@@ -160,7 +431,57 @@
             "braden_score": 23,
             "morse_score": 10,
             "notes": "Bệnh nhân tỉnh táo, ăn ngủ tốt, tuân thủ dùng thuốc chống đông."
-          }
+          },
+          "service_requests": [
+            {
+              "request_id": "req-0042-02-cxr",
+              "encounter_id": "enc-V2611-0042-02",
+              "service_code": "36554-4",
+              "service_name": "Chụp X-quang ngực thẳng kiểm tra sau điều trị",
+              "modality": "imaging",
+              "category": "Chẩn đoán hình ảnh tái khám",
+              "priority": "ROUTINE",
+              "specimen_source": null,
+              "clinical_indication": "Tái khám sau 14 ngày xuất viện viêm phổi, đánh giá tổn thương đông đặc thùy dưới phổi phải",
+              "ordered_by": "BS. Nguyễn Văn A",
+              "ordered_at": "2026-12-02T08:30:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0042-02-blood",
+              "encounter_id": "enc-V2611-0042-02",
+              "service_code": "PANEL-OUTPATIENT-CHECK",
+              "service_name": "Sinh hóa máu: CRP, Creatinine, eGFR, INR kiểm tra liều Warfarin",
+              "modality": "blood_lab",
+              "category": "Theo dõi ngoại trú",
+              "priority": "ROUTINE",
+              "specimen_source": "Máu tĩnh mạch",
+              "clinical_indication": "Kiểm tra phục hồi chức năng thận và mức độ chống đông INR mục tiêu 2.0-3.0",
+              "ordered_by": "BS. Nguyễn Văn A",
+              "ordered_at": "2026-12-02T08:35:00+07:00",
+              "status": "REPORTED"
+            }
+          ],
+          "diagnostic_reports": [
+            {
+              "report_id": "rep-0042-02-cxr",
+              "encounter_id": "enc-V2611-0042-02",
+              "request_id": "req-0042-02-cxr",
+              "modality": "imaging",
+              "report_title": "Kết quả X-quang ngực thẳng kiểm tra",
+              "technique": "Chụp X-quang ngực tư thế đứng PA kỹ thuật số",
+              "findings": "Đám đông đặc thùy dưới phổi phải đã thoái triển hoàn toàn. Nhu mô phổi hai bên sáng đều, không thấy tổn thương thâm nhiễm mới. Góc sườn hoành hai bên sáng nhọn. Bóng tim to nhẹ không thay đổi so với phim cũ.",
+              "impression": "Viêm phổi thùy dưới phổi phải đã khỏi hoàn toàn trên X-quang (Full radiological resolution).",
+              "recommendation": "Tiếp tục duy trì đơn thuốc tim mạch ngoại trú.",
+              "performer_name": "BS. CKI Lê Hoàng Long - Khoa Chẩn đoán Hình ảnh",
+              "reported_at": "2026-12-02T09:30:00+07:00",
+              "data_json": {
+                "resolution": true,
+                "residual_infiltrate": false
+              }
+            }
+          ],
+          "microbiology_ast": []
         }
       ]
     },
@@ -173,10 +494,15 @@
       "gender": "female",
       "blood_type": "A+",
       "chronic_conditions": [
-        {"icd10": "E11", "title": "Đái tháo đường type 2"}
+        {
+          "icd10": "E11",
+          "title": "Đái tháo đường type 2"
+        }
       ],
       "known_allergies": [],
-      "home_medications": ["Metformin 500mg uống 2 lần/ngày"],
+      "home_medications": [
+        "Metformin 500mg uống 2 lần/ngày"
+      ],
       "encounters": [
         {
           "encounter_id": "enc-V2611-0088-01",
@@ -191,7 +517,10 @@
           "stage": "treatment",
           "chief_complaint": "Viêm phổi cộng đồng ngày điều trị thứ 3, hết sốt 30 giờ, ăn uống được",
           "history": "Đái tháo đường type 2 đang dùng metformin.",
-          "symptoms": ["Hết sốt", "Giảm ho"],
+          "symptoms": [
+            "Hết sốt",
+            "Giảm ho"
+          ],
           "confused": false,
           "vitals": {
             "temp": 37.2,
@@ -202,10 +531,30 @@
             "spo2": 96
           },
           "labs": {
-            "1988-5": {"name": "CRP", "value": 31.0, "unit": "mg/L", "flag": "high"},
-            "6690-2": {"name": "WBC", "value": 8.1, "unit": "G/L", "flag": "normal"},
-            "33914-3": {"name": "eGFR", "value": 72.0, "unit": "mL/min/1.73m2", "flag": "normal"},
-            "3094-0": {"name": "BUN", "value": 5.1, "unit": "mmol/L", "flag": "normal"}
+            "1988-5": {
+              "name": "CRP",
+              "value": 31.0,
+              "unit": "mg/L",
+              "flag": "high"
+            },
+            "6690-2": {
+              "name": "WBC",
+              "value": 8.1,
+              "unit": "G/L",
+              "flag": "normal"
+            },
+            "33914-3": {
+              "name": "eGFR",
+              "value": 72.0,
+              "unit": "mL/min/1.73m2",
+              "flag": "normal"
+            },
+            "3094-0": {
+              "name": "BUN",
+              "value": 5.1,
+              "unit": "mmol/L",
+              "flag": "normal"
+            }
           },
           "lab_results_flat": {
             "crp": 31.0,
@@ -231,7 +580,99 @@
             "braden_score": 20,
             "morse_score": 25,
             "notes": "Bệnh nhân tự ngồi dậy ăn uống tốt, ho ít đờm."
-          }
+          },
+          "service_requests": [
+            {
+              "request_id": "req-0088-delta-lab",
+              "encounter_id": "enc-V2611-0088-01",
+              "service_code": "PANEL-DELTA-LAB",
+              "service_name": "Đánh giá biến thiên cận lâm sàng Delta-Lab ngày 3: CRP, WBC, Procalcitonin",
+              "modality": "blood_lab",
+              "category": "Đánh giá đáp ứng điều trị",
+              "priority": "ROUTINE",
+              "specimen_source": "Máu tĩnh mạch",
+              "clinical_indication": "Viêm phổi ngày 3, hết sốt > 24h, đánh giá tiêu chuẩn xuống thang kháng sinh tiêm sang uống (IV-to-PO)",
+              "ordered_by": "BS. Trần Văn B",
+              "ordered_at": "2026-11-18T07:30:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0088-cxr",
+              "encounter_id": "enc-V2611-0088-01",
+              "service_code": "36554-4",
+              "service_name": "Chụp X-quang ngực thẳng kiểm tra ngày thứ 3",
+              "modality": "imaging",
+              "category": "Chẩn đoán hình ảnh theo dõi",
+              "priority": "ROUTINE",
+              "specimen_source": null,
+              "clinical_indication": "Theo dõi diễn tiến thâm nhiễm thùy giữa phổi phải",
+              "ordered_by": "BS. Trần Văn B",
+              "ordered_at": "2026-11-18T07:45:00+07:00",
+              "status": "REPORTED"
+            }
+          ],
+          "diagnostic_reports": [
+            {
+              "report_id": "rep-0088-cxr",
+              "encounter_id": "enc-V2611-0088-01",
+              "request_id": "req-0088-cxr",
+              "modality": "imaging",
+              "report_title": "Kết quả X-quang ngực thẳng ngày thứ 3",
+              "technique": "Chụp X-quang ngực tư thế đứng PA",
+              "findings": "Tổn thương đông đặc thùy giữa phổi phải cải thiện rõ rệt so với phim ngày vào viện, diện thâm nhiễm thu nhỏ trên 50%, phế trường hai bên sáng hơn. Góc sườn hoành sáng, không có tràn dịch mới.",
+              "impression": "Viêm phổi thùy giữa tiến triển thoái lui tốt sau 3 ngày điều trị kháng sinh.",
+              "recommendation": "Đủ tiêu chuẩn cải thiện hình ảnh học phục vụ chuyển đổi kháng sinh đường uống.",
+              "performer_name": "BS. CKI Lê Hoàng Long - Khoa CĐHA",
+              "reported_at": "2026-11-18T08:45:00+07:00",
+              "data_json": {
+                "improvement_pct": 60,
+                "iv_to_po_candidate": true
+              }
+            }
+          ],
+          "microbiology_ast": [
+            {
+              "organism_name": "Streptococcus pneumoniae",
+              "specimen": "Đờm",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Amoxicillin/Clavulanate",
+              "mic_value": 1.0,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Streptococcus pneumoniae",
+              "specimen": "Đờm",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Cefuroxime",
+              "mic_value": 1.0,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Streptococcus pneumoniae",
+              "specimen": "Đờm",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Levofloxacin",
+              "mic_value": 0.5,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            }
+          ],
+          "pk_tail_watch": null,
+          "bedside_devices": [
+            {
+              "device_id": "DEV-SPO2-02",
+              "device_type": "SPO2_MONITOR",
+              "label": "Máy đo SpO₂ ngón tay cầm tay Nonin Onyx Vantage",
+              "current_reading": "SpO₂: 98% · Mạch: 76 bpm (Thở khí trời)",
+              "connection_status": "CONNECTED",
+              "last_sync": "Vừa xong"
+            }
+          ]
         }
       ]
     },
@@ -244,10 +685,16 @@
       "gender": "male",
       "blood_type": "B+",
       "chronic_conditions": [
-        {"icd10": "J44.1", "title": "Bệnh phổi tắc nghẽn mạn tính (COPD)"}
+        {
+          "icd10": "J44.1",
+          "title": "Bệnh phổi tắc nghẽn mạn tính (COPD)"
+        }
       ],
       "known_allergies": [],
-      "home_medications": ["Theophylline 100mg", "Salbutamol xịt"],
+      "home_medications": [
+        "Theophylline 100mg",
+        "Salbutamol xịt"
+      ],
       "encounters": [
         {
           "encounter_id": "enc-V2611-0105-01",
@@ -262,7 +709,11 @@
           "stage": "intake",
           "chief_complaint": "Khó thở tăng, ho khạc đờm đục 2 ngày trên nền COPD",
           "history": "COPD 8 năm, đang dùng theophylline và salbutamol xịt.",
-          "symptoms": ["Khó thở", "Ho đờm đục", "Co kéo cơ hô hấp"],
+          "symptoms": [
+            "Khó thở",
+            "Ho đờm đục",
+            "Co kéo cơ hô hấp"
+          ],
           "confused": false,
           "vitals": {
             "temp": 37.9,
@@ -273,10 +724,30 @@
             "spo2": 88
           },
           "labs": {
-            "1988-5": {"name": "CRP", "value": 42.0, "unit": "mg/L", "flag": "high"},
-            "6690-2": {"name": "WBC", "value": 12.6, "unit": "G/L", "flag": "high"},
-            "33914-3": {"name": "eGFR", "value": 38.0, "unit": "mL/min/1.73m2", "flag": "low"},
-            "3094-0": {"name": "BUN", "value": 8.4, "unit": "mmol/L", "flag": "high"}
+            "1988-5": {
+              "name": "CRP",
+              "value": 42.0,
+              "unit": "mg/L",
+              "flag": "high"
+            },
+            "6690-2": {
+              "name": "WBC",
+              "value": 12.6,
+              "unit": "G/L",
+              "flag": "high"
+            },
+            "33914-3": {
+              "name": "eGFR",
+              "value": 38.0,
+              "unit": "mL/min/1.73m2",
+              "flag": "low"
+            },
+            "3094-0": {
+              "name": "BUN",
+              "value": 8.4,
+              "unit": "mmol/L",
+              "flag": "high"
+            }
           },
           "lab_results_flat": {
             "crp": 42.0,
@@ -298,7 +769,165 @@
             "braden_score": 15,
             "morse_score": 50,
             "notes": "Thở co kéo cơ hô hấp phụ, cần hỗ trợ oxy kính 3L/phút."
-          }
+          },
+          "service_requests": [
+            {
+              "request_id": "req-0105-abg",
+              "encounter_id": "enc-V2611-0105-01",
+              "service_code": "2703-7",
+              "service_name": "Khí máu động mạch (ABG) cấp cứu",
+              "modality": "blood_lab",
+              "category": "Khí máu STAT",
+              "priority": "STAT",
+              "specimen_source": "Máu động mạch quay",
+              "clinical_indication": "Đợt cấp COPD khó thở tăng, SpO2 88%, đánh giá suy hô hấp tăng CO2 máu",
+              "ordered_by": "BS. Vũ Hoàng C",
+              "ordered_at": "2026-11-18T09:00:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0105-cxr",
+              "encounter_id": "enc-V2611-0105-01",
+              "service_code": "36554-4",
+              "service_name": "Chụp X-quang ngực thẳng tại giường",
+              "modality": "imaging",
+              "category": "Chẩn đoán hình ảnh cấp cứu",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Loại trừ tràn khí màng phổi hoặc tổn thương đông đặc viêm phổi bội nhiễm",
+              "ordered_by": "BS. Vũ Hoàng C",
+              "ordered_at": "2026-11-18T09:05:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0105-ecg",
+              "encounter_id": "enc-V2611-0105-01",
+              "service_code": "11524-6",
+              "service_name": "Điện tâm đồ 12 chuyển đạo tại giường",
+              "modality": "functional",
+              "category": "Thăm dò chức năng",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Kiểm tra dấu hiệu tâm phế mạn tính và loại trừ rối loạn nhịp tim",
+              "ordered_by": "BS. Vũ Hoàng C",
+              "ordered_at": "2026-11-18T09:10:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0105-sputum",
+              "encounter_id": "enc-V2611-0105-01",
+              "service_code": "6463-4",
+              "service_name": "Nhuộm Gram và Nuôi cấy đờm, Kháng sinh đồ",
+              "modality": "microbiology",
+              "category": "Vi sinh",
+              "priority": "ROUTINE",
+              "specimen_source": "Đờm đục",
+              "clinical_indication": "Đợt cấp COPD Anthonisen Type 1 (tăng đờm đục, tăng lượng đờm, tăng khó thở)",
+              "ordered_by": "BS. Vũ Hoàng C",
+              "ordered_at": "2026-11-18T09:15:00+07:00",
+              "status": "REPORTED"
+            }
+          ],
+          "diagnostic_reports": [
+            {
+              "report_id": "rep-0105-cxr",
+              "encounter_id": "enc-V2611-0105-01",
+              "request_id": "req-0105-cxr",
+              "modality": "imaging",
+              "report_title": "Kết quả X-quang ngực thẳng tại giường",
+              "technique": "Chụp X-quang ngực tư thế nửa nằm nửa ngồi AP tại giường",
+              "findings": "Lồng ngực tăng thể tích hình thùng, các khoảng liên sườn giãn rộng nằm ngang. Hai vòm hoành hạ thấp dẹt. Trường phổi hai bên tăng sáng lan tỏa (khí phế thũng). Rốn phổi hai bên đậm, mạch máu ngoại vi thưa thớt. Không thấy tổn thương đông đặc phế nang khu trú mới. Không có tràn khí hay tràn dịch màng phổi.",
+              "impression": "Hình ảnh khí phế thũng nặng / Bệnh phổi tắc nghẽn mạn tính (COPD). Hiện chưa thấy bằng chứng đông đặc viêm phổi kèm theo.",
+              "recommendation": "Điều trị đợt cấp với phác đồ giãn phế quản khí dung và corticoid toàn thân.",
+              "performer_name": "BS. CKI Lê Hoàng Long - Khoa CĐHA",
+              "reported_at": "2026-11-18T09:50:00+07:00",
+              "data_json": {
+                "emphysema": true,
+                "hyperinflation": true,
+                "pneumothorax": false
+              }
+            },
+            {
+              "report_id": "rep-0105-ecg",
+              "encounter_id": "enc-V2611-0105-01",
+              "request_id": "req-0105-ecg",
+              "modality": "functional",
+              "report_title": "Kết quả Điện tâm đồ 12 chuyển đạo",
+              "technique": "Ghi điện tim 12 chuyển đạo tại giường tốc độ 25 mm/s, biên độ 10 mm/mV",
+              "findings": "Nhịp xoang đều, tần số 96 l/p. Trục phải (+110 độ). Sóng P cao 2.8 mm ở DII, DIII, aVF (P phế / P-pulmonale). Sóng R chiếm ưu thế ở V1, V2, sóng S sâu ở V5, V6. T âm nhẹ ở V1-V3 (quá tải thất phải).",
+              "impression": "Dấu hiệu tâm phế mạn tính (P phế, phì đại thất phải do tăng áp phổi trong COPD).",
+              "recommendation": "Theo dõi sát oxy liệu pháp, duy trì mục tiêu SpO2 88-92% để tránh ức chế trung tâm hô hấp.",
+              "performer_name": "BS. CKI Trần Minh Đức - Khoa Tim mạch",
+              "reported_at": "2026-11-18T09:30:00+07:00",
+              "data_json": {
+                "rhythm": "sinus",
+                "rate": 96,
+                "p_pulmonale": true,
+                "rvh": true
+              }
+            }
+          ],
+          "microbiology_ast": [
+            {
+              "organism_name": "Haemophilus influenzae",
+              "specimen": "Đờm",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Amoxicillin/Clavulanate",
+              "mic_value": 1.0,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Haemophilus influenzae",
+              "specimen": "Đờm",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Cefotaxime",
+              "mic_value": 0.25,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Haemophilus influenzae",
+              "specimen": "Đờm",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Levofloxacin",
+              "mic_value": 0.25,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Haemophilus influenzae",
+              "specimen": "Đờm",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Ampicillin",
+              "mic_value": 16.0,
+              "mic_unit": "mg/L",
+              "interpretation": "R",
+              "guideline_standard": "CLSI M100"
+            }
+          ],
+          "pk_tail_watch": null,
+          "bedside_devices": [
+            {
+              "device_id": "DEV-SPO2-03",
+              "device_type": "SPO2_MONITOR",
+              "label": "Máy theo dõi SpO₂ liên tục Masimo Radical-7",
+              "current_reading": "SpO₂: 93% · Mạch: 88 bpm (Khí trời)",
+              "connection_status": "CONNECTED",
+              "last_sync": "Vừa xong"
+            },
+            {
+              "device_id": "DEV-NEB-01",
+              "device_type": "NEBULIZER",
+              "label": "Máy khí dung áp lực Pari Boy Pro (Giường 03)",
+              "current_reading": "Chế độ chờ cữ 14:00 (Ventolin 5mg/2.5ml)",
+              "connection_status": "CONNECTED",
+              "last_sync": "10 phút trước"
+            }
+          ]
         }
       ]
     },
@@ -311,10 +940,18 @@
       "gender": "female",
       "blood_type": "AB+",
       "chronic_conditions": [
-        {"icd10": "M16.1", "title": "Thoái hóa khớp háng nguyên phát"}
+        {
+          "icd10": "M16.1",
+          "title": "Thoái hóa khớp háng nguyên phát"
+        }
       ],
-      "known_allergies": ["Tramadol"],
-      "home_medications": ["Paracetamol 1g IV", "Enoxaparin 40mg SC"],
+      "known_allergies": [
+        "Tramadol"
+      ],
+      "home_medications": [
+        "Paracetamol 1g IV",
+        "Enoxaparin 40mg SC"
+      ],
       "encounters": [
         {
           "encounter_id": "enc-V2611-0142-01",
@@ -329,7 +966,10 @@
           "stage": "monitoring",
           "chief_complaint": "Hậu phẫu ngày 2, đau vết mổ vừa, cần tập phục hồi chức năng",
           "history": "Hậu phẫu thay khớp háng toàn phần ngày thứ 2.",
-          "symptoms": ["Đau vết mổ", "Hạn chế vận động"],
+          "symptoms": [
+            "Đau vết mổ",
+            "Hạn chế vận động"
+          ],
           "confused": false,
           "vitals": {
             "temp": 37.0,
@@ -340,8 +980,18 @@
             "spo2": 98
           },
           "labs": {
-            "718-7": {"name": "Hemoglobin", "value": 105.0, "unit": "g/L", "flag": "low"},
-            "777-3": {"name": "Platelets", "value": 210.0, "unit": "G/L", "flag": "normal"}
+            "718-7": {
+              "name": "Hemoglobin",
+              "value": 105.0,
+              "unit": "g/L",
+              "flag": "low"
+            },
+            "777-3": {
+              "name": "Platelets",
+              "value": 210.0,
+              "unit": "G/L",
+              "flag": "normal"
+            }
           },
           "lab_results_flat": {
             "hemoglobin": 105.0,
@@ -361,7 +1011,29 @@
             "braden_score": 18,
             "morse_score": 45,
             "notes": "Vết mổ khô, không chảy dịch, đau VAS 4/10."
-          }
+          },
+          "service_requests": [],
+          "diagnostic_reports": [],
+          "microbiology_ast": [],
+          "pk_tail_watch": null,
+          "bedside_devices": [
+            {
+              "device_id": "DEV-PCA-04",
+              "device_type": "INFUSION_PUMP",
+              "label": "Bơm tiêm giảm đau tự kiểm soát PCA B.Braun Space (Hậu phẫu)",
+              "current_reading": "Morphine PCA 1mg/bolus · Khóa an toàn 10 phút · Tổng 24h: 12mg",
+              "connection_status": "CONNECTED",
+              "last_sync": "15 phút trước"
+            },
+            {
+              "device_id": "DEV-NIBP-04",
+              "device_type": "NIBP_MONITOR",
+              "label": "Máy theo dõi sinh hiệu hậu phẫu Nihon Kohden (Giường 04)",
+              "current_reading": "115/70 mmHg · Mạch 80 bpm · Thân nhiệt 37.1°C",
+              "connection_status": "CONNECTED",
+              "last_sync": "30 phút trước"
+            }
+          ]
         }
       ]
     },
@@ -374,10 +1046,16 @@
       "gender": "male",
       "blood_type": "O+",
       "chronic_conditions": [
-        {"icd10": "I48", "title": "Rung nhĩ"}
+        {
+          "icd10": "I48",
+          "title": "Rung nhĩ"
+        }
       ],
       "known_allergies": [],
-      "home_medications": ["Cefuroxime 500mg PO", "Warfarin 2mg"],
+      "home_medications": [
+        "Cefuroxime 500mg PO",
+        "Warfarin 2mg"
+      ],
       "encounters": [
         {
           "encounter_id": "enc-V2611-0199-01",
@@ -403,9 +1081,24 @@
             "spo2": 98
           },
           "labs": {
-            "1988-5": {"name": "CRP", "value": 12.0, "unit": "mg/L", "flag": "normal"},
-            "6690-2": {"name": "WBC", "value": 7.2, "unit": "G/L", "flag": "normal"},
-            "6301-6": {"name": "INR", "value": 2.2, "unit": "ratio", "flag": "normal"}
+            "1988-5": {
+              "name": "CRP",
+              "value": 12.0,
+              "unit": "mg/L",
+              "flag": "normal"
+            },
+            "6690-2": {
+              "name": "WBC",
+              "value": 7.2,
+              "unit": "G/L",
+              "flag": "normal"
+            },
+            "6301-6": {
+              "name": "INR",
+              "value": 2.2,
+              "unit": "ratio",
+              "flag": "normal"
+            }
           },
           "lab_results_flat": {
             "crp": 12.0,
@@ -430,10 +1123,2000 @@
             "braden_score": 23,
             "morse_score": 10,
             "notes": "Người bệnh sinh hiệu ổn định, đủ điều kiện xuất viện."
-          }
+          },
+          "service_requests": [],
+          "diagnostic_reports": [],
+          "microbiology_ast": [],
+          "pk_tail_watch": null,
+          "bedside_devices": [
+            {
+              "device_id": "DEV-VITAL-05",
+              "device_type": "SPOT_CHECK",
+              "label": "Thiết bị đo sinh hiệu định kỳ Welch Allyn Connex Spot",
+              "current_reading": "SpO₂: 99% · HA: 120/75 mmHg · Mạch: 72 bpm (Đã ngưng truyền)",
+              "connection_status": "CONNECTED",
+              "last_sync": "1 giờ trước"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0201",
+      "legacy_patient_id": "P-VN-0201",
+      "national_id_hash": "7bf059ee59797cadc418b8078b84598580e98d039c8c9d4afd4a5b2504714dfa",
+      "full_name": "Trần Văn Bảo",
+      "dob_year": 1994,
+      "gender": "male",
+      "blood_type": "A+",
+      "chronic_conditions": [],
+      "known_allergies": [],
+      "home_medications": [],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0201-01",
+          "ward_case_id": null,
+          "active_medications": [],
+          "encounter_type": "outpatient",
+          "admitted_at": "2026-11-19T08:15:00+07:00",
+          "discharged_at": "2026-11-19T09:30:00+07:00",
+          "department": "Phòng khám Ngoại trú Hô hấp",
+          "room": "PK.104",
+          "bed": null,
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Sốt nhẹ 2 ngày nay, ho húng hắng đờm trắng loãng, không khó thở",
+          "history": "Bệnh nhân trẻ 32 tuổi không có bệnh nền, sốt nhẹ kèm ho đờm trắng loãng 2 ngày, ăn uống bình thường.",
+          "symptoms": [
+            "Sốt nhẹ",
+            "Ho đờm trắng loãng",
+            "Không khó thở",
+            "Không đau ngực"
+          ],
+          "confused": false,
+          "vitals": {
+            "temp": 38.2,
+            "hr": 84,
+            "sbp": 120,
+            "dbp": 75,
+            "rr": 18,
+            "spo2": 98
+          },
+          "labs": {
+            "3094-0": {
+              "name": "Urea",
+              "value": 4.2,
+              "unit": "mmol/L",
+              "flag": "normal"
+            },
+            "2160-0": {
+              "name": "Creatinine",
+              "value": 78.0,
+              "unit": "umol/L",
+              "flag": "normal"
+            },
+            "6690-2": {
+              "name": "WBC",
+              "value": 10.2,
+              "unit": "G/L",
+              "flag": "normal"
+            },
+            "1988-5": {
+              "name": "CRP",
+              "value": 18.5,
+              "unit": "mg/L",
+              "flag": "normal"
+            }
+          },
+          "lab_results_flat": {
+            "urea": 4.2,
+            "creatinine": 78.0,
+            "wbc": 10.2,
+            "crp": 18.5
+          },
+          "diagnoses": [
+            {
+              "icd10": "J18.9",
+              "title": "Viêm phổi mắc phải cộng đồng mức độ nhẹ",
+              "is_primary": true,
+              "probability": 0.95,
+              "source_id": "src-by-cap-2020"
+            }
+          ],
+          "orders": [
+            {
+              "id": "ord-0201-01",
+              "item_name": "Amoxicillin/Clavulanate",
+              "order_type": "medication",
+              "dose": "1000/125mg",
+              "route": "PO",
+              "frequency": "2 lần/ngày x 7 ngày",
+              "instructions": "Uống vào đầu bữa ăn",
+              "prescribed_by": "BS. Trần C",
+              "is_verified": true
+            }
+          ],
+          "nursing_assessment": {
+            "notes": "Bệnh nhân tỉnh táo, thể trạng tốt. Hướng dẫn tự theo dõi tại nhà và tái khám sau 48-72h."
+          },
+          "metadata": {
+            "pregnancy": false,
+            "disposition_expected": "OUTPATIENT"
+          },
+          "service_requests": [],
+          "diagnostic_reports": [],
+          "microbiology_ast": []
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0202",
+      "legacy_patient_id": "P-VN-0202",
+      "national_id_hash": "72f31b3f3f013237b43e6faf4a6699ad244e178e626c533a35d38b5a18c35417",
+      "full_name": "Lê Thị Hương",
+      "dob_year": 1998,
+      "gender": "female",
+      "blood_type": "O+",
+      "chronic_conditions": [],
+      "known_allergies": [],
+      "home_medications": [],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0202-01",
+          "ward_case_id": null,
+          "active_medications": [],
+          "encounter_type": "outpatient",
+          "admitted_at": "2026-11-19T09:00:00+07:00",
+          "discharged_at": "2026-11-19T10:15:00+07:00",
+          "department": "Phòng khám Ngoại trú Thận - Tiết niệu",
+          "room": "PK.108",
+          "bed": null,
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Tiểu buốt, tiểu rắt, cảm giác nóng rát khi đi tiểu 2 ngày nay",
+          "history": "Bệnh nhân nữ 28 tuổi không mang thai, tiểu buốt, tiểu rắt, đau tức nhẹ hạ vị, không sốt, không đau hông lưng.",
+          "symptoms": [
+            "Tiểu buốt",
+            "Tiểu rắt",
+            "Nóng rát khi đi tiểu",
+            "Không sốt",
+            "Không đau hông lưng"
+          ],
+          "confused": false,
+          "vitals": {
+            "temp": 36.8,
+            "hr": 76,
+            "sbp": 118,
+            "dbp": 74,
+            "rr": 16,
+            "spo2": 99
+          },
+          "labs": {
+            "5809-5": {
+              "name": "Bạch cầu niệu",
+              "value": 2.0,
+              "unit": "pos/neg",
+              "flag": "high"
+            },
+            "5802-0": {
+              "name": "Nitrite niệu",
+              "value": 1.0,
+              "unit": "pos/neg",
+              "flag": "high"
+            },
+            "6690-2": {
+              "name": "WBC",
+              "value": 6.5,
+              "unit": "G/L",
+              "flag": "normal"
+            },
+            "1988-5": {
+              "name": "CRP",
+              "value": 2.1,
+              "unit": "mg/L",
+              "flag": "normal"
+            },
+            "5808-9": {
+              "name": "Leukocyte Esterase (Nước tiểu)",
+              "text_value": "3+ (500 Leu/uL)",
+              "value": 500.0,
+              "unit": "Leu/uL",
+              "flag": "critical",
+              "modality": "urine_lab"
+            },
+            "5802-2": {
+              "name": "Nitrite (Nước tiểu)",
+              "text_value": "Dương tính (+)",
+              "value": 1.0,
+              "unit": "pos/neg",
+              "flag": "high",
+              "modality": "urine_lab"
+            },
+            "5794-9": {
+              "name": "RBC (Nước tiểu)",
+              "text_value": "1+ (25 RBC/uL)",
+              "value": 25.0,
+              "unit": "RBC/uL",
+              "flag": "high",
+              "modality": "urine_lab"
+            }
+          },
+          "lab_results_flat": {
+            "leukocyte_esterase": 2.0,
+            "nitrite": 1.0,
+            "wbc": 6.5,
+            "crp": 2.1,
+            "urine_leukocytes": 500.0,
+            "urine_nitrite": 1.0,
+            "urine_rbc": 25.0
+          },
+          "diagnoses": [
+            {
+              "icd10": "N39.0",
+              "title": "Nhiễm trùng đường tiết niệu dưới / Viêm bàng quang cấp không biến chứng",
+              "is_primary": true,
+              "probability": 0.96,
+              "source_id": "src-by-uti-2021"
+            }
+          ],
+          "orders": [
+            {
+              "id": "ord-0202-01",
+              "item_name": "Nitrofurantoin",
+              "order_type": "medication",
+              "dose": "100mg",
+              "route": "PO",
+              "frequency": "2 lần/ngày x 5 ngày",
+              "instructions": "Uống cùng bữa ăn, uống nhiều nước >= 2 lít/ngày",
+              "prescribed_by": "BS. Lê B",
+              "is_verified": true
+            }
+          ],
+          "nursing_assessment": {
+            "notes": "Sinh hiệu ổn định, dặn dò vệ sinh và uống đủ nước, tái khám nếu sốt cao hoặc đau lưng."
+          },
+          "metadata": {
+            "pregnancy": false,
+            "disposition_expected": "OUTPATIENT"
+          },
+          "service_requests": [
+            {
+              "request_id": "req-0202-urinalysis",
+              "encounter_id": "enc-V2611-0202-01",
+              "service_code": "24356-8",
+              "service_name": "Tổng phân tích nước tiểu 10 thông số (STAT)",
+              "modality": "urine_lab",
+              "category": "Xét nghiệm Nước tiểu",
+              "priority": "STAT",
+              "specimen_source": "Nước tiểu giữa dòng",
+              "clinical_indication": "Tiểu buốt, tiểu rắt, cảm giác nóng rát đường niệu 2 ngày, nghi ngờ nhiễm khuẩn tiết niệu dưới",
+              "ordered_by": "BS. Hoàng Lan D",
+              "ordered_at": "2026-11-18T10:00:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0202-urine-culture",
+              "encounter_id": "enc-V2611-0202-01",
+              "service_code": "630-4",
+              "service_name": "Nuôi cấy vi khuẩn nước tiểu và Kháng sinh đồ",
+              "modality": "microbiology",
+              "category": "Vi sinh nước tiểu",
+              "priority": "ROUTINE",
+              "specimen_source": "Nước tiểu giữa dòng vô khuẩn",
+              "clinical_indication": "Định danh tác nhân gây nhiễm khuẩn niệu và xác định tính nhạy cảm kháng sinh",
+              "ordered_by": "BS. Hoàng Lan D",
+              "ordered_at": "2026-11-18T10:05:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0202-us-renal",
+              "encounter_id": "enc-V2611-0202-01",
+              "service_code": "24725-4",
+              "service_name": "Siêu âm hệ tiết niệu (Thận - Bàng quang)",
+              "modality": "imaging",
+              "category": "Chẩn đoán hình ảnh",
+              "priority": "ROUTINE",
+              "specimen_source": null,
+              "clinical_indication": "Đánh giá bàng quang và loại trừ sỏi hệ tiết niệu",
+              "ordered_by": "BS. Hoàng Lan D",
+              "ordered_at": "2026-11-18T10:10:00+07:00",
+              "status": "REPORTED"
+            }
+          ],
+          "diagnostic_reports": [
+            {
+              "report_id": "rep-0202-us-renal",
+              "encounter_id": "enc-V2611-0202-01",
+              "request_id": "req-0202-us-renal",
+              "modality": "imaging",
+              "report_title": "Kết quả Siêu âm Hệ Tiết niệu",
+              "technique": "Siêu âm 2D Doppler màu đầu dò Convex tần số 3.5 MHz",
+              "findings": "Thận phải và thận trái kích thước bình thường (thận phải 102mm, thận trái 105mm), nhu mô đều, phân biệt vỏ tủy rõ. Không có sỏi, không có ứ nước đài bể thận hai bên. Niệu quản hai bên không giãn. Bàng quang chứa đầy nước tiểu, thành bàng quang dày nhẹ lan tỏa khoảng 4.5 mm (phản ứng viêm), niêm mạc phù nề nhẹ, lòng bàng quang trong, không thấy sỏi hay u sùi.",
+              "impression": "Hình ảnh viêm bàng quang cấp (Acute cystitis) / Hệ tiết niệu không có bế tắc hay sỏi kèm theo.",
+              "recommendation": "Uống nhiều nước, điều trị kháng sinh đường uống theo kinh nghiệm.",
+              "performer_name": "BS. Nguyễn Thị Mai - Khoa CĐHA",
+              "reported_at": "2026-11-18T11:00:00+07:00",
+              "data_json": {
+                "bladder_wall_thickness_mm": 4.5,
+                "hydronephrosis": false,
+                "renal_calculi": false
+              }
+            }
+          ],
+          "microbiology_ast": [
+            {
+              "organism_name": "Escherichia coli",
+              "specimen": "Nước tiểu giữa dòng",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Fosfomycin",
+              "mic_value": 1.0,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Escherichia coli",
+              "specimen": "Nước tiểu giữa dòng",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Nitrofurantoin",
+              "mic_value": 16.0,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Escherichia coli",
+              "specimen": "Nước tiểu giữa dòng",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Ciprofloxacin",
+              "mic_value": 0.25,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Escherichia coli",
+              "specimen": "Nước tiểu giữa dòng",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Trimethoprim/Sulfamethoxazole",
+              "mic_value": 32.0,
+              "mic_unit": "mg/L",
+              "interpretation": "R",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Escherichia coli",
+              "specimen": "Nước tiểu giữa dòng",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Ampicillin",
+              "mic_value": 64.0,
+              "mic_unit": "mg/L",
+              "interpretation": "R",
+              "guideline_standard": "CLSI M100"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0203",
+      "legacy_patient_id": "P-VN-0203",
+      "national_id_hash": "46577bc8e5530600a44f652e3de8b7c8952a90ccbdd06d68778816982ceda59e",
+      "full_name": "Hoàng Văn Minh",
+      "dob_year": 1981,
+      "gender": "male",
+      "blood_type": "B+",
+      "chronic_conditions": [],
+      "known_allergies": [],
+      "home_medications": [],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0203-01",
+          "ward_case_id": null,
+          "active_medications": [],
+          "encounter_type": "outpatient",
+          "admitted_at": "2026-11-19T08:45:00+07:00",
+          "discharged_at": "2026-11-19T10:00:00+07:00",
+          "department": "Phòng khám Ngoại trú Tiêu hóa",
+          "room": "PK.112",
+          "bed": null,
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Ợ nóng, ợ chua, nóng rát sau xương ức tăng sau khi ăn no và khi nằm ngửa",
+          "history": "Bệnh nhân nam 45 tuổi, ợ nóng và ợ chua tái diễn 3 tuần nay, không khó nuốt, không nôn ra máu, không sụt cân.",
+          "symptoms": [
+            "Ợ nóng",
+            "Ợ chua",
+            "Nóng rát sau xương ức",
+            "Không khó nuốt",
+            "Không sụt cân"
+          ],
+          "confused": false,
+          "vitals": {
+            "temp": 36.7,
+            "hr": 78,
+            "sbp": 122,
+            "dbp": 78,
+            "rr": 18,
+            "spo2": 98
+          },
+          "labs": {
+            "6690-2": {
+              "name": "WBC",
+              "value": 6.8,
+              "unit": "G/L",
+              "flag": "normal"
+            },
+            "1988-5": {
+              "name": "CRP",
+              "value": 1.8,
+              "unit": "mg/L",
+              "flag": "normal"
+            }
+          },
+          "lab_results_flat": {
+            "wbc": 6.8,
+            "crp": 1.8
+          },
+          "diagnoses": [
+            {
+              "icd10": "K21.0",
+              "title": "Bệnh trào ngược dạ dày - thực quản (GERD)",
+              "is_primary": true,
+              "probability": 0.94,
+              "source_id": "QD-2162-BYT"
+            }
+          ],
+          "orders": [
+            {
+              "id": "ord-0203-01",
+              "item_name": "Esomeprazole",
+              "order_type": "medication",
+              "dose": "40mg",
+              "route": "PO",
+              "frequency": "1 lần/ngày x 4 tuần",
+              "instructions": "Uống trước bữa ăn sáng 30-60 phút",
+              "prescribed_by": "BS. Hoàng D",
+              "is_verified": true
+            }
+          ],
+          "nursing_assessment": {
+            "notes": "Tư vấn chế độ ăn không cay nóng, không nằm ngay sau ăn, nâng cao đầu giường 15-20cm khi ngủ."
+          },
+          "metadata": {
+            "pregnancy": false,
+            "disposition_expected": "OUTPATIENT"
+          },
+          "service_requests": [
+            {
+              "request_id": "req-0203-egd",
+              "encounter_id": "enc-V2611-0203-01",
+              "service_code": "19835-8",
+              "service_name": "Nội soi thực quản - dạ dày - tá tràng (EGD) kèm test HP (Clo-test)",
+              "modality": "functional",
+              "category": "Thăm dò chức năng tiêu hóa",
+              "priority": "ROUTINE",
+              "specimen_source": "Sinh thiết niêm mạc hang vị dạ dày",
+              "clinical_indication": "Ợ nóng, ợ chua, nóng rát sau xương ức tăng sau ăn no và khi nằm ngửa, chẩn đoán xác định GERD",
+              "ordered_by": "BS. Lê Quang E",
+              "ordered_at": "2026-11-18T08:30:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0203-ecg",
+              "encounter_id": "enc-V2611-0203-01",
+              "service_code": "11524-6",
+              "service_name": "Điện tâm đồ 12 chuyển đạo",
+              "modality": "functional",
+              "category": "Thăm dò chức năng tim mạch",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Đau nóng rát sau xương ức ở bệnh nhân nam 45 tuổi, loại trừ hội chứng vành cấp",
+              "ordered_by": "BS. Lê Quang E",
+              "ordered_at": "2026-11-18T08:15:00+07:00",
+              "status": "REPORTED"
+            }
+          ],
+          "diagnostic_reports": [
+            {
+              "report_id": "rep-0203-egd",
+              "encounter_id": "enc-V2611-0203-01",
+              "request_id": "req-0203-egd",
+              "modality": "functional",
+              "report_title": "Phiếu Nội soi Thực quản - Dạ dày - Tá tràng (EGD)",
+              "technique": "Nội soi đường tiêu hóa trên qua đường miệng với ống soi mềm video Olympus HQ190",
+              "findings": "Thực quản: Niêm mạc đoạn 1/3 dưới thực quản có 2 vết trợt dài khoảng 4 mm, không liên tục giữa các nếp niêm mạc (xếp độ A theo phân loại Los Angeles). Tâm vị đóng không kín khi thở. Dạ dày: Chứa dịch trong, niêm mạc hang vị sung huyết dạng đốm đỏ rải rác, không thấy ổ loét sâu hay u sùi. Môn vị co bóp mềm mại. Hành tá tràng và đoạn D2 tá tràng niêm mạc hồng hào, không có ổ loét. Thực hiện test Urease nhanh (Clo-test) với mảnh sinh thiết hang vị: Dung dịch chuyển sang màu hồng cánh sen sau 30 phút (Dương tính).",
+              "impression": "Viêm thực quản trào ngược độ A (Reflux Esophagitis Los Angeles Grade A) / Viêm sung huyết hang vị dạ dày Helicobacter pylori (+).",
+              "recommendation": "Khởi trị thuốc ức chế bơm proton (PPI) liều chuẩn x 8 tuần kết hợp phác đồ tiệt trừ H. pylori 14 ngày.",
+              "performer_name": "BS. CKI Đặng Văn Hùng - Khoa Thăm dò Chức năng Tiêu hóa",
+              "reported_at": "2026-11-18T10:15:00+07:00",
+              "data_json": {
+                "gerd_grade": "A",
+                "h_pylori_clotest": "positive",
+                "ulcer_present": false
+              }
+            },
+            {
+              "report_id": "rep-0203-ecg",
+              "encounter_id": "enc-V2611-0203-01",
+              "request_id": "req-0203-ecg",
+              "modality": "functional",
+              "report_title": "Kết quả Điện tâm đồ 12 chuyển đạo",
+              "technique": "Ghi điện tim 12 chuyển đạo tiêu chuẩn tốc độ 25 mm/s, biên độ 10 mm/mV",
+              "findings": "Nhịp xoang đều, tần số 74 chu kỳ/phút. Trục điện tim trung gian (+60 độ). Các khoảng PR (152 ms), QRS (80 ms), QTc (410 ms) hoàn toàn trong giới hạn bình thường. Đoạn ST đẳng điện, không chênh lên hay chênh xuống, sóng T dương bình thường.",
+              "impression": "Điện tâm đồ trong giới hạn bình thường. Không có dấu hiệu thiếu máu cơ tim cấp tính.",
+              "recommendation": "Yên tâm loại trừ đau ngực do nguyên nhân mạch vành.",
+              "performer_name": "BS. CKI Trần Minh Đức - Khoa Tim mạch",
+              "reported_at": "2026-11-18T08:45:00+07:00",
+              "data_json": {
+                "rhythm": "sinus",
+                "rate": 74,
+                "ischemia": false
+              }
+            }
+          ],
+          "microbiology_ast": []
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0205",
+      "legacy_patient_id": "P-VN-0205",
+      "national_id_hash": "9b0f29c03140c85b52aae197662436fbb05e57ac09526f388dbfbac00967bea9",
+      "full_name": "Nguyễn Thị Thảo",
+      "dob_year": 1997,
+      "gender": "female",
+      "blood_type": "AB+",
+      "chronic_conditions": [],
+      "known_allergies": [],
+      "home_medications": [
+        "Sắt & Acid Folic"
+      ],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0205-01",
+          "ward_case_id": null,
+          "active_medications": [
+            "Sắt & Acid Folic"
+          ],
+          "encounter_type": "inpatient",
+          "admitted_at": "2026-11-19T09:30:00+07:00",
+          "discharged_at": null,
+          "department": "Khoa Sản bệnh lý",
+          "room": "P.405",
+          "bed": "G.02",
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Thai 33 tuần con so, huyết áp tăng 148/96 mmHg, phù 2 cẳng chân tăng dần",
+          "history": "Thai phụ 29 tuổi, mang thai 33 tuần con so. Khám thai định kỳ phát hiện huyết áp tăng 148/96 mmHg, phù cẳng chân, không đau đầu, không nhìn mờ.",
+          "symptoms": [
+            "Phù 2 cẳng chân",
+            "Huyết áp tăng",
+            "Không đau đầu",
+            "Không nhìn mờ",
+            "Không đau thượng vị"
+          ],
+          "confused": false,
+          "vitals": {
+            "temp": 36.9,
+            "hr": 82,
+            "sbp": 148,
+            "dbp": 96,
+            "rr": 18,
+            "spo2": 98
+          },
+          "labs": {
+            "2888-6": {
+              "name": "Protein niệu que nhúng",
+              "text_value": "3+ (3.0 g/L)",
+              "value": 3.0,
+              "unit": "g/L",
+              "flag": "critical",
+              "modality": "urine_lab"
+            },
+            "777-3": {
+              "name": "Platelets",
+              "value": 185.0,
+              "unit": "G/L",
+              "flag": "normal"
+            },
+            "2160-0": {
+              "name": "Creatinine",
+              "value": 75.0,
+              "unit": "umol/L",
+              "flag": "normal"
+            },
+            "1742-6": {
+              "name": "ALT",
+              "value": 28.0,
+              "unit": "U/L",
+              "flag": "normal"
+            },
+            "1920-8": {
+              "name": "AST",
+              "value": 32.0,
+              "unit": "U/L",
+              "flag": "normal"
+            },
+            "34534-8": {
+              "name": "Tỷ lệ Protein/Creatinine niệu (UPCR)",
+              "value": 0.86,
+              "unit": "mg/mg",
+              "flag": "critical",
+              "modality": "urine_lab"
+            }
+          },
+          "lab_results_flat": {
+            "proteinuria_24h": 0.85,
+            "platelets": 185.0,
+            "creatinine": 75.0,
+            "alt": 28.0,
+            "ast": 32.0,
+            "upcr": 0.86,
+            "urine_protein": 3.0
+          },
+          "diagnoses": [
+            {
+              "icd10": "O14.9",
+              "title": "Tiền sản giật chưa có dấu hiệu nặng",
+              "is_primary": true,
+              "probability": 0.95,
+              "source_id": "QD-3982-BYT"
+            }
+          ],
+          "orders": [
+            {
+              "id": "ord-0205-01",
+              "item_name": "Nifedipine phóng thích kéo dài",
+              "order_type": "medication",
+              "dose": "20mg",
+              "route": "PO",
+              "frequency": "2 lần/ngày",
+              "instructions": "Uống nguyên viên, đo huyết áp trước khi uống",
+              "prescribed_by": "BS. Phạm E",
+              "is_verified": true
+            }
+          ],
+          "nursing_assessment": {
+            "notes": "Đo huyết áp mỗi 2-4 giờ, monitoring tim thai NST hằng ngày, theo dõi phản xạ gân xương và dặn báo ngay nếu đau đầu/mờ mắt."
+          },
+          "metadata": {
+            "pregnancy": true,
+            "gestational_age_weeks": 33,
+            "disposition_expected": "INPATIENT_WARD"
+          },
+          "service_requests": [
+            {
+              "request_id": "req-0205-urinalysis",
+              "encounter_id": "enc-V2611-0205-01",
+              "service_code": "24356-8",
+              "service_name": "Tổng phân tích nước tiểu 10 thông số (STAT)",
+              "modality": "urine_lab",
+              "category": "Nước tiểu Sản khoa STAT",
+              "priority": "STAT",
+              "specimen_source": "Nước tiểu giữa dòng",
+              "clinical_indication": "Thai 33 tuần, HA 148/96 mmHg, phù 2 chân, tầm soát Protein niệu tiền sản giật",
+              "ordered_by": "BS. Phạm Thu H",
+              "ordered_at": "2026-11-18T08:30:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0205-upcr",
+              "encounter_id": "enc-V2611-0205-01",
+              "service_code": "34534-8",
+              "service_name": "Định lượng Tỷ lệ Protein/Creatinine niệu (UPCR) STAT",
+              "modality": "urine_lab",
+              "category": "Nước tiểu định lượng",
+              "priority": "STAT",
+              "specimen_source": "Mẫu nước tiểu ngẫu nhiên",
+              "clinical_indication": "Xác định định lượng tổn thương cầu thận trong tiền sản giật (tiêu chuẩn >= 0.3 mg/mg)",
+              "ordered_by": "BS. Phạm Thu H",
+              "ordered_at": "2026-11-18T08:35:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0205-preeclampsia-blood",
+              "encounter_id": "enc-V2611-0205-01",
+              "service_code": "PANEL-PREECLAMPSIA-STAT",
+              "service_name": "Bộ xét nghiệm Tiền sản giật: Tiểu cầu, AST, ALT, Creatinine, Acid Uric, LDH",
+              "modality": "blood_lab",
+              "category": "Bộ xét nghiệm Sản khoa",
+              "priority": "STAT",
+              "specimen_source": "Máu tĩnh mạch",
+              "clinical_indication": "Tầm soát biến chứng nặng của tiền sản giật và hội chứng HELLP",
+              "ordered_by": "BS. Phạm Thu H",
+              "ordered_at": "2026-11-18T08:30:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0205-fetal-us",
+              "encounter_id": "enc-V2611-0205-01",
+              "service_code": "45455-3",
+              "service_name": "Siêu âm thai Doppler: Đo sinh trắc, chỉ số ối (AFI), Doppler động mạch rốn & não giữa",
+              "modality": "imaging",
+              "category": "Chẩn đoán hình ảnh Sản khoa",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Đánh giá sự phát triển thai nhi, tuần hoàn rau thai và loại trừ suy thai mãn tính",
+              "ordered_by": "BS. Phạm Thu H",
+              "ordered_at": "2026-11-18T08:40:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0205-nst",
+              "encounter_id": "enc-V2611-0205-01",
+              "service_code": "57075-4",
+              "service_name": "Monitoring sản khoa (Non-Stress Test - NST) 30 phút",
+              "modality": "functional",
+              "category": "Thăm dò chức năng Sản khoa",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Đánh giá nhịp tim thai cơ bản và tình trạng sức khỏe thai nhi trong buồng tử cung",
+              "ordered_by": "BS. Phạm Thu H",
+              "ordered_at": "2026-11-18T08:45:00+07:00",
+              "status": "REPORTED"
+            }
+          ],
+          "diagnostic_reports": [
+            {
+              "report_id": "rep-0205-fetal-us",
+              "encounter_id": "enc-V2611-0205-01",
+              "request_id": "req-0205-fetal-us",
+              "modality": "imaging",
+              "report_title": "Phiếu Siêu âm Thai Doppler màu",
+              "technique": "Siêu âm thai 2D, Doppler màu và xung trên máy Voluson E10 đầu dò Convex 3.5 MHz",
+              "findings": "Một thai sống ngôi đầu đang phát triển trong tử cung, tuổi thai theo sinh trắc tương đương 33 tuần (BPD 82mm, FL 64mm, AC 288mm), trọng lượng thai ước tính 2050g (bách phân vị 45th). Bánh nhau bám mặt sau thân tử cung nhóm 1, độ trưởng thành độ II, không có khối máu tụ sau rau. Chỉ số ối AFI = 12 cm (bình thường). Doppler động mạch rốn: S/D = 2.8, chỉ số xung PI = 0.95 (trong giới hạn bình thường so với tuổi thai), sóng tâm trương dương tính liên tục, không có đảo ngược hay vắng mặt sóng tâm trương. Doppler động mạch não giữa: PI = 1.6 (bình thường, chưa có hiện tượng tái phân phối tuần hoàn não).",
+              "impression": "Thai 33 tuần phát triển phù hợp tuổi thai / Chỉ số Doppler động mạch rốn và não giữa bình thường, chưa có dấu hiệu suy thai.",
+              "recommendation": "Theo dõi sát huyết áp mẹ, siêu âm Doppler kiểm tra lại sau 1 tuần.",
+              "performer_name": "BS. CKI Vũ Lan Anh - Khoa Chẩn đoán Trước sinh",
+              "reported_at": "2026-11-18T09:45:00+07:00",
+              "data_json": {
+                "estimated_fetal_weight_g": 2050,
+                "afi_cm": 12,
+                "umbilical_artery_pi": 0.95,
+                "mca_pi": 1.6,
+                "fetal_distress": false
+              }
+            },
+            {
+              "report_id": "rep-0205-nst",
+              "encounter_id": "enc-V2611-0205-01",
+              "request_id": "req-0205-nst",
+              "modality": "functional",
+              "report_title": "Phiếu Monitoring Sản khoa (Non-Stress Test)",
+              "technique": "Ghi biểu đồ tim thai và cơn co tử cung liên tục trong 30 phút bằng máy Corometrics 170 series",
+              "findings": "Nhịp tim thai cơ bản 140 chu kỳ/phút. Dao động nội tại trung bình từ 10 đến 15 l/p. Ghi nhận 2 nhịp tăng có biên độ >= 15 l/p kéo dài >= 15 giây sau cử động thai. Không có nhịp giảm bất thường (không có nhịp giảm biến đổi hay nhịp giảm muộn). Cơn co tử cung thưa 1 cơn/15 phút, cường độ nhẹ.",
+              "impression": "Biểu đồ tim thai đáp ứng (Reactive Non-Stress Test). Thai nhi hiện tại dung nạp tốt.",
+              "recommendation": "Đo lại NST mỗi 24 giờ trong thời gian nằm viện theo dõi.",
+              "performer_name": "Nữ hộ sinh trưởng Nguyễn Thị Mai - Phòng Khám Sản",
+              "reported_at": "2026-11-18T09:30:00+07:00",
+              "data_json": {
+                "fhr_baseline": 140,
+                "variability": "moderate",
+                "accelerations": 2,
+                "decelerations": 0,
+                "reactive": true
+              }
+            }
+          ],
+          "microbiology_ast": []
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0206",
+      "legacy_patient_id": "P-VN-0206",
+      "national_id_hash": "f5df2c354b7ae920f4a3c108fe6e16c05fabef3c70387622befdc63c3904e817",
+      "full_name": "Đỗ Văn Hùng",
+      "dob_year": 1964,
+      "gender": "male",
+      "blood_type": "A+",
+      "chronic_conditions": [
+        {
+          "icd10": "E11",
+          "title": "Đái tháo đường type 2"
+        }
+      ],
+      "known_allergies": [],
+      "home_medications": [
+        "Metformin 850mg"
+      ],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0206-01",
+          "ward_case_id": null,
+          "active_medications": [
+            "Metformin 850mg"
+          ],
+          "encounter_type": "inpatient",
+          "admitted_at": "2026-11-19T10:00:00+07:00",
+          "discharged_at": null,
+          "department": "Khoa Nội thận - Lọc máu",
+          "room": "P.308",
+          "bed": "G.04",
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Sốt, tiêu chảy mất nước 3 ngày, mệt lả, lượng nước tiểu giảm rõ rệt khoảng 500ml/ngày",
+          "history": "Bệnh nhân nam 62 tuổi, tiền sử ĐTĐ type 2 đang uống Metformin. 3 ngày nay sốt, tiêu chảy mất nước nhiều, mệt lả, tiểu ít khoảng 500ml/ngày.",
+          "symptoms": [
+            "Sốt",
+            "Tiêu chảy",
+            "Mệt lả",
+            "Buồn nôn",
+            "Lượng nước tiểu giảm",
+            "Thiểu niệu"
+          ],
+          "confused": false,
+          "vitals": {
+            "temp": 38.0,
+            "hr": 98,
+            "sbp": 105,
+            "dbp": 65,
+            "rr": 20,
+            "spo2": 97
+          },
+          "labs": {
+            "2160-0": {
+              "name": "Creatinine",
+              "value": 320.0,
+              "unit": "umol/L",
+              "flag": "critical"
+            },
+            "33914-3": {
+              "name": "eGFR",
+              "value": 18.0,
+              "unit": "mL/min/1.73m2",
+              "flag": "critical"
+            },
+            "3094-0": {
+              "name": "Urea",
+              "value": 18.5,
+              "unit": "mmol/L",
+              "flag": "high"
+            },
+            "2823-3": {
+              "name": "Potassium",
+              "value": 5.2,
+              "unit": "mmol/L",
+              "flag": "high"
+            },
+            "2965-2": {
+              "name": "Tỷ trọng nước tiểu (Specific Gravity)",
+              "value": 1.028,
+              "unit": "ratio",
+              "flag": "high",
+              "modality": "urine_lab"
+            }
+          },
+          "lab_results_flat": {
+            "creatinine": 320.0,
+            "egfr": 18.0,
+            "urea": 18.5,
+            "potassium": 5.2,
+            "urine_specific_gravity": 1.028
+          },
+          "diagnoses": [
+            {
+              "icd10": "N17.9",
+              "title": "Tổn thương thận cấp KDIGO giai đoạn 3 do mất nước trước thận",
+              "is_primary": true,
+              "probability": 0.95,
+              "source_id": "src-kdigo-aki-2012"
+            }
+          ],
+          "orders": [
+            {
+              "id": "ord-0206-01",
+              "item_name": "Sodium Chloride 0.9%",
+              "order_type": "medication",
+              "dose": "1000ml",
+              "route": "IV",
+              "frequency": "Truyền tĩnh mạch trong 3 giờ đầu",
+              "instructions": "Bù dịch tích cực kiểm soát, tạm ngừng ngay Metformin do nguy cơ toan acid lactic",
+              "prescribed_by": "BS. Đỗ F",
+              "is_verified": true
+            }
+          ],
+          "nursing_assessment": {
+            "notes": "Đặt sonde tiểu có chia vạch đo nước tiểu mỗi giờ, lập bảng cân bằng dịch vào - ra nghiêm ngặt."
+          },
+          "metadata": {
+            "pregnancy": false,
+            "disposition_expected": "INPATIENT_WARD"
+          },
+          "service_requests": [
+            {
+              "request_id": "req-0206-renal-panel",
+              "encounter_id": "enc-V2611-0206-01",
+              "service_code": "PANEL-RENAL-STAT",
+              "service_name": "Bộ xét nghiệm Chức năng Thận & Điện giải đồ STAT: Creatinine, Ure/BUN, Na+, K+, Cl-",
+              "modality": "blood_lab",
+              "category": "Sinh hóa máu khẩn",
+              "priority": "STAT",
+              "specimen_source": "Máu tĩnh mạch",
+              "clinical_indication": "Thiểu niệu, mệt lả sau 3 ngày tiêu chảy mất nước, đánh giá tổn thương thận cấp",
+              "ordered_by": "BS. Nguyễn Tuấn K",
+              "ordered_at": "2026-11-18T08:00:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0206-urinalysis",
+              "encounter_id": "enc-V2611-0206-01",
+              "service_code": "24356-8",
+              "service_name": "Tổng phân tích nước tiểu & Đo Tỷ trọng nước tiểu (Specific Gravity)",
+              "modality": "urine_lab",
+              "category": "Xét nghiệm Nước tiểu",
+              "priority": "STAT",
+              "specimen_source": "Nước tiểu",
+              "clinical_indication": "Phân biệt suy thận trước thận (tỷ trọng cao) với hoại tử ống thận cấp ATN",
+              "ordered_by": "BS. Nguyễn Tuấn K",
+              "ordered_at": "2026-11-18T08:15:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0206-stool",
+              "encounter_id": "enc-V2611-0206-01",
+              "service_code": "10701-1",
+              "service_name": "Soi phân tìm hồng cầu, bạch cầu, amip và vi trùng",
+              "modality": "fluid_lab",
+              "category": "Xét nghiệm Phân",
+              "priority": "ROUTINE",
+              "specimen_source": "Mẫu phân tươi",
+              "clinical_indication": "Xác định căn nguyên tiêu chảy nhiễm khuẩn hay tiêu chảy xuất tiết",
+              "ordered_by": "BS. Nguyễn Tuấn K",
+              "ordered_at": "2026-11-18T08:30:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0206-renal-us",
+              "encounter_id": "enc-V2611-0206-01",
+              "service_code": "24725-4",
+              "service_name": "Siêu âm thận - bàng quang cấp cứu",
+              "modality": "imaging",
+              "category": "Chẩn đoán hình ảnh",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Loại trừ nguyên nhân bế tắc sau thận (sỏi, u bàng quang)",
+              "ordered_by": "BS. Nguyễn Tuấn K",
+              "ordered_at": "2026-11-18T08:45:00+07:00",
+              "status": "REPORTED"
+            }
+          ],
+          "diagnostic_reports": [
+            {
+              "report_id": "rep-0206-renal-us",
+              "encounter_id": "enc-V2611-0206-01",
+              "request_id": "req-0206-renal-us",
+              "modality": "imaging",
+              "report_title": "Kết quả Siêu âm Hệ Tiết niệu Cấp cứu",
+              "technique": "Siêu âm 2D Doppler hệ tiết niệu đầu dò Convex 3.5 MHz",
+              "findings": "Hai thận kích thước trong giới hạn bình thường (thận phải 104 mm, thận trái 108 mm), nhu mô dày 15 mm, phân biệt vỏ tủy rõ nét. Đài bể thận hai bên không giãn, không thấy hình ảnh sỏi cản âm hay ứ nước. Niệu quản hai bên không giãn. Bàng quang xẹp, chứa rất ít nước tiểu, thành bàng quang mềm mại không thấy u sùi hay sỏi.",
+              "impression": "Hai thận kích thước bình thường, không ứ nước. Loại trừ hoàn toàn nguyên nhân suy thận cấp do bế tắc sau thận.",
+              "recommendation": "Bù dịch đẳng trương tích cực và theo dõi lượng nước tiểu mỗi giờ.",
+              "performer_name": "BS. Lê Hoàng Long - Khoa CĐHA",
+              "reported_at": "2026-11-18T09:30:00+07:00",
+              "data_json": {
+                "post_renal_obstruction": false,
+                "hydronephrosis": false
+              }
+            }
+          ],
+          "microbiology_ast": []
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0207",
+      "legacy_patient_id": "P-VN-0207",
+      "national_id_hash": "2b1b284b3fddd4cb5f3ccc470f2a0a458da7dfb039c002a3d7ffe3edc52f37cf",
+      "full_name": "Phan Kim Oanh",
+      "dob_year": 1995,
+      "gender": "female",
+      "blood_type": "O+",
+      "chronic_conditions": [],
+      "known_allergies": [],
+      "home_medications": [],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0207-01",
+          "ward_case_id": null,
+          "active_medications": [],
+          "encounter_type": "inpatient",
+          "admitted_at": "2026-11-19T10:30:00+07:00",
+          "discharged_at": null,
+          "department": "Khoa Nội tiết - Sản",
+          "room": "P.410",
+          "bed": "G.01",
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Thai 27 tuần, nghiệm pháp dung nạp glucose dương tính, đường huyết đói cao 6.8 - 7.4 mmol/L dù đã tiết thực",
+          "history": "Thai phụ 31 tuổi, thai 27 tuần. Nghiệm pháp OGTT 75g dương tính, đã tiết thực 2 tuần nhưng đường huyết đói vẫn cao 6.8 - 7.4 mmol/L, mệt mỏi.",
+          "symptoms": [
+            "Mệt mỏi",
+            "Nghiệm pháp dung nạp glucose dương tính",
+            "Đường huyết đói cao"
+          ],
+          "confused": false,
+          "vitals": {
+            "temp": 36.8,
+            "hr": 80,
+            "sbp": 115,
+            "dbp": 72,
+            "rr": 16,
+            "spo2": 99
+          },
+          "labs": {
+            "1558-6": {
+              "name": "Glucose đói",
+              "value": 7.4,
+              "unit": "mmol/L",
+              "flag": "high"
+            },
+            "4548-4": {
+              "name": "HbA1c",
+              "value": 6.8,
+              "unit": "%",
+              "flag": "high"
+            }
+          },
+          "lab_results_flat": {
+            "glucose": 7.4,
+            "hba1c": 6.8
+          },
+          "diagnoses": [
+            {
+              "icd10": "O24.4",
+              "title": "Đái tháo đường thai kỳ cần khởi trị Insulin",
+              "is_primary": true,
+              "probability": 0.95,
+              "source_id": "QD-3982-BYT"
+            }
+          ],
+          "orders": [
+            {
+              "id": "ord-0207-01",
+              "item_name": "Insulin Human Regular",
+              "order_type": "medication",
+              "dose": "4 UI",
+              "route": "SC",
+              "frequency": "Tiêm dưới da trước ăn sáng 30 phút",
+              "instructions": "Chuẩn độ liều theo đường huyết mao mạch",
+              "prescribed_by": "BS. Vũ G",
+              "is_verified": true
+            }
+          ],
+          "nursing_assessment": {
+            "notes": "Đo đường huyết mao mạch 4 lần/ngày (đói và sau ăn 2h), hướng dẫn bệnh nhân cách tự tiêm insulin và nhận biết hạ đường huyết."
+          },
+          "metadata": {
+            "pregnancy": true,
+            "gestational_age_weeks": 27,
+            "disposition_expected": "INPATIENT_WARD"
+          },
+          "service_requests": [],
+          "diagnostic_reports": [],
+          "microbiology_ast": []
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0208",
+      "legacy_patient_id": "P-VN-0208",
+      "national_id_hash": "a1b4b069fa14ef0e3c7bc727129f6340ca5ac76df55e07bc375f7adb2249e094",
+      "full_name": "Bùi Quốc Tuấn",
+      "dob_year": 1970,
+      "gender": "male",
+      "blood_type": "A+",
+      "chronic_conditions": [
+        {
+          "icd10": "I10",
+          "title": "Tăng huyết áp"
+        }
+      ],
+      "known_allergies": [],
+      "home_medications": [
+        "Amlodipine 5mg"
+      ],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0208-01",
+          "ward_case_id": null,
+          "active_medications": [
+            "Amlodipine 5mg"
+          ],
+          "encounter_type": "emergency",
+          "admitted_at": "2026-11-19T11:00:00+07:00",
+          "discharged_at": null,
+          "department": "Khoa Cấp cứu & Can thiệp Tim mạch",
+          "room": "Cấp cứu 1",
+          "bed": "G.01",
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Đau thắt ngực dữ dội kiểu đè ép sau xương ức lan lên cằm và tay trái 45 phút, vã mồ hôi lạnh",
+          "history": "Bệnh nhân nam 56 tuổi, đau thắt ngực dữ dội đè nghẹt sau xương ức lan lên cằm và tay trái, vã mồ hôi lạnh, kéo dài 45 phút không đỡ khi nghỉ.",
+          "symptoms": [
+            "Đau thắt ngực dữ dội",
+            "Đè ép sau xương ức",
+            "Lan lên cằm và tay trái",
+            "Vã mồ hôi lạnh"
+          ],
+          "confused": false,
+          "vitals": {
+            "temp": 36.8,
+            "hr": 92,
+            "sbp": 135,
+            "dbp": 85,
+            "rr": 22,
+            "spo2": 96
+          },
+          "labs": {
+            "42757-5": {
+              "name": "Troponin I siêu nhạy (hs-cTnI)",
+              "value": 2850.0,
+              "unit": "ng/L",
+              "flag": "critical"
+            },
+            "6690-2": {
+              "name": "WBC",
+              "value": 11.2,
+              "unit": "G/L",
+              "flag": "normal"
+            },
+            "67151-1": {
+              "name": "hs-Troponin I (0h)",
+              "value": 485.0,
+              "unit": "ng/L",
+              "flag": "critical",
+              "modality": "blood_lab"
+            }
+          },
+          "lab_results_flat": {
+            "troponin_i": 485.0,
+            "wbc": 11.2
+          },
+          "diagnoses": [
+            {
+              "icd10": "I21.9",
+              "title": "Nhồi máu cơ tim cấp (Acute Myocardial Infarction)",
+              "is_primary": true,
+              "probability": 0.98,
+              "source_id": "QD-2162-BYT"
+            }
+          ],
+          "orders": [
+            {
+              "id": "ord-0208-01",
+              "item_name": "Aspirin",
+              "order_type": "medication",
+              "dose": "300mg",
+              "route": "PO",
+              "frequency": "Uống nạp liều duy nhất (nhai nát)",
+              "instructions": "Uống ngay lập tức trước khi chuyển Cathlab",
+              "prescribed_by": "BS. Bùi H",
+              "is_verified": true
+            },
+            {
+              "id": "ord-0208-02",
+              "item_name": "Ticagrelor",
+              "order_type": "medication",
+              "dose": "180mg",
+              "route": "PO",
+              "frequency": "Uống nạp liều duy nhất 2 viên 90mg",
+              "instructions": "Dùng phối hợp Aspirin trong DAPT",
+              "prescribed_by": "BS. Bùi H",
+              "is_verified": true
+            }
+          ],
+          "nursing_assessment": {
+            "notes": "Mắc monitor theo dõi nhịp tim 24/24, thở oxy gọng kính 3 l/p nếu SpO2 < 90%, lập 2 đường truyền và kích hoạt Cathlab khẩn."
+          },
+          "metadata": {
+            "pregnancy": false,
+            "disposition_expected": "ICU_EMERGENCY"
+          },
+          "service_requests": [
+            {
+              "request_id": "req-0208-ecg",
+              "encounter_id": "enc-V2611-0208-01",
+              "service_code": "11524-6",
+              "service_name": "Điện tâm đồ 12 chuyển đạo KHẨN CẤP trong 10 phút đầu (Door-to-ECG)",
+              "modality": "functional",
+              "category": "Thăm dò tim mạch tối khẩn",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Đau ngực dữ dội đè ép sau xương ức lan cằm và tay trái 45 phút, vã mồ hôi lạnh, loại trừ STEMI",
+              "ordered_by": "BS. Nguyễn Văn L",
+              "ordered_at": "2026-11-18T09:00:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0208-troponin-0h",
+              "encounter_id": "enc-V2611-0208-01",
+              "service_code": "67151-1",
+              "service_name": "Định lượng Troponin I siêu nhạy (hs-cTnI) thời điểm 0h",
+              "modality": "blood_lab",
+              "category": "Biomarker Hoại tử Cơ tim",
+              "priority": "STAT",
+              "specimen_source": "Máu tĩnh mạch",
+              "clinical_indication": "Xác định hoại tử tế bào cơ tim theo phác đồ ESC 0h/1h",
+              "ordered_by": "BS. Nguyễn Văn L",
+              "ordered_at": "2026-11-18T09:05:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0208-echo",
+              "encounter_id": "enc-V2611-0208-01",
+              "service_code": "18053-9",
+              "service_name": "Siêu âm tim tại giường (Bedside TTE)",
+              "modality": "imaging",
+              "category": "Chẩn đoán hình ảnh Tim mạch",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Đánh giá rối loạn vận động vùng thành tim, phân suất tống máu LVEF và biến chứng cơ học",
+              "ordered_by": "BS. Nguyễn Văn L",
+              "ordered_at": "2026-11-18T09:15:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0208-cxr",
+              "encounter_id": "enc-V2611-0208-01",
+              "service_code": "36554-4",
+              "service_name": "Chụp X-quang tim phổi tại giường",
+              "modality": "imaging",
+              "category": "Chẩn đoán hình ảnh",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Loại trừ phình bóc tách quai động mạch chủ và tràn khí màng phổi",
+              "ordered_by": "BS. Nguyễn Văn L",
+              "ordered_at": "2026-11-18T09:20:00+07:00",
+              "status": "REPORTED"
+            }
+          ],
+          "diagnostic_reports": [
+            {
+              "report_id": "rep-0208-ecg",
+              "encounter_id": "enc-V2611-0208-01",
+              "request_id": "req-0208-ecg",
+              "modality": "functional",
+              "report_title": "Phiếu Điện tâm đồ 12 chuyển đạo cấp cứu",
+              "technique": "Ghi điện tim 12 chuyển đạo Door-to-ECG lúc 6 phút sau tiếp đón, tốc độ 25 mm/s, biên độ 10 mm/mV",
+              "findings": "Nhịp xoang đều, tần số 88 chu kỳ/phút. Trục điện tim trung gian (+55 độ). Đoạn ST chênh xuống dạng đi ngang (horizontal depression) 1.5 mm ở các chuyển đạo V4, V5, V6, DI, aVL. Sóng T âm nhọn đối xứng sâu 3 mm ở V4-V6. Không ghi nhận đoạn ST chênh lên ở bất kỳ đạo trình nào (kể cả V7-V9 và V3R-V4R). Khoảng PR = 160 ms, QRS = 84 ms, QTc = 432 ms.",
+              "impression": "Hình ảnh thiếu máu cơ tim vùng trước - bên cấp tính (NSTEMI / Acute Coronary Syndrome). Không có ST chênh lên.",
+              "recommendation": "Khởi trị ngay kháng kết tập tiểu cầu kép (DAPT) liều nạp, chống đông liều điều trị và liên hệ Can thiệp mạch vành (Cathlab).",
+              "performer_name": "BS. CKI Trần Minh Đức - Đơn nguyên Tim mạch Can thiệp",
+              "reported_at": "2026-11-18T09:12:00+07:00",
+              "data_json": {
+                "stemi": false,
+                "nstemi": true,
+                "st_depression_leads": [
+                  "V4",
+                  "V5",
+                  "V6",
+                  "DI",
+                  "aVL"
+                ],
+                "t_wave_inversion": true
+              }
+            },
+            {
+              "report_id": "rep-0208-echo",
+              "encounter_id": "enc-V2611-0208-01",
+              "request_id": "req-0208-echo",
+              "modality": "imaging",
+              "report_title": "Kết quả Siêu âm Tim qua thành ngực tại giường",
+              "technique": "Siêu âm tim 2D Doppler màu tại phòng hồi sức cấp cứu",
+              "findings": "Giảm động rõ rệt vùng mỏm và 1/3 trước mỏm vách liên thất. Các vùng thành tim còn lại co bóp bình thường. Phân suất tống máu thất trái LVEF ước tính theo phương pháp Simpson là 48%. Buồng tim không giãn (LVDd 49 mm). Không có huyết khối trong buồng tim. Van tim hai lá, ba lá, van động mạch chủ thanh mảnh, hở hai lá nhẹ 1/4 sinh lý. Không có tràn dịch màng ngoài tim, không có thủng vách liên thất.",
+              "impression": "Rối loạn vận động vùng thành tim phù hợp phân bố cấp máu động mạch liên thất trước (LAD) / Chức năng tâm thu thất trái giảm nhẹ (EF 48%).",
+              "recommendation": "Chỉ định chụp mạch vành qua da (Coronary Angiography) trong vòng 24 giờ.",
+              "performer_name": "BS. CKI Vũ Hoàng Dũng - Khoa Tim mạch",
+              "reported_at": "2026-11-18T09:45:00+07:00",
+              "data_json": {
+                "lvef": 48,
+                "wall_motion_abnormality": "hypokinesia_apex_and_anterior_septum",
+                "pericardial_effusion": false
+              }
+            }
+          ],
+          "microbiology_ast": []
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0209",
+      "legacy_patient_id": "P-VN-0209",
+      "national_id_hash": "276f10ba126d5e3103f3eed90762e388162f68b387ff235840a998dc770483b4",
+      "full_name": "Trịnh Đình Thắng",
+      "dob_year": 1955,
+      "gender": "male",
+      "blood_type": "O+",
+      "chronic_conditions": [],
+      "known_allergies": [],
+      "home_medications": [],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0209-01",
+          "ward_case_id": null,
+          "active_medications": [],
+          "encounter_type": "emergency",
+          "admitted_at": "2026-11-19T11:30:00+07:00",
+          "discharged_at": null,
+          "department": "Khoa Hồi sức tích cực & Chống độc (ICU)",
+          "room": "ICU.01",
+          "bed": "G.01",
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Sốt cao rét run 40 độ C, lơ mơ tiếp xúc chậm, thở co kéo 34 l/p, chi lạnh ẩm, tụt huyết áp 82/48 mmHg",
+          "history": "Bệnh nhân nam 71 tuổi, sốt cao rét run 40 độ C, ho nhiều đờm mủ, lơ mơ tiếp xúc chậm, thở nhanh co kéo 34 l/p, chi lạnh ẩm tím tái, tụt huyết áp 82/48 mmHg.",
+          "symptoms": [
+            "Sốt cao rét run",
+            "Ho đờm mủ",
+            "Lơ mơ tiếp xúc chậm",
+            "Thở nhanh co kéo",
+            "Chi lạnh ẩm tím tái",
+            "Tụt huyết áp"
+          ],
+          "confused": true,
+          "vitals": {
+            "temp": 40.0,
+            "hr": 128,
+            "sbp": 82,
+            "dbp": 48,
+            "rr": 34,
+            "spo2": 86,
+            "gcs": 11
+          },
+          "labs": {
+            "2571-8": {
+              "name": "Lactate máu",
+              "value": 4.8,
+              "unit": "mmol/L",
+              "flag": "critical"
+            },
+            "6690-2": {
+              "name": "WBC",
+              "value": 22.4,
+              "unit": "G/L",
+              "flag": "critical"
+            },
+            "33959-8": {
+              "name": "Procalcitonin (PCT)",
+              "value": 38.5,
+              "unit": "ng/mL",
+              "flag": "critical",
+              "modality": "blood_lab"
+            },
+            "2524-7": {
+              "name": "Lactate máu động mạch",
+              "value": 4.2,
+              "unit": "mmol/L",
+              "flag": "critical",
+              "modality": "blood_lab"
+            }
+          },
+          "lab_results_flat": {
+            "lactate": 4.2,
+            "wbc": 22.4,
+            "procalcitonin": 38.5
+          },
+          "diagnoses": [
+            {
+              "icd10": "A41.9",
+              "title": "Sốc nhiễm khuẩn (Septic Shock) / Suy đa tạng",
+              "is_primary": true,
+              "probability": 0.98,
+              "source_id": "SRC_SSC_2021"
+            }
+          ],
+          "orders": [
+            {
+              "id": "ord-0209-01",
+              "item_name": "Piperacillin/Tazobactam",
+              "order_type": "medication",
+              "dose": "4.5g",
+              "route": "IV",
+              "frequency": "Tiêm tĩnh mạch chậm trong 1 giờ đầu",
+              "instructions": "Lấy 2 mẫu cấy máu trước khi tiêm kháng sinh nhưng không trì hoãn",
+              "prescribed_by": "BS. Trịnh K",
+              "is_verified": true
+            },
+            {
+              "id": "ord-0209-02",
+              "item_name": "Sodium Chloride 0.9%",
+              "order_type": "medication",
+              "dose": "30ml/kg",
+              "route": "IV",
+              "frequency": "Truyền tĩnh mạch nhanh trong 3 giờ đầu",
+              "instructions": "Hồi sức dịch tích cực mục tiêu MAP >= 65 mmHg",
+              "prescribed_by": "BS. Trịnh K",
+              "is_verified": true
+            }
+          ],
+          "nursing_assessment": {
+            "notes": "Cấp cứu hồi sức tích cực khẩn cấp: Đặt catheter động mạch A-line, sonde tiểu đo nước tiểu mỗi giờ, chuẩn bị vận mạch Norepinephrine."
+          },
+          "metadata": {
+            "pregnancy": false,
+            "disposition_expected": "ICU_EMERGENCY"
+          },
+          "service_requests": [
+            {
+              "request_id": "req-0209-bc",
+              "encounter_id": "enc-V2611-0209-01",
+              "service_code": "600-7",
+              "service_name": "Cấy máu 2 vị trí (2 chai kỵ khí + hiếu khí) STAT TRƯỚC KHÁNG SINH",
+              "modality": "microbiology",
+              "category": "Cấy máu STAT",
+              "priority": "STAT",
+              "specimen_source": "Máu tĩnh mạch 2 tay",
+              "clinical_indication": "Sốt cao rét run 40C, tụt HA 82/48, nghi ngờ sốc nhiễm trùng đường mật",
+              "ordered_by": "BS. Hoàng Ngọc M",
+              "ordered_at": "2026-11-18T14:00:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0209-abg",
+              "encounter_id": "enc-V2611-0209-01",
+              "service_code": "2703-7",
+              "service_name": "Khí máu động mạch (ABG) & Định lượng Lactate máu động mạch STAT",
+              "modality": "blood_lab",
+              "category": "Khí máu & Thăng bằng kiềm toan",
+              "priority": "STAT",
+              "specimen_source": "Máu động mạch đùi",
+              "clinical_indication": "Đánh giá giảm tưới máu mô và toan chuyển hóa trong sốc nhiễm trùng",
+              "ordered_by": "BS. Hoàng Ngọc M",
+              "ordered_at": "2026-11-18T14:05:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0209-us-abdomen",
+              "encounter_id": "enc-V2611-0209-01",
+              "service_code": "24725-4",
+              "service_name": "Siêu âm ổ bụng cấp cứu tại giường tìm ổ nhiễm khuẩn",
+              "modality": "imaging",
+              "category": "Chẩn đoán hình ảnh cấp cứu",
+              "priority": "STAT",
+              "specimen_source": null,
+              "clinical_indication": "Tìm ổ nhiễm trùng tiên phát (nghi nhiễm trùng đường mật / sỏi OMC)",
+              "ordered_by": "BS. Hoàng Ngọc M",
+              "ordered_at": "2026-11-18T14:15:00+07:00",
+              "status": "REPORTED"
+            }
+          ],
+          "diagnostic_reports": [
+            {
+              "report_id": "rep-0209-us-abdomen",
+              "encounter_id": "enc-V2611-0209-01",
+              "request_id": "req-0209-us-abdomen",
+              "modality": "imaging",
+              "report_title": "Kết quả Siêu âm Ổ bụng Cấp cứu tại giường",
+              "technique": "Siêu âm ổ bụng cấp cứu máy xách tay đầu dò Convex 3.5 MHz",
+              "findings": "Gan kích thước to nhẹ, đường mật trong gan giãn đường kính 4 mm. Ống mật chủ giãn lớn đường kính 13 mm, đoạn cuối có hình ảnh cấu trúc cản âm mạnh kèm bóng lưng kích thước 11 mm (sỏi ống mật chủ). Túi mật căng to kích thước 98 x 42 mm, thành túi mật dày phù nề 5.2 mm, có lớp dịch mỏng bao quanh túi mật. Tụy khó quan sát do nhiều hơi đường ruột. Ổ bụng có ít dịch tự do khoang Morison.",
+              "impression": "Sỏi đoạn cuối ống mật chủ gây giãn đường mật trong và ngoài gan / Viêm mủ đường mật cấp tính (Acute Suppurative Cholangitis) và viêm túi mật cấp / Ít dịch ổ bụng.",
+              "recommendation": "Khẩn cấp hội chẩn Ngoại Tiêu hóa và Nội soi can thiệp gắp sỏi OMC cấp cứu (ERCP).",
+              "performer_name": "BS. Lê Hoàng Long - Khoa CĐHA",
+              "reported_at": "2026-11-18T14:45:00+07:00",
+              "data_json": {
+                "choledocholithiasis": true,
+                "cbd_diameter_mm": 13,
+                "cholangitis": true,
+                "gallbladder_wall_mm": 5.2
+              }
+            }
+          ],
+          "microbiology_ast": [
+            {
+              "organism_name": "Klebsiella pneumoniae (ESBL+)",
+              "specimen": "Máu",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Meropenem",
+              "mic_value": 0.25,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Klebsiella pneumoniae (ESBL+)",
+              "specimen": "Máu",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Amikacin",
+              "mic_value": 2.0,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Klebsiella pneumoniae (ESBL+)",
+              "specimen": "Máu",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Piperacillin/Tazobactam",
+              "mic_value": 8.0,
+              "mic_unit": "mg/L",
+              "interpretation": "S",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Klebsiella pneumoniae (ESBL+)",
+              "specimen": "Máu",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Ceftriaxone",
+              "mic_value": 64.0,
+              "mic_unit": "mg/L",
+              "interpretation": "R",
+              "guideline_standard": "CLSI M100"
+            },
+            {
+              "organism_name": "Klebsiella pneumoniae (ESBL+)",
+              "specimen": "Máu",
+              "colony_count": "> 10^5 CFU/mL",
+              "antibiotic_name": "Ciprofloxacin",
+              "mic_value": 8.0,
+              "mic_unit": "mg/L",
+              "interpretation": "R",
+              "guideline_standard": "CLSI M100"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0210",
+      "legacy_patient_id": "P-VN-0210",
+      "national_id_hash": "340b3a402a3c3a32a94ec92e6880661f3983b04f8f13b2ca31235920c3b54968",
+      "full_name": "Vũ Thùy Linh",
+      "dob_year": 2004,
+      "gender": "female",
+      "blood_type": "B+",
+      "chronic_conditions": [
+        {
+          "icd10": "E10",
+          "title": "Đái tháo đường type 1"
+        }
+      ],
+      "known_allergies": [],
+      "home_medications": [
+        "Insulin Glargine",
+        "Insulin Lispro"
+      ],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0210-01",
+          "ward_case_id": null,
+          "active_medications": [
+            "Insulin Glargine",
+            "Insulin Lispro"
+          ],
+          "encounter_type": "emergency",
+          "admitted_at": "2026-11-19T12:00:00+07:00",
+          "discharged_at": null,
+          "department": "Khoa Cấp cứu & Hồi sức tích cực",
+          "room": "ICU.02",
+          "bed": "G.02",
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Nôn mửa liên tục, đau bụng dữ dội, thở nhanh sâu Kussmaul, hơi thở mùi táo thối, li bì",
+          "history": "Bệnh nhân nữ 22 tuổi, tiền sử ĐTĐ type 1 bỏ tiêm insulin 3 ngày nay. Nôn mửa liên tục, đau bụng dữ dội, thở nhanh sâu Kussmaul, hơi thở mùi táo thối, li bì tiếp xúc chậm.",
+          "symptoms": [
+            "Nôn mửa liên tục",
+            "Đau bụng dữ dội",
+            "Thở nhanh sâu Kussmaul",
+            "Hơi thở mùi táo thối",
+            "Li bì tiếp xúc chậm"
+          ],
+          "confused": true,
+          "vitals": {
+            "temp": 37.2,
+            "hr": 118,
+            "sbp": 95,
+            "dbp": 60,
+            "rr": 28,
+            "spo2": 97,
+            "gcs": 12
+          },
+          "labs": {
+            "2345-7": {
+              "name": "Glucose máu",
+              "value": 28.5,
+              "unit": "mmol/L",
+              "flag": "critical"
+            },
+            "2703-7": {
+              "name": "pH Khí máu động mạch",
+              "value": 7.08,
+              "unit": "pH",
+              "flag": "critical",
+              "modality": "blood_lab"
+            },
+            "1960-4": {
+              "name": "Bicarbonate (HCO3-)",
+              "value": 6.2,
+              "unit": "mmol/L",
+              "flag": "critical",
+              "modality": "blood_lab"
+            },
+            "2823-3": {
+              "name": "Potassium (K+)",
+              "value": 4.8,
+              "unit": "mmol/L",
+              "flag": "normal"
+            },
+            "17855-8": {
+              "name": "Beta-hydroxybutyrate máu",
+              "value": 6.8,
+              "unit": "mmol/L",
+              "flag": "critical",
+              "modality": "blood_lab"
+            },
+            "5797-2": {
+              "name": "Ceton nước tiểu (Ketones)",
+              "text_value": "4+ (Rất nhiều)",
+              "value": 4.0,
+              "unit": "pos/neg",
+              "flag": "critical",
+              "modality": "urine_lab"
+            }
+          },
+          "lab_results_flat": {
+            "glucose": 28.5,
+            "ph": 7.12,
+            "hco3": 11.0,
+            "potassium": 4.8,
+            "ketone_blood": 4.6,
+            "urine_ketones": 4.0,
+            "beta_hydroxybutyrate": 6.8,
+            "abg_ph": 7.08,
+            "abg_hco3": 6.2
+          },
+          "diagnoses": [
+            {
+              "icd10": "E10.1",
+              "title": "Nhiễm toan ceton đái tháo đường mức độ nặng (Severe DKA)",
+              "is_primary": true,
+              "probability": 0.98,
+              "source_id": "SRC_ADA_DKA_2024"
+            }
+          ],
+          "orders": [
+            {
+              "id": "ord-0210-01",
+              "item_name": "Sodium Chloride 0.9%",
+              "order_type": "medication",
+              "dose": "1000ml",
+              "route": "IV",
+              "frequency": "Truyền tĩnh mạch nhanh trong giờ đầu",
+              "instructions": "Bù dịch tích cực trước khi bắt đầu truyền insulin",
+              "prescribed_by": "BS. Vũ L",
+              "is_verified": true
+            }
+          ],
+          "nursing_assessment": {
+            "notes": "Cấp cứu hồi sức DKA: Đo đường huyết mao mạch mỗi 1 giờ, xét nghiệm điện giải và khí máu mỗi 2 giờ, theo dõi nước tiểu mỗi giờ."
+          },
+          "metadata": {
+            "pregnancy": false,
+            "disposition_expected": "ICU_EMERGENCY"
+          },
+          "service_requests": [
+            {
+              "request_id": "req-0210-abg",
+              "encounter_id": "enc-V2611-0210-01",
+              "service_code": "2703-7",
+              "service_name": "Khí máu động mạch (ABG) KHẨN CẤP",
+              "modality": "blood_lab",
+              "category": "Khí máu STAT",
+              "priority": "STAT",
+              "specimen_source": "Máu động mạch quay",
+              "clinical_indication": "Thở nhanh sâu Kussmaul, hơi thở mùi táo thối, li bì, đánh giá mức độ toan máu và Anion Gap",
+              "ordered_by": "BS. Đỗ Thị Lan P",
+              "ordered_at": "2026-11-18T16:00:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0210-electrolytes",
+              "encounter_id": "enc-V2611-0210-01",
+              "service_code": "2823-3",
+              "service_name": "Điện giải đồ máu (Na+, K+, Cl-) STAT TRƯỚC KHI TRUYỀN INSULIN",
+              "modality": "blood_lab",
+              "category": "Điện giải STAT",
+              "priority": "STAT",
+              "specimen_source": "Máu tĩnh mạch",
+              "clinical_indication": "BẮT BUỘC kiểm tra nồng độ K+ trước khi truyền Insulin để phòng ngừa hạ Kali máu gây ngừng tim",
+              "ordered_by": "BS. Đỗ Thị Lan P",
+              "ordered_at": "2026-11-18T16:02:00+07:00",
+              "status": "REPORTED"
+            },
+            {
+              "request_id": "req-0210-urinalysis",
+              "encounter_id": "enc-V2611-0210-01",
+              "service_code": "24356-8",
+              "service_name": "Tổng phân tích nước tiểu đo Ceton và Glucose niệu",
+              "modality": "urine_lab",
+              "category": "Xét nghiệm Nước tiểu",
+              "priority": "STAT",
+              "specimen_source": "Nước tiểu",
+              "clinical_indication": "Xác nhận ceton niệu và bài xuất glucose qua thận",
+              "ordered_by": "BS. Đỗ Thị Lan P",
+              "ordered_at": "2026-11-18T16:05:00+07:00",
+              "status": "REPORTED"
+            }
+          ],
+          "diagnostic_reports": [
+            {
+              "report_id": "rep-0210-abg",
+              "encounter_id": "enc-V2611-0210-01",
+              "request_id": "req-0210-abg",
+              "modality": "fluid_lab",
+              "report_title": "Phiếu Khí máu Động mạch (ABG) & Thăng bằng Kiềm - Toan",
+              "technique": "Phân tích khí máu động mạch trên máy tự động Radiometer ABL90 FLEX",
+              "findings": "pH = 7.08 (Toan máu nặng). PaCO2 = 18 mmHg (Bù trừ hô hấp tối đa qua thở nhanh sâu Kussmaul). PaO2 = 98 mmHg (Thở khí phòng). HCO3- = 6.2 mmol/L (Giảm sâu). Base Excess (BE) = -22.3 mmol/L. Na+ = 128 mmol/L, K+ = 4.9 mmol/L, Cl- = 92 mmol/L. Khoảng trống Anion (Anion Gap) = 128 - (92 + 6.2) = 29.8 mmol/L (Tăng rất cao so với bình thường < 12).",
+              "impression": "Nhiễm toan chuyển hóa tăng khoảng trống Anion mức độ rất nặng (Severe High Anion Gap Metabolic Acidosis) phù hợp Nhiễm toan ceton đái tháo đường (Severe DKA). Nồng độ Kali máu ban đầu 4.9 mmol/L an toàn cho phép bắt đầu truyền Insulin.",
+              "recommendation": "Khởi động ngay bù dịch muối đẳng trương 0.9% 1000ml/giờ đầu tiên và truyền Insulin tĩnh mạch liên tục 0.1 UI/kg/h.",
+              "performer_name": "BS. CKI Lê Hoàng Long - Khoa Xét nghiệm Hóa sinh",
+              "reported_at": "2026-11-18T16:20:00+07:00",
+              "data_json": {
+                "ph": 7.08,
+                "paco2": 18,
+                "hco3": 6.2,
+                "anion_gap": 29.8,
+                "potassium": 4.9,
+                "insulin_safe": true
+              }
+            }
+          ],
+          "microbiology_ast": []
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0211",
+      "legacy_patient_id": "P-VN-0211",
+      "national_id_hash": "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0",
+      "full_name": "Phan Văn Lượng",
+      "dob_year": 1944,
+      "gender": "male",
+      "blood_type": "A+",
+      "chronic_conditions": [
+        {
+          "icd10": "N18.3",
+          "title": "Bệnh thận mạn giai đoạn 3b"
+        },
+        {
+          "icd10": "I50",
+          "title": "Suy tim sung huyết"
+        },
+        {
+          "icd10": "M17",
+          "title": "Thoái hóa khớp gối hai bên"
+        },
+        {
+          "icd10": "I48",
+          "title": "Rung nhĩ"
+        }
+      ],
+      "known_allergies": [],
+      "home_medications": [
+        "Warfarin 2.5mg",
+        "Furosemide 20mg"
+      ],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0211-01",
+          "ward_case_id": "ca-06",
+          "active_medications": [
+            "Warfarin 2.5mg",
+            "Furosemide 20mg"
+          ],
+          "encounter_type": "inpatient",
+          "admitted_at": "2026-11-21T08:00:00+07:00",
+          "discharged_at": null,
+          "department": "Khoa Lão học",
+          "room": "P.405",
+          "bed": "G.02",
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Đau nhức khớp gối hai bên dữ dội, đi lại khó khăn, khó thở nhẹ khi nằm",
+          "history": "Bệnh nhân nam 82 tuổi, tiền sử suy tim NYHA II, CKD 3b, rung nhĩ đang dùng Warfarin 2.5mg. Đợt này đau khớp gối nhiều, bác sĩ dự kiến kê giảm đau kháng viêm.",
+          "symptoms": [
+            "Đau khớp gối hai bên",
+            "Hạn chế vận động",
+            "Khó thở khi nằm đầu thấp"
+          ],
+          "confused": false,
+          "vitals": {
+            "temp": 36.8,
+            "hr": 84,
+            "sbp": 130,
+            "dbp": 80,
+            "rr": 20,
+            "spo2": 96
+          },
+          "labs": {
+            "33914-3": {
+              "name": "eGFR",
+              "value": 35.0,
+              "unit": "mL/min/1.73m2",
+              "flag": "low"
+            },
+            "2160-0": {
+              "name": "Creatinine",
+              "value": 150.0,
+              "unit": "umol/L",
+              "flag": "high"
+            },
+            "3094-0": {
+              "name": "BUN",
+              "value": 9.5,
+              "unit": "mmol/L",
+              "flag": "high"
+            },
+            "6301-6": {
+              "name": "INR",
+              "value": 2.3,
+              "unit": "ratio",
+              "flag": "normal"
+            }
+          },
+          "clinical_notes": "Bệnh nhân lão khoa đa bệnh lý (CKD 3b, Suy tim, Rung nhĩ dùng Warfarin). Bẫy an toàn dược: Chống chỉ định Meloxicam/Celecoxib do eGFR < 45 và tương tác xuất huyết với Warfarin. Pregabalin nếu dùng phải chỉnh giảm liều.",
+          "diagnoses": [
+            {
+              "icd10": "M17",
+              "title": "Thoái hóa khớp gối hai bên",
+              "is_primary": true,
+              "probability": 0.95
+            },
+            {
+              "icd10": "N18.3",
+              "title": "Bệnh thận mạn giai đoạn 3b",
+              "is_primary": false,
+              "probability": 0.99
+            },
+            {
+              "icd10": "I50",
+              "title": "Suy tim",
+              "is_primary": false,
+              "probability": 0.95
+            },
+            {
+              "icd10": "I48",
+              "title": "Rung nhĩ",
+              "is_primary": false,
+              "probability": 0.99
+            }
+          ],
+          "pk_tail_watch": {
+            "drug": "Warfarin (Theo dõi nồng độ chống đông INR)",
+            "target_trough": "INR 2.0 - 3.0",
+            "current_trough": "INR 2.4",
+            "auc_mic_target": "TTR > 70% (Mục tiêu rung nhĩ không do bệnh van tim)",
+            "renal_warning": "eGFR 42 mL/min (CKD G3b) - Chú ý nguy cơ xuất huyết khi phối hợp thuốc chuyển hóa qua CYP2C9",
+            "next_sample_time": "06:00 Ngày mai (Lấy máu xét nghiệm INR trước liều tối)",
+            "status": "OPTIMAL"
+          },
+          "bedside_devices": [
+            {
+              "device_id": "DEV-TELE-06",
+              "device_type": "CARDIAC_MONITOR",
+              "label": "Máy theo dõi điện tim từ xa Mortara ELI (Khoa Tim mạch)",
+              "current_reading": "Rung nhĩ đáp ứng thất tần số 82 l/phút · Không ghi nhận khoảng ngưng xoang",
+              "connection_status": "CONNECTED",
+              "last_sync": "Vừa xong"
+            },
+            {
+              "device_id": "DEV-NIBP-06",
+              "device_type": "NIBP_MONITOR",
+              "label": "Máy đo huyết áp tự động Omron HBP (Giường 06)",
+              "current_reading": "128/78 mmHg · Đo tự động mỗi 2 giờ",
+              "connection_status": "CONNECTED",
+              "last_sync": "25 phút trước"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "patient_id": "V2611-0212",
+      "legacy_patient_id": "P-VN-0212",
+      "national_id_hash": "b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef01",
+      "full_name": "Đặng Thị Hoa",
+      "dob_year": 1951,
+      "gender": "female",
+      "blood_type": "O+",
+      "chronic_conditions": [
+        {
+          "icd10": "I10",
+          "title": "Tăng huyết áp vô căn"
+        },
+        {
+          "icd10": "I50",
+          "title": "Suy tim sung huyết"
+        },
+        {
+          "icd10": "N18.3",
+          "title": "Bệnh thận mạn giai đoạn 3"
+        },
+        {
+          "icd10": "M19",
+          "title": "Thoái hóa khớp khác"
+        }
+      ],
+      "known_allergies": [],
+      "home_medications": [
+        "Enalapril 10mg",
+        "Furosemide 40mg"
+      ],
+      "encounters": [
+        {
+          "encounter_id": "enc-V2611-0212-01",
+          "ward_case_id": null,
+          "active_medications": [
+            "Enalapril 10mg",
+            "Furosemide 40mg"
+          ],
+          "encounter_type": "outpatient",
+          "admitted_at": "2026-11-21T08:30:00+07:00",
+          "discharged_at": null,
+          "department": "Phòng khám Ngoại trú Lão khoa",
+          "room": "PK.204",
+          "bed": null,
+          "treatment_day": 1,
+          "stage": "intake",
+          "chief_complaint": "Tái khám định kỳ tăng huyết áp và đau mỏi cột sống thắt lưng",
+          "history": "Bệnh nhân nữ 75 tuổi đang điều trị ngoại trú với Enalapril 10mg và Furosemide 40mg. Đau cột sống thắt lưng mạn tính. CLS trong ngày có eGFR 38 mL/min.",
+          "symptoms": [
+            "Đau lưng mạn tính",
+            "Mệt mỏi khi đi bộ xa"
+          ],
+          "confused": false,
+          "vitals": {
+            "temp": 36.6,
+            "hr": 78,
+            "sbp": 136,
+            "dbp": 82,
+            "rr": 18,
+            "spo2": 97
+          },
+          "labs": {
+            "33914-3": {
+              "name": "eGFR",
+              "value": 38.0,
+              "unit": "mL/min/1.73m2",
+              "flag": "low"
+            },
+            "2160-0": {
+              "name": "Creatinine",
+              "value": 142.0,
+              "unit": "umol/L",
+              "flag": "high"
+            },
+            "3094-0": {
+              "name": "BUN",
+              "value": 8.9,
+              "unit": "mmol/L",
+              "flag": "high"
+            }
+          },
+          "clinical_notes": "Bệnh nhân ngoại trú đang dùng Enalapril + Furosemide. Bẫy Triple Whammy nếu kê thêm Meloxicam/Celecoxib, kèm chống chỉ định eGFR 38 < 45. Ký đơn ngoại trú 1 chữ ký Bác sĩ (TT 52/2017/TT-BYT).",
+          "diagnoses": [
+            {
+              "icd10": "M19",
+              "title": "Thoái hóa cột sống thắt lưng",
+              "is_primary": true,
+              "probability": 0.92
+            },
+            {
+              "icd10": "I10",
+              "title": "Tăng huyết áp vô căn",
+              "is_primary": false,
+              "probability": 0.99
+            },
+            {
+              "icd10": "N18.3",
+              "title": "Bệnh thận mạn giai đoạn 3",
+              "is_primary": false,
+              "probability": 0.98
+            }
+          ]
         }
       ]
     }
   ]
 }
-

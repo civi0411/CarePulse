@@ -1,26 +1,37 @@
-# Phụ thuộc và bản build
+# ==============================================================================
+# CarePulse .gitignore (Chuẩn hóa 4 Trụ cột: DATA / KG / AI CORE / DATASETS)
+# ==============================================================================
+
+# 1. Phụ thuộc & Bản build (Dependencies & Build)
 node_modules/
 dist/
 .vite/
 frontend/.vite/
+*.tsbuildinfo
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
 venv/
 
-# Bí mật
+# 2. Bí mật & Biến môi trường (Secrets & Env)
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
-# Cấu hình riêng của máy
+# 3. Bộ nhớ đệm, Log & Kiểm thử (Caches, Logs & Coverage)
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.log
+.DS_Store
+scratch/
+
+# 4. Cấu hình công cụ cá nhân / Agent local
 CLAUDE.local.md
-.claude/settings.local.json
-.impeccable/config.local.json
-.planning/
-
-# File chạy của Impeccable (cài lại bằng npx impeccable install)
-# .claude: chỉ commit harness (settings.json + hooks), phần còn lại bỏ qua
 .claude/*
 !.claude/settings.json
 !.claude/hooks/
@@ -29,24 +40,48 @@ CLAUDE.local.md
 .codex
 .impeccable
 .skill-lock.json
-# File sinh ra khi kiểm tra kiểu TypeScript
-*.tsbuildinfo
+.planning/
+.codegraph/
 
-.pytest_cache/
-.DS_Store
-
-# Dữ liệu ngoại vi & benchmarks kích thước lớn (>10MB)
-data/benchmarks/
+# 5. Trụ cột 4 — Bộ dữ liệu ngoại vi & Benchmarks dung lượng lớn (>10MB)
+datasets/*
+!datasets/README.md
+data/benchmarks
 data/external_datasets/
 knowledge/external_datasets/
-models/
 
-# Dữ liệu vận hành module dược & điều dưỡng (runtime / bronze / vector stores)
+# 6. Mô hình ML đã huấn luyện (chỉ giữ metadata registry trong Git)
+models/*
+!models/registry.yaml
+!models/*.yaml
+!models/*.json
+
+# 7. Trụ cột 1 — Cơ sở dữ liệu vận hành, Bronze/Gold & Vector Store
+data/patients/*
+!data/patients/schema.sql
+!data/patients/seeds/
+data/patients/seeds/*
+!data/patients/seeds/clinical_cases.json
+
 data/pharmacist/*
 !data/pharmacist/formulary_schema.sql
-data/nurse/
+!data/pharmacist/gold/
+
+data/doctor/*
+!data/doctor/gold/
+
+data/nurse/*
+!data/nurse/gold/
+data/vector_store/
+
+data/ai_state/*
+!data/ai_state/thin_ai_state.sql
+
+# Tệp cơ sở dữ liệu & chỉ mục vector cục bộ
 *.faiss
 *.sqlite
+*.sqlite-wal
+*.sqlite-shm
 *.db
-!data/patients/schema.sql
-!data/patients/seeds/clinical_cases.json
+*.db-wal
+*.db-shm

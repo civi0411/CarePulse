@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS patients (
 CREATE TABLE IF NOT EXISTS encounters (
     encounter_id TEXT PRIMARY KEY,           -- Mã đợt khám (vd: enc-V2611-0042-01)
     patient_id TEXT NOT NULL REFERENCES patients(patient_id) ON DELETE CASCADE,
+    patient_name TEXT,                       -- Họ tên người bệnh
+    age INTEGER,                             -- Tuổi tại thời điểm khám
+    gender TEXT,                             -- Giới tính (male/female/other)
     ward_id TEXT,                            -- Mã khoa phòng (vd: WARD-INTERNAL-01)
     bed_number TEXT,                         -- Số giường bệnh (vd: B-302)
     encounter_type TEXT CHECK(encounter_type IN ('inpatient', 'outpatient', 'emergency')) DEFAULT 'inpatient',
@@ -50,17 +53,73 @@ CREATE TABLE IF NOT EXISTS patient_vitals (
     spo2 INTEGER                             -- Độ bão hòa oxy ngoại vi (%)
 );
 
--- 4. BẢNG KẾT QUẢ XÉT NGHIỆM CẬN LÂM SÀNG (PATIENT LAB RESULTS)
+-- 4. BẢNG KẾT QUẢ XÉT NGHIỆM CẬN LÂM SÀNG ĐA MÔ THỨC (PATIENT LAB RESULTS)
+-- Hỗ trợ Xét nghiệm Máu, Nước tiểu, Dịch cơ thể (màng phổi, não tủy, màng bụng), Đờm, Phân
 CREATE TABLE IF NOT EXISTS patient_labs (
     lab_id INTEGER PRIMARY KEY AUTOINCREMENT,
     encounter_id TEXT NOT NULL REFERENCES encounters(encounter_id) ON DELETE CASCADE,
-    loinc_code TEXT NOT NULL,                -- Mã LOINC quốc tế (vd: 1988-5 cho CRP, 26464-8 cho WBC)
-    test_name TEXT NOT NULL,                 -- Tên xét nghiệm (vd: CRP, WBC, eGFR, Creatinine, INR)
-    value REAL NOT NULL,                     -- Giá trị định lượng
-    unit TEXT,                               -- Đơn vị đo (mg/L, 10^9/L, mL/min/1.73m2)
+    request_id TEXT REFERENCES service_requests(request_id),
+    loinc_code TEXT NOT NULL,                -- Mã LOINC quốc tế (vd: 1988-5 cho CRP, 2888-6 cho Protein niệu)
+    test_name TEXT NOT NULL,                 -- Tên xét nghiệm (vd: CRP, WBC, eGFR, UPCR, Ceton niệu)
+    value REAL,                              -- Giá trị định lượng (có thể NULL nếu là định tính)
+    text_value TEXT,                         -- Kết quả định tính / bán định lượng (vd: "Dương tính (3+)", "Song cầu Gram dương")
+    unit TEXT,                               -- Đơn vị đo (mg/L, 10^9/L, mg/mg, mmol/L)
     reference_range TEXT,                    -- Khoảng tham chiếu bình thường
     flag TEXT CHECK(flag IN ('normal', 'high', 'low', 'critical')) DEFAULT 'normal',
+    modality TEXT CHECK(modality IN ('blood_lab', 'urine_lab', 'fluid_lab', 'microbiology')) DEFAULT 'blood_lab',
+    specimen_type TEXT DEFAULT 'blood',      -- blood, urine, sputum, pleural_fluid, csf, ascitic_fluid, stool
     recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 4b. BẢNG PHIẾU CHỈ ĐỊNH CẬN LÂM SÀNG CỦA BÁC SĨ (PHYSICIAN SERVICE REQUESTS / CPOE)
+-- Mọi xét nghiệm, CĐHA, thăm dò chức năng đều phải xuất phát từ một chỉ định có lý do lâm sàng
+CREATE TABLE IF NOT EXISTS service_requests (
+    request_id TEXT PRIMARY KEY,             -- Mã phiếu chỉ định (vd: req-0042-cxr-01, req-0042-bc-01)
+    encounter_id TEXT NOT NULL REFERENCES encounters(encounter_id) ON DELETE CASCADE,
+    service_code TEXT NOT NULL,              -- Mã dịch vụ kỹ thuật bệnh viện / LOINC
+    service_name TEXT NOT NULL,              -- Tên kỹ thuật chỉ định (vd: "X-quang ngực thẳng", "Cấy máu 2 vị trí")
+    modality TEXT CHECK(modality IN ('blood_lab', 'urine_lab', 'fluid_lab', 'microbiology', 'imaging', 'functional')) NOT NULL,
+    category TEXT,                           -- Phân nhóm (vd: 'Biomarker STAT', 'Cấy vi sinh trước KS', 'Chẩn đoán hình ảnh')
+    priority TEXT CHECK(priority IN ('STAT', 'URGENT', 'ROUTINE')) DEFAULT 'ROUTINE',
+    specimen_source TEXT,                    -- Bệnh phẩm: Máu tĩnh mạch, Máu động mạch, Nước tiểu giữa dòng, Đờm...
+    clinical_indication TEXT,                -- Lý do chỉ định lâm sàng (vd: "Sốt cao, ho đờm đục, nghi ngờ viêm phổi")
+    ordered_by TEXT,                         -- Bác sĩ ra chỉ định
+    ordered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status TEXT CHECK(status IN ('ORDERED', 'COLLECTED', 'PROCESSING', 'REPORTED', 'CANCELLED')) DEFAULT 'ORDERED'
+);
+
+-- 4c. BẢNG BÁO CÁO KẾT QUẢ CHẨN ĐOÁN HÌNH ẢNH & THĂM DÒ CHỨC NĂNG (DIAGNOSTIC REPORTS)
+-- Hỗ trợ X-quang, Siêu âm Doppler, CT Scanner, MRI, Điện tim (ECG), Hô hấp ký, Nội soi tiêu hóa
+CREATE TABLE IF NOT EXISTS diagnostic_reports (
+    report_id TEXT PRIMARY KEY,              -- Mã báo cáo (vd: rep-0042-cxr-01, rep-0042-ecg-01)
+    encounter_id TEXT NOT NULL REFERENCES encounters(encounter_id) ON DELETE CASCADE,
+    request_id TEXT REFERENCES service_requests(request_id),
+    modality TEXT CHECK(modality IN ('imaging', 'functional', 'microbiology', 'fluid_lab')) NOT NULL,
+    report_title TEXT NOT NULL,              -- Tiêu đề: "Kết quả X-quang ngực thẳng", "Báo cáo Điện tim 12 cần"
+    technique TEXT,                          -- Kỹ thuật thực hiện (vd: "Chụp X-quang kỹ thuật số tư thế PA đứng")
+    findings TEXT NOT NULL,                  -- Mô tả chi tiết hình ảnh / sóng điện tim
+    impression TEXT NOT NULL,                -- Kết luận chẩn đoán hình ảnh / thăm dò
+    recommendation TEXT,                     -- Đề nghị chuyên môn kèm theo
+    performer_name TEXT,                     -- Bác sĩ chuyên khoa thực hiện và ký duyệt
+    reported_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    data_json TEXT                           -- Chi tiết cấu trúc bổ sung (thông số ECG, chỉ số tim thai,...)
+);
+
+-- 4d. BẢNG KHÁNG SINH ĐỒ VI SINH CHUYÊN SÂU (MICROBIOLOGY & ANTIMICROBIAL SUSCEPTIBILITY - AST)
+-- Lưu trữ định danh vi khuẩn, số lượng khuẩn lạc, nồng độ ức chế tối thiểu (MIC) và xếp loại S/I/R theo CLSI/EUCAST
+CREATE TABLE IF NOT EXISTS microbiology_ast (
+    ast_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    encounter_id TEXT NOT NULL REFERENCES encounters(encounter_id) ON DELETE CASCADE,
+    request_id TEXT REFERENCES service_requests(request_id),
+    specimen TEXT NOT NULL,                  -- Mẫu bệnh phẩm: 'Đờm', 'Máu', 'Nước tiểu', 'Mủ vết thương'
+    organism_name TEXT NOT NULL,             -- Vi khuẩn định danh: 'Streptococcus pneumoniae', 'Escherichia coli'
+    colony_count TEXT,                       -- Số lượng khuẩn lạc: '> 10^5 CFU/mL'
+    antibiotic_name TEXT NOT NULL,           -- Kháng sinh thử nghiệm: 'Ceftriaxone', 'Levofloxacin', 'Meropenem'
+    mic_value REAL,                          -- Nồng độ ức chế tối thiểu MIC (vd: 0.5, 1.0, 4.0)
+    mic_unit TEXT DEFAULT 'mg/L',            -- Đơn vị đo MIC (mg/L hoặc ug/mL)
+    interpretation TEXT CHECK(interpretation IN ('S', 'I', 'R')) NOT NULL, -- S: Nhạy, I: Trung gian, R: Đề kháng
+    guideline_standard TEXT DEFAULT 'CLSI M100', -- Tiêu chuẩn phiên giải (CLSI hoặc EUCAST)
+    reported_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 5. BẢNG CHẨN ĐOÁN LÂM SÀNG (PATIENT CLINICAL DIAGNOSES)
@@ -124,4 +183,7 @@ CREATE INDEX IF NOT EXISTS idx_vitals_encounter ON patient_vitals(encounter_id);
 CREATE INDEX IF NOT EXISTS idx_labs_encounter ON patient_labs(encounter_id);
 CREATE INDEX IF NOT EXISTS idx_orders_encounter ON clinical_orders(encounter_id);
 CREATE INDEX IF NOT EXISTS idx_care_notes_encounter ON nursing_care_notes(encounter_id);
+CREATE INDEX IF NOT EXISTS idx_requests_encounter ON service_requests(encounter_id);
+CREATE INDEX IF NOT EXISTS idx_reports_encounter ON diagnostic_reports(encounter_id);
+CREATE INDEX IF NOT EXISTS idx_ast_encounter ON microbiology_ast(encounter_id);
 

@@ -1,0 +1,100 @@
+schema_version: "1.0"
+hospital_id: "VINMEC_CP"           # Override theo từng tenant (hospital_tenants/)
+
+# Chính sách phân loại Tier:
+# - TIER_B_ADVISORY: output là advisory card màu vàng, cần BS xác nhận trước khi trigger Safety Grid
+# - Tất cả model đều là TIER_B — không có TIER_A cho DL/ML (Tier A = LIS/RIS/HIS certified)
+#
+# Tiêu chí SHADOW → ACTIVE:
+#   1. >= 500 ca shadow đã log được
+#   2. AUC >= 0.80 trên holdout set nội viện
+#   3. Clinical Lead và Dược sĩ trưởng phê duyệt bằng văn bản
+#   4. Cập nhật validated_cases + auc_holdout trong file này + git commit
+
+models:
+
+  - model_id: "lgbm_aki_sepsis_v1"
+    display_name: "Early Warning AKI/Sepsis (LightGBM ONNX)"
+    tier: "TIER_B_ADVISORY"
+    status: "ACTIVE"               # Đã validate đủ tiêu chí nội viện
+    activation_phase: "DOT_1"
+    timeout_s: 0.5                 # CPU ONNX — rất nhanh, khó timeout
+    fallback: "SILENT"             # Nếu lỗi: im lặng, Safety Grid vẫn chạy
+    output_visibility: "CLINICIAN_VISIBLE"
+    validation:
+      auc_holdout: 0.84
+      sensitivity_at_80specificity: 0.76
+      validated_cases: 612
+      last_validated: "2026-10-15"
+      validator: "BS. Nguyen Van A, Khoa Hoi suc"
+    shap_enabled: true
+    notes: >
+      Chỉ hiển thị advisory card khi prob >= 0.70 (HIGH) hoặc >= 0.50 (MODERATE).
+      Không tự kích hoạt AKI Guard — phải chờ Creatinine thực từ LIS (Tier A).
+
+  - model_id: "vindrcxr_densenet_v2"
+    display_name: "X-Quang Ngực AI (VinDr-CXR DenseNet-121 + Grad-CAM)"
+    tier: "TIER_B_ADVISORY"
+    status: "SHADOW"               # CHƯA đủ ca validation — không hiện cho clinician
+    activation_phase: "DOT_2"
+    timeout_s: 2.0
+    fallback: "RIS_TEXT_PARSE"     # Khi circuit OPEN: parse text RIS impression (Tier A)
+    output_visibility: "SHADOW_AUDIT_ONLY"  # TUYỆT ĐỐI không render ra UI clinician
+    validation:
+      auc_holdout: null
+      validated_cases: 87          # Cần >= 500 trước khi xem xét ACTIVE
+      shadow_cases_logged: 87
+      last_shadow_log: "2026-11-15"
+      status_note: "Cần thêm 413 ca shadow (ước 6-8 tuần). Liên hệ BS. CDHA Phuong."
+
+  - model_id: "cnn_ecg_1d_resnet_v1"
+    display_name: "Điện Tâm Đồ AI (1D-ResNet ECG — Nhịp, STEMI, QTc)"
+    tier: "TIER_B_ADVISORY"
+    status: "SHADOW"
+    activation_phase: "DOT_2"
+    timeout_s: 2.0
+    # Fallback quan trọng: QTc từ HL7 ORU^R01 (Tier A) vẫn được Safety Grid đọc
+    # nên nếu CNN lỗi, phanh QTc vẫn hoạt động đúng qua Tier A channel
+    fallback: "ECG_HL7_QTC_FIELD"
+    output_visibility: "SHADOW_AUDIT_ONLY"
+    validation:
+      auc_holdout: null
+      validated_cases: 43
+      status_note: "Mới bắt đầu shadow. Cần 457 ca thêm."
+
+  - model_id: "ct_brain_ich_lvo_v1"
+    display_name: "CT Não — Phát Hiện ICH/LVO (3D CNN nnU-Net)"
+    tier: "TIER_B_ADVISORY"
+    status: "SHADOW"
+    activation_phase: "DOT_3"
+    timeout_s: 5.0
+    fallback: "WAIT_RIS_TEXT"
+    output_visibility: "SHADOW_AUDIT_ONLY"
+    validation:
+      validated_cases: 0
+      status_note: "Chưa triển khai. Lên kế hoạch Đợt 3 (Q4 2027)."
+
+  - model_id: "yolo_endoscopy_v1"
+    display_name: "Nội Soi AI — Phát Hiện Polyp/Loét Forrest (YOLO RT-DETR)"
+    tier: "TIER_B_ADVISORY"
+    status: "SHADOW"
+    activation_phase: "DOT_3"
+    timeout_s: 2.0
+    fallback: "WAIT_ENDOSCOPY_REPORT"
+    output_visibility: "SHADOW_AUDIT_ONLY"
+    validation:
+      validated_cases: 0
+
+  - model_id: "vllm_qwen25_vl7b_awq"
+    display_name: "Medical V-LLM (Qwen2.5-VL-7B AWQ — OCR, Narrative, MDT)"
+    tier: "TIER_B_ADVISORY"       # LLM vẫn là Tier B — đi qua 4-Stage Verifier
+    status: "ACTIVE"
+    activation_phase: "DOT_1"
+    timeout_s: 4.0
+    fallback: "DETERMINISTIC_KG_TEMPLATE"  # Ch.7 deterministic fallback
+    output_visibility: "CLINICIAN_VISIBLE"
+    validation:
+      status_note: >
+        Không dùng AUC cho generative model. Validated qua 4-Stage Verifier (V1-V4)
+        + Blind Review 20 ca (8 BS nội + 5 DS LS + 7 ĐD trưởng). 0% ảo giác y văn.
+

@@ -15,8 +15,8 @@ _primary_k = _base_k / "pharmacist"
 _fallback_k = _base_k / "nurse" / "order_verification"
 _legacy_k = _base_k / "nursing" / "m3_order_verification"
 
-KNOWLEDGE_ROOT = _primary_k if (_primary_k / "thuoc_nguy_co_cao.csv").exists() else (
-    _fallback_k if (_fallback_k / "thuoc_nguy_co_cao.csv").exists() else _legacy_k
+KNOWLEDGE_ROOT = _primary_k if ((_primary_k / "high_alert_medications.csv").exists() or (_primary_k / "thuoc_nguy_co_cao.csv").exists()) else (
+    _fallback_k if ((_fallback_k / "high_alert_medications.csv").exists() or (_fallback_k / "thuoc_nguy_co_cao.csv").exists()) else _legacy_k
 )
 
 
@@ -61,9 +61,9 @@ def _token_match(d_tok: str, r_tok: str) -> bool:
 class NurseOrderChecker:
     def __init__(self, data_dir: Optional[Path] = None):
         self.data_dir = data_dir or KNOWLEDGE_ROOT
-        self.tieu_chi = _read_csv(self.data_dir / "tieu_chi.csv")
-        self.thuoc_nguy_co_cao = _read_csv(self.data_dir / "thuoc_nguy_co_cao.csv")
-        self.thuoc_de_nham = _read_csv(self.data_dir / "thuoc_de_nham.csv")
+        self.tieu_chi = _read_csv(self.data_dir / "order_audit_criteria.csv" if (self.data_dir / "order_audit_criteria.csv").exists() else self.data_dir / "tieu_chi.csv")
+        self.thuoc_nguy_co_cao = _read_csv(self.data_dir / "high_alert_medications.csv" if (self.data_dir / "high_alert_medications.csv").exists() else self.data_dir / "thuoc_nguy_co_cao.csv")
+        self.thuoc_de_nham = _read_csv(self.data_dir / "lasa_medications.csv" if (self.data_dir / "lasa_medications.csv").exists() else self.data_dir / "thuoc_de_nham.csv")
 
     def _contains_phrase(self, drug_name: str, phrase: str) -> bool:
         d_tokens = tokenize(drug_name)

@@ -2,7 +2,6 @@
 Unit Tests for CP03 NANDA-NIC-NOC Care Plan Knowledge Base (core/nursing/care_plan_kb.py).
 Xác thực cây cấu trúc dữ liệu quy trình điều dưỡng chuẩn hóa.
 """
-import pytest
 from core.clinical_domains.nursing.care_plan_kb import care_plan_kb
 
 

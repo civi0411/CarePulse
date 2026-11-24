@@ -3,11 +3,14 @@
 Giữ nguyên giao diện `search()` để sau này thay bằng tìm kiếm lai (vector + từ khóa) trong `core/rag/`.
 """
 from dataclasses import dataclass
+import logging
 from typing import Any, List
 
 from core.domain.ports import BaseKnowledgeRetriever, RetrievedChunk
 from .knowledge import Chunk, cached_chunks
 from .textnorm import fold
+
+logger = logging.getLogger(__name__)
 
 # Cách gọi thường ngày → từ khóa trong tài liệu (đã bỏ dấu)
 SYNONYMS: dict[str, str] = {
@@ -51,6 +54,17 @@ class Retriever(BaseKnowledgeRetriever):
         self._text = {c.id: f" {fold(c.section + ' ' + c.text)} " for c in self.chunks}
 
     def _do_retrieve(self, clean_query: str, top_k: int = 5, **filters: Any) -> List[RetrievedChunk]:
+        # 1. Ưu tiên truy xuất từ UnifiedQdrantStore (collection carepulse_clinical_v1, domain="nursing")
+        try:
+            from core.infrastructure.vector import get_unified_vector_store
+            q_store = get_unified_vector_store()
+            qdrant_res = q_store.retrieve(clean_query, top_k=top_k, domain="nursing")
+            if qdrant_res:
+                return qdrant_res
+        except Exception as e:
+            logger.debug("UnifiedQdrantStore retrieve failed in NurseProcedureRetriever: %s", e)
+
+        # 2. Fallback sang lexical text matching
         hits = self.search(clean_query, top_k=top_k)
         if not self.confident(hits):
             return []

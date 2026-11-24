@@ -1,0 +1,130 @@
+# ĐỊNH TUYẾN CHATBOX LÂM SÀNG TOÀN VIỆN (BÁC SĨ · DƯỢC SĨ · ĐIỀU DƯỠNG)
+# BẰNG MÔ HÌNH RA QUYẾT ĐỊNH (TypeSafe Jev, System One · Choice + Noul)
+# Không có bộ luật từ khóa dự phòng: mô hình không chắc chắn, lỗi hoặc quá thời gian → hỏi lại người dùng chọn chức năng.
+# Câu gửi đi là câu đã qua bộ lọc định danh (scrub). Bộ định tuyến chỉ chọn CHỨC NĂNG ĐỌC; mọi thao tác ghi
+# (xác nhận y lệnh, lưu kế hoạch, đề nghị) vẫn là nút bấm có token, không bao giờ do định tuyến kích hoạt.
+
+classifier:
+  endpoint: "https://api.typesafe.ai/v1/systemone"
+  model: "jev-1.14.0"                 # ghim phiên bản, không dùng bí danh jev-latest
+  api_key_env: ["TYPESAFE_API_KEY"]
+  timeout_seconds: 1.0                # đo p95 thực tế rồi chỉnh (mục tiêu ≤ 300 ms)
+  instructions:
+    task: "Nhân viên y tế (Bác sĩ, Dược sĩ, Điều dưỡng) đang yêu cầu trợ lý làm chức năng nào?"
+    clear_request: "Có xác định rõ được tin nhắn thuộc đúng một mục trong danh sách chức năng không (kể cả chào hỏi hoặc yêu cầu ngoài phạm vi)?"
+
+# Ngưỡng ban đầu, PHẢI hiệu chỉnh trên tập kiểm định
+decision:
+  min_confidence: 0.6                 # độ tin cậy của lựa chọn (Choice.confidence)
+  min_margin: 0.2                     # chênh xác suất giữa lựa chọn đứng đầu và đứng thứ hai
+  min_clear_request: 0.7              # xác suất "yêu cầu rõ ràng" (Noul)
+  max_clarify_options: 3
+
+# contexts: general = chưa gắn ca; case = đã gắn một ca. view: chức năng đọc theo ca (CaseTools.answer).
+# roles: [doctor_order, doctor_drug, nurse]. clarifiable: có hiện thành lựa chọn khi cần hỏi lại không.
+tasks:
+  - id: greeting
+    label: "Giới thiệu trợ lý"
+    description: "Chào hỏi, hỏi trợ lý là ai hoặc làm được những gì"
+    contexts: [general, case]
+    roles: [doctor_order, doctor_drug, nurse]
+    clarifiable: false
+
+  - id: lookup
+    label: "Tra cứu quy trình & phác đồ"
+    description: "Hỏi về quy trình kỹ thuật điều dưỡng, SOP, kiểm soát nhiễm khuẩn hoặc hướng dẫn điều trị"
+    contexts: [general, case]
+    roles: [doctor_order, doctor_drug, nurse]
+    clarifiable: true
+
+  - id: care_plan
+    label: "Gợi ý kế hoạch chăm sóc"
+    description: "Mô tả tình trạng một người bệnh (tuổi, triệu chứng, chỉ số) để nhận gợi ý chẩn đoán điều dưỡng NANDA-I, mục tiêu NOC, can thiệp NIC"
+    contexts: [general]
+    roles: [nurse]
+    clarifiable: true
+
+  - id: med_order
+    label: "Kiểm tra y lệnh thuốc"
+    description: "Đưa một y lệnh thuốc (tên thuốc, liều, đường dùng, tần suất) để kiểm tra tương tác, dị ứng, chỉnh liều eGFR"
+    contexts: [general]
+    roles: [doctor_order, doctor_drug, nurse]
+    clarifiable: true
+
+  - id: drug_interaction_check
+    label: "Tra cứu an toàn dược"
+    description: "Tra cứu tương tác thuốc DDI, QĐ 5948, DDInter, chỉnh liều theo mức lọc cầu thận eGFR và tiêu chuẩn Beers/STOPP"
+    contexts: [general, case]
+    roles: [doctor_order, doctor_drug]
+    clarifiable: true
+
+  - id: general_question
+    label: "Hỏi đáp y khoa"
+    description: "Câu hỏi kiến thức y khoa chung không gắn một người bệnh cụ thể: bệnh học, cơ chế, thuốc, tương tác thuốc, xét nghiệm, triệu chứng (không phải quy trình kỹ thuật điều dưỡng)"
+    contexts: [general, case]
+    roles: [doctor_order, doctor_drug, nurse]
+    clarifiable: true
+
+  - id: out_of_scope
+    label: "Ngoài phạm vi"
+    description: "Yêu cầu không liên quan tới công việc lâm sàng, chăm sóc người bệnh hay dược viện"
+    contexts: [general, case]
+    roles: [doctor_order, doctor_drug, nurse]
+    clarifiable: false
+
+  - id: case_summary
+    label: "Tóm tắt ca"
+    view: summary
+    description: "Xem tóm tắt ca đang gắn: chẩn đoán, sinh hiệu, xét nghiệm bất thường, thang điểm"
+    contexts: [case]
+    roles: [doctor_order, doctor_drug, nurse]
+    clarifiable: true
+
+  - id: case_orders
+    label: "Phiếu y lệnh của ca"
+    view: orders
+    description: "Xem phiếu y lệnh của ca đang gắn: y lệnh nháp theo phác đồ, số dòng đã đủ xác nhận, xuất hoặc in phiếu"
+    contexts: [case]
+    roles: [doctor_order, doctor_drug, nurse]
+    clarifiable: true
+
+  - id: case_safety
+    label: "Soát an toàn thuốc của ca"
+    view: safety
+    description: "Soát an toàn các thuốc trong y lệnh của ca đang gắn: dị ứng, tương tác thuốc, chỉnh liều theo chức năng thận"
+    contexts: [case]
+    roles: [doctor_order, doctor_drug, nurse]
+    clarifiable: true
+
+  - id: case_plan
+    label: "Kế hoạch điều dưỡng của ca"
+    view: plan
+    description: "Lập hoặc xem kế hoạch chăm sóc, chẩn đoán điều dưỡng cho ca đang gắn"
+    contexts: [case]
+    roles: [nurse]
+    clarifiable: true
+
+  - id: case_note
+    label: "Phiếu chăm sóc 09/BV-01"
+    view: note
+    description: "Soạn phiếu chăm sóc, ghi diễn biến, nhận bệnh hoặc bàn giao ca cho ca đang gắn"
+    contexts: [case]
+    roles: [nurse]
+    clarifiable: true
+
+  - id: case_diagnosis
+    label: "Chẩn đoán & Phân tầng ca"
+    view: diagnosis
+    description: "Đánh giá chẩn đoán, phân tầng nguy cơ điều trị CURB-65/PSI, chỉ định tiên quyết cho ca đang gắn"
+    contexts: [case]
+    roles: [doctor_order, nurse, doctor_drug]
+    clarifiable: true
+
+  - id: case_paraclinical
+    label: "Cận lâm sàng của ca"
+    view: paraclinical
+    description: "Xem kết quả cận lâm sàng, X-quang, xét nghiệm vi sinh, khí máu của ca đang gắn"
+    contexts: [case]
+    roles: [doctor_order, doctor_drug, nurse]
+    clarifiable: true
+

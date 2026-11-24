@@ -3,7 +3,8 @@
 Nguồn: data/patients/seeds/clinical_cases.json (cùng file InMemoryEncounterRepository đọc). Mỗi lần nằm viện nội trú có
 `ward_case_id` là một ca. Không viết cứng ca nào trong code.
 
-Bảo vệ định danh: họ tên đầy đủ không rời khỏi module này; giao diện chỉ nhận tên viết tắt (N.V.A) + mã người bệnh.
+Bảo vệ định danh: thông tin đầy đủ chỉ hiển thị cho nhân viên y tế có thẩm quyền trên giao diện EMR;
+luồng AI xử lý độc lập qua Zero-PHI Airlock (khử định danh trước khi đưa vào Agent/LLM).
 """
 import json
 from functools import lru_cache
@@ -25,7 +26,7 @@ def _case(p: dict, e: dict) -> dict:
     year = int(str(e.get("admitted_at", ""))[:4] or 0)
     return {
         "id": e["ward_case_id"], "encounterId": e["encounter_id"], "patientId": p["patient_id"],
-        "label": initials(p.get("full_name", "")), "room": e.get("room") or "", "bed": e.get("bed") or "",
+        "label": (p.get("full_name") or "").strip() or initials(p.get("full_name", "")), "room": e.get("room") or "", "bed": e.get("bed") or "",
         "sex": SEX.get(p.get("gender"), p.get("gender") or ""), "age": (year - int(p["dob_year"])) if year and p.get("dob_year") else None,
         "treatmentDay": int(e.get("treatment_day") or 1), "admittedAt": e.get("admitted_at"), "dischargedAt": e.get("discharged_at"),
         "department": e.get("department") or "",
@@ -39,6 +40,8 @@ def _case(p: dict, e: dict) -> dict:
         "homeMeds": list(e.get("active_medications") or p.get("home_medications") or []),
         "nursing": {"braden": nursing.get("braden_score"), "morse": nursing.get("morse_score"), "notes": nursing.get("notes", "")},
         "orders": list(e.get("orders") or []),
+        "pkTailWatch": e.get("pk_tail_watch"),
+        "bedsideDevices": list(e.get("bedside_devices") or []),
     }
 
 

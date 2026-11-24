@@ -260,26 +260,38 @@ class CP03KnowledgeRepository:
                 # Lay ma dau tien neu co nhieu ma phan tach bang dau cham phay
                 self.source_id_map[cp03_id] = cp_id.split(";")[0].strip()
 
-        # 2. Nap toan bo chunk tang 03_embedding (m1 + m2) voi Hash Map O(1)
+        # 2. Nap toan bo chunk tang 03_embedding (m1 + m2) va data/nurse/gold voi Hash Map O(1)
         seen_ids: set[str] = set()
-        for path in sorted(self.db_root.glob("m*/03_embedding/*.jsonl")):
+        data_gold = self.db_root.parents[2] / "data" / "nurse" / "gold"
+        chunk_files = sorted(self.db_root.glob("m*/03_embedding/*.jsonl"))
+        if data_gold.exists():
+            chunk_files.extend(sorted(data_gold.glob("*.jsonl")))
+        for path in chunk_files:
             for row in _read_jsonl(path):
                 cid = row["id"]
                 if cid in seen_ids:
                     continue
                 seen_ids.add(cid)
                 item = dict(row)
-                item["_source_file"] = path.relative_to(self.db_root).as_posix()
+                try:
+                    item["_source_file"] = path.relative_to(self.db_root).as_posix()
+                except ValueError:
+                    item["_source_file"] = path.name
                 self.chunks.append(item)
                 self.chunks_by_id[cid] = item
 
-        # 3. Nap muc luc 21 quy trinh & so tay NIC
+        # 3. Nap muc luc 21 quy trinh & so tay NIC (ho tro doc tu canonical care_plans)
         nanda_root = self.m2_dir / "02_cau_truc" / "nanda_nic_noc"
+        if not nanda_root.exists():
+            nanda_root = self.db_root.parent / "care_plans" / "nanda_nic_noc"
         self.procedures_catalog = _read_csv(nanda_root / "muc_luc.csv")
         self.qt_titles = {r["id"].lower(): r.get("ten", "") for r in self.procedures_catalog if r.get("id")}
+        sotay_nic_file = self.m2_dir / "02_cau_truc" / "sotay_nic" / "muc_luc.csv"
+        if not sotay_nic_file.exists():
+            sotay_nic_file = self.db_root.parent / "care_plans" / "sotay_nic" / "muc_luc.csv"
         self.nic_index = {
             r["ma_nic"]: r
-            for r in _read_csv(self.m2_dir / "02_cau_truc" / "sotay_nic" / "muc_luc.csv")
+            for r in _read_csv(sotay_nic_file)
             if r.get("ma_nic")
         }
 
@@ -313,14 +325,32 @@ class CP03KnowledgeRepository:
                 "cd_tokens": set(tokenize_vi(all_cd_text)),
             }
 
-        # 5. Nap m1 tang 02_cau_truc
-        for r in _read_csv(self.m1_dir / "02_cau_truc" / "van_ban.csv"):
+        # 5. Nap m1 tang 02_cau_truc (ho tro doc tu canonical procedures)
+        van_ban_file = self.m1_dir / "02_cau_truc" / "sop_documents.csv"
+        if not van_ban_file.exists():
+            van_ban_file = self.m1_dir / "02_cau_truc" / "van_ban.csv"
+        if not van_ban_file.exists():
+            van_ban_file = self.db_root.parent / "procedures" / "sop_documents.csv"
+        if not van_ban_file.exists():
+            van_ban_file = self.db_root.parent / "procedures" / "van_ban.csv"
+
+        doan_file = self.m1_dir / "02_cau_truc" / "sop_sections.csv"
+        if not doan_file.exists():
+            doan_file = self.m1_dir / "02_cau_truc" / "doan.csv"
+        if not doan_file.exists():
+            doan_file = self.db_root.parent / "procedures" / "sop_sections.csv"
+        if not doan_file.exists():
+            doan_file = self.db_root.parent / "procedures" / "doan.csv"
+
+        for r in _read_csv(van_ban_file):
             self.m1_documents[r["id"]] = r
-        for r in _read_csv(self.m1_dir / "02_cau_truc" / "doan.csv"):
+        for r in _read_csv(doan_file):
             self.m1_paragraphs[r["id"]] = r
 
         # 6. Nap JSON Schema dau ra Phieu cham soc MS: 09/BV-01
         schema_path = self.m2_dir / "04_dau_ra" / "phieu_cham_soc" / "phieu_cham_soc.schema.json"
+        if not schema_path.is_file():
+            schema_path = self.db_root.parent / "care_plans" / "phieu_cham_soc.schema.json"
         if schema_path.is_file():
             self.phieu_schema = json.loads(schema_path.read_text(encoding="utf-8"))
 

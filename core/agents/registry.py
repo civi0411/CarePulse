@@ -1,11 +1,14 @@
 """
 Dynamic Agent Registry for Scalable Clinical Multi-Agent Architecture.
 """
+import logging
 from pathlib import Path
 from typing import Literal
 import yaml
 
 from pydantic import BaseModel
+
+logger = logging.getLogger(__name__)
 
 
 class AgentSpec(BaseModel):
@@ -39,8 +42,8 @@ def _load_agent_specs() -> list[AgentSpec]:
             with open(config_file, "r", encoding="utf-8") as f:
                 data = yaml.safe_load(f) or {}
                 return [AgentSpec(**item) for item in data.get("agents", [])]
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug("Failed loading agent specs: %s", e)
     return []
 
 

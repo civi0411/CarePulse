@@ -17,8 +17,11 @@ from core.agents.implementations import (
     OrderBuilderAgent,
 )
 from core.agents.clinical.care_note_drafter import CareNoteDrafterAgent
+from core.agents.turn_engine import CLSEvent, CLSTriggerResult, ClinicalTurnEngine
 from core.agents.wrappers import NurseAssistantAgent, PharmacistConsultantAgent
+from core.clinical_domains.doctor.department_hub import DepartmentHubService
 from core.contracts import GATE_MAPPING, GATE_ORDER, GateStatus
+from core.domain.encounter import Encounter
 from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
 from core.infrastructure.fsm.gates import GATES
 from core.infrastructure.fsm.reset_policy import apply_edit_reset_policy
@@ -28,7 +31,7 @@ logger = logging.getLogger("ClinicalOrchestrator")
 
 
 class ClinicalOrchestrator:
-    """Bộ điều phối trung tâm quản lý Agent, Human Gates và Vòng đời Lâm sàng."""
+    """Bộ điều phối trung tâm quản lý Agent, Human Gates, ClinicalTurnEngine và Specialty Hubs."""
 
     def __init__(self):
         self.agents: dict[str, ClinicalAgent] = {
@@ -41,6 +44,8 @@ class ClinicalOrchestrator:
             "pharmacist.safety_consultant": PharmacistConsultantAgent(),
             "nurse.care_note_drafter": CareNoteDrafterAgent(),
         }
+        self.turn_engine = ClinicalTurnEngine()
+        self.department_hub = DepartmentHubService()
         self.default_encounter_id = "enc-V2611-0042-01"
         # Trạng thái Human Gates cách ly theo từng Encounter ID
         self._encounter_gates: dict[str, dict[str, GateStatus]] = {}
@@ -82,7 +87,19 @@ class ClinicalOrchestrator:
         if not agent:
             raise KeyError(f"Agent '{agent_id}' không tồn tại trong hệ sinh thái.")
         if hasattr(agent, "run"):
-            return agent.run(context)
+            import re
+            from core.infrastructure.governance.pii_redactor import pii_redactor
+
+            cc = context.chief_complaint or ""
+            if cc and context.patient_name and context.patient_name != "Bệnh nhân ẩn danh":
+                cc = re.sub(re.escape(context.patient_name.strip()), "[TÊN]", cc, flags=re.IGNORECASE)
+            safe_ctx = context.model_copy(
+                update={
+                    "patient_name": "Bệnh nhân ẩn danh" if context.patient_name else None,
+                    "chief_complaint": pii_redactor.redact_text(cc) if cc else "",
+                }
+            )
+            return agent.run(safe_ctx)
         from core.agents.blackboard import EncounterBlackboard
         from core.agents.pipeline import default_pipeline
         bb = EncounterBlackboard.from_context(context)
@@ -242,6 +259,32 @@ class ClinicalOrchestrator:
         logger.info(f"Y lệnh đã được sửa bởi {editor_id}. Đã reset xác nhận của Dược sĩ và Điều dưỡng trên encounter {enc_id}!")
 
         return revised_plan
+
+    def process_cls_event(self, encounter: Encounter, event: CLSEvent) -> CLSTriggerResult:
+        """Ủy quyền xử lý sự kiện cận lâm sàng (T_0 -> T_1 -> T_k) qua ClinicalTurnEngine thống nhất."""
+        return self.turn_engine.process_cls_event(encounter=encounter, event=event)
+
+    def evaluate_cls_order_prerequisites(
+        self,
+        encounter: Encounter,
+        service_requests: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Ủy quyền kiểm tra tiền điều kiện trước khi chỉ định CLS qua ClinicalTurnEngine."""
+        return self.turn_engine.evaluate_cls_order_prerequisites(encounter=encounter, service_requests=service_requests)
+
+    def create_product_session(self, encounter: Encounter):
+        """Khởi tạo đối tượng OOP ClinicalProductSession hợp nhất 3 vai (Doctor/Pharmacist/Nurse) cho một Encounter."""
+        from core.agents.session import ClinicalProductSession
+        return ClinicalProductSession(
+            encounter=encounter,
+            hub_service=self.department_hub,
+            turn_engine=self.turn_engine,
+        )
+
+    def build_clinical_brief(self, encounter: Encounter) -> dict[str, Any]:
+        """Tổng hợp hồ sơ trí tuệ lâm sàng toàn diện qua xương sống OOP ClinicalProductSession."""
+        session = self.create_product_session(encounter)
+        return session.build_unified_brief(order_agent_runner=self.run_agent)
 
 
 # Singleton instance phục vụ toàn bộ ứng dụng

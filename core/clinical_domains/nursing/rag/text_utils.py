@@ -4,7 +4,7 @@ Tuan thu nguyen tac KHONG HARDCODE:
 - Tu dien viet tat & dong nghia y khoa duoc nap hoan toan dong tu:
   + knowledge/shared_standards/ (icd10_catalogue.yaml, icd10.json)
   + knowledge/nurse/ (protocols/nanda_nic_edges.json, cp03_database/.../muc_luc.csv, order_verification/tieu_chi.csv)
-  + knowledge/external_datasets/ (symptoms_and_diagnoses/)
+  + datasets/benchmarks/ (symptoms_and_diagnoses/)
 - Khong chua bat ky tu khoa hay cum tu co dinh nao trong ma nguon.
 """
 from __future__ import annotations
@@ -131,8 +131,10 @@ def load_clinical_dictionary(knowledge_root_str: str = "") -> dict[str, str]:
         except Exception as exc:
             logger.debug("Khong doc duoc nanda_nic_edges.json: %s", exc)
 
-    # 4. Trich xuat tu muc luc quy trinh nanda_nic_noc (cp03_database)
-    muc_luc = base / "nurse" / "cp03_database" / "m2_ke_hoach_cham_soc" / "02_cau_truc" / "nanda_nic_noc" / "muc_luc.csv"
+    # 4. Trich xuat tu muc luc quy trinh nanda_nic_noc (canonical care_plans hoac cp03_database)
+    muc_luc = base / "nurse" / "care_plans" / "nanda_nic_noc" / "muc_luc.csv"
+    if not muc_luc.is_file():
+        muc_luc = base / "nurse" / "cp03_database" / "m2_ke_hoach_cham_soc" / "02_cau_truc" / "nanda_nic_noc" / "muc_luc.csv"
     if muc_luc.is_file():
         try:
             with muc_luc.open(encoding="utf-8-sig", newline="") as f:
@@ -144,8 +146,14 @@ def load_clinical_dictionary(knowledge_root_str: str = "") -> dict[str, str]:
         except Exception as exc:
             logger.debug("Khong doc duoc muc_luc.csv: %s", exc)
 
-    # 5. Trich xuat ma tieu chi kiem tra tieu_chi.csv (nurse/order_verification)
-    tc_path = base / "nurse" / "order_verification" / "tieu_chi.csv"
+    # 5. Trich xuat ma tieu chi kiem tra order_audit_criteria.csv / tieu_chi.csv
+    tc_path = base / "pharmacist" / "order_audit_criteria.csv"
+    if not tc_path.is_file():
+        tc_path = base / "pharmacist" / "tieu_chi.csv"
+    if not tc_path.is_file():
+        tc_path = base / "nurse" / "order_verification" / "order_audit_criteria.csv"
+    if not tc_path.is_file():
+        tc_path = base / "nurse" / "order_verification" / "tieu_chi.csv"
     if tc_path.is_file():
         try:
             with tc_path.open(encoding="utf-8-sig", newline="") as f:
@@ -157,30 +165,7 @@ def load_clinical_dictionary(knowledge_root_str: str = "") -> dict[str, str]:
         except Exception as exc:
             logger.debug("Khong doc duoc tieu_chi.csv: %s", exc)
 
-    # 6. Trich xuat tu tap du lieu chuan doan ngoai (neu co)
-    ddx_candidates = [
-        base / "external_datasets" / "symptoms_and_diagnoses" / "ddxplus_conditions.json",
-        REPO_ROOT / "data" / "benchmarks" / "external_datasets" / "symptoms_and_diagnoses" / "ddxplus_conditions.json",
-    ]
-    for ddx_path in ddx_candidates:
-        if ddx_path.is_file():
-            try:
-                ddx_data = json.loads(ddx_path.read_text(encoding="utf-8"))
-                if isinstance(ddx_data, dict):
-                    for k, v in ddx_data.items():
-                        k_clean = str(k).strip().lower()
-                        name = str(v.get("condition_name") or k).strip().lower()
-                        if (
-                            len(k_clean) >= 2
-                            and not k_clean.isdigit()
-                            and k_clean not in STOPWORDS_VI
-                            and k_clean not in COMMON_NON_ACRONYMS
-                            and k_clean not in dictionary
-                        ):
-                            dictionary[k_clean] = normalize_vi(name)
-            except Exception as exc:
-                logger.debug("Khong doc duoc %s: %s", ddx_path, exc)
-            break
+
 
     return dictionary
 

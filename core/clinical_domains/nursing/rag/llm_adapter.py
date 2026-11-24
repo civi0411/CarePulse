@@ -16,6 +16,7 @@ from typing import Any
 
 import httpx
 
+from core.infrastructure.governance.prompt_guard import prompt_guard, PromptInjectionDetectedError
 from core.infrastructure.llm import policy
 from core.infrastructure.llm.gateway import LLMGateway
 
@@ -98,7 +99,12 @@ class NursingLLMGateway(LLMGateway):
         temperature: float | None = None,
         max_output_tokens: int | None = None,
     ) -> NursingLLMResponse:
-        """Goi LLM co cau truc, bat buoc di qua Airlock PII truoc khi gui di."""
+        """Goi LLM co cau truc, bat buoc di qua Prompt Guard va Airlock PII truoc khi gui di."""
+        guard_res = prompt_guard.inspect(prompt)
+        if not guard_res.is_safe:
+            logger.warning("Prompt injection detected in NursingLLMGateway: %s", guard_res.detected_patterns)
+            raise PromptInjectionDetectedError(f"Prompt injection detected: {', '.join(guard_res.detected_patterns)}")
+
         clean_prompt = self._airlock_scrub(prompt)
         clean_system = self._airlock_scrub(system_prompt) if system_prompt else ""
         return self._call_chat_completion(

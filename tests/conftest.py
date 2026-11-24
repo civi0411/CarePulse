@@ -13,7 +13,7 @@ from core.clinical_domains.nursing.rag import (
     NursingLLMGateway, RetrievalConfig,
 )
 from core.clinical_domains.nursing.rag.text_utils import tokenize_vi
-from core.clinical_domains.nursing.routing import (
+from core.infrastructure.routing import (
     ClassifierUnavailable, Prediction, TaskClassifier, TaskRouter, load_routing_config,
 )
 
@@ -77,6 +77,16 @@ class MappingClassifier(TaskClassifier):
         chosen = self.mapping[text]
         return Prediction(task_id=chosen, confidence=1.0,
                           probabilities={t.id: float(t.id == chosen) for t in tasks}, clear_request=1.0)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def isolate_test_event_store(tmp_path_factory):
+    """Isolate event store to a temporary database during pytest run to avoid polluting thin_ai_state.db."""
+    from core.infrastructure.events.store import event_store
+    test_db = tmp_path_factory.mktemp("events") / "test_events.db"
+    event_store.db_path = str(test_db)
+    event_store._memory_store = []
+    event_store._init_db()
 
 
 @pytest.fixture

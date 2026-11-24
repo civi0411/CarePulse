@@ -2,6 +2,7 @@
 import re
 
 from core.infrastructure.governance.pii_redactor import pii_redactor
+from core.infrastructure.governance.sanitize import sanitize_html
 
 from .textnorm import fold
 
@@ -9,9 +10,13 @@ TAG = re.compile(r"<[^>]{1,200}>")
 
 
 def sanitize_output(value):
-    """LLM02 + LLM05: mọi chuỗi trả về giao diện là văn bản thuần, đã lọc định danh."""
+    """LLM02 + LLM05: mọi chuỗi trả về giao diện là văn bản thuần, đã lọc định danh và HTML an toàn."""
     if isinstance(value, str):
-        return pii_redactor.scrub(TAG.sub("", value)).text if value else value
+        if not value:
+            return value
+        cleaned = TAG.sub("", value)
+        scrubbed = pii_redactor.scrub(cleaned).text
+        return sanitize_html(scrubbed)
     if isinstance(value, list):
         return [sanitize_output(v) for v in value]
     if isinstance(value, dict):

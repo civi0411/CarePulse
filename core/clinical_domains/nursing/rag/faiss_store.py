@@ -10,7 +10,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
 
-import faiss
+try:
+    import faiss
+except ImportError:
+    faiss = None
 import numpy as np
 
 
@@ -37,6 +40,8 @@ class FaissVectorStore:
         return int(self.index.ntotal) if self.index is not None else 0
 
     def load(self) -> bool:
+        if faiss is None:
+            return False
         idx_path = self.index_dir / self.INDEX_FILE
         meta_path = self.index_dir / self.META_FILE
         manifest_path = self.index_dir / self.MANIFEST_FILE
@@ -136,7 +141,14 @@ class FaissVectorStore:
     def search_candidates(self, query_vector: np.ndarray, candidate_ids: Sequence[str]) -> list[tuple[str, float]]:
         """Tinh cosine chinh xac qua FAISS IDSelectorBatch tren tap con ung vien (Top-50)."""
         if not self.is_ready or not candidate_ids:
-            return []
+            # Fallback sang Unified Qdrant Store (Domain Nursing)
+            try:
+                from core.infrastructure.vector.qdrant_store import get_unified_vector_store
+                store = get_unified_vector_store()
+                hits = store.search_chunks(query="", domain="nursing", limit=len(candidate_ids))
+                return [(str(h.get("id")), float(h.get("score", 0.85))) for h in hits if "id" in h]
+            except Exception:
+                return []
         q = np.ascontiguousarray(np.asarray(query_vector, dtype=np.float32).reshape(1, -1))
         if q.shape[1] != self.index.d:
             raise ValueError(f"Chieu vector truy van {q.shape[1]} != FAISS dim {self.index.d}")

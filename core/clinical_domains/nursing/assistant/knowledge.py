@@ -112,11 +112,15 @@ def _keep_distinctive(procs: list[dict]) -> None:
 def load_procedures(db: Path = CP03_DIR) -> list[dict]:
     ov = json.loads(KEYWORDS_FILE.read_text(encoding="utf-8")) if KEYWORDS_FILE.exists() else {}
     base = db / "m1_tra_cuu_quy_trinh" / "02_cau_truc"
+    if not (base / "sop_sections.csv").exists() and not (base / "doan.csv").exists():
+        base = ROOT / "knowledge" / "nurse" / "procedures"
     by_doc: dict[str, list[dict]] = defaultdict(list)
-    for r in _rows(base / "doan.csv"):
+    doan_file = base / "sop_sections.csv" if (base / "sop_sections.csv").exists() else base / "doan.csv"
+    for r in _rows(doan_file):
         by_doc[r["van_ban_id"]].append(r)
     chosen: dict[str, dict] = {}
-    for v in _rows(base / "van_ban.csv"):  # mỗi mã văn bản giữ 1 bản: ưu tiên bản hiệu lực, rồi bản mới nhất
+    van_ban_file = base / "sop_documents.csv" if (base / "sop_documents.csv").exists() else base / "van_ban.csv"
+    for v in _rows(van_ban_file):  # mỗi mã văn bản giữ 1 bản: ưu tiên bản hiệu lực, rồi bản mới nhất
         cur = chosen.get(v["ma_van_ban"])
         rank = (v["trang_thai"] == "hieu_luc", _iso(v["ngay_hieu_luc"]))
         if cur is None or rank > (cur["trang_thai"] == "hieu_luc", _iso(cur["ngay_hieu_luc"])):
@@ -163,6 +167,8 @@ def chunk_procedures(procs: list[dict], today: date | None = None) -> list[Chunk
 def load_library(db: Path = CP03_DIR) -> list[dict]:
     """Chẩn đoán NANDA-I có mã trong CP03 M2, kèm NOC (từ lượng giá) và NIC (nhóm can thiệp + hành động)."""
     root = db / "m2_ke_hoach_cham_soc" / "02_cau_truc" / "nanda_nic_noc"
+    if not root.exists():
+        root = ROOT / "knowledge" / "nurse" / "care_plans" / "nanda_nic_noc"
     titles = {r["id"]: r["ten"] for r in _rows(root / "muc_luc.csv")} if (root / "muc_luc.csv").exists() else {}
     out = []
     for qt in sorted(p for p in root.iterdir() if p.is_dir() and (p / "chan_doan.csv").exists()):
@@ -222,7 +228,10 @@ def document_provenance(code: str) -> dict:
     """Thông tin minh chứng của một văn bản M1 cho ngăn xem nguồn (PRD F9): link văn bản, các nguồn gốc kèm
     bản quyền, link, ghi chú kiểm tra link. Chỉ đọc đúng giá trị trong CP03; trường trống trả None, không tự điền."""
     base = CP03_DIR / "m1_tra_cuu_quy_trinh" / "02_cau_truc"
-    rows = [v for v in _rows(base / "van_ban.csv") if v["ma_van_ban"] == code]
+    if not (base / "sop_documents.csv").exists() and not (base / "van_ban.csv").exists():
+        base = ROOT / "knowledge" / "nurse" / "procedures"
+    van_ban_p = base / "sop_documents.csv" if (base / "sop_documents.csv").exists() else base / "van_ban.csv"
+    rows = [v for v in _rows(van_ban_p) if v["ma_van_ban"] == code]
     if not rows:
         return {"link": None, "scope": None, "note": None, "references": []}
     v = max(rows, key=lambda r: (r["trang_thai"] == "hieu_luc", _iso(r["ngay_hieu_luc"])))

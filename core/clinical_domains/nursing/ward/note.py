@@ -59,7 +59,7 @@ def care_note(case: dict, sheet: dict, plan: dict | None, now: datetime | None =
                     notes.append(x["text"])
         do += [f"- {x}" for x in notes]
     else:
-        do.append("Y lệnh chưa chính thức (chưa đủ ba xác nhận): chưa ghi phần thực hiện y lệnh")
+        do.append("Y lệnh chưa chính thức (chưa đủ xác nhận bác sĩ, dược sĩ): chưa ghi phần thực hiện y lệnh")
     links = []
     if plan:
         for d in plan["diagnoses"]:

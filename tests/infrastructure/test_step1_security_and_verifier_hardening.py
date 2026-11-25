@@ -8,6 +8,7 @@ from core.infrastructure.governance.prompt_guard import PromptInjectionDetectedE
 from core.infrastructure.llm.verifier import post_llm_verifier
 from core.clinical_domains.nursing.rag.llm_adapter import NursingLLMGateway, NursingLLMConfig
 from core.clinical_domains.nursing.ward.service import WardService
+from core.domain.ports import Principal
 
 
 def test_nursing_llm_gateway_prompt_injection_guard():
@@ -137,11 +138,11 @@ def test_verifier_v4_catches_partial_keyword_omission():
 
 
 def test_ward_service_stat_audit_logs_reason_length():
-    """Verify WardService.act(action='stat') records reasonLength instead of raw free-text reason."""
+    """Verify WardService.stat_break_the_glass records reasonLength instead of raw free-text reason."""
     ws = WardService()
     # Add a mock line to ca-01 order sheet to ensure it has an editable sheet
     sheet = ws.sheet("ca-01")
-    res = ws.act("ca-01", "stat", reason="Tụt huyết áp cấp cứu cần bolus dịch", who="dr-stat-lead")
+    ws.stat_break_the_glass("ca-01", "Tụt huyết áp cấp cứu cần bolus dịch", Principal(user_id="dr-stat-lead", role="doctor_order"))
     events = ws.activity("ca-01")
     stat_events = [e for e in events if e.get("type") == "orders.stat_break_the_glass"]
     assert len(stat_events) >= 1

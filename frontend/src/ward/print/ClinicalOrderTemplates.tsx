@@ -175,7 +175,7 @@ export function Mar24hChartTemplate({ rec, sheet, printedAt, auditHash }: PrintT
               <td className="border border-black p-1 text-center">[___]</td>
               <td className="border border-black p-1 text-center font-bold">✓</td>
               <td className="border border-black p-1 text-center text-[10px]">
-                ĐD: {safe(ln.confirm?.nurse || 'ĐD Trực')}
+                ĐD: [___]
                 {ln.highAlert && <div className="font-bold text-danger">IPSG 3: Đã đối kiểm</div>}
               </td>
             </tr>

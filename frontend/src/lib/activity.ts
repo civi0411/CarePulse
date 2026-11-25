@@ -35,8 +35,8 @@ export function describe(e: ActivityEvent): ActivityItem {
     }
     case 'order_line.added': return { ...base, group: 'orders', title: `Thêm dòng ${line} (${KIND[str(p.kind)] ?? str(p.kind)}${p.origin === 'nurse_request' ? ', từ đề nghị điều dưỡng' : ''}) · ${SAFETY[str(p.safety)] ?? str(p.safety)}` }
     case 'order_line.removed': return { ...base, group: 'orders', title: `Bỏ dòng ${line}` }
-    case 'order_line.commented': return { ...base, group: 'orders', title: `Góp ý dòng ${line} (lần ${str(p.n)}, kèm xác nhận)` }
-    case 'orders.official': return { ...base, group: 'orders', title: `Y lệnh chính thức · bản ${str(p.version)}, ${str(p.lines)} dòng đủ ba xác nhận` }
+    case 'order_line.commented': return { ...base, group: 'orders', title: `Góp ý dòng ${line} (lần ${str(p.n)}${e.actorRole === 'charge_nurse' ? '' : ', kèm xác nhận'})` }
+    case 'orders.official': return { ...base, group: 'orders', title: `Y lệnh chính thức · bản ${str(p.version)}, ${str(p.lines)} dòng đủ xác nhận` }
     case 'orders.reopened': return { ...base, group: 'orders', title: `Y lệnh mở lại sau khi thay đổi · bản ${str(p.version)}` }
     case 'orders.exported': return { ...base, group: 'orders', title: p.format === 'print' ? `In phiếu y lệnh · bản ${str(p.version)}` : `Xuất FHIR · bản ${str(p.version)}, ${str(p.entries)} mục` }
     case 'care_plan.saved': {

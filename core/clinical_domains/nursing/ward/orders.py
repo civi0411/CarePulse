@@ -1,11 +1,12 @@
-"""Phiếu y lệnh theo người bệnh: AI soạn nháp từ phác đồ → ba vai duyệt từng dòng → chính thức → xuất.
+"""Phiếu y lệnh theo người bệnh: AI soạn nháp từ phác đồ → bác sĩ và dược sĩ duyệt từng dòng → chính thức → xuất.
 
-Quy tắc (PRD CP04 mục 5, đã chốt):
-- Chỉ "Bác sĩ · viết y lệnh" sửa / thêm / bỏ dòng. Sửa dòng → xác nhận của hai vai kia trên dòng đó bị đặt lại,
+Quy tắc:
+- Chỉ "Bác sĩ · viết y lệnh" sửa / thêm / bỏ dòng. Sửa dòng → xác nhận của dược sĩ trên dòng đó bị đặt lại,
   bác sĩ tự xác nhận, dòng gắn nhãn "Bác sĩ đã sửa" kèm lý do.
-- "Dược sĩ lâm sàng" và "Điều dưỡng" chỉ góp ý; gửi góp ý đồng thời là xác nhận. Mỗi góp ý là một phiên bản.
-- Y lệnh chính thức khi mọi dòng còn hiệu lực có đủ ba xác nhận và không dòng nào bị chặn.
-- Ba xác nhận phải của ba người khác nhau: mỗi ô xác nhận lưu mã người dùng đã xác thực, một người không giữ hai ô trên cùng dòng.
+- "Dược sĩ lâm sàng" góp ý; gửi góp ý đồng thời là xác nhận. Mỗi góp ý là một phiên bản.
+- Y lệnh là mệnh lệnh bắt buộc với điều dưỡng: điều dưỡng không ký duyệt, chỉ góp ý (không tính là xác nhận) và thực hiện qua MAR.
+- Y lệnh chính thức khi mọi dòng còn hiệu lực có đủ xác nhận theo chế độ ký (`_required_signers`) và không dòng nào bị chặn.
+- Hai xác nhận phải của hai người khác nhau: mỗi ô xác nhận lưu mã người dùng đã xác thực, một người không giữ hai ô trên cùng dòng.
 - Không có tự động duyệt (Bất biến 2). Dòng bị chặn bởi luật an toàn không ai xác nhận được (Bất biến 1).
 - Không có phác đồ / ngoài phạm vi phác đồ → AI không soạn (Safe Mode, Bất biến 7); bác sĩ tự kê, vẫn soát an toàn.
 
@@ -22,20 +23,20 @@ from . import knowledge as kb
 from .safety import check_line, mentions
 
 ROLES = ("doctor_order", "doctor_drug", "nurse")
+SIGNERS = ("doctor_order", "doctor_drug")  # vai có ô xác nhận trên dòng y lệnh; điều dưỡng thực hiện, không ký duyệt
 ROLE_LABEL = {"doctor_order": "Bác sĩ · viết y lệnh", "doctor_drug": "Dược sĩ · thẩm định an toàn", "nurse": "Điều dưỡng"}
-DEFAULT_ORDER_MODE = os.environ.get("CAREPULSE_ORDER_MODE", "three_sign_legacy")
 
 
 def resolve_order_mode(sheet: dict) -> str:
     """Xác định chế độ vận hành y lệnh kết hợp cờ Kill Switch an toàn."""
     try:
         from core.infrastructure.governance.kill_switch import kill_switch
-        raw_mode = sheet.get("operating_mode") or os.environ.get("CAREPULSE_ORDER_MODE", "three_sign_legacy")
+        raw_mode = sheet.get("operating_mode") or os.environ.get("CAREPULSE_ORDER_MODE", "dual_sign")
         if raw_mode == "two_lane" and not kill_switch.is_enabled("enable_two_lane_orders"):
-            return "three_sign_legacy"
+            return "dual_sign"
         return raw_mode
     except Exception:
-        return sheet.get("operating_mode") or os.environ.get("CAREPULSE_ORDER_MODE", "three_sign_legacy")
+        return sheet.get("operating_mode") or os.environ.get("CAREPULSE_ORDER_MODE", "dual_sign")
 OVERRIDE_REASON_CODES = (
     "BENEFIT_OUTWEIGHS_RISK",
     "NO_ALTERNATIVE_AVAILABLE",
@@ -360,8 +361,8 @@ def recheck(sheet: dict, case: dict, initial: bool = False) -> None:
             if res["status"] == "ok":
                 res["status"] = "warning"
         if not initial and _sig(res) != _sig(ln["safety"]):
-            ln["safetyChanged"] = True  # kết quả soát đổi → điều họ đã xác nhận không còn như cũ
-            ln["confirm"]["doctor_drug"] = ln["confirm"]["nurse"] = None
+            ln["safetyChanged"] = True  # kết quả soát đổi → điều dược sĩ đã xác nhận không còn như cũ
+            ln["confirm"]["doctor_drug"] = None
             sheet["safety_version"] = sheet.get("safety_version", 1) + 1
         ln["safety"] = res
         if res["status"] == "blocked":
@@ -369,53 +370,47 @@ def recheck(sheet: dict, case: dict, initial: bool = False) -> None:
     refresh(sheet)
 
 
+def _is_opd(sheet: dict) -> bool:
+    return sheet.get("is_inpatient") is False or sheet.get("encounter_type") == "outpatient"
+
+
+def _required_signers(sheet: dict) -> tuple[str, ...]:
+    """Ô xác nhận phải đủ trên mỗi dòng để phiếu chính thức.
+
+    Ngoại trú (TT 52/2017), STAT Break-the-Glass và two_lane: chỉ bác sĩ (dược sĩ hậu kiểm qua ticket ở STAT/override).
+    Nội trú thường quy (dual_sign): bác sĩ + dược sĩ.
+    """
+    if _is_opd(sheet) or sheet.get("stat_break_the_glass") or resolve_order_mode(sheet) == "two_lane":
+        return ("doctor_order",)
+    return SIGNERS
+
+
+def _line_ready(ln: dict, required: tuple[str, ...]) -> bool:
+    return all(ln["confirm"].get(r) for r in required) and (ln["safety"]["status"] != "blocked" or bool(ln.get("overridden")))
+
+
 def refresh(sheet: dict) -> None:
     live = active(sheet)
-    is_opd = sheet.get("is_inpatient") is False or sheet.get("encounter_type") == "outpatient"
-    stat_break = bool(sheet.get("stat_break_the_glass", False))
-    mode = resolve_order_mode(sheet)
+    required = _required_signers(sheet)
+    ready = bool(live) and all(_line_ready(ln, required) for ln in live)
 
-    if is_opd:
-        # Thông tư 52/2017/TT-BYT: Đơn ngoại trú chỉ cần 1 chữ ký Bác sĩ khám bệnh và 0 dòng bị chặn
-        ready = bool(live) and all(
-            bool(ln["confirm"].get("doctor_order")) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
-            for ln in live
-        )
-    elif stat_break:
-        # STAT Break-the-Glass: Bác sĩ + Điều dưỡng thực thi tức thì (< 300ms, Giờ vàng cấp cứu / ca đêm)
-        ready = bool(live) and all(
-            bool(ln["confirm"].get("doctor_order")) and bool(ln["confirm"].get("nurse")) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
-            for ln in live
-        )
-        if ready and not sheet.get("post_audit_tickets"):
-            # Tự động đẩy vé hậu kiểm cho Dược sĩ lâm sàng sáng hôm sau
-            ticket = {
-                "ticket_id": f"TICKET-STAT-{sheet.get('caseId', 'CASE')}-V{sheet.get('version', 1)}",
-                "encounter_id": str(sheet.get("caseId", "")),
-                "patient_id": str(sheet.get("patient_id", sheet.get("caseId", ""))),
-                "created_at": now(),
-                "priority": "HIGH",
-                "reason": (
-                    f"STAT Break-the-Glass: {sheet['stat_break_reason']}"
-                    if sheet.get("stat_break_reason")
-                    else "STAT Break-the-Glass: Cấp cứu khẩn cấp ca đêm, thực thi trước hậu kiểm sau."
-                ),
-                "drugs": [ln["drug"] for ln in live if ln.get("kind") == "drug" and ln.get("drug")],
-                "status": "PENDING",
-            }
-            sheet["post_audit_tickets"] = [ticket]
-    elif mode == "two_lane":
-        # Chế độ 2 Làn "Cấm Nghẽn": Bác sĩ ký (hoặc Structured Override) là y lệnh thành OFFICIAL ngay để Điều dưỡng nhận MAR 24h
-        ready = bool(live) and all(
-            bool(ln["confirm"].get("doctor_order")) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
-            for ln in live
-        )
-    else:
-        # three_sign_legacy: Đủ 3 xác nhận từ 3 vai và 0 dòng bị chặn
-        ready = bool(live) and all(
-            all(ln["confirm"].values()) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
-            for ln in live
-        )
+    if ready and sheet.get("stat_break_the_glass") and not _is_opd(sheet) and not sheet.get("post_audit_tickets"):
+        # Tự động đẩy vé hậu kiểm cho Dược sĩ lâm sàng sáng hôm sau
+        ticket = {
+            "ticket_id": f"TICKET-STAT-{sheet.get('caseId', 'CASE')}-V{sheet.get('version', 1)}",
+            "encounter_id": str(sheet.get("caseId", "")),
+            "patient_id": str(sheet.get("patient_id", sheet.get("caseId", ""))),
+            "created_at": now(),
+            "priority": "HIGH",
+            "reason": (
+                f"STAT Break-the-Glass: {sheet['stat_break_reason']}"
+                if sheet.get("stat_break_reason")
+                else "STAT Break-the-Glass: Cấp cứu khẩn cấp ca đêm, thực thi trước hậu kiểm sau."
+            ),
+            "drugs": [ln["drug"] for ln in live if ln.get("kind") == "drug" and ln.get("drug")],
+            "status": "PENDING",
+        }
+        sheet["post_audit_tickets"] = [ticket]
 
     if ready and sheet["status"] != "official":
         sheet.update(status="official", officialAt=now(), officialVersion=sheet["version"], wasOfficial=True)
@@ -425,49 +420,32 @@ def refresh(sheet: dict) -> None:
         pass  # giữ nhãn Safe Mode cho tới khi chốt
 
 
-def execute_stat_break_the_glass(sheet: dict, doctor_id: str, nurse_id: str, reason: str = "") -> dict:
-    """Kích hoạt khẩn cấp STAT Break-the-Glass: BS + ĐD thực thi ngay (< 300ms), tự tạo vé hậu kiểm Dược."""
+def execute_stat_break_the_glass(sheet: dict, doctor_id: str, reason: str = "") -> dict:
+    """Kích hoạt khẩn cấp STAT Break-the-Glass: bác sĩ ký là y lệnh có hiệu lực ngay (< 300ms), tự tạo vé hậu kiểm Dược."""
     sheet["stat_break_the_glass"] = True
     sheet["stat_break_reason"] = reason or "Cấp cứu khẩn cấp / Giờ vàng (STAT Hour-1 Bundle)"
-    live = active(sheet)
-    for ln in live:
+    for ln in active(sheet):
         if ln["safety"]["status"] != "blocked":
             ln["confirm"]["doctor_order"] = doctor_id
-            ln["confirm"]["nurse"] = nurse_id
     refresh(sheet)
     return sheet
 
 
 def summary(sheet: dict) -> dict:
     live = active(sheet)
-    is_opd = sheet.get("is_inpatient") is False or sheet.get("encounter_type") == "outpatient"
-    stat_break = bool(sheet.get("stat_break_the_glass", False))
-    mode = resolve_order_mode(sheet)
-    if is_opd or mode == "two_lane":
-        fully_confirmed = sum(
-            bool(ln["confirm"].get("doctor_order")) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
-            for ln in live
-        )
-    elif stat_break:
-        fully_confirmed = sum(
-            bool(ln["confirm"].get("doctor_order")) and bool(ln["confirm"].get("nurse")) and (ln["safety"]["status"] != "blocked" or ln.get("overridden"))
-            for ln in live
-        )
-    else:
-        fully_confirmed = sum(all(ln["confirm"].values()) and (ln["safety"]["status"] != "blocked" or ln.get("overridden")) for ln in live)
-
+    required = _required_signers(sheet)
     return {
         "status": sheet["status"],
-        "operating_mode": mode,
+        "operating_mode": resolve_order_mode(sheet),
         "safety_version": sheet.get("safety_version", 1),
         "lines": len(live),
         "blocked": sum(ln["safety"]["status"] == "blocked" and not ln.get("overridden") for ln in live),
         "overridden": sum(bool(ln.get("overridden")) for ln in live),
         "warnings": sum(ln["safety"]["status"] == "warning" for ln in live),
-        "confirmed": {r: sum(bool(ln["confirm"][r]) for ln in live) for r in ROLES},
-        "fullyConfirmed": fully_confirmed,
+        "confirmed": {r: sum(bool(ln["confirm"][r]) for ln in live) for r in SIGNERS},
+        "fullyConfirmed": sum(_line_ready(ln, required) for ln in live),
         "is_inpatient": sheet.get("is_inpatient", True),
-        "stat_break_the_glass": stat_break,
+        "stat_break_the_glass": bool(sheet.get("stat_break_the_glass", False)),
         "post_audit_tickets_count": len(sheet.get("post_audit_tickets", [])),
     }
 
@@ -537,7 +515,7 @@ def _need(role: str, *allowed: str) -> None:
 
 
 def _unconfirmed() -> dict:
-    return {r: None for r in ROLES}
+    return {r: None for r in SIGNERS}
 
 
 def _record_confirmation(ln: dict, who: Principal) -> None:
@@ -622,7 +600,7 @@ def remove_line(sheet: dict, case: dict, line_id: str, who: Union[Principal, str
 
 def confirm(sheet: dict, line_id: str, who: Union[Principal, str], value: bool = True) -> dict:
     who = _coerce_principal(who)
-    _need(who.role, *ROLES)
+    _need(who.role, *SIGNERS)  # điều dưỡng không ký duyệt y lệnh
     ln = _get(sheet, line_id)
     if value and ln["safety"]["status"] == "blocked":
         raise OrderError("Dòng bị chặn bởi luật an toàn: bác sĩ phải sửa hoặc bỏ dòng, không xác nhận được")
@@ -645,7 +623,8 @@ def comment(sheet: dict, line_id: str, who: Union[Principal, str], text: str) ->
         raise OrderError("Góp ý trống")
     if ln["safety"]["status"] == "blocked":
         raise OrderError("Dòng bị chặn: góp ý không thay cho việc bác sĩ sửa dòng")
-    _record_confirmation(ln, who)  # gửi góp ý đồng thời là xác nhận (PRD mục 5)
+    if who.role in SIGNERS:
+        _record_confirmation(ln, who)  # góp ý của dược sĩ đồng thời là xác nhận; góp ý của điều dưỡng chỉ là ghi chú thực hiện
     n = sum(c["role"] == who.role for c in ln["comments"]) + 1
     ln["comments"].append({"role": who.role, "text": text.strip()[:1000], "rev": ln["rev"], "n": n, "at": now()})
     _bump(sheet)
@@ -657,7 +636,7 @@ def comment(sheet: dict, line_id: str, who: Union[Principal, str], text: str) ->
 def to_fhir(sheet: dict, case: dict) -> dict:
     """Bundle FHIR R4 (collection). status=draft: CarePulse không ghi vào hệ thống bệnh viện (ngoài phạm vi PRD)."""
     if sheet["status"] != "official":
-        raise OrderError("Chỉ xuất được khi y lệnh đã chính thức (mọi dòng đủ ba xác nhận)")
+        raise OrderError("Chỉ xuất được khi y lệnh đã chính thức (mọi dòng đủ xác nhận theo chế độ ký)")
     pid, enc = f"Patient/{case['id']}", f"Encounter/{case['id']}-enc"
     tag = [{"system": "urn:carepulse:tag", "code": "demo", "display": "Dữ liệu minh họa · không dùng cho người bệnh thật"}]
     entries: list[dict] = [
@@ -690,7 +669,7 @@ def to_fhir(sheet: dict, case: dict) -> dict:
     entries.append({"resource": {
         "resourceType": "Provenance", "id": f"{case['id']}-orders-v{sheet['version']}", "recorded": sheet["officialAt"] or now(),
         "target": refs, "meta": {"tag": tag},
-        "agent": [{"type": {"text": ROLE_LABEL[r]}, "who": {"display": ROLE_LABEL[r]}} for r in ROLES],
-        "reason": [{"text": "Mọi dòng đủ ba xác nhận trong CarePulse; chưa ghi vào hệ thống bệnh viện"}],
+        "agent": [{"type": {"text": ROLE_LABEL[r]}, "who": {"display": ROLE_LABEL[r]}} for r in _required_signers(sheet)],
+        "reason": [{"text": "Mọi dòng đủ xác nhận theo chế độ ký trong CarePulse; chưa ghi vào hệ thống bệnh viện"}],
     }})
     return {"resourceType": "Bundle", "type": "collection", "timestamp": now(), "meta": {"tag": tag}, "entry": entries}

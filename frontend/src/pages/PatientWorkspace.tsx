@@ -114,7 +114,7 @@ export function PatientWorkspace({ cid, cases, role, tab, setTab, chat, sessions
   chat: React.ReactNode; sessions: ChatSession[]; activeSession: string; onSession: (id: string) => void; onNewSession: () => void
   onBack: () => void; onSwitch: (id: string) => void; onToast: (m: string) => void
 }) {
-  const { rec, sheet, err, update, reload } = useCase(cid)
+  const { rec, sheet, err, update, reload } = useCase(cid, role)
   const { plan } = useCarePlan(cid)
   const [drawer, setDrawer] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)

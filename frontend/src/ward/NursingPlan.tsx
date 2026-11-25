@@ -544,7 +544,7 @@ export function NursingPlan({ cid, role, version, onToast, onChanged }: { cid: s
           <PlanView plan={st.plan} />
         </section>
       )}
-      {!nurse && !st.plan && !st.locked && <p className="m-0 text-muted">Điều dưỡng chưa lưu kế hoạch. {role === 'doctor_order' || role === 'doctor' ? 'Bác sĩ xem và góp ý sau khi có kế hoạch.' : 'Dược sĩ lâm sàng không tham gia kế hoạch điều dưỡng.'}</p>}
+      {!nurse && !st.plan && !st.locked && <p className="m-0 text-muted">Điều dưỡng chưa lưu kế hoạch. {role === 'doctor_order' ? 'Bác sĩ xem và góp ý sau khi có kế hoạch.' : 'Dược sĩ lâm sàng không tham gia kế hoạch điều dưỡng.'}</p>}
 
       {nurse && (
         <section className="rounded-2xl border border-line bg-card p-3">
@@ -563,11 +563,11 @@ export function NursingPlan({ cid, role, version, onToast, onChanged }: { cid: s
         </section>
       )}
 
-      {(st.comments.length > 0 || role === 'doctor_order' || role === 'doctor') && (
+      {(st.comments.length > 0 || role === 'doctor_order') && (
         <section className="rounded-2xl border border-line bg-card p-3 text-[14px]">
           <b>Góp ý của bác sĩ cho kế hoạch</b>
           <ul className="m-0 mt-1 grid list-none gap-1 p-0">{st.comments.map((c, i) => <li key={i}><span className="text-muted">{roleShort(c.role)} · {fmtTime(c.at)}{c.planVersion ? ` · bản ${c.planVersion}` : ''}:</span> {c.text}</li>)}</ul>
-          {(role === 'doctor_order' || role === 'doctor') && (
+          {role === 'doctor_order' && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               <input className="field min-w-[200px] flex-1" value={comment} maxLength={1000} placeholder="Góp ý cho điều dưỡng (bác sĩ chỉ xem, không sửa kế hoạch)" aria-label="Góp ý kế hoạch"
                 onChange={(e) => setComment(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && comment.trim()) { e.preventDefault(); void sendComment() } }} />

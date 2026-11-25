@@ -30,7 +30,7 @@ const VIEW_TAB: Partial<Record<CaseAnswerT['view'], { tab: WorkTab; label: strin
 const modOf = (v: CaseAnswerT['view']) => (v === 'summary' || v === 'diagnosis' || v === 'paraclinical' ? 1 : v === 'plan' || v === 'note' ? 2 : 3)
 
 function Live({ cid, children }: { cid: string; children: (x: ReturnType<typeof useCase> & { rec: NonNullable<ReturnType<typeof useCase>['rec']>; sheet: NonNullable<ReturnType<typeof useCase>['sheet']> }) => React.ReactNode }) {
-  const live = useCase(cid)
+  const live = useCase(cid, useContext(RoleCtx))
   if (live.err) return <ErrorNote msg={live.err} onClose={() => {}} />
   if (!live.rec || !live.sheet) return <p className="note m-0">Đang tải hồ sơ ca…</p>
   return <Suspense fallback={<p className="note m-0">Đang tải…</p>}>{children({ ...live, rec: live.rec, sheet: live.sheet })}</Suspense>

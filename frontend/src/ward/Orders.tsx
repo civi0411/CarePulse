@@ -1,11 +1,12 @@
-// Tab Y lệnh (PRD F3, F4, F5): AI soạn nháp từ phác đồ → ba vai xác nhận từng dòng → chính thức → in / xuất FHIR.
+// Tab Y lệnh (PRD F3, F4, F5): AI soạn nháp từ phác đồ → bác sĩ, dược sĩ xác nhận từng dòng → chính thức → in / xuất FHIR.
+// Điều dưỡng không ký y lệnh (mệnh lệnh bắt buộc): chỉ góp ý thực hiện, nhận y lệnh qua MAR khi phiếu chính thức.
 // Quyền theo vai do backend kiểm; giao diện chỉ ẩn nút không dùng được và giải thích vì sao.
 import { CircleSlash, ClipboardList, Download, FilePlus2, History, MessageSquare, Pencil, Printer, ShieldAlert, Trash2, Undo2, Workflow } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '../components/ui/button'
 import type { RoleKey } from '../lib/roles'
-import { KIND_LABEL, ward, type CaseRecord, type LineFields, type OrderLine, type Sheet, type SourceBrief } from '../lib/ward'
+import { KIND_LABEL, SIGNERS, signerOf, ward, type CaseRecord, type LineFields, type OrderLine, type Sheet, type SourceBrief } from '../lib/ward'
 import { cn } from '../lib/utils'
 import { pingActivity } from '../lib/activity'
 import { ConfirmPills, ErrorNote, FindingRow, Progress, RejectedOptionsCard, SafetyBadge, SheetBadge, Sources, fmtTime, roleShort } from './bits'
@@ -15,12 +16,10 @@ import { ClsSimulationModal } from './ClsSimulationModal'
 type Act = (fn: () => Promise<Sheet>, ok?: string) => Promise<boolean>
 
 const FIELD_LABEL: Record<string, string> = { drug: 'Thuốc', dose: 'Liều', route: 'Đường dùng', frequency: 'Cách dùng', duration: 'Thời gian', text: 'Nội dung', reason: 'Lý do' }
-const ROLE_HINT: Record<string, string> = {
-  doctor: 'Bạn sửa, thêm, bỏ dòng và xác nhận. Sửa một dòng sẽ đặt lại xác nhận của hai vai kia trên dòng đó.',
-  doctor_order: 'Bạn sửa, thêm, bỏ dòng và xác nhận. Sửa một dòng sẽ đặt lại xác nhận của hai vai kia trên dòng đó.',
-  pharmacist: 'Bạn thẩm định an toàn dược: tương tác, chức năng thận, BHYT và xác nhận. Chỉ bác sĩ viết y lệnh sửa dòng.',
+const ROLE_HINT: Record<RoleKey, string> = {
+  doctor_order: 'Bạn sửa, thêm, bỏ dòng và xác nhận. Sửa một dòng sẽ đặt lại xác nhận của dược sĩ trên dòng đó.',
   doctor_drug: 'Bạn thẩm định an toàn dược: tương tác, chức năng thận, BHYT và xác nhận. Chỉ bác sĩ viết y lệnh sửa dòng.',
-  nurse: 'Bạn góp ý về khả năng thực hiện (đường truyền, giờ dùng, theo dõi) và xác nhận. Gửi góp ý đồng thời là xác nhận.',
+  nurse: 'Y lệnh là mệnh lệnh bắt buộc: bạn không ký duyệt. Góp ý về khả năng thực hiện (đường truyền, giờ dùng, theo dõi) khi cần; thực hiện theo MAR khi phiếu chính thức.',
 }
 
 function Field({ label, value, onChange, wide, required }: { label: string; value: string; onChange: (v: string) => void; wide?: boolean; required?: boolean }) {
@@ -88,9 +87,9 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
   const [overrideReason, setOverrideReason] = useState('BENEFIT_OUTWEIGHS_RISK')
   const [overrideNote, setOverrideNote] = useState('')
   const blocked = l.safety.status === 'blocked'
-  const rKey = role === 'doctor' ? 'doctor_order' : role === 'pharmacist' ? 'doctor_drug' : role
-  const mine = Boolean((l.confirm as Record<string, unknown>)[rKey] ?? (l.confirm as Record<string, unknown>)[role])
-  const isDoctor = role === 'doctor_order' || role === 'doctor'
+  const signer = signerOf(role)
+  const mine = signer ? Boolean(l.confirm[signer]) : false
+  const isDoctor = role === 'doctor_order'
   const canConfirm = !blocked || Boolean(l.overridden)
   const order = [...l.safety.findings].sort((a, b) => ['block', 'warning', 'info'].indexOf(a.level) - ['block', 'warning', 'info'].indexOf(b.level))
   const nurseNotes = [...l.safety.nurseNotes, ...l.notes]
@@ -135,7 +134,7 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
             Luật an toàn chặn dòng này. Bác sĩ cần sửa dòng, bỏ dòng hoặc ghi đè có lý do chuyên môn (Structured Override).</p>
         )}
         {l.safetyChanged && !blocked && (
-          <p className="m-0 mt-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-[13px] text-warn">Kết quả soát an toàn vừa đổi do dòng khác thay đổi. Xác nhận của các vai đã được đặt lại.</p>
+          <p className="m-0 mt-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-[13px] text-warn">Kết quả soát an toàn vừa đổi do dòng khác thay đổi. Xác nhận của dược sĩ đã được đặt lại.</p>
         )}
         {order.length > 0 && <ul className="m-0 mt-2 grid list-none gap-1.5 p-0">{order.map((f, i) => <FindingRow key={i} f={f} all={sources} />)}</ul>}
 
@@ -177,12 +176,12 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
       <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-line-2 px-4 py-2 sm:pl-5">
         <ConfirmPills confirm={l.confirm} me={role} />
         <div className="ml-auto flex flex-wrap gap-1.5">
-          {mine ? (
+          {signer && (mine ? (
             <Button size="sm" variant="ghost" onClick={() => act(() => ward.confirm(cid, l.id, false), 'Đã bỏ xác nhận')}><Undo2 />Bỏ xác nhận</Button>
           ) : (
             <Button size="sm" disabled={!canConfirm} title={!canConfirm ? 'Dòng bị chặn: cần sửa dòng hoặc ghi đè có lý do' : undefined}
               onClick={() => act(() => ward.confirm(cid, l.id), 'Đã xác nhận dòng')}>Xác nhận</Button>
-          )}
+          ))}
           {isDoctor ? <>
             {blocked && !l.overridden && (
               <Button size="sm" variant="outline" className="border-rose-400 text-rose-700 hover:bg-rose-50" onClick={() => setMode(mode === 'override' ? 'view' : 'override')}>
@@ -230,7 +229,7 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
             onSubmit={(f, reason) => {
               const changes: Partial<LineFields> = {}
               for (const k of ['drug', 'dose', 'route', 'frequency', 'duration', 'text', 'reason'] as const) if (f[k] !== l[k]) changes[k] = f[k]
-              return act(() => ward.editLine(cid, l.id, changes, reason), 'Đã lưu sửa và soát lại. Hai vai kia cần xác nhận lại dòng này')
+              return act(() => ward.editLine(cid, l.id, changes, reason), 'Đã lưu sửa và soát lại. Dược sĩ cần xác nhận lại dòng này')
             }} />
         </div>
       )}
@@ -239,16 +238,16 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
           e.preventDefault()
           if (!text.trim()) return
           const ok = mode === 'comment'
-            ? await act(() => ward.comment(cid, l.id, text), 'Đã gửi góp ý và xác nhận dòng')
+            ? await act(() => ward.comment(cid, l.id, text), signer ? 'Đã gửi góp ý và xác nhận dòng' : 'Đã gửi góp ý cho bác sĩ')
             : await act(() => ward.removeLine(cid, l.id, text), 'Đã bỏ dòng')
           if (ok) setMode('view')
         }}>
           <label className="grid gap-1 text-[13px] text-muted">
-            {mode === 'comment' ? 'Góp ý cho bác sĩ (gửi góp ý = xác nhận dòng)' : 'Lý do bỏ dòng'}
+            {mode === 'comment' ? (signer ? 'Góp ý cho bác sĩ (gửi góp ý = xác nhận dòng)' : 'Góp ý cho bác sĩ về khả năng thực hiện (không phải ký duyệt)') : 'Lý do bỏ dòng'}
             <textarea className="field min-h-16 text-[14px] text-ink" value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} autoFocus />
           </label>
           <div className="flex gap-2">
-            <Button type="submit" size="sm" disabled={!text.trim()}>{mode === 'comment' ? 'Gửi góp ý và xác nhận' : 'Bỏ dòng'}</Button>
+            <Button type="submit" size="sm" disabled={!text.trim()}>{mode === 'comment' ? (signer ? 'Gửi góp ý và xác nhận' : 'Gửi góp ý') : 'Bỏ dòng'}</Button>
             <Button type="button" size="sm" variant="outline" onClick={() => setMode('view')}>Hủy</Button>
           </div>
         </form>
@@ -267,7 +266,7 @@ function PrintSheet({ sheet, rec }: { sheet: Sheet; rec: CaseRecord }) {
         Chẩn đoán: {rec.diagnoses.map((d) => `${d.icd10} ${d.title}`).join('; ')}<br />
         Dị ứng: {rec.allergies.join(', ') || 'không ghi nhận'} · Bản phiếu {sheet.version} · Chính thức lúc {sheet.officialAt ? fmtTime(sheet.officialAt) : '—'}</p>
       <table>
-        <thead><tr><th>#</th><th>Y lệnh</th><th>Liều · đường dùng · cách dùng</th><th>Lý do / nguồn</th><th>BS viết</th><th>BS kiểm định</th><th>Điều dưỡng</th></tr></thead>
+        <thead><tr><th>#</th><th>Y lệnh</th><th>Liều · đường dùng · cách dùng</th><th>Lý do / nguồn</th><th>BS viết</th><th>BS kiểm định</th></tr></thead>
         <tbody>
           {live.map((l, i) => (
             <tr key={l.id}>
@@ -275,13 +274,13 @@ function PrintSheet({ sheet, rec }: { sheet: Sheet; rec: CaseRecord }) {
               <td><b>{lineTitle(l)}</b>{l.edited && ' (đã sửa)'}</td>
               <td>{l.kind === 'drug' ? [l.dose, l.route, l.frequency, l.duration].filter(Boolean).join(' · ') : KIND_LABEL[l.kind]}</td>
               <td>{l.reason}{l.sources.length > 0 && <><br /><small>{l.sources.map((s) => sheet.sources[s]?.ref || s).join('; ')}</small></>}</td>
-              {(['doctor_order', 'doctor_drug', 'nurse'] as const).map((r) => <td key={r}>{l.confirm[r] ? '✓' : ''}</td>)}
+              {SIGNERS.map((r) => <td key={r}>{l.confirm[r] ? '✓' : ''}</td>)}
             </tr>
           ))}
         </tbody>
       </table>
       <p><small>Soạn nháp bằng luật từ phác đồ trong kho tri thức (không dùng mô hình ngôn ngữ), soát an toàn bằng luật cố định. Người làm chuyên môn quyết định cuối cùng.</small></p>
-      <div className="print-sign">{(['doctor_order', 'doctor_drug', 'nurse'] as const).map((r) => <div key={r}>{roleShort(r)}<br /><br /><br />(ký, ghi rõ họ tên)</div>)}</div>
+      <div className="print-sign">{SIGNERS.map((r) => <div key={r}>{roleShort(r)}<br /><br /><br />(ký, ghi rõ họ tên)</div>)}</div>
     </div>,
     document.body,
   )
@@ -298,8 +297,8 @@ function Requests({ sheet, role, cid, act }: { sheet: Sheet; role: RoleKey; cid:
           <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-card px-3 py-2 text-[14px]">
             <span className="code">{r.id}</span><span className="min-w-0 flex-1">{r.text}
               {r.authority.matched.length > 0 && <span className="block text-[12px] text-muted">Cần y lệnh vì có: {r.authority.matched.join(', ')}</span>}</span>
-            {r.status === 'open' ? (role === 'doctor_order' || role === 'doctor' ? <>
-              <Button size="sm" onClick={() => act(() => ward.resolve(cid, r.id, true), 'Đã thêm thành dòng y lệnh. Cần đủ ba xác nhận lại')}>Thêm vào y lệnh</Button>
+            {r.status === 'open' ? (role === 'doctor_order' ? <>
+              <Button size="sm" onClick={() => act(() => ward.resolve(cid, r.id, true), 'Đã thêm thành dòng y lệnh. Cần bác sĩ, dược sĩ xác nhận lại')}>Thêm vào y lệnh</Button>
               <Button size="sm" variant="outline" onClick={() => act(() => ward.resolve(cid, r.id, false), 'Đã từ chối đề nghị')}>Không chỉ định</Button>
             </> : <span className="text-[12.5px] text-muted">Chờ bác sĩ</span>)
               : <span className="text-[12.5px] text-muted">{r.status === 'accepted' ? `Đã thành dòng ${r.lineId}` : 'Bác sĩ không chỉ định'}</span>}
@@ -413,7 +412,7 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
             <Workflow className="size-3.5 mr-1 text-indigo-600" />
             Mô phỏng CLS (TurnEngine Tk)
           </Button>
-          {!official && (role === 'doctor_order' || role === 'doctor' || role === 'nurse') && (
+          {!official && role === 'doctor_order' && (
             <Button
               size="sm"
               variant="default"
@@ -428,7 +427,7 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
               <ShieldAlert className="size-4" /> Kích hoạt STAT Break-the-Glass
             </Button>
           )}
-          {!official && <span className="self-center text-[12.5px] text-muted">{isOutpatient ? 'Đơn ngoại trú: Bác sĩ ký 1 chữ ký để hoàn tất.' : 'Chỉ in, xuất được khi mọi dòng đủ ba xác nhận (hoặc STAT).'}</span>}
+          {!official && <span className="self-center text-[12.5px] text-muted">{isOutpatient ? 'Đơn ngoại trú: Bác sĩ ký 1 chữ ký để hoàn tất.' : 'Chỉ in, xuất được khi mọi dòng đủ xác nhận bác sĩ, dược sĩ (hoặc STAT).'}</span>}
         </div>
       </section>
 
@@ -496,9 +495,9 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
       <ol className="m-0 grid list-none gap-3 p-0">
         {lines.map((l) => <LineCard key={`${l.id}-${l.rev}`} l={l} role={role} sources={sheet.sources} act={act} cid={cid} safetyVersion={sheet.safety_version} />)}
       </ol>
-      {!lines.length && <p className="m-0 rounded-2xl border border-dashed border-line-2 px-4 py-6 text-center text-muted">Chưa có dòng y lệnh nào.{role !== 'doctor_order' && role !== 'doctor' && ' Chờ bác sĩ viết y lệnh kê.'}</p>}
+      {!lines.length && <p className="m-0 rounded-2xl border border-dashed border-line-2 px-4 py-6 text-center text-muted">Chưa có dòng y lệnh nào.{role !== 'doctor_order' && ' Chờ bác sĩ viết y lệnh kê.'}</p>}
 
-      {(role === 'doctor_order' || role === 'doctor') && (adding ? (
+      {role === 'doctor_order' && (adding ? (
         <LineForm initial={{ kind: 'drug', drug: '', dose: '', route: '', frequency: '', duration: '', text: '', reason: '' }} needReason={false}
           submitLabel="Thêm dòng (bác sĩ tự xác nhận)" onCancel={() => setAdding(false)}
           onSubmit={(f) => act(() => ward.addLine(cid, f), 'Đã thêm dòng y lệnh')} />

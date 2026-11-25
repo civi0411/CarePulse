@@ -9,8 +9,12 @@ const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1
 export type Dx = { icd10: string; primary?: boolean; title: string; known?: boolean }
 export type OrderSummary = {
   status: SheetStatus; lines: number; blocked: number; warnings: number
-  confirmed: Record<RoleKey, number>; fullyConfirmed: number
+  confirmed: Record<Signer, number>; fullyConfirmed: number
 }
+// Vai có ô xác nhận trên dòng y lệnh. Điều dưỡng thực hiện y lệnh (mệnh lệnh bắt buộc), không ký duyệt.
+export type Signer = Exclude<RoleKey, 'nurse'>
+export const SIGNERS: Signer[] = ['doctor_order', 'doctor_drug']
+export const signerOf = (r: RoleKey): Signer | null => (r === 'nurse' ? null : r)
 export type CaseHead = {
   id: string; patientId: string; dischargedAt?: string | null; label: string; room: string; bed: string; sex: string; age: number; treatmentDay: number; admittedAt: string
   allergies: string[]; diagnoses: Dx[]
@@ -149,7 +153,7 @@ export type OrderLine = {
   drug: string; ingredient: string; dose: string; route: string; frequency: string; duration: string; text: string; reason: string
   highAlert: boolean; sources: string[]; dataRead: string[]; notes: Note[]
   safety: { status: 'ok' | 'warning' | 'blocked'; findings: Finding[]; nurseNotes: Note[] }
-  confirm: Record<RoleKey, string | null>; edited: boolean  // mã người dùng đã xác nhận ở từng vai
+  confirm: Record<Signer, string | null>; edited: boolean  // mã người dùng đã xác nhận ở từng vai ký
   history: { rev: number; at: string; reason: string; changes: Record<string, { from: string; to: string }> }[]
   comments: Comment[]; removed: boolean; removeReason: string; safetyChanged: boolean
   overridden?: boolean; override_reason?: string; override_note?: string; overridden_by?: string
@@ -310,7 +314,6 @@ export const ward = {
   reset: () => post<{ ok: boolean }>('/reset', {}),
 }
 
-export const ROLE_ORDER: RoleKey[] = ['doctor_order', 'doctor_drug', 'nurse']
 export const STATUS_LABEL: Record<SheetStatus, string> = { draft: 'Bản nháp', official: 'Chính thức', degraded: 'Bác sĩ tự kê' }
 export const KIND_LABEL: Record<LineKind, string> = { drug: 'Thuốc', lab: 'Xét nghiệm', monitor: 'Theo dõi', other: 'Khác' }
 

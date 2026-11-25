@@ -1,6 +1,7 @@
 // Đồng bộ các khung cùng một ca: phiếu y lệnh có thể hiện ở tab Y lệnh, thẻ trong chat, dải tiến trình duyệt.
 // Thao tác ở đâu thì mọi khung cùng ca nhận bản phiếu mới (chỉ trong bộ nhớ trang, không lưu xuống trình duyệt).
 import { useCallback, useEffect, useState } from 'react'
+import type { RoleKey } from '../lib/roles'
 import { ward, type CarePlanState, type CaseRecord, type Sheet } from '../lib/ward'
 
 const bus = new EventTarget()
@@ -11,7 +12,7 @@ export function onSheet(fn: (cid: string, s: Sheet) => void) {
   return () => bus.removeEventListener('sheet', h)
 }
 
-export function useCase(cid: string) {
+export function useCase(cid: string, role: RoleKey) {
   const [rec, setRec] = useState<CaseRecord | null>(null)
   const [sheet, setSheet] = useState<Sheet | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -22,7 +23,7 @@ export function useCase(cid: string) {
       .catch((e) => alive && setErr(e instanceof Error ? e.message : 'Không tải được hồ sơ'))
     const off = onSheet((id, s) => { if (id === cid) setSheet(s) })
     return () => { alive = false; off() }
-  }, [cid])
+  }, [cid, role])
   const update = useCallback((s: Sheet) => { setSheet(s); publishSheet(s) }, [])
   const reload = useCallback(() => { ward.orders(cid).then(update).catch(() => {}) }, [cid, update])
   return { rec, sheet, err, update, reload }

@@ -1,6 +1,7 @@
 // Hệ sinh thái Trợ lý Lâm sàng Đa tác nhân CarePulse (v4.1):
 // 3 vai trò chuyên môn bình đẳng: Bác sĩ, Dược sĩ lâm sàng, Điều dưỡng.
-export type RoleKey = 'doctor' | 'pharmacist' | 'nurse' | 'doctor_order' | 'doctor_drug'
+// Khóa vai trùng với vai trong token và backend (orders.ROLES): tên biến token là VITE_WARD_TOKEN_<KHÓA VIẾT HOA>.
+export type RoleKey = 'doctor_order' | 'doctor_drug' | 'nurse'
 export type Scope = 'general' | 'visit'
 
 export type Example = { n: number; title: string; desc: string; example: string }
@@ -11,7 +12,7 @@ export type Role = {
 
 export const ROLES: Role[] = [
   {
-    key: 'doctor', label: 'Bác sĩ · Kê y lệnh & Chẩn đoán', short: 'Bác sĩ',
+    key: 'doctor_order', label: 'Bác sĩ · Kê y lệnh & Chẩn đoán', short: 'Bác sĩ',
     desc: 'Chẩn đoán phân biệt (DDx), CPOE y lệnh nháp, kháng sinh đồ WISCA, duyệt cổng Gate.',
     hello: 'cần hội đồng chẩn đoán hay y lệnh cho ca bệnh nào?',
     placeholder: 'Hỏi chẩn đoán, kháng sinh đồ WISCA, phác đồ điều trị (không ghi tên, mã người bệnh)…',
@@ -23,7 +24,7 @@ export const ROLES: Role[] = [
     ],
   },
   {
-    key: 'pharmacist', label: 'Dược sĩ lâm sàng · Thẩm định an toàn', short: 'Dược sĩ',
+    key: 'doctor_drug', label: 'Dược sĩ lâm sàng · Thẩm định an toàn', short: 'Dược sĩ',
     desc: 'Thẩm định an toàn thuốc (DDI 320k cặp, chỉnh liều eGFR, chuỗi R1 dị ứng, tương kỵ IV, BHYT).',
     hello: 'cần thẩm định an toàn thuốc hay tương tác nào?',
     placeholder: 'Hỏi tương tác DDI, chỉnh liều eGFR, BHYT. Dán y lệnh: Shift+Enter xuống dòng, dòng cuối là câu hỏi…',
@@ -48,13 +49,4 @@ export const ROLES: Role[] = [
   },
 ]
 
-// Ánh xạ tương thích ngược cho các phiên hoặc khóa cũ
-const ALIAS_MAP: Record<string, RoleKey> = {
-  doctor_order: 'doctor',
-  doctor_drug: 'pharmacist',
-}
-
-export const roleOf = (k: RoleKey | string): Role => {
-  const resolvedKey = ALIAS_MAP[k] || k
-  return ROLES.find((r) => r.key === resolvedKey) ?? ROLES[0]
-}
+export const roleOf = (k: RoleKey | string): Role => ROLES.find((r) => r.key === k) ?? ROLES[0]

@@ -424,16 +424,6 @@ class WardService:
                     "safetyVersion": s.get("safety_version", 1),
                     "version": s["version"],
                 })
-            elif action == "stat":
-                reason = clean(kw.get("reason", ""), 500)
-                doc_id = who.user_id if who.role in ("doctor_order", "doctor") else "dr-stat-lead"
-                nurse_id = who.user_id if who.role == "nurse" else "nurse-stat-bedside"
-                orders.execute_stat_break_the_glass(s, doc_id, nurse_id, reason)
-                self._audit("orders.stat_break_the_glass", cid, who, {
-                    "reasonLength": len(reason),
-                    "version": s["version"],
-                    "post_audit_tickets": len(s.get("post_audit_tickets", [])),
-                })
             else:
                 raise OrderError("Thao tác không hợp lệ")
             self._after(cid, before)
@@ -441,8 +431,8 @@ class WardService:
 
     def stat_break_the_glass(self, cid: str, reason: str, who: Union[Principal, str]) -> dict:
         who = orders._coerce_principal(who)
-        if who.role not in ("doctor_order", "doctor", "nurse"):
-            raise OrderError("Chỉ Bác sĩ điều trị hoặc Điều dưỡng trực tiếp cấp cứu mới được kích hoạt STAT Break-the-Glass", 403)
+        if who.role != "doctor_order":
+            raise OrderError("Chỉ Bác sĩ điều trị mới được kích hoạt STAT Break-the-Glass", 403)
         safe_reason = clean(reason)
         if not safe_reason:
             raise OrderError("Bắt buộc ghi rõ lý do cấp cứu khi kích hoạt STAT Break-the-Glass", 400)
@@ -450,10 +440,7 @@ class WardService:
             cid = self._resolve_cid(cid)
             c, s = self.case(cid), self.sheets[cid]
             before = s["status"]
-            # Ghi nhận đúng định danh người kích hoạt đã xác thực; không bịa mã người đồng ký
-            doc_id = who.user_id if who.role in ("doctor_order", "doctor") else "pending-doctor-cosign"
-            nurse_id = who.user_id if who.role == "nurse" else "pending-nurse-cosign"
-            orders.execute_stat_break_the_glass(s, doc_id, nurse_id, safe_reason)
+            orders.execute_stat_break_the_glass(s, who.user_id, safe_reason)
             # Bất biến 5 & Zero-PHI: Event Store chỉ lưu siêu dữ liệu (mã, độ dài, trạng thái), không lưu văn bản tự do
             self._audit("orders.stat_break_the_glass", cid, who, {
                 "reasonLength": len(safe_reason),
@@ -513,8 +500,8 @@ class WardService:
         plan = self.plans[cid]
         reason = ""
         if locked:
-            reason = ("Y lệnh đã thay đổi sau khi chốt, chưa đủ ba xác nhận. Kế hoạch tạm khóa." if s["wasOfficial"]
-                      else "Kế hoạch điều dưỡng mở khi y lệnh chính thức (mọi dòng đủ ba xác nhận).")
+            reason = ("Y lệnh đã thay đổi sau khi chốt, chưa đủ xác nhận bác sĩ, dược sĩ. Kế hoạch tạm khóa." if s["wasOfficial"]
+                      else "Kế hoạch điều dưỡng mở khi y lệnh chính thức (mọi dòng đủ xác nhận bác sĩ, dược sĩ).")
         return {"locked": locked, "lockReason": reason, "plan": plan, "stale": bool(plan and plan["orderVersion"] != s["version"]),
                 "suggestions": None if locked else nursing.suggestions(c, s), "requests": self.requests[cid],
                 "comments": self.plan_comments[cid], "approval": UNAPPROVED}

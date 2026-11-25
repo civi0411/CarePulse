@@ -53,9 +53,8 @@ export function Overview({ rec, single, onReload, onToast }: { rec: CaseRecord; 
   const { curb65, stepDown } = rec.assessment
   const sources = rec.sources
   const roleKey = getActingRole()
-  const isDoctor = roleKey === 'doctor' || roleKey === 'doctor_order'
-  const canonicalRole = isDoctor ? 'doctor_order' : roleKey === 'pharmacist' || roleKey === 'doctor_drug' ? 'doctor_drug' : 'nurse'
-  const directive = rec.clinicalBrief?.role_directives?.[canonicalRole]
+  const isDoctor = roleKey === 'doctor_order'
+  const directive = rec.clinicalBrief?.role_directives?.[roleKey]
 
   const primaryDx = rec.diagnoses.find((d) => d.primary) ?? rec.diagnoses[0]
   const comorbidities = rec.diagnoses.filter((d) => d !== primaryDx)

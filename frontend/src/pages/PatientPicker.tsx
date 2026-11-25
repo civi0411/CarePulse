@@ -5,14 +5,20 @@ import { AlertOctagon, ArrowRight, BookOpenCheck, CircleSlash, ClipboardList, Se
 import { useMemo, useRef, useState } from 'react'
 import { Duck } from '../components/Decor'
 import { roleOf, type RoleKey } from '../lib/roles'
-import { STATUS_LABEL, type CaseListItem } from '../lib/ward'
+import { STATUS_LABEL, signerOf, type CaseListItem } from '../lib/ward'
 import { cn } from '../lib/utils'
 import { Progress } from '../ward/bits'
+
+// Số dòng còn chờ vai này ký. Điều dưỡng không ký y lệnh nên luôn là 0.
+const mineLeft = (c: CaseListItem, r: RoleKey) => {
+  const s = signerOf(r)
+  return s && c.orders.lines ? c.orders.lines - (c.orders.confirmed[s] ?? 0) : 0
+}
 
 type Filter = 'all' | 'mine' | 'outpatient' | 'blocked' | 'allergy' | 'plan' | 'requests' | 'discharged'
 const FILTERS: { key: Filter; label: string; test: (c: CaseListItem, r: RoleKey) => boolean }[] = [
   { key: 'all', label: 'Tất cả', test: () => true },
-  { key: 'mine', label: 'Chờ vai tôi xác nhận', test: (c, r) => c.orders.lines > 0 && (c.orders.confirmed[r] ?? 0) < c.orders.lines },
+  { key: 'mine', label: 'Chờ vai tôi xác nhận', test: (c, r) => mineLeft(c, r) > 0 },
   { key: 'outpatient', label: 'Ngoại trú (TT 52)', test: (c) => !c.bed || c.bed === 'Ngoại trú' || c.room.toLowerCase().includes('khám') },
   { key: 'blocked', label: 'Có dòng bị chặn', test: (c) => c.orders.blocked > 0 },
   { key: 'allergy', label: 'Có dị ứng', test: (c) => c.allergies.length > 0 },
@@ -29,7 +35,7 @@ function PatientCard({ c, role, onOpen, highlight }: { c: CaseListItem; role: Ro
   const dx = c.diagnoses.find((d) => d.primary) ?? c.diagnoses[0]
   const others = c.diagnoses.filter((d) => d !== dx)
   const o = c.orders
-  const mineLeft = o.lines ? o.lines - (o.confirmed[role] ?? 0) : 0
+  const left = mineLeft(c, role)
   return (
     <li>
       <button type="button" onClick={onOpen} data-case={c.id}
@@ -89,7 +95,7 @@ function PatientCard({ c, role, onOpen, highlight }: { c: CaseListItem; role: Ro
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-line-2 pt-2">
           {o.lines ? <Progress done={o.fullyConfirmed} total={o.lines} /> : <span className="text-[12.5px] text-muted">Chưa có dòng y lệnh</span>}
-          {mineLeft > 0 && <span className="rounded-full bg-[var(--sky-soft)] px-2 py-0.5 text-[12px] font-semibold text-[var(--sky-ink)]">Việc của bạn: {mineLeft} dòng</span>}
+          {left > 0 && <span className="rounded-full bg-[var(--sky-soft)] px-2 py-0.5 text-[12px] font-semibold text-[var(--sky-ink)]">Việc của bạn: {left} dòng</span>}
         </div>
       </button>
     </li>

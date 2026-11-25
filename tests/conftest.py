@@ -1,10 +1,17 @@
 """Test double dùng chung."""
 import hashlib
 import importlib
+import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
+
+# Phải đặt trước mọi import `core.clinical_domains.nursing`: singleton `ward` dựng lúc import và xóa task trong kho mặc định.
+from core.infrastructure.repositories import ward_state_store
+
+ward_state_store._DEFAULT_DB_PATH = Path(tempfile.mkdtemp(prefix="carepulse-test-ward-")) / "ward_state.db"
 
 import core.clinical_domains.nursing.rag as nursing_rag
 from core.clinical_domains.nursing.assistant import careplan

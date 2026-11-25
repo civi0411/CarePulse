@@ -71,7 +71,7 @@ class CaseTools:
                                f"Xét nghiệm bất thường: {', '.join(bad_l) or 'không'}.")
         elif view == "orders":
             out["headline"] = ("Kho tri thức chưa có phác đồ cho chẩn đoán này: AI không soạn nháp, bác sĩ tự kê." if s["mode"] == "manual" and not sm["lines"]
-                               else f"Phiếu y lệnh {sm['lines']} dòng · {sm['fullyConfirmed']}/{sm['lines']} dòng đủ ba xác nhận · "
+                               else f"Phiếu y lệnh {sm['lines']} dòng · {sm['fullyConfirmed']}/{sm['lines']} dòng đủ xác nhận · "
                                     f"{sm['blocked']} bị chặn · {sm['warnings']} cảnh báo.")
         elif view == "safety":
             items = []

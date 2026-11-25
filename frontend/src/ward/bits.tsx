@@ -2,15 +2,10 @@
 import { AlertTriangle, BookOpen, Check, CircleSlash, FileText, Info, Scale, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { ROLES, type RoleKey } from '../lib/roles'
-import { ROLE_ORDER, STATUS_LABEL, type EvidenceBundle, type FactItem, type Finding, type HypothesisFalsification, type OrderLine, type RejectedOption, type SheetStatus, type SourceBrief } from '../lib/ward'
+import { SIGNERS, STATUS_LABEL, signerOf, type EvidenceBundle, type FactItem, type Finding, type HypothesisFalsification, type OrderLine, type RejectedOption, type SheetStatus, type SourceBrief } from '../lib/ward'
 import { cn } from '../lib/utils'
 
-export const roleShort = (r: RoleKey | string) => {
-  if (r === 'doctor_order' || r === 'doctor') return 'Bác sĩ'
-  if (r === 'doctor_drug' || r === 'pharmacist') return 'Dược sĩ'
-  if (r === 'nurse') return 'Điều dưỡng'
-  return ROLES.find((x) => x.key === r)?.short ?? r
-}
+export const roleShort = (r: RoleKey | string) => ROLES.find((x) => x.key === r)?.short ?? r
 
 // Chip nguồn: bấm để xem tên đầy đủ, văn bản, phạm vi. Không có trong danh mục nguồn → báo rõ.
 export function Sources({ ids, all }: { ids: string[]; all: Record<string, SourceBrief> }) {
@@ -74,12 +69,12 @@ export function FindingRow({ f, all }: { f: Finding; all: Record<string, SourceB
   )
 }
 
-// Ba ô xác nhận của một dòng: vai nào đã xác nhận, vai nào chưa (có chữ, không chỉ màu)
+// Ô xác nhận của bác sĩ và dược sĩ trên một dòng: vai nào đã xác nhận, vai nào chưa (có chữ, không chỉ màu)
 export function ConfirmPills({ confirm, me }: { confirm: OrderLine['confirm']; me: RoleKey }) {
-  const meKey = me === 'doctor' ? 'doctor_order' : me === 'pharmacist' ? 'doctor_drug' : me
+  const meKey = signerOf(me)
   return (
-    <ul className="m-0 flex list-none flex-wrap gap-1 p-0" aria-label="Xác nhận của ba vai">
-      {ROLE_ORDER.map((r) => {
+    <ul className="m-0 flex list-none flex-wrap gap-1 p-0" aria-label="Xác nhận của bác sĩ và dược sĩ">
+      {SIGNERS.map((r) => {
         const isDone = confirm[r] ?? false
         return (
           <li key={r} className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px]',
@@ -98,7 +93,7 @@ export function Progress({ done, total }: { done: number; total: number }) {
   return (
     <div className="flex items-center gap-2 text-[12.5px] text-muted">
       <div className="h-1.5 w-24 overflow-hidden rounded-full bg-soft-2" aria-hidden><div className="h-full rounded-full bg-ok transition-[width]" style={{ width: `${pct}%` }} /></div>
-      {done}/{total} dòng đủ ba xác nhận
+      {done}/{total} dòng đủ xác nhận
     </div>
   )
 }

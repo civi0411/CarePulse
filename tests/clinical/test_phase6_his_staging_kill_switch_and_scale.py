@@ -255,7 +255,7 @@ def test_kill_switch_integration_with_order_mode():
 
     # Tắt cờ qua Kill Switch
     kill_switch.set_switch("enable_two_lane_orders", False, reason="Yêu cầu hội chẩn 3 bên bắt buộc")
-    assert resolve_order_mode(sheet) == "three_sign_legacy"
+    assert resolve_order_mode(sheet) == "dual_sign"
 
     # Bật lại cờ
     kill_switch.set_switch("enable_two_lane_orders", True)

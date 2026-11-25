@@ -354,11 +354,11 @@ class ClinicalProductSession:
             ProductFlowStep(
                 step_number=2,
                 step_code="STEP_2_ORDERS_GATE4",
-                title_vi="Bước 2 · Chọn Phác đồ (2–3 Phương án) & Duyệt Y lệnh 3 Vai",
+                title_vi="Bước 2 · Chọn Phác đồ (2–3 Phương án) & Duyệt Y lệnh (Bác sĩ, Dược sĩ)",
                 gate_id="GATE_4",
-                owner_roles=["doctor_order", "doctor_drug", "nurse"],
+                owner_roles=["doctor_order", "doctor_drug"],
                 status="active",
-                summary_vi="Bác sĩ chọn phác đồ/sửa dòng -> Dược sĩ soát DDI & eGFR -> Điều dưỡng soát 5 Đúng & đường truyền.",
+                summary_vi="Bác sĩ chọn phác đồ/sửa dòng -> Dược sĩ soát DDI & eGFR -> y lệnh chính thức, Điều dưỡng thực hiện theo MAR (5 Đúng).",
             ),
             ProductFlowStep(
                 step_number=3,

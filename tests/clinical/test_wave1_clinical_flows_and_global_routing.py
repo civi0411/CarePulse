@@ -81,7 +81,7 @@ def test_global_jev_routing_catalogue_and_roles():
 
 
 def test_stat_break_the_glass_and_pharmacist_ticket():
-    """Kiểm tra STAT Break-the-Glass kích hoạt tức thì (< 300ms) với BS + ĐD và sinh vé hậu kiểm."""
+    """Kiểm tra STAT Break-the-Glass kích hoạt tức thì (< 300ms) với chữ ký BS và sinh vé hậu kiểm Dược."""
     case = {
         "id": "ca-stat-01",
         "age": 68,
@@ -97,11 +97,10 @@ def test_stat_break_the_glass_and_pharmacist_ticket():
     sheet = orders.build_draft(case)
     assert sheet["status"] == "draft"
 
-    # Thường quy cần 3 chữ ký; kích hoạt STAT Break-the-Glass với BS + ĐD
+    # Thường quy cần BS + DS; STAT Break-the-Glass chỉ cần BS, DS hậu kiểm
     orders.execute_stat_break_the_glass(
         sheet,
         doctor_id="bs_emergency_lead",
-        nurse_id="dd_emergency_triage",
         reason="Sốc nhiễm khuẩn ca đêm 2h sáng: Giờ vàng Hour-1 Bundle",
     )
 

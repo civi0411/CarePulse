@@ -227,7 +227,7 @@ Luồng kiểm định y lệnh (vai "Bác sĩ · kiểm định thuốc") cần
 làm theo [`docs/PHARMACIST.md`](docs/PHARMACIST.md#cài-đặt-và-chạy-luồng-kiểm-định-y-lệnh).
 #### 6.2.1. Cấu hình `.env` và token khoa phòng
 
-Mọi API `/api/v1/ward/*` (phiếu y lệnh, duyệt ba vai, kế hoạch điều dưỡng) yêu cầu token Bearer đã ký. Vai người thao tác lấy từ token, không lấy từ request. Thiếu `CAREPULSE_AUTH_SECRET` thì backend từ chối mọi token (401).
+Mọi API `/api/v1/ward/*` (phiếu y lệnh, bác sĩ và dược sĩ duyệt, kế hoạch điều dưỡng) yêu cầu token Bearer đã ký. Vai người thao tác lấy từ token, không lấy từ request. Thiếu `CAREPULSE_AUTH_SECRET` thì backend từ chối mọi token (401).
 
 **Bước 1: tạo khóa ký** (tối thiểu 32 byte) và ghi vào `.env` ở gốc repo:
 

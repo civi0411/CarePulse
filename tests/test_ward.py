@@ -1,4 +1,4 @@
-"""Test luồng theo người bệnh (core/ward): y lệnh nháp, duyệt ba vai, chặn an toàn, kế hoạch điều dưỡng, xuất."""
+"""Test luồng theo người bệnh (core/ward): y lệnh nháp, bác sĩ + dược sĩ duyệt, chặn an toàn, kế hoạch điều dưỡng, xuất."""
 import json
 
 import pytest
@@ -9,12 +9,12 @@ from core.infrastructure.events.store import event_store
 from core.clinical_domains.nursing.ward import knowledge as kb
 from core.clinical_domains.nursing.ward.cases import load_cases
 from tests.ward_fixture_cases import WARD_CASES
-from core.clinical_domains.nursing.ward.orders import ROLES, OrderError
+from core.clinical_domains.nursing.ward.orders import ROLES, SIGNERS, OrderError
 from core.clinical_domains.nursing.ward.service import WardService
 from core.domain.ports import Principal
 from core.infrastructure.governance.identity import SECRET_ENV, HmacTokenVerifier
 
-ALL = ROLES
+ALL = SIGNERS
 AS = {r: Principal(user_id=f"u-{r}", role=r) for r in ROLES}  # mỗi vai một người khác nhau
 TEST_SECRET = "test-secret-" + "x" * 32
 
@@ -105,12 +105,23 @@ def test_no_pathway_goes_safe_mode(w):
     assert "chưa có phác đồ" in s["degradedReason"]
 
 
-# ------------------------------------------------------------------ duyệt ba vai
-def test_official_only_with_three_confirmations(w):
-    s = confirm_all(w, "ca-01", roles=("doctor_order", "doctor_drug"))
+# ------------------------------------------------------------------ duyệt hai vai (bác sĩ, dược sĩ)
+def test_official_only_with_doctor_and_pharmacist(w):
+    s = confirm_all(w, "ca-01", roles=("doctor_order",))
     assert s["status"] == "draft"
     s = confirm_all(w, "ca-01")
     assert s["status"] == "official" and s["officialAt"]
+    assert all(set(ln["confirm"]) == {"doctor_order", "doctor_drug"} for ln in s["lines"])
+
+
+def test_nurse_cannot_sign_orders(w):
+    lid = w.sheet("ca-01")["lines"][0]["id"]
+    with pytest.raises(OrderError) as e:
+        w.act("ca-01", "confirm", AS["nurse"], lid)
+    assert e.value.status == 403
+    with pytest.raises(OrderError) as e:
+        w.stat_break_the_glass("ca-01", "Sốc nhiễm khuẩn", AS["nurse"])
+    assert e.value.status == 403
 
 
 def test_doctor_edit_resets_other_roles(w):
@@ -119,7 +130,7 @@ def test_doctor_edit_resets_other_roles(w):
     s = w.act("ca-01", "edit", AS["doctor_order"], cef, changes={"frequency": "1 lần/ngày, truyền 60 phút"}, reason="Truyền chậm hơn")
     ln = line(s, cef)
     assert ln["edited"] and ln["rev"] == 2 and ln["history"][-1]["reason"] == "Truyền chậm hơn"
-    assert ln["confirm"] == {"doctor_order": AS["doctor_order"].user_id, "doctor_drug": None, "nurse": None}
+    assert ln["confirm"] == {"doctor_order": AS["doctor_order"].user_id, "doctor_drug": None}
     assert s["status"] == "draft" and s["wasOfficial"]
 
 
@@ -136,30 +147,37 @@ def test_only_doctor_order_can_edit(w):
 def test_same_user_cannot_hold_two_confirmations_on_a_line(w):
     lid = w.sheet("ca-01")["lines"][0]["id"]
     w.act("ca-01", "confirm", Principal("mot-nguoi", "doctor_order"), lid)
-    for role in ("doctor_drug", "nurse"):
-        with pytest.raises(OrderError) as e:
-            w.act("ca-01", "confirm", Principal("mot-nguoi", role), lid)
-        assert e.value.status == 403
+    with pytest.raises(OrderError) as e:
+        w.act("ca-01", "confirm", Principal("mot-nguoi", "doctor_drug"), lid)
+    assert e.value.status == 403
     with pytest.raises(OrderError):
-        w.act("ca-01", "comment", Principal("mot-nguoi", "nurse"), lid, text="góp ý cũng là xác nhận")
+        w.act("ca-01", "comment", Principal("mot-nguoi", "doctor_drug"), lid, text="góp ý cũng là xác nhận")
     assert line(w.sheet("ca-01"), lid)["comments"] == [], "bị từ chối thì không ghi góp ý"
 
 
 def test_audit_events_record_authenticated_user(w):
     n0 = len(event_store._memory_store)
     lid = w.sheet("ca-01")["lines"][0]["id"]
-    w.act("ca-01", "confirm", AS["nurse"], lid)
-    assert event_store._memory_store[n0].actor.user_id == AS["nurse"].user_id
+    w.act("ca-01", "confirm", AS["doctor_drug"], lid)
+    assert event_store._memory_store[n0].actor.user_id == AS["doctor_drug"].user_id
 
 
-def test_comment_also_confirms_and_keeps_versions(w):
+def test_pharmacist_comment_confirms_and_keeps_versions(w):
     lid = by_drug(w.sheet("ca-01"), "azithromycin")["id"]
-    w.act("ca-01", "comment", AS["nurse"], lid, text="Truyền sau ceftriaxone, cách 30 phút")
-    s = w.act("ca-01", "comment", AS["nurse"], lid, text="Đã hẹn INR sau 48 giờ")
+    w.act("ca-01", "comment", AS["doctor_drug"], lid, text="Theo dõi QT")
+    s = w.act("ca-01", "comment", AS["doctor_drug"], lid, text="Đã hẹn INR sau 48 giờ")
     ln = line(s, lid)
-    assert ln["confirm"]["nurse"] and [c["n"] for c in ln["comments"]] == [1, 2]
+    assert ln["confirm"]["doctor_drug"] and [c["n"] for c in ln["comments"]] == [1, 2]
     with pytest.raises(OrderError):
         w.act("ca-01", "comment", AS["doctor_order"], lid, text="x")
+
+
+def test_nurse_comment_is_a_note_not_a_signature(w):
+    lid = by_drug(w.sheet("ca-01"), "azithromycin")["id"]
+    s = w.act("ca-01", "comment", AS["nurse"], lid, text="Truyền sau ceftriaxone, cách 30 phút")
+    ln = line(s, lid)
+    assert ln["comments"][-1]["role"] == "nurse"
+    assert AS["nurse"].user_id not in ln["confirm"].values()
 
 
 def test_critical_interaction_blocks_and_cannot_be_confirmed(w):
@@ -272,8 +290,9 @@ def test_api_roundtrip(api):
     lid = c.get("/api/v1/ward/patients/ca-01/orders", headers=bearer("nurse")).json()["lines"][0]["id"]
     r = c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/edit", json={"changes": {"dose": "1g"}, "reason": "x"}, headers=bearer("nurse"))
     assert r.status_code == 403
-    r = c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/confirm", json={}, headers=bearer("nurse"))
-    assert r.status_code == 200 and r.json()["lines"][0]["confirm"]["nurse"] == AS["nurse"].user_id
+    assert c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/confirm", json={}, headers=bearer("nurse")).status_code == 403
+    r = c.post(f"/api/v1/ward/patients/ca-01/orders/lines/{lid}/confirm", json={}, headers=bearer("doctor_drug"))
+    assert r.status_code == 200 and r.json()["lines"][0]["confirm"]["doctor_drug"] == AS["doctor_drug"].user_id
     assert c.get("/api/v1/ward/patients/ca-01/orders/export/fhir", headers=bearer("doctor_order")).status_code == 400
     assert c.post("/api/v1/ward/classify", json={"text": "Tiêm insulin trước ăn"}, headers=bearer("nurse")).json()["authority"] == "ORDER_REQUIRED"
     assert c.post("/api/v1/ward/classify", json={"text": "Vỗ rung lồng ngực"}, headers=bearer("nurse")).json()["authority"] == "AUTONOMOUS"

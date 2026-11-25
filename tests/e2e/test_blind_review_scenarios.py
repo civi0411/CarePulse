@@ -57,11 +57,10 @@ def test_scenario_01_emergency_stat_break_the_glass():
     sheet = orders.build_draft(case)
     assert sheet["status"] == "draft"
 
-    # Emergency Doctor + Triage Nurse execute STAT Break-the-Glass (< 300ms)
+    # Emergency Doctor executes STAT Break-the-Glass (< 300ms); nurse administers, does not sign
     orders.execute_stat_break_the_glass(
         sheet,
         doctor_id="doc-er-01",
-        nurse_id="nur-er-01",
         reason=f"STAT Break-the-Glass: {BreakTheGlassReason.SEPTIC_SHOCK}",
     )
     assert sheet["status"] == "official"
@@ -99,9 +98,9 @@ def test_scenario_02_outpatient_single_doctor_signature():
 
 
 # ----------------------------------------------------------------------
-# 3. Inpatient Routine IPD (3 Signatures Routine Lock)
+# 3. Inpatient Routine IPD (Doctor + Pharmacist Routine Lock)
 # ----------------------------------------------------------------------
-def test_scenario_03_inpatient_routine_three_signature_lock():
+def test_scenario_03_inpatient_routine_dual_signature_lock():
     case = {
         "id": "ca-ipd-routine",
         "encounter_type": "inpatient",
@@ -116,11 +115,10 @@ def test_scenario_03_inpatient_routine_three_signature_lock():
     }
     sheet = orders.build_draft(case)
     assert len(sheet["lines"]) >= 1
-    # Doctor, Pharmacist, Nurse confirm all lines
+    # Doctor and Pharmacist confirm all lines; nurse is not a signer
     for line in sheet["lines"]:
         orders.confirm(sheet, line["id"], Principal(user_id="bs-noitonghop", role="doctor_order"))
         orders.confirm(sheet, line["id"], Principal(user_id="ds-duoclam", role="doctor_drug"))
-        orders.confirm(sheet, line["id"], Principal(user_id="dd-buongbenh", role="nurse"))
     assert sheet["status"] == "official"
     s = orders.summary(sheet)
     assert s["fullyConfirmed"] == len(sheet["lines"])

@@ -137,7 +137,7 @@ CarePulse/
 Hệ thống định vị chuẩn xác là **System of Intelligence (AI Overlay)** chạy trên HIS gốc của bệnh viện:
 - **Thin AI Store (`data/ai_state/`):** Chỉ duy trì đúng 4 bảng (`tenant_mappings`, `ai_proposals` TTL 24h + purge, `ai_audit_events` SHA-256 Zero-PHI, `ai_feedback_metrics`).
 - **Data Plane (`core/domain/`):** Canonical DTO Bi-temporal + Tri-state, `DerivedTimeline` dựng trong RAM theo mốc `as_of`.
-- **Knowledge Plane:** 3-Tier KG Proxy View (Core KG + 5 Specialty Packs + Tenant Antibiogram/Formulary Overlay) kết hợp Lưới an toàn tiền định duy nhất (`safety_grid.py`).
+- **Knowledge Plane:** 3-Tier KG Proxy View (Core KG **2.168 nodes / 4.589 edges** + 7 Specialty Packs + Tenant Overlay), Qdrant **5.144 chunks** (`paraphrase-multilingual-MiniLM-L12-v2` + `Qdrant/bm25` RRF), chế độ mặc định **`two_lane`** kết hợp Lưới an toàn tiền định duy nhất (`safety_grid.py`).
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────┐

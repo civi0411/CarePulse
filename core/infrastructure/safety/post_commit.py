@@ -2,7 +2,7 @@
 Safety Layer 3: Post-Commit Auditing & Monitoring (Sau khi ghi nhận vào FHIR / State).
 """
 import logging
-from core.infrastructure.events.schema import DomainEvent
+from core.domain.events import DomainEvent
 from core.infrastructure.events.store import event_store
 
 logger = logging.getLogger("SafetyPostCommit")

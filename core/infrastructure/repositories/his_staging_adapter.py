@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 import yaml
 
 from core.domain.encounter import ClinicalDiagnosis, Diagnosis, Encounter, LabValue, VitalSigns
+from core.domain.ports import IHISReadPort
 
 logger = logging.getLogger("HisStagingAdapter")
 
@@ -49,7 +50,7 @@ def _compute_vital_flag(key: str, value: Any, dbp: Any = None) -> str:
     return "normal"
 
 
-class HisStagingAdapter:
+class HisStagingAdapter(IHISReadPort):
     """
     Adapter đọc dữ liệu từ 3 View Staging của HIS Bệnh viện.
     Hỗ trợ SQLite file URI mode=ro và các kết nối DB-API 2.0 chuẩn.
@@ -99,7 +100,8 @@ class HisStagingAdapter:
         try:
             with open(tenant_file, "r", encoding="utf-8") as f:
                 return yaml.safe_load(f) or {}
-        except Exception:
+        except Exception as exc:
+            logger.warning("Failed loading tenant mapping rules (%s): %s", tenant_file, exc)
             return {}
 
     def close(self) -> None:
@@ -364,3 +366,8 @@ class HisStagingAdapter:
             "sources": {},
         }
         return record
+
+    def list_encounter_ids(self) -> List[str]:
+        """Liệt kê mã đợt khám trong view `v_cp_encounter_context` (chỉ đọc SELECT)."""
+        rows = self.query_staging_view("SELECT encounter_id FROM v_cp_encounter_context ORDER BY encounter_id")
+        return [str(r.get("encounter_id") or "") for r in rows if r.get("encounter_id")]

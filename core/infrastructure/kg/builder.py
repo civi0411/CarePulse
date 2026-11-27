@@ -20,6 +20,7 @@ from core.infrastructure.kg.loaders import (
     ParaclinicalTriggerLoader,
     PharmacyKGLoader,
     SymptomEvidenceLoader,
+    SyndromeArchetypeKGLoader,
     TaxonomyAndSyndromeLoader,
 )
 
@@ -35,6 +36,7 @@ class KnowledgeGraphOrchestrator:
             NursingKGLoader(),
             SymptomEvidenceLoader(),
             TaxonomyAndSyndromeLoader(),
+            SyndromeArchetypeKGLoader(),
             ParaclinicalTriggerLoader(),
             DiseaseCardGuidelineLoader(),
             OrderSetKGLoader(),

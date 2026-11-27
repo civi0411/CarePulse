@@ -74,6 +74,10 @@ class ModelRegistry:
         spec = self._specs.get(model_id)
         return spec is not None and spec.status == "SHADOW"
 
+    def list_active_models(self) -> list[str]:
+        """Trả về danh sách model_id đang ở trạng thái ACTIVE."""
+        return [mid for mid, spec in self._specs.items() if spec.status == "ACTIVE"]
+
     def create_advisory_event(self, model_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         """
         Tạo advisory event cho clinician.

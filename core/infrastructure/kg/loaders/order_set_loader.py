@@ -70,26 +70,44 @@ class OrderSetKGLoader(IKGBlockLoader):
             raw_name = str(med.get("drug") or "").strip()
             if not raw_name:
                 continue
-            drug_str = raw_name.lower()
-            if drug_str not in G:
-                G.add_node(drug_str, node_type="Drug", name_en=drug_str, name_vi=drug_str)
+            norm = drug_normalizer.normalize(raw_name)  # type: ignore[attr-defined]
+            # Use DrugNormalizer canonical key (e.g. 'ceftriaxone', 'aspirin') to avoid creating duplicate raw+normalized nodes
+            norm_drug = (
+                str(norm.get("key") or "").lower()
+                if norm.get("is_mapped") and norm.get("key")
+                else str(norm.get("normalized_query") or raw_name.lower()).strip()
+            )
+            if norm_drug not in G:
+                G.add_node(
+                    norm_drug,
+                    node_type="Drug",
+                    name_en=norm.get("generic_name") or raw_name,
+                    name_vi=norm.get("vietnamese_name") or raw_name,
+                    atc_code=norm.get("atc_code") or med.get("atc_code", ""),
+                )
             G.add_edge(
                 code,
-                drug_str,
-                key=f"REC_ORDER_{code}_{drug_str[:20]}",
+                norm_drug,
+                key=f"REC_ORDER_{code}_{norm_drug[:20]}",
                 relation="RECOMMENDS_INITIAL_ORDER",
+                order_text=raw_name,
                 dose=med.get("dose", ""),
                 route=med.get("route", "PO"),
                 frequency=med.get("frequency", ""),
                 rationale=med.get("rationale", ""),
-                atc_code=med.get("atc_code", ""),
+                atc_code=norm.get("atc_code") or med.get("atc_code", ""),
                 is_high_alert=med.get("is_high_alert", False),
             )
-            norm = drug_normalizer.normalize(raw_name)  # type: ignore[attr-defined]
-            norm_drug = norm.get("atc_code") or norm.get("active_substance") or drug_str
-            if norm_drug not in G:
-                G.add_node(norm_drug, node_type="Drug", route=med.get("route", "IV"), dose=med.get("dose", ""), frequency=med.get("frequency", ""))
-            G.add_edge(code, norm_drug, key="INCLUDES_ORDER", relation="INCLUDES_ORDER", order_type="MEDICATION", route=med.get("route", "IV"), dose=med.get("dose", ""), frequency=med.get("frequency", ""))
+            G.add_edge(
+                code,
+                norm_drug,
+                key="INCLUDES_ORDER",
+                relation="INCLUDES_ORDER",
+                order_type="MEDICATION",
+                route=med.get("route", "IV"),
+                dose=med.get("dose", ""),
+                frequency=med.get("frequency", ""),
+            )
 
     @staticmethod
     def _add_nursing_edges(G: nx.MultiDiGraph, code: str, os_item: dict) -> None:

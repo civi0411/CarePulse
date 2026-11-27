@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import logging
 import sqlite3
+import threading
 from datetime import datetime
 from pathlib import Path
 from typing import List, Optional
@@ -20,6 +21,7 @@ class EventStore:
     def __init__(self, db_path: Optional[str] = None):
         self.db_path = db_path or DEFAULT_EVENTS_DB_PATH
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.RLock()
         self._memory_store: List[DomainEvent] = []
         self._init_db()
 
@@ -88,43 +90,50 @@ class EventStore:
 
     def append(self, event: DomainEvent) -> None:
         """Thêm một DomainEvent bất biến vào Event Store (chỉ INSERT, không UPDATE/DELETE)."""
-        self._memory_store.append(event)
-        try:
-            p_json = json.dumps({
-                "payload": event.payload,
-                "provenance": event.provenance.model_dump() if event.provenance else None
-            }, ensure_ascii=False)
-            with self._get_connection() as conn:
-                conn.execute("""
-                    INSERT INTO clinical_events (
-                        event_id, event_type, aggregate_id, aggregate_type, actor_id, actor_role, payload_json, occurred_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    event.event_id,
-                    event.event_type,
-                    event.aggregate_id,
-                    event.aggregate_type,
-                    event.actor.user_id if event.actor else None,
-                    event.actor.role if event.actor else None,
-                    p_json,
-                    event.occurred_at.isoformat() if hasattr(event.occurred_at, "isoformat") else str(event.occurred_at)
-                ))
-                conn.commit()
-        except Exception as e:
-            logger.warning(f"Failed to persist DomainEvent to SQLite: {e}")
+        p_json = json.dumps({
+            "payload": event.payload,
+            "provenance": event.provenance.model_dump() if event.provenance else None
+        }, ensure_ascii=False)
+        with self._lock:
+            try:
+                with self._get_connection() as conn:
+                    conn.execute("""
+                        INSERT INTO clinical_events (
+                            event_id, event_type, aggregate_id, aggregate_type, actor_id, actor_role, payload_json, occurred_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        event.event_id,
+                        event.event_type,
+                        event.aggregate_id,
+                        event.aggregate_type,
+                        event.actor.user_id if event.actor else None,
+                        event.actor.role if event.actor else None,
+                        p_json,
+                        event.occurred_at.isoformat() if hasattr(event.occurred_at, "isoformat") else str(event.occurred_at)
+                    ))
+                    conn.commit()
+            except Exception as e:
+                logger.error(f"Failed to persist DomainEvent to SQLite: {e}")
+            self._memory_store.append(event)
 
         actor_role = event.actor.role if event.actor else "unknown"
         logger.info(f"Event Appended: {event.event_type} on {event.aggregate_id} by {actor_role}")
 
     def get_by_aggregate(self, aggregate_id: str) -> List[DomainEvent]:
         """Lấy toàn bộ chuỗi sự kiện theo aggregate_id."""
-        return [e for e in self._memory_store if e.aggregate_id == aggregate_id]
+        with self._lock:
+            return [e for e in self._memory_store if e.aggregate_id == aggregate_id]
 
     def query(self, event_type: Optional[str] = None, since: Optional[datetime] = None) -> List[DomainEvent]:
         """Truy vấn các sự kiện theo bộ lọc."""
-        results = self._memory_store
+        with self._lock:
+            results = list(self._memory_store)
         if event_type:
-            results = [e for e in results if e.event_type == event_type or event_type.endswith("*")]
+            if event_type.endswith("*"):
+                prefix = event_type[:-1]
+                results = [e for e in results if e.event_type.startswith(prefix)]
+            else:
+                results = [e for e in results if e.event_type == event_type]
         if since:
             results = [e for e in results if e.occurred_at >= since]
         return results

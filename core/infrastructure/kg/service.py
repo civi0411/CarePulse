@@ -33,20 +33,61 @@ class ClinicalKnowledgeGraphService(BaseKnowledgeRetriever):
         self._ensure_loaded()
 
     def _do_retrieve(self, clean_query: str, top_k: int = 5, **filters: Any) -> List[RetrievedChunk]:
-        """Hiện thực hợp đồng `BaseKnowledgeRetriever`: Truy xuất đỉnh và dữ kiện đa chặng từ Knowledge Graph."""
+        """Hiện thực hợp đồng `BaseKnowledgeRetriever`: Trích xuất Anomaly-Pruned Subgraph (tối đa 25 cạnh) hoặc drug/node facts."""
         chunks: List[RetrievedChunk] = []
-        drugs = filters.get("drugs") or ([clean_query] if clean_query else [])
-        allergies = filters.get("allergies")
-        for idx, fact in enumerate(self.retrieve_drug_graph_facts(drugs, allergies=allergies), 1):
+        drugs = list(filters.get("drugs") or [])
+        active_meds = list(filters.get("active_meds") or drugs)
+        proposed_drug = filters.get("proposed_drug")
+        condition_icds = list(filters.get("condition_icds") or [])
+        if filters.get("condition_icd"):
+            condition_icds.append(str(filters["condition_icd"]))
+        symptoms = list(filters.get("symptoms") or [])
+        allergies = list(filters.get("allergies") or [])
+        nanda_codes = list(filters.get("nanda_codes") or [])
+        max_edges = min(int(filters.get("kg_max_edges", 25)), 25)
+
+        has_patient_ctx = bool(condition_icds or active_meds or proposed_drug or symptoms or nanda_codes)
+        if has_patient_ctx:
+            pruned_facts = self.get_anomaly_pruned_facts(
+                condition_icds=condition_icds,
+                symptoms=symptoms,
+                active_meds=active_meds,
+                proposed_drug=proposed_drug,
+                allergies=allergies,
+                nanda_codes=nanda_codes,
+                max_edges=max_edges,
+            )
+            for idx, fact in enumerate(pruned_facts, 1):
+                chunks.append(
+                    RetrievedChunk(
+                        chunk_id=f"kg-pruned-{idx}-{fact['relation']}-{fact['source']}",
+                        source_id=fact["source_id"],
+                        title="Đồ thị Tri thức Lâm sàng (Anomaly-Pruned KG)",
+                        section=f"{fact['relation']}: {fact['source']} -> {fact['target']}",
+                        text=fact["text"],
+                        score=float(fact.get("score", 0.9)),
+                        strategy="graph",
+                        channel="KG",
+                        is_excluded=bool(fact.get("is_excluded", False)),
+                        metadata=fact,
+                    )
+                )
+            return chunks[: max(top_k, max_edges)]
+
+        drug_query = drugs or ([clean_query] if clean_query else [])
+        for idx, fact in enumerate(self.retrieve_drug_graph_facts(drug_query, allergies=allergies), 1):
+            rel = str(fact.get("relation", "EDGE"))
             chunks.append(
                 RetrievedChunk(
                     chunk_id=f"kg-fact-{idx}-{fact.get('drug', 'node')}",
                     source_id=fact.get("source_id", "src-pharmacist-safety-grid"),
                     title="Đồ thị Tri thức Lâm sàng (Clinical Knowledge Graph)",
-                    section=f"{fact.get('relation', 'EDGE')}: {fact.get('drug', '')}",
+                    section=f"{rel}: {fact.get('drug', '')}",
                     text=fact.get("text", ""),
                     score=1.0,
                     strategy="graph",
+                    channel="KG",
+                    is_excluded=rel in ("BYT_5948_CONTRAINDICATED", "CROSS_REACTS_WITH", "IV_INCOMPATIBLE_WITH"),
                     metadata=fact,
                 )
             )
@@ -61,6 +102,7 @@ class ClinicalKnowledgeGraphService(BaseKnowledgeRetriever):
                         text=f"{node['label']} ({node['node_type']})",
                         score=0.85,
                         strategy="graph",
+                        channel="KG",
                         metadata=node.get("attributes", {}),
                     )
                 )
@@ -106,6 +148,28 @@ class ClinicalKnowledgeGraphService(BaseKnowledgeRetriever):
 
     def get_patient_clinical_subgraph(self, symptoms: List[str], condition_icd: Optional[str] = "J18.9", active_meds: Optional[List[str]] = None, proposed_drug: Optional[str] = None) -> Dict[str, Any]:
         return subgraph_queries.get_patient_clinical_subgraph(self.graph, symptoms=symptoms, condition_icd=condition_icd, active_meds=active_meds, proposed_drug=proposed_drug)
+
+    def get_anomaly_pruned_facts(
+        self,
+        *,
+        condition_icds: Optional[List[str]] = None,
+        symptoms: Optional[List[str]] = None,
+        active_meds: Optional[List[str]] = None,
+        proposed_drug: Optional[str] = None,
+        allergies: Optional[List[str]] = None,
+        nanda_codes: Optional[List[str]] = None,
+        max_edges: int = 25,
+    ) -> List[Dict[str, Any]]:
+        return subgraph_queries.extract_pruned_graph_facts(
+            self.graph,
+            condition_icds=condition_icds,
+            symptoms=symptoms,
+            active_meds=active_meds,
+            proposed_drug=proposed_drug,
+            allergies=allergies,
+            nanda_codes=nanda_codes,
+            max_edges=max_edges,
+        )
 
     def retrieve_drug_graph_facts(self, drug_keys: List[str], allergies: Optional[List[str]] = None) -> List[Dict[str, Any]]:
         return pharmacy_queries.retrieve_drug_graph_facts(self.graph, drug_keys=drug_keys, allergies=allergies)

@@ -5,6 +5,8 @@ Nguồn dữ liệu chuẩn (SSOT): knowledge/shared_standards/drug_catalogue.ya
 """
 from __future__ import annotations
 
+import json
+import logging
 import re
 import unicodedata
 from functools import lru_cache
@@ -63,6 +65,31 @@ def _load_catalogue_data() -> tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[st
                             brand_info["is_brand"] = True
                             name_lookup[clean_b] = brand_info
                             brand_lookup[clean_b] = {"generic": gen, "atc": atc, "class": cls_name}
+
+        # Nạp thêm từ điển biên dịch data/compiled_kb/qd5948_drug_map.json (phủ 255/255 thuốc QĐ 5948)
+        compiled_file = Path(__file__).resolve().parents[3] / "data" / "compiled_kb" / "qd5948_drug_map.json"
+        if compiled_file.exists():
+            cdata = json.loads(compiled_file.read_text(encoding="utf-8")) or {}
+            for d in cdata.get("drugs", []):
+                key = str(d.get("key") or "").lower().strip()
+                gen = d.get("generic_name") or key
+                vn = d.get("vietnamese_name")
+                atc = d.get("atc_code")
+                cls_name = d.get("drug_class")
+                item_info = {
+                    "key": key,
+                    "generic": gen,
+                    "vietnamese_name": vn,
+                    "atc": atc,
+                    "class": cls_name,
+                    "ddinter_parts": [gen] if gen else [key],
+                    "is_brand": False,
+                }
+                for raw_alias in [d.get("raw_qd5948"), key, gen, *(d.get("aliases") or [])]:
+                    if raw_alias:
+                        clean_a = DrugNormalizer.clean_name(str(raw_alias))
+                        if clean_a and clean_a not in name_lookup:
+                            name_lookup[clean_a] = item_info
     except Exception as e:
         logging.getLogger("DrugNormalizer").debug("Could not load drug catalogue: %s", e)
     return name_lookup, brand_lookup

@@ -11,6 +11,7 @@ import json
 import logging
 from pathlib import Path
 import sqlite3
+import threading
 from typing import Dict, List, Optional
 
 from core.domain.encounter import (
@@ -39,6 +40,7 @@ class SqliteEncounterRepository(EncounterRepository):
         self.db_path = db_path or DEFAULT_PATIENTS_DB_PATH
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         self.max_cache_size = max_cache_size
+        self._lock = threading.RLock()
         self._cache: OrderedDict[str, Encounter] = OrderedDict()
         self.cache_hits: int = 0
         self.db_queries: int = 0
@@ -54,11 +56,13 @@ class SqliteEncounterRepository(EncounterRepository):
 
     def _put_cache(self, encounter_id: str, encounter: Encounter) -> None:
         """Thêm hoặc cập nhật encounter vào LRU cache với kích thước giới hạn."""
-        if encounter_id in self._cache:
-            self._cache.move_to_end(encounter_id)
-        self._cache[encounter_id] = encounter
-        if len(self._cache) > self.max_cache_size:
-            self._cache.popitem(last=False)
+        cached = encounter.model_copy(deep=True) if hasattr(encounter, "model_copy") else encounter
+        with self._lock:
+            if encounter_id in self._cache:
+                self._cache.move_to_end(encounter_id)
+            self._cache[encounter_id] = cached
+            if len(self._cache) > self.max_cache_size:
+                self._cache.popitem(last=False)
 
     def _init_db(self) -> None:
         with self._get_connection() as conn:
@@ -258,12 +262,13 @@ class SqliteEncounterRepository(EncounterRepository):
 
     def get_by_id(self, encounter_id: str) -> Optional[Encounter]:
         """Truy xuất chi tiết hồ sơ bệnh án. Tránh truy xuất đĩa nếu đã có trong cache."""
-        if encounter_id in self._cache:
-            self.cache_hits += 1
-            self._cache.move_to_end(encounter_id)
-            return self._cache[encounter_id]
-
-        self.db_queries += 1
+        with self._lock:
+            if encounter_id in self._cache:
+                self.cache_hits += 1
+                self._cache.move_to_end(encounter_id)
+                cached = self._cache[encounter_id]
+                return cached.model_copy(deep=True) if hasattr(cached, "model_copy") else cached
+            self.db_queries += 1
         with self._get_connection() as conn:
             has_patients_tbl = bool(conn.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='patients'"
@@ -314,14 +319,16 @@ class SqliteEncounterRepository(EncounterRepository):
             encounters = []
             for r in rows:
                 eid = r["encounter_id"]
-                if eid in self._cache:
-                    self.cache_hits += 1
-                    self._cache.move_to_end(eid)
-                    encounters.append(self._cache[eid])
-                else:
-                    enc = self._row_to_encounter(r)
-                    self._put_cache(eid, enc)
-                    encounters.append(enc)
+                with self._lock:
+                    if eid in self._cache:
+                        self.cache_hits += 1
+                        self._cache.move_to_end(eid)
+                        cached = self._cache[eid]
+                        encounters.append(cached.model_copy(deep=True) if hasattr(cached, "model_copy") else cached)
+                        continue
+                enc = self._row_to_encounter(r)
+                self._put_cache(eid, enc)
+                encounters.append(enc)
             return encounters
 
     def save(self, encounter: Encounter) -> None:
@@ -476,14 +483,16 @@ class SqliteEncounterRepository(EncounterRepository):
             encounters = []
             for r in rows:
                 eid = r["encounter_id"]
-                if eid in self._cache:
-                    self.cache_hits += 1
-                    self._cache.move_to_end(eid)
-                    encounters.append(self._cache[eid])
-                else:
-                    enc = self._row_to_encounter(r)
-                    self._put_cache(eid, enc)
-                    encounters.append(enc)
+                with self._lock:
+                    if eid in self._cache:
+                        self.cache_hits += 1
+                        self._cache.move_to_end(eid)
+                        cached = self._cache[eid]
+                        encounters.append(cached.model_copy(deep=True) if hasattr(cached, "model_copy") else cached)
+                        continue
+                enc = self._row_to_encounter(r)
+                self._put_cache(eid, enc)
+                encounters.append(enc)
             return encounters
 
     def clear_cache(self) -> None:

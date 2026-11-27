@@ -15,7 +15,6 @@ from core.domain.ports import ClinicalRole
 
 CONFIG_DIR = Path(__file__).resolve().parents[3] / "config"
 CONFIG_FILE = CONFIG_DIR / "routing.yaml"
-FALLBACK_CONFIG_FILE = CONFIG_DIR / "nurse_routing.yaml"
 
 GENERAL, CASE = "general", "case"
 CONTEXTS = (GENERAL, CASE)
@@ -84,9 +83,7 @@ def _task(raw: dict) -> Task:
 
 @functools.cache
 def load_routing_config(path: Path | None = None) -> RoutingConfig:
-    target_path = path
-    if target_path is None:
-        target_path = CONFIG_FILE if CONFIG_FILE.exists() else FALLBACK_CONFIG_FILE
+    target_path = path or CONFIG_FILE
     raw = yaml.safe_load(target_path.read_text(encoding="utf-8"))
     clf = raw["classifier"]
     tasks = tuple(_task(t) for t in raw["tasks"])

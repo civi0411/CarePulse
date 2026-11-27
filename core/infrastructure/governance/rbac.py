@@ -28,6 +28,7 @@ ROLE_KNOWLEDGE_SCOPES: Dict[str, frozenset] = {
     "nurse": frozenset({"nurse", "all"}),
     "doctor_order": frozenset({"doctor", "pharmacist", "all"}),
     "doctor_drug": frozenset({"pharmacist", "all"}),
+    "supervisor": frozenset({"doctor", "pharmacist", "nurse", "nursing", "all"}),
 }
 
 

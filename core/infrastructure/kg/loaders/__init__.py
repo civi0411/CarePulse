@@ -7,6 +7,7 @@ from core.infrastructure.kg.loaders.order_set_loader import OrderSetKGLoader
 from core.infrastructure.kg.loaders.paraclinical_loader import ParaclinicalTriggerLoader
 from core.infrastructure.kg.loaders.pharmacy_loader import PharmacyKGLoader
 from core.infrastructure.kg.loaders.symptom_loader import SymptomEvidenceLoader
+from core.infrastructure.kg.loaders.syndrome_archetype_loader import SyndromeArchetypeKGLoader
 from core.infrastructure.kg.loaders.taxonomy_loader import TaxonomyAndSyndromeLoader
 
 __all__ = [
@@ -18,5 +19,6 @@ __all__ = [
     "PharmacyKGLoader",
     "NursingKGLoader",
     "OrderSetKGLoader",
+    "SyndromeArchetypeKGLoader",
     "GraphIntegrityFinalizer",
 ]

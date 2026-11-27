@@ -11,8 +11,8 @@ from core.agents.context import AgentResult, ClinicalContext
 from core.agents.registry import AgentSpec, agent_registry
 from core.clinical_domains.doctor.nlp import clinical_nlp_extractor
 from core.clinical_domains.doctor.hybrid_pipeline import FilterContext, get_hybrid_pipeline
-from core.clinical_domains.doctor.scoring import calculate_curb65, check_red_flags
-from core.clinical_domains.scoring_registry import scoring_registry
+from core.clinical_domains.scoring import calculate_curb65, check_red_flags
+from core.clinical_domains.scoring import scoring_registry
 from core.domain.intake import ClinicalIntakeNormalizer
 
 
@@ -115,9 +115,11 @@ class DiagnosticAgent(BaseClinicalAgent):
             context.symptoms, vitals, labs=parsed_labs, is_pregnant=context.is_pregnant
         )
 
+        from core.domain.ports import resolve_port
+        kg_service = resolve_port("kg_service")
+
         workup_orders = pipeline_res.get("suggested_workup", [])
         if not workup_orders:
-            from core.infrastructure.kg.service import kg_service
             tier_c = kg_service.get_tier_c_chapter_fallback(prim_icd)
             workup_orders = [
                 {"test_name": w.get("name", ""), "loinc": w.get("code", ""), "reason": w.get("rationale", "")}
@@ -125,7 +127,6 @@ class DiagnosticAgent(BaseClinicalAgent):
             ]
 
         # 5. Đính kèm Provenance bắt buộc (Bất biến số 3) qua KG động
-        from core.infrastructure.kg.service import kg_service
         guideline = pipeline_res.get("guideline", {})
         source_id = guideline.get("source_id") or kg_service.get_guideline_source_for_icd(prim_icd)
         source_ids = [source_id]
@@ -136,11 +137,10 @@ class DiagnosticAgent(BaseClinicalAgent):
         retrieved_evidence: list[dict] = []
         retrieval_trace: dict | None = None
         try:
-            from core.infrastructure.vector.qdrant_store import get_unified_vector_store
             clusters = kg_service.resolve_syndrome_clusters(raw_symps, icd10_hint=prim_icd)
             top_cluster = clusters[0]["cluster_id"] if clusters else None
             q_text = f"{context.chief_complaint or ''} {prim_title} {' '.join(raw_symps[:5])}".strip() or "chẩn đoán phân biệt"
-            chunks, trace = get_unified_vector_store().retrieve_with_filter_engine(
+            chunks, trace = resolve_port("vector_store").retrieve_with_filter_engine(
                 query=q_text,
                 role="doctor",
                 task="ddx",

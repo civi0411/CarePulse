@@ -4,6 +4,7 @@ from __future__ import annotations
 from core.agents.turn.handlers.base import ICLSHandler
 from core.agents.turn.models import OrderDiffItem, TurnExecutionState
 from core.domain.evidence import NursingMARDiffInstruction, PharmacistExceptionTicket
+from core.domain.paraclinical import LOINCCanonicalResolver
 from core.infrastructure.kg.drug_normalizer import DrugNormalizer
 
 _NSAID_ATC_PREFIX = ("M01A",)
@@ -114,9 +115,8 @@ class SafetyBrakeHandler(ICLSHandler):
                 )
 
     def _apply_renal_brake(self, state: TurnExecutionState) -> None:
-        code_lower = state.event.code.lower()
         val = state.event.value
-        if ("egfr" not in code_lower and "creatinin" not in code_lower) or val is None or val >= 30.0:
+        if not LOINCCanonicalResolver.matches(state.event.code, "egfr", "creatinine") or val is None or val >= 30.0:
             return
 
         state.safety_alerts.append({
@@ -163,7 +163,7 @@ class SafetyBrakeHandler(ICLSHandler):
 
     def _apply_hyperkalemia_brake(self, state: TurnExecutionState) -> None:
         val = state.event.value
-        if state.event.code.lower() not in ("k", "potassium", "kali") or val is None or val <= 5.5:
+        if not LOINCCanonicalResolver.matches(state.event.code, "potassium") or val is None or val <= 5.5:
             return
         state.safety_alerts.append({
             "type": "CRITICAL_HYPERKALEMIA_BRAKE",
@@ -183,7 +183,7 @@ class SafetyBrakeHandler(ICLSHandler):
 
     def _apply_qtc_brake(self, state: TurnExecutionState) -> None:
         val = state.event.value
-        if "qtc" not in state.event.code.lower() or val is None or val <= 500.0:
+        if not LOINCCanonicalResolver.matches(state.event.code, "qtc") or val is None or val <= 500.0:
             return
         state.safety_alerts.append({
             "type": "CRITICAL_QTC_PROLONGATION",
@@ -202,9 +202,8 @@ class SafetyBrakeHandler(ICLSHandler):
                 )
 
     def _apply_inr_brake(self, state: TurnExecutionState) -> None:
-        cl = state.event.code.lower()
         val = state.event.value
-        if ("inr" not in cl and "pt_inr" not in cl) or val is None or val < 4.0:
+        if not LOINCCanonicalResolver.matches(state.event.code, "inr") or val is None or val < 4.0:
             return
         state.safety_alerts.append({
             "type": "CRITICAL_INR_BLEEDING_RISK",
@@ -247,7 +246,8 @@ class SafetyBrakeHandler(ICLSHandler):
         code_lower = state.event.code.lower()
         active_meds = [o.item_name.lower() for o in state.encounter.orders if o.status == "active"]
         has_tdm = any(any(t in m for t in _TDM_KEYWORDS) for m in active_meds)
-        if has_tdm and any(k in code_lower for k in ("vancomycin", "trough", "peak", "amikacin", "gentamicin", "egfr", "creatinin")):
+        is_renal_event = LOINCCanonicalResolver.matches(state.event.code, "egfr", "creatinine")
+        if has_tdm and (is_renal_event or any(k in code_lower for k in ("vancomycin", "trough", "peak", "amikacin", "gentamicin"))):
             state.pharmacy_tickets.append(
                 PharmacistExceptionTicket(
                     ticket_type="TDM_DOSING_REQUIRED",

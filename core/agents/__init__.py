@@ -5,7 +5,7 @@ Exposes Agent Architecture, Contracts, Base Classes, Blackboard, Pipeline, and O
 from core.agents.base import BaseClinicalAgent, ClinicalAgent
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult, ClinicalContext
-from core.agents.implementations import (
+from core.agents.clinical import (
     CareNoteDrafterAgent,
     DeltaMonitoringAgent,
     DiagnosticAgent,

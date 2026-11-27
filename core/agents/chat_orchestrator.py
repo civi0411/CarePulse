@@ -11,8 +11,8 @@ import re
 from typing import Any, Dict, Optional, Tuple
 
 from core.agents.blackboard import EncounterBlackboard
+from core.agents.clinical import PharmacistConsultantAgent
 from core.agents.pipeline import default_pipeline
-from core.agents.wrappers import PharmacistConsultantAgent
 from core.clinical_domains.nursing.ward.chat import CaseTools
 from core.clinical_domains.nursing.ward.service import ward
 from core.infrastructure.governance.pii_redactor import pii_redactor
@@ -23,11 +23,11 @@ from core.infrastructure.routing.router import Route, TaskRouter
 logger = logging.getLogger("UnifiedChatOrchestrator")
 
 _FALLBACK_PATTERNS: Tuple[Tuple[str, str], ...] = (
-    (r"^(xin )?chào|hello|hi\b|bạn là ai", "greeting"),
-    (r"thời tiết|chứng khoán|bóng đá", "out_of_scope"),
+    (r"^(?:xin\s+)?chào\b|^(?:hello|hi)\b|bạn là ai", "greeting"),
+    (r"\b(thời tiết|chứng khoán|bóng đá)\b", "out_of_scope"),
     (r"soát (an toàn|thuốc)|an toàn thuốc", "case_safety"),
     (r"tóm tắt|tổng quan|tình trạng", "case_summary"),
-    (r"tương tác|dị ứng|chỉnh liều|\bddi\b", "drug_interaction_check"),
+    (r"tương tác|dị ứng|chỉnh liều|\bddi\b|\begfr\b|\bclcr\b|\bbhyt\b|\by[- ]?site\b", "drug_interaction_check"),
     (r"phiếu y lệnh|kê đơn|đơn thuốc", "case_orders"),
     (r"cận lâm sàng|\bcls\b|x-?quang|xét nghiệm|vi sinh", "case_paraclinical"),
 )
@@ -61,14 +61,15 @@ class UnifiedChatOrchestrator:
         message: str,
         role: str,
         order: str = "",
-        encounter_id: Optional[str] = "enc-V2611-0042-01",
-        patient_id: Optional[str] = "V2611-0042",
+        encounter_id: Optional[str] = None,
+        patient_id: Optional[str] = None,
         case_id: Optional[str] = None,
         task: Optional[str] = None,
+        include_rag: bool = False,
     ) -> Tuple[int, Dict[str, Any]]:
         norm_role = "doctor_order" if role == "doctor" else "doctor_drug"
         clean_text = pii_redactor.scrub(message.strip()).text
-        cid = case_id or encounter_id or "ca-01"
+        cid = case_id or encounter_id
         ctx = "case" if cid else "general"
 
         route = self.task_router.route(clean_text, context=ctx, chosen=task, role=norm_role)
@@ -91,9 +92,20 @@ class UnifiedChatOrchestrator:
                 },
             )
 
-        if route.task.view in ("summary", "safety", "orders", "paraclinical", "diagnosis") and route.task.id != "case_diagnosis":
+        if cid and route.task.view in ("summary", "safety", "orders", "paraclinical", "diagnosis") and route.task.id != "case_diagnosis":
             try:
                 answer_data = CaseTools(ward, cid).answer(route.task.view)
+                rag_domain = "pharmacy" if role == "pharmacist" else "doctor"
+                bundle, grounded_summary = self._build_patient_graph_rag(
+                    query=clean_text,
+                    case_id=cid,
+                    role_domain=rag_domain,
+                    order_text=order,
+                )
+                if bundle is not None:
+                    answer_data["evidence_bundle"] = bundle.model_dump()
+                    answer_data["retrieval_mode"] = bundle.retrieval_mode
+                    answer_data["grounded_summary"] = grounded_summary
                 return (
                     200,
                     {
@@ -102,6 +114,7 @@ class UnifiedChatOrchestrator:
                         "agent_id": f"case_tools.{route.task.view}",
                         "task": route.task.id,
                         "view": route.task.view,
+                        "retrieval_mode": bundle.retrieval_mode if bundle else "REAL_HYBRID",
                         "data": answer_data,
                         "confidence": route.confidence,
                     },
@@ -126,7 +139,7 @@ class UnifiedChatOrchestrator:
                 },
             )
 
-        if role == "pharmacist" or route.task.id in ("drug_interaction_check", "med_order", "case_safety"):
+        if role == "pharmacist" or (not include_rag and route.task.id in ("drug_interaction_check", "med_order", "case_safety")):
             return (
                 200,
                 self._run_pharmacist_agent(
@@ -135,6 +148,7 @@ class UnifiedChatOrchestrator:
                     encounter_id=encounter_id,
                     patient_id=patient_id,
                     task_id=route.task.id if route.task else "drug_interaction_check",
+                    include_rag=include_rag,
                 ),
             )
 
@@ -187,6 +201,11 @@ class UnifiedChatOrchestrator:
             (t for t in self.task_router.config.tasks_for(ctx, role=norm_role) if t.id == chosen_task_id),
             None,
         )
+        if task_obj is None and ctx == "general":
+            task_obj = next(
+                (t for t in self.task_router.config.tasks_for("case", role=norm_role) if t.id == chosen_task_id),
+                None,
+            )
         return Route(task=task_obj, confidence=0.85) if task_obj else None
 
     @staticmethod
@@ -205,6 +224,125 @@ class UnifiedChatOrchestrator:
                 ),
             },
         }
+
+    @staticmethod
+    def _extract_proposed_drug(text: str) -> Optional[str]:
+        if not text:
+            return None
+        from core.infrastructure.kg.drug_normalizer import drug_normalizer
+        from core.infrastructure.kg.service import kg_service
+
+        norm = drug_normalizer.normalize(text)
+        if norm and kg_service.graph.has_node(norm):
+            return norm
+        lower = text.lower()
+        for tok in re.findall(r"[a-zA-ZÀ-ỹ0-9_-]{4,}", lower):
+            if kg_service.graph.has_node(tok) and kg_service.graph.nodes[tok].get("node_type") == "Drug":
+                return tok
+            mapped = drug_normalizer.normalize(tok)
+            if mapped and kg_service.graph.has_node(mapped):
+                return mapped
+        return None
+
+    def _build_patient_graph_rag(
+        self,
+        *,
+        query: str,
+        case_id: Optional[str],
+        role_domain: str,
+        order_text: str = "",
+        enc: Any = None,
+    ) -> Tuple[Optional[Any], Optional[Dict[str, Any]]]:
+        """Nối CompositeHybridRetriever (Anomaly-Pruned KG + Qdrant TEXT) -> EvidenceBundle -> Airlock -> ClaimPlan -> Verifier."""
+        from core.agents.claim_plan import claim_plan_builder
+        from core.infrastructure.rag import get_composite_hybrid_retriever
+
+        cid = case_id or (getattr(enc, "encounter_id", None) if enc else None)
+        if not cid and not enc:
+            return None, None
+
+        condition_icds: list[str] = []
+        symptoms: list[str] = []
+        active_meds: list[str] = []
+        allergies: list[str] = []
+        patient_name = ""
+
+        if enc is not None:
+            patient_name = getattr(enc, "patient_name", "") or ""
+            condition_icds = [d.icd10 for d in getattr(enc, "diagnoses", []) or [] if getattr(d, "icd10", None)]
+            symptoms = list(getattr(enc, "symptoms", []) or [])
+            active_meds = list(getattr(enc, "active_medications", []) or [])
+            allergies = list(getattr(enc, "allergies", []) or [])
+
+        if cid:
+            try:
+                actual_cid = ward._resolve_cid(cid)
+                case_dict = ward.case(actual_cid)
+                sheet = ward.sheets.get(actual_cid) or ward.sheet(actual_cid)
+                if not patient_name:
+                    patient_name = str(case_dict.get("label") or "")
+                for d in case_dict.get("diagnoses") or []:
+                    if d.get("icd10") and d["icd10"] not in condition_icds:
+                        condition_icds.append(d["icd10"])
+                for s in case_dict.get("symptoms") or []:
+                    if s and s not in symptoms:
+                        symptoms.append(s)
+                for a in case_dict.get("allergies") or []:
+                    if a and a not in allergies:
+                        allergies.append(a)
+                for m in case_dict.get("homeMeds") or []:
+                    if m and m not in active_meds:
+                        active_meds.append(m)
+                for ln in sheet.get("lines") or []:
+                    if not ln.get("removed") and ln.get("drug") and ln["drug"] not in active_meds:
+                        active_meds.append(ln["drug"])
+            except Exception as e:
+                logger.debug("Ward case context lookup skipped for %s: %s", cid, e)
+
+        proposed_drug = self._extract_proposed_drug(f"{order_text}\n{query}")
+        clean_q = pii_redactor.scrub(query).text
+        retriever = get_composite_hybrid_retriever()
+        bundle = retriever.retrieve_evidence_bundle(
+            clean_q,
+            top_k=6,
+            kg_max_edges=25,
+            domain=role_domain,
+            condition_icds=condition_icds,
+            symptoms=symptoms,
+            active_meds=active_meds,
+            proposed_drug=proposed_drug,
+            allergies=allergies,
+        )
+
+        # Đi qua cùng một EvidenceBundle -> ClaimPlan -> Verifier (Zero-PHI)
+        plan = claim_plan_builder.build_from_evidence_bundle(
+            bundle=bundle,
+            encounter_id=str(cid or ""),
+            patient_name=patient_name,
+        )
+        ordered = sorted(plan.fact_catalog.items(), key=lambda kv: kv[0])
+
+        def _det_summary() -> str:
+            if not ordered:
+                return "Chưa có dữ kiện GraphRAG cho truy vấn này."
+            return " | ".join(f"[{fid}] {val}" for fid, val in ordered[:8])
+
+        report = claim_plan_builder.synthesize_and_verify(
+            plan=plan,
+            fallback_fn=_det_summary,
+            query=query,
+        )
+        summary_text = report.final_text or _det_summary()
+        grounded = {
+            "text": summary_text,
+            "retrieval_mode": bundle.retrieval_mode,
+            "verification_passed": report.passed,
+            "claims": [fid for fid, _ in ordered],
+            "kg_facts_count": sum(1 for f in bundle.facts + bundle.excluded if f.channel == "KG"),
+            "text_facts_count": sum(1 for f in bundle.facts if f.channel == "TEXT"),
+            "excluded_count": len(bundle.excluded),
+        }
+        return bundle, grounded
 
     @staticmethod
     def _build_blackboard(
@@ -231,6 +369,7 @@ class UnifiedChatOrchestrator:
         encounter_id: Optional[str],
         patient_id: Optional[str],
         task_id: str,
+        include_rag: bool = False,
     ) -> Dict[str, Any]:
         enc, bb = self._build_blackboard(encounter_id, patient_id, clean_text)
         bb.proposed_orders = [{"thuoc": order or clean_text}]
@@ -243,16 +382,54 @@ class UnifiedChatOrchestrator:
             resp_data["role_directive"] = brief["role_directives"].get("doctor_drug")
             resp_data["product_flow_steps"] = brief["product_flow_steps"]
 
-        return {
+        r_mode = "REAL_HYBRID"
+        try:
+            bundle, grounded_summary = self._build_patient_graph_rag(
+                query=clean_text,
+                case_id=encounter_id,
+                role_domain="pharmacy",
+                order_text=order,
+                enc=enc,
+            )
+            if bundle is not None:
+                r_mode = bundle.retrieval_mode
+                resp_data["evidence_bundle"] = bundle.model_dump()
+                resp_data["grounded_summary"] = grounded_summary
+            else:
+                from core.infrastructure.vector.qdrant_store import get_unified_vector_store
+                v_store = get_unified_vector_store()
+                if v_store is None or v_store.retrieval_mode == "DEGRADED" or getattr(v_store, "last_retrieval_mode", "") == "DEGRADED":
+                    r_mode = "DEGRADED"
+        except Exception as exc:
+            logger.debug("CompositeHybridRetriever pharmacist mode degraded: %s", exc)
+            r_mode = "DEGRADED"
+
+        payload: Dict[str, Any] = {
             "status": result.status,
             "role": "pharmacist",
             "agent_id": result.agent_id,
             "task": task_id,
+            "retrieval_mode": r_mode,
             "data": resp_data,
             "warnings": result.warnings,
             "hard_blocks": result.hard_blocks,
             "provenance": result.provenance,
         }
+        if include_rag:
+            from core.clinical_domains.pharmacy.chat import assistant as pharm_assistant
+            allow_llm_prose = (r_mode != "DEGRADED")
+            egfr_line = [f"eGFR {bb.lab_results['egfr']}"] if "egfr" in bb.lab_results else []
+            rag_order_ctx = order or "\n".join([*bb.active_medications, *egfr_line])
+            try:
+                payload["pharm_reply"] = pharm_assistant.ask(clean_text, rag_order_ctx, use_llm=allow_llm_prose)
+            except Exception as e:
+                logger.warning("Pharmacist LLM failed (%s), falling back to deterministic RAG tables (DEGRADED)", e)
+                payload["retrieval_mode"] = "DEGRADED"
+                try:
+                    payload["pharm_reply"] = pharm_assistant.ask(clean_text, rag_order_ctx, use_llm=False)
+                except Exception as e2:
+                    logger.warning("Pharmacist deterministic RAG fallback failed: %s", e2)
+        return payload
 
     def _run_doctor_agent(
         self,
@@ -262,7 +439,9 @@ class UnifiedChatOrchestrator:
         patient_id: Optional[str],
         task_id: str,
     ) -> Dict[str, Any]:
-        from core.agents.implementations import DiagnosticAgent
+        from core.agents.clinical import DiagnosticAgent
+        from core.agents.session import ClinicalProductSession
+        from core.domain.encounter import Encounter
 
         enc, bb = self._build_blackboard(encounter_id, patient_id, clean_text)
         result = default_pipeline.execute_agent(DiagnosticAgent(), bb)
@@ -274,16 +453,46 @@ class UnifiedChatOrchestrator:
             resp_data["role_directive"] = brief["role_directives"].get("doctor_order")
             resp_data["product_flow_steps"] = brief["product_flow_steps"]
             resp_data["regimen_options"] = brief["regimen_options"]
+            resp_data["grounded_summary"] = brief.get("grounded_summary")
             resp_data["service_requests"] = [sr.model_dump() if hasattr(sr, "model_dump") else sr for sr in enc.service_requests]
             resp_data["diagnostic_reports"] = [dr.model_dump() if hasattr(dr, "model_dump") else dr for dr in enc.diagnostic_reports]
             resp_data["microbiology_ast"] = [ast.model_dump() if hasattr(ast, "model_dump") else ast for ast in enc.microbiology_ast]
             resp_data["urinalysis_labs"] = enc.get_urinalysis_labs()
+            bundle, graph_rag_summary = self._build_patient_graph_rag(
+                query=clean_text,
+                case_id=encounter_id or enc.encounter_id,
+                role_domain="doctor",
+                enc=enc,
+            )
+            if bundle is not None:
+                resp_data["evidence_bundle"] = bundle.model_dump()
+                resp_data["retrieval_mode"] = bundle.retrieval_mode
+                resp_data["graph_rag_summary"] = graph_rag_summary
+        else:
+            prim = resp_data.get("primary_diagnosis") or {}
+            temp_enc = Encounter(
+                encounter_id=encounter_id or "enc-general",
+                patient_id=patient_id or "anon-patient",
+                patient_name="Bệnh nhân ẩn danh",
+                age=bb.age,
+                gender=bb.gender,
+                chief_complaint=clean_text,
+            )
+            resp_data["grounded_summary"] = ClinicalProductSession(temp_enc).build_grounded_clinical_explanation(
+                evidence_bundle={
+                    "encounterId": temp_enc.encounter_id,
+                    "fact_catalog": {
+                        "FACT-DX": f"Chẩn đoán gợi ý {prim.get('icd10', '—')} ({prim.get('condition_name_vi', '')})",
+                    },
+                }
+            )
 
         return {
             "status": result.status,
             "role": "doctor",
             "agent_id": result.agent_id,
             "task": task_id,
+            "retrieval_mode": resp_data.get("retrieval_mode", "REAL_HYBRID"),
             "data": resp_data,
             "warnings": result.warnings,
             "hard_blocks": result.hard_blocks,
@@ -292,3 +501,4 @@ class UnifiedChatOrchestrator:
 
 
 unified_chat_orchestrator = UnifiedChatOrchestrator()
+ClinicalCopilotUseCase = UnifiedChatOrchestrator

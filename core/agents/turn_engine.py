@@ -37,7 +37,7 @@ from core.clinical_domains.doctor.disposition import load_disease_card
 from core.clinical_domains.pharmacy.safety_grid import DeterministicSafetyGrid
 from core.clinical_domains.alert_fatigue_policy import alert_fatigue_policy
 from core.clinical_domains.doctor.bayesian_ddx import bayesian_ddx_engine
-from core.clinical_domains.scoring_registry import scoring_registry
+from core.clinical_domains.scoring import scoring_registry
 from core.domain.encounter import (
     ClinicalDiagnosis,
     ClinicalOrder,
@@ -53,6 +53,24 @@ from core.infrastructure.kg.service import ClinicalKnowledgeGraphService, kg_ser
 from core.infrastructure.repositories.thin_ai_store import ThinAIStore
 
 logger = logging.getLogger("ClinicalTurnEngine")
+_CLS_TRIGGERS_CACHE: Optional[List[Dict[str, Any]]] = None
+
+
+def _load_cls_triggers() -> List[Dict[str, Any]]:
+    global _CLS_TRIGGERS_CACHE
+    if _CLS_TRIGGERS_CACHE is not None:
+        return _CLS_TRIGGERS_CACHE
+    try:
+        cls_file = Path(__file__).resolve().parents[2] / "knowledge" / "shared_standards" / "cls_triggers.yaml"
+        if cls_file.exists():
+            with open(cls_file, encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+                _CLS_TRIGGERS_CACHE = data.get("cls_triggers", [])
+                return _CLS_TRIGGERS_CACHE
+    except Exception as e:
+        logger.debug("CLS triggers load skipped: %s", e)
+    _CLS_TRIGGERS_CACHE = []
+    return _CLS_TRIGGERS_CACHE
 
 # Re-export models for backward compatibility
 __all__ = [
@@ -81,7 +99,10 @@ class ClinicalTurnEngine:
         thin_ai_store: Optional[ThinAIStore] = None,
         handlers: Optional[List[ICLSHandler]] = None,
     ):
-        self.safety_grid = safety_grid or DeterministicSafetyGrid()
+        from core.domain.ports import get_drug_safety_checker
+
+        resolved_grid = safety_grid or get_drug_safety_checker()
+        self.safety_grid = resolved_grid if isinstance(resolved_grid, DeterministicSafetyGrid) else DeterministicSafetyGrid()
         self.kg_service = kg_service_instance or kg_service
         self.thin_ai_store = thin_ai_store
         self.handlers: List[ICLSHandler] = handlers or [
@@ -90,15 +111,7 @@ class ClinicalTurnEngine:
             AntimicrobialStewardshipHandler(),
             ContinuityAndMARHandler(),
         ]
-        self.cls_triggers: List[Dict[str, Any]] = []
-        try:
-            cls_file = Path(__file__).resolve().parents[2] / "knowledge" / "shared_standards" / "cls_triggers.yaml"
-            if cls_file.exists():
-                with open(cls_file, encoding="utf-8") as f:
-                    data = yaml.safe_load(f) or {}
-                    self.cls_triggers = data.get("cls_triggers", [])
-        except Exception as e:
-            logger.warning("Could not load cls_triggers.yaml: %s", e)
+        self.cls_triggers: List[Dict[str, Any]] = _load_cls_triggers()
 
     def process_cls_event(
         self,
@@ -116,19 +129,29 @@ class ClinicalTurnEngine:
 
         # 2. Xử lý phân cấp thẩm quyền Tier C (Mô hình AI dự đoán)
         if event.tier == "TIER_C_AI_MODEL":
+            enc_id = getattr(encounter, "encounter_id", None) or getattr(encounter, "id", "")
             try:
-                from core.infrastructure.governance.kill_switch import kill_switch
-                if not kill_switch.is_enabled("enable_tier_c_vision"):
-                    return CLSTriggerResult(
-                        event_id=event.event_id,
-                        encounter_id=encounter.id,
-                        processed_at=now_iso,
-                        tier=event.tier,
-                        status="IGNORED_BY_KILL_SWITCH",
-                        safety_alerts=[{"level": "info", "message": "Sự kiện Tier C AI Model bị bỏ qua do Kill Switch an toàn đang tắt tính năng này."}],
-                    )
+                from core.domain.ports import resolve_port
+                tier_c_enabled = resolve_port("kill_switch").is_enabled("enable_tier_c_vision")
             except Exception as e:
-                logger.warning("KillSwitch check failed for enable_tier_c_vision: %s", e)
+                logger.error("KillSwitch check failed (fail-closed) for enable_tier_c_vision: %s", e)
+                return CLSTriggerResult(
+                    event_id=event.event_id,
+                    encounter_id=enc_id,
+                    processed_at=now_iso,
+                    tier=event.tier,
+                    status="IGNORED_BY_KILL_SWITCH",
+                    safety_alerts=[{"level": "warning", "message": "Không thể xác minh Kill Switch; chặn xử lý Tier C theo nguyên tắc an toàn Fail-Closed."}],
+                )
+            if not tier_c_enabled:
+                return CLSTriggerResult(
+                    event_id=event.event_id,
+                    encounter_id=enc_id,
+                    processed_at=now_iso,
+                    tier=event.tier,
+                    status="IGNORED_BY_KILL_SWITCH",
+                    safety_alerts=[{"level": "info", "message": "Sự kiện Tier C AI Model bị bỏ qua do Kill Switch an toàn đang tắt tính năng này."}],
+                )
             return self._handle_tier_c_proposal(encounter, event, now_iso)
 
         # 3. Xử lý Tier A (Cận lâm sàng chính thức từ LIS/RIS/AST)
@@ -302,8 +325,12 @@ class ClinicalTurnEngine:
                     "level": "CRITICAL",
                     "message": f"Hạ Kali máu nặng = {val} mmol/L (<= 2.5), nguy cơ xoắn đỉnh",
                 })
-        elif "platelet" in code_lower and val is not None:
-            if (val < 50.0 and val <= 1000.0) or val < 50000.0:
+        elif ("platelet" in code_lower or "777-3" in code_lower or code_lower == "plt") and val is not None:
+            # Hỗ trợ cả hai đơn vị phổ biến: G/L (< 50) hoặc tế bào/µL (1000 <= val < 50000)
+            unit_lower = str(getattr(event, "unit", "") or "").lower()
+            is_ul_unit = "/ul" in unit_lower or "/µl" in unit_lower or "cells" in unit_lower or val >= 1000.0
+            is_panic_plt = (val < 50000.0) if is_ul_unit else (val < 50.0)
+            if is_panic_plt:
                 l2_red_flags.append({
                     "code": "THROMBOCYTOPENIA_PANIC",
                     "level": "HIGH",
@@ -313,9 +340,12 @@ class ClinicalTurnEngine:
         # Layer 3: Longitudinal Delta (Delta Lab) & KDIGO AKI Surge
         l3_delta = {"delta_status": "STABLE", "details": None}
         if ("creatinin" in code_lower or "2160-0" in code_lower) and val is not None:
-            prior_creat = None
-            if encounter.lab_results:
-                prior_creat = encounter.lab_results.get("creatinine") or encounter.lab_results.get("Creatinine")
+            from core.domain.paraclinical import LOINCCanonicalResolver
+            prior_creat = (
+                LOINCCanonicalResolver.get_value(getattr(encounter, "previous_labs", None), "creatinine")
+                or LOINCCanonicalResolver.get_value(getattr(encounter, "lab_results", None), "creatinine")
+                or LOINCCanonicalResolver.get_value(getattr(encounter, "labs", None), "creatinine")
+            )
             if prior_creat is not None and prior_creat > 0:
                 delta_abs = val - prior_creat
                 delta_ratio = val / prior_creat
@@ -343,7 +373,7 @@ class ClinicalTurnEngine:
         if ("creatinin" in code_lower or "2160-0" in code_lower) and val is not None:
             is_male = str(getattr(encounter, "gender", "male")).lower() in ("male", "nam", "m")
             try:
-                from core.clinical_domains.doctor.scoring import calculate_egfr_ckd_epi
+                from core.clinical_domains.scoring import calculate_egfr_ckd_epi
                 egfr_res = calculate_egfr_ckd_epi(
                     creatinine_umol_l=val,
                     age=getattr(encounter, "age", 50) or 50,
@@ -409,6 +439,45 @@ class ClinicalTurnEngine:
                 "mandatory": True,
             })
 
+        # Panel Interpretations (4+ Plug-in IPanelInterpreter Flowcharts)
+        labs_for_panels = dict(encounter.labs or {})
+        labs_for_panels.update(encounter.lab_results or {})
+        if event.code and val is not None:
+            labs_for_panels[event.code] = val
+        try:
+            from core.agents.turn.interpreters import (
+                default_multimodal_dispatcher,
+                default_panel_registry,
+            )
+            from core.domain.paraclinical import ParaclinicalInputBundle
+
+            active_meds = list(getattr(encounter, "active_medications", []) or [])
+            panel_results = [
+                p.model_dump()
+                for p in default_panel_registry.evaluate_applicable(
+                    labs=labs_for_panels,
+                    patient_context={"active_medications": active_meds},
+                )
+            ]
+            curr_dx = encounter.primary_diagnosis
+            multimodal_packet = default_multimodal_dispatcher.evaluate(
+                ParaclinicalInputBundle(
+                    labs=labs_for_panels,
+                    imaging_reports=list(getattr(encounter, "imaging_reports", []) or []),
+                    functional_endoscopy_reports=list(getattr(encounter, "functional_endoscopy_reports", []) or []),
+                    microbiology_ast=list(getattr(encounter, "microbiology_ast", []) or []),
+                    pathology_reports=list(getattr(encounter, "pathology_reports", []) or []),
+                    vitals=encounter.vital_signs.model_dump() if getattr(encounter, "vital_signs", None) else {},
+                    active_medications=active_meds,
+                    icd10=curr_dx.icd10 if curr_dx else "",
+                    age=getattr(encounter, "age", None),
+                )
+            ).model_dump()
+        except Exception as e:
+            logger.debug("PanelInterpreter evaluation skipped: %s", e)
+            panel_results = []
+            multimodal_packet = {}
+
         return {
             "layer_1_sanity": l1_sanity,
             "layer_2_panic_red_flags": l2_red_flags,
@@ -416,6 +485,8 @@ class ClinicalTurnEngine:
             "layer_4_organ_function_scores": l4_scores,
             "layer_5_pharmacotherapy_triggers": l5_triggers,
             "layer_6_counter_measures": l6_counter_measures,
+            "panel_interpretations": panel_results,
+            "multimodal_packet": multimodal_packet,
         }
 
     def _evaluate_tier_a_triggers(

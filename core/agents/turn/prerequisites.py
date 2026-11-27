@@ -70,8 +70,10 @@ class PrerequisiteOrderChecker:
 
             # 2. Chụp CT có cản quang (Contrast CT)
             if any(k in req_text for k in ("contrast_ct", "ct cản quang", "ct ngực có cản quang", "cắt lớp vi tính cản quang", "chụp mạch", "cta")):
-                creat_val = labs_combined.get("creatinine") or labs_combined.get("creat")
-                egfr_val = labs_combined.get("egfr")
+                from core.domain.paraclinical import LOINCCanonicalResolver
+
+                creat_val = LOINCCanonicalResolver.get_value(labs_combined, "creatinine")
+                egfr_val = LOINCCanonicalResolver.get_value(labs_combined, "egfr")
 
                 if egfr_val is not None and egfr_val < 45.0:
                     warn = f"Cảnh báo chụp CT có cản quang: eGFR = {egfr_val:.1f} mL/phút (< 45). Nguy cơ tổn thương thận do thuốc cản quang (CIN). Cần bù dịch NaCl 0.9% 1 mL/kg/h trong 6-12h trước và sau chụp."
@@ -112,7 +114,9 @@ class PrerequisiteOrderChecker:
                 "lumbar_puncture", "chọc dò", "sinh thiết", "biopsy", "paracentesis",
                 "thoracentesis", "chọc dịch màng phổi", "chọc dịch màng bụng", "chọc tuỷ"
             )):
-                inr_val = labs_combined.get("inr") or labs_combined.get("pt_inr")
+                from core.domain.paraclinical import LOINCCanonicalResolver
+
+                inr_val = LOINCCanonicalResolver.get_value(labs_combined, "inr")
                 if inr_val is not None and inr_val > 1.5:
                     warn = f"Nguy cơ xuất huyết thủ thuật xâm lấn: INR = {inr_val:.2f} (> 1.5). Cần hiệu chỉnh đông máu (Vitamin K1 / Plasma tươi đông lạnh) trước khi chọc dò."
                     warnings.append(warn)
@@ -124,7 +128,7 @@ class PrerequisiteOrderChecker:
                         "source_id": "src-vn-warfarin-guide",
                     })
 
-                plt_val = labs_combined.get("platelets") or labs_combined.get("plt") or labs_combined.get("tiểu cầu")
+                plt_val = LOINCCanonicalResolver.get_value(labs_combined, "platelets")
                 is_low_plt = plt_val is not None and (plt_val < 50.0 if plt_val <= 1000.0 else plt_val < 50000.0)
                 if is_low_plt:
                     warn = f"Nguy cơ xuất huyết thủ thuật xâm lấn: Tiểu cầu = {plt_val} G/L (< 50 G/L). Chống chỉ định tương đối thủ thuật xâm lấn nếu chưa truyền tiểu cầu."

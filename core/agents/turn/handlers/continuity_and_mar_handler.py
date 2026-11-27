@@ -5,6 +5,7 @@ import logging
 from core.agents.turn.handlers.base import ICLSHandler
 from core.agents.turn.models import TurnExecutionState
 from core.domain.evidence import ContinuityAndDischargeGateItem
+from core.domain.paraclinical import LOINCCanonicalResolver
 
 logger = logging.getLogger("ClinicalTurnEngine.ContinuityHandler")
 
@@ -18,7 +19,7 @@ class ContinuityAndMARHandler(ICLSHandler):
 
     def handle(self, state: TurnExecutionState) -> None:
         event = state.event
-        if "lactate" in event.code.lower() and event.value is not None and event.value > 3.0:
+        if LOINCCanonicalResolver.matches(event.code, "lactate") and event.value is not None and event.value > 3.0:
             state.safety_alerts.append({
                 "type": "ELEVATED_LACTATE_SEPSIS_WARNING",
                 "value": event.value,

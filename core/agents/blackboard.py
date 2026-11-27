@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 from core.agents.context import AgentResult, ClinicalContext
-from core.contracts import GATE_MAPPING, GATE_ORDER, GateStatus
+from core.domain.gates import GATE_MAPPING, GATE_ORDER, GateStatus
 
 
 class EncounterBlackboard(BaseModel):

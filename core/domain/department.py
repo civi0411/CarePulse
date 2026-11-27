@@ -172,7 +172,7 @@ class DepartmentalHub(BaseModel):
     caregiver_guidance_templates: List[str] = Field(default_factory=list)
 
 
-class BedsideDevice(BaseModel):
+class DepartmentBedsideDevice(BaseModel):
     """
     Theo dõi thiết bị xâm lấn / đường truyền tại giường (Bedside Device / Invasive Line Monitoring).
     Quản lý thời gian lưu kim, nguy cơ nhiễm trùng bệnh viện (CLABSI, CAUTI) và cảnh báo rút/thay.
@@ -190,6 +190,9 @@ class BedsideDevice(BaseModel):
     patency_check: bool = Field(default=True, description="Kiểm tra thông thoáng / lưu thông tốt")
     needs_replacement_alert: bool = Field(default=False, description="Cảnh báo cần rút hoặc thay vị trí mới")
     alert_reason: Optional[str] = Field(default=None, description="Lý do cảnh báo (vd: Quá hạn 96h, đỏ đau chân kim)")
+
+
+BedsideDevice = DepartmentBedsideDevice  # backward-compatible alias
 
 
 class PKTailWatch(BaseModel):

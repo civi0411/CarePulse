@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import logging
+import math
 from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
@@ -36,6 +37,75 @@ def _parse_iso(ts: Optional[str]) -> Optional[datetime]:
         return dt
     except ValueError:
         return None
+
+
+_DECAY_RULES: tuple[float, Dict[str, Dict[str, Any]]] = (0.35, {})
+
+
+def configure_decay_rules(data: Dict[str, Any]) -> None:
+    """Nạp quy tắc bán rã LOINC & suy giảm theo MAR từ tầng Infrastructure."""
+    global _DECAY_RULES
+    if not isinstance(data, dict):
+        return
+    by_key: Dict[str, Dict[str, Any]] = {}
+    threshold = float(data.get("stale_threshold", 0.35))
+    for rule in data.get("loinc_decay_rules", []):
+        loinc = str(rule.get("loinc", "")).lower().strip()
+        if loinc:
+            by_key[loinc] = rule
+        for al in rule.get("aliases", []):
+            by_key[str(al).lower().strip()] = rule
+    _DECAY_RULES = (threshold, by_key)
+
+
+def _load_decay_rules() -> tuple[float, Dict[str, Dict[str, Any]]]:
+    """Trả về tham số bán rã LOINC và hệ số suy giảm theo can thiệp MAR (γ_drug,loinc)."""
+    return _DECAY_RULES
+
+
+def _compute_lab_freshness(
+    lab_key: str,
+    valid_time_str: Optional[str],
+    ref_dt: datetime,
+    mar_before: List[MedicationAdministration],
+) -> Dict[str, Any]:
+    """Tính trọng số sống w(Δt, E_MAR) = exp(-λ·Δt) × ∏γ_drug,loinc."""
+    from core.domain.paraclinical import LOINCCanonicalResolver
+
+    threshold, rules_by_key = _load_decay_rules()
+    key_norm = lab_key.lower().strip()
+    rule = rules_by_key.get(key_norm) or rules_by_key.get(LOINCCanonicalResolver.to_canonical(key_norm))
+    if not rule:
+        return {"weight": 1.0, "status": "FRESH", "invalidated_by_mar": []}
+
+    lab_dt = _parse_iso(valid_time_str)
+    delta_h = max(0.0, (ref_dt - lab_dt).total_seconds() / 3600.0) if lab_dt else 0.0
+    half_life = float(rule.get("half_life_hours", 24.0))
+    lam = math.log(2.0) / max(half_life, 0.1)
+    time_factor = math.exp(-lam * delta_h)
+
+    gamma_prod = 1.0
+    invalidated_by: List[str] = []
+    mod_drugs = rule.get("modifying_mar_drugs", {}) or {}
+    for mar in mar_before:
+        if str(getattr(mar, "status", "")).lower() not in ("completed", "given"):
+            continue
+        mar_dt = _parse_iso(mar.valid_time or mar.recorded_time)
+        if mar_dt is None or mar_dt > ref_dt:
+            continue
+        # Chỉ vô hiệu hóa nếu y lệnh MAR thực hiện SAU thời điểm lấy mẫu xét nghiệm
+        if lab_dt is not None and mar_dt <= lab_dt:
+            continue
+        med_low = mar.item_name.lower()
+        for d_kw, gamma in mod_drugs.items():
+            if d_kw in med_low:
+                gamma_prod *= float(gamma)
+                invalidated_by.append(mar.item_name)
+                break
+
+    w = round(time_factor * gamma_prod, 4)
+    status = "STALE_BY_INTERVENTION" if (invalidated_by and w < threshold) else ("STALE_BY_AGE" if w < threshold else "FRESH")
+    return {"weight": w, "status": status, "invalidated_by_mar": invalidated_by}
 
 
 class DerivedFact(BaseModel):
@@ -97,6 +167,38 @@ class DerivedTimeline(BaseModel):
             fid: f.summary
             for fid, f in self.fact_catalog.items()
             if getattr(f, "status", "") != "superseded"
+        }
+
+    def build_working_summary(self, max_labs: int = 12) -> Dict[str, Any]:
+        """Nén 3 tầng (Raw -> Delta-Significant -> Working Layer) giữ ngữ cảnh gọn cho ca nằm viện dài ngày."""
+        significant_labs: Dict[str, Dict[str, Any]] = {}
+        omitted = 0
+        for k, trend in self.lab_trends.items():
+            fresh_status = (trend.get("freshness") or {}).get("status", "FRESH")
+            d_pct = abs(float(trend.get("delta_pct") or 0.0))
+            d_abs = abs(float(trend.get("delta_abs") or 0.0))
+            flag = str(trend.get("flag") or "").lower()
+            is_sig = (
+                flag in ("high", "low", "critical")
+                or fresh_status != "FRESH"
+                or d_pct >= 15.0
+                or d_abs >= 26.5
+            )
+            if is_sig and len(significant_labs) < max_labs:
+                significant_labs[k] = trend
+            else:
+                omitted += 1
+        return {
+            "encounter_id": self.encounter_id,
+            "treatment_day": self.treatment_day,
+            "renal_stability": self.renal_stability,
+            "vital_snapshot": self.vital_snapshot,
+            "days_of_therapy": self.days_of_therapy,
+            "active_pk_tails": [t.model_dump() for t in self.active_pk_tails],
+            "pending_workup_ids": self.pending_workup_ids,
+            "working_lab_trends": significant_labs,
+            "omitted_stable_labs_count": omitted,
+            "data_quality": self.data_quality,
         }
 
     @staticmethod
@@ -170,7 +272,7 @@ class DerivedTimeline(BaseModel):
         for drug_key, entries in mar_by_drug.items():
             unique_days = set()
             for e in entries:
-                if e.status == "completed":
+                if str(e.status).lower() in ("completed", "given"):
                     dt = _parse_iso(e.valid_time or e.recorded_time)
                     unique_days.add(dt.date().isoformat() if dt else f"dose-{e.administration_id}")
             days_of_therapy[drug_key] = len(unique_days)
@@ -184,8 +286,8 @@ class DerivedTimeline(BaseModel):
                 continue
             d_key = order.item_name.lower().strip()
             admin_list = mar_by_drug.get(d_key, [])
-            completed_count = sum(1 for a in admin_list if a.status == "completed")
-            held_count = sum(1 for a in admin_list if a.status in ("held", "refused", "not_done"))
+            completed_count = sum(1 for a in admin_list if str(a.status).lower() in ("completed", "given"))
+            held_count = sum(1 for a in admin_list if str(a.status).lower() in ("held", "refused", "not_done"))
             dot = days_of_therapy.get(d_key, 0)
             f = cls._new_fact(
                 facts,
@@ -412,6 +514,8 @@ class DerivedTimeline(BaseModel):
         problem_list = cls._collect_problems(encounter, facts)
         med_recon, days_of_therapy, mar_before = cls._collect_med_reconciliation(encounter, ref_dt, facts)
         lab_trends, preliminary_labs = cls._collect_lab_trends(encounter, previous_labs or {}, ref_dt, facts)
+        for k, trend in lab_trends.items():
+            trend["freshness"] = _compute_lab_freshness(k, trend.get("valid_time"), ref_dt, mar_before)
         vital_snapshot = cls._collect_vitals_snapshot(encounter, ref_dt, as_of_iso, facts)
 
         for rep in getattr(encounter, "diagnostic_reports", []):
@@ -440,7 +544,7 @@ class DerivedTimeline(BaseModel):
             "allergy_unverified": encounter.allergy_status == "unknown",
             "medication_history_status": encounter.medication_history_status,
             "preliminary_labs": preliminary_labs,
-            "has_mar_records": len(mar_before) > 0,
+            "has_mar_records": any(str(getattr(m, "status", "")).lower() in ("completed", "given") for m in mar_before),
             "missing_vitals": [k for k in ("temp", "sbp", "spo2") if k not in vital_snapshot],
         }
 

@@ -2,11 +2,11 @@
 Automated Downloader & Validator for CarePulse External Clinical Benchmarks & Datasets.
 
 Thực hiện tải về các bộ dữ liệu đã được kiểm chứng (theo Mục 4 tài liệu kiến trúc):
-1. MIMIC-IV Demo 2.2 (PhysioNet - MIT) -> data/benchmarks/mimic_demo/
-2. ViMedNER (Bộ dữ liệu Thực thể Y tế Tiếng Việt) -> data/benchmarks/vi_med_ner/
-3. PrimeKG (Harvard Dataverse Knowledge Graph: 17k bệnh, 4M quan hệ) -> data/benchmarks/primekg/
+1. MIMIC-IV Demo 2.2 (PhysioNet - MIT) -> datasets/benchmarks/mimic_demo/
+2. ViMedNER (Bộ dữ liệu Thực thể Y tế Tiếng Việt) -> datasets/benchmarks/vi_med_ner/
+3. PrimeKG (Harvard Dataverse Knowledge Graph: 17k bệnh, 4M quan hệ) -> datasets/benchmarks/primekg/
 
-Tất cả dữ liệu được lưu trong data/benchmarks/ (đã được .gitignore bảo vệ).
+Tất cả dữ liệu được lưu trong datasets/benchmarks/ (Trụ cột 4, đã được .gitignore bảo vệ).
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("DatasetDownloader")
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-BENCHMARKS_DIR = REPO_ROOT / "data" / "benchmarks"
+BENCHMARKS_DIR = REPO_ROOT / "datasets" / "benchmarks"
 
 
 def compute_sha256(filepath: Path) -> str:

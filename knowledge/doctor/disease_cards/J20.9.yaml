@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: J20.9
+condition_name_vi: Viêm phế quản cấp
+condition_name_en: Acute bronchitis, unspecified
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-cough
+  - symp-fever
+  physical_signs: []
+lab_patterns:
+- loinc: 1988-5
+  direction: ABNORMAL
+  threshold_value: 20.0
+  unit: mg/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Viêm phế quản cấp
+disposition_criteria:
+  outpatient:
+    conditions: Ổn định, không suy hô hấp
+  inpatient_ward:
+    conditions: Ho kéo dài kèm bệnh phổi nền mất bù
+  icu_admission:
+    criteria:
+    - Suy hô hấp cấp nặng
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-J209
+    name: X-quang ngực loại trừ viêm phổi
+    loinc: 6690-2
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Viêm phế quản cấp
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: acetylcysteine
+      dose: 200mg
+      route: PO
+      frequency: 3 lần/ngày
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Suy hô hấp cấp nặng
+evidence:
+- source_id: src-by-cap-2020
+  title: Hướng dẫn chẩn đoán và điều trị Viêm phế quản cấp
+  quote: Ho kéo dài kèm bệnh phổi nền mất bù

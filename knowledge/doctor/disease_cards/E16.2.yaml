@@ -1,0 +1,60 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: E16.2
+condition_name_vi: Hạ đường huyết nặng
+condition_name_en: Hypoglycaemia, unspecified
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-confusion
+  - symp-sweating
+  - symp-syncope
+  physical_signs: []
+lab_patterns:
+- loinc: 2345-7
+  direction: ABNORMAL
+  threshold_value: 3.9
+  unit: mmol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Hạ đường huyết nặng
+disposition_criteria:
+  outpatient:
+    conditions: Hạ đường nhẹ tỉnh táo hồi phục hoàn toàn (không dùng Sulfonylurea
+      tác dụng dài)
+  inpatient_ward:
+    conditions: Hạ đường huyết do Sulfonylurea/Suy thận cần truyền Glucose theo dõi
+      >= 24h
+  icu_admission:
+    criteria:
+    - Hôn mê hạ đường huyết < 2.2 mmol/L / co giật
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-E162
+    name: Đường huyết tĩnh mạch + Creatinine + Rà soát liều Insulin/SU
+    loinc: 2345-7
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Hạ đường huyết nặng
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: glucose-20
+      dose: 100ml
+      route: IV
+      frequency: Tiêm tĩnh mạch chậm cấp cứu nếu bệnh nhân rối loạn tri giác
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Hôn mê hạ đường huyết < 2.2 mmol/L / co giật
+evidence:
+- source_id: SRC_ADA_DKA_2023
+  title: Hướng dẫn chẩn đoán và điều trị Hạ đường huyết nặng
+  quote: Hạ đường huyết do Sulfonylurea/Suy thận cần truyền Glucose theo dõi >= 24h

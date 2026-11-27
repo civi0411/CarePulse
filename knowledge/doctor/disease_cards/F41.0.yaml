@@ -1,0 +1,63 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: F41.0
+condition_name_vi: Rối loạn hoảng loạn (Cần loại trừ Thực thể Cấp)
+condition_name_en: Panic disorder
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-palpitations
+  - symp-dyspnea
+  - symp-anxiety
+  physical_signs: []
+lab_patterns:
+- loinc: 49563-0
+  direction: ABNORMAL
+  threshold_value: 14.0
+  unit: ng/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Rối loạn hoảng loạn (Cần
+    loại trừ Thực thể Cấp)
+disposition_criteria:
+  outpatient:
+    conditions: Ngoại trú SAU KHI loại trừ xong ACS, PE, Cường giáp, Hạ đường huyết
+  inpatient_ward:
+    conditions: Giữ theo dõi ngắn nếu nhịp tim còn nhanh hoặc nghi nguyên nhân thực
+      thể
+  icu_admission:
+    criteria:
+    - Không có trừ phi phát hiện bệnh lý thực thể ẩn
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-F410
+    name: BẮT BUỘC ECG + Troponin + SpO2 + Đường huyết trước khi gắn nhãn hoảng loạn
+    loinc: 49563-0
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Rối loạn hoảng loạn (Cần loại
+      trừ Thực thể Cấp)
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: paracetamol
+      dose: 500mg
+      route: PO
+      frequency: Hỗ trợ giảm đau đầu/triệu chứng nhẹ (không dùng an thần khi chưa
+        loại trừ thiếu oxy)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Không có trừ phi phát hiện bệnh lý thực thể ẩn
+evidence:
+- source_id: src-vnha-acs
+  title: Hướng dẫn chẩn đoán và điều trị Rối loạn hoảng loạn (Cần loại trừ Thực thể
+    Cấp)
+  quote: Giữ theo dõi ngắn nếu nhịp tim còn nhanh hoặc nghi nguyên nhân thực thể

@@ -1,0 +1,58 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: D64.9
+condition_name_vi: Thiếu máu nặng
+condition_name_en: Anaemia, unspecified
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-fatigue
+  - symp-dyspnea
+  physical_signs: []
+lab_patterns:
+- loinc: 718-7
+  direction: ABNORMAL
+  threshold_value: 70.0
+  unit: g/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Thiếu máu nặng
+disposition_criteria:
+  outpatient:
+    conditions: Thiếu máu nhẹ mãn tính tìm nguyên nhân ngoại trú
+  inpatient_ward:
+    conditions: Hb < 80 g/L hoặc có triệu chứng tim mạch
+  icu_admission:
+    criteria:
+    - Hb < 70 g/L / suy tim mất bù / đang xuất huyết cấp cần truyền hồng cầu lắng
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-D649
+    name: Công thức máu + Hồng cầu lưới + Ferritin + Xét nghiệm tìm máu ẩn phân
+    loinc: 718-7
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Thiếu máu nặng
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: ferrous-sulfate
+      dose: 325mg
+      route: PO
+      frequency: Mỗi ngày (chỉ dùng cho thiếu sắt sau loại trừ tan máu/xuất huyết
+        cấp)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Hb < 70 g/L / suy tim mất bù / đang xuất huyết cấp cần truyền hồng cầu lắng
+evidence:
+- source_id: src-clinical-kg
+  title: Hướng dẫn chẩn đoán và điều trị Thiếu máu nặng
+  quote: Hb < 80 g/L hoặc có triệu chứng tim mạch

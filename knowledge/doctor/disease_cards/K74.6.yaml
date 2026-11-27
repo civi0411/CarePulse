@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: K74.6
+condition_name_vi: Xơ gan mất bù
+condition_name_en: Cirrhosis of liver
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-ascites
+  - symp-jaundice
+  physical_signs: []
+lab_patterns:
+- loinc: 1975-2
+  direction: ABNORMAL
+  threshold_value: 50.0
+  unit: umol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Xơ gan mất bù
+disposition_criteria:
+  outpatient:
+    conditions: Xơ gan còn bù (Child-Pugh A)
+  inpatient_ward:
+    conditions: Xơ gan cổ trướng / nghi viêm phúc mạc nhiễm khuẩn (SBP)
+  icu_admission:
+    criteria:
+    - Hôn mê gan độ III-IV / xuất huyết vỡ TMTQ / HRS
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-K746
+    name: Chọc dịch báng (PMN, Albumin SAAG), Bilirubin, INR, NH3
+    loinc: 1975-2
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Xơ gan mất bù
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: spironolactone
+      dose: 100mg
+      route: PO
+      frequency: Mỗi sáng (giữ K+ ổn định)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Hôn mê gan độ III-IV / xuất huyết vỡ TMTQ / HRS
+evidence:
+- source_id: src-clinical-kg
+  title: Hướng dẫn chẩn đoán và điều trị Xơ gan mất bù
+  quote: Xơ gan cổ trướng / nghi viêm phúc mạc nhiễm khuẩn (SBP)

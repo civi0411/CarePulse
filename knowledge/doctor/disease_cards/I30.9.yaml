@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: I30.9
+condition_name_vi: Viêm màng ngoài tim cấp
+condition_name_en: Acute pericarditis
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-chest-pain
+  - symp-fever
+  physical_signs: []
+lab_patterns:
+- loinc: 1988-5
+  direction: ABNORMAL
+  threshold_value: 30.0
+  unit: mg/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Viêm màng ngoài tim cấp
+disposition_criteria:
+  outpatient:
+    conditions: Không tràn dịch nhiều, không yếu tố nguy cơ cao
+  inpatient_ward:
+    conditions: Sốt > 38°C hoặc tràn dịch lượng vừa
+  icu_admission:
+    criteria:
+    - Ép tim cấp (Beck's triad) trên siêu âm
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-I309
+    name: Siêu âm tim Doppler màng ngoài tim & ECG
+    loinc: 1988-5
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Viêm màng ngoài tim cấp
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: colchicine
+      dose: 0.5mg
+      route: PO
+      frequency: 2 lần/ngày (cân nặng >= 70kg)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Ép tim cấp (Beck's triad) trên siêu âm
+evidence:
+- source_id: src-vn-cardio-2022
+  title: Hướng dẫn chẩn đoán và điều trị Viêm màng ngoài tim cấp
+  quote: Sốt > 38°C hoặc tràn dịch lượng vừa

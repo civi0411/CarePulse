@@ -1,0 +1,59 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: G45.9
+condition_name_vi: Cơn thiếu máu não thoáng qua (TIA)
+condition_name_en: Transient cerebral ischemic attack
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-weakness
+  - symp-dysarthria
+  physical_signs: []
+lab_patterns:
+- loinc: 2345-7
+  direction: ABNORMAL
+  threshold_value: 3.5
+  unit: mmol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Cơn thiếu máu não thoáng
+    qua (TIA)
+disposition_criteria:
+  outpatient:
+    conditions: Chỉ ngoại trú nếu ABCD2 < 4 và đã hoàn tất tầm soát
+  inpatient_ward:
+    conditions: ABCD2 >= 4 nhập viện theo dõi dự phòng đột quỵ sớm
+  icu_admission:
+    criteria:
+    - Triệu chứng kéo dài > 1h hoặc tái phát dồn dập
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-G459
+    name: CT sọ loại trừ xuất huyết + Doppler cảnh + ECG tầm soát rung nhĩ
+    loinc: 6301-6
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Cơn thiếu máu não thoáng qua
+      (TIA)
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: aspirin
+      dose: 160mg
+      route: PO
+      frequency: Nạp sau khi CT loại trừ xuất huyết não
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Triệu chứng kéo dài > 1h hoặc tái phát dồn dập
+evidence:
+- source_id: src-byt-hoi-suc-2015
+  title: Hướng dẫn chẩn đoán và điều trị Cơn thiếu máu não thoáng qua (TIA)
+  quote: ABCD2 >= 4 nhập viện theo dõi dự phòng đột quỵ sớm

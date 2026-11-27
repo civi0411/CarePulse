@@ -1,0 +1,2892 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "S-BYT-5948-2021",
+  "total_drugs": 255,
+  "drugs": [
+    {
+      "raw_qd5948": "aceclofenac",
+      "key": "aceclofenac",
+      "generic_name": "Aceclofenac",
+      "vietnamese_name": "Aceclofenac",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "aceclofenac"
+      ]
+    },
+    {
+      "raw_qd5948": "acenocoumarol",
+      "key": "acenocoumarol",
+      "generic_name": "Acenocoumarol",
+      "vietnamese_name": "Acenocoumarol",
+      "atc_code": "B01AA07",
+      "drug_class": "Thuốc kháng vitamin K",
+      "aliases": [
+        "acenocoumarol"
+      ]
+    },
+    {
+      "raw_qd5948": "acid mefenamic",
+      "key": "mefenamic-acid",
+      "generic_name": "Mefenamic acid",
+      "vietnamese_name": "Acid mefenamic",
+      "atc_code": "M01AG01",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "acid mefenamic",
+        "mefenamic acid",
+        "mefenamic-acid"
+      ]
+    },
+    {
+      "raw_qd5948": "acid tranexamic",
+      "key": "tranexamic-acid",
+      "generic_name": "Tranexamic acid",
+      "vietnamese_name": "Acid tranexamic",
+      "atc_code": "B02AA02",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "acid tranexamic",
+        "tranexamic acid",
+        "tranexamic-acid"
+      ]
+    },
+    {
+      "raw_qd5948": "acitretin",
+      "key": "acitretin",
+      "generic_name": "Acitretin",
+      "vietnamese_name": "Acitretin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "acitretin"
+      ]
+    },
+    {
+      "raw_qd5948": "adipiodon",
+      "key": "adipiodon",
+      "generic_name": "Adipiodon",
+      "vietnamese_name": "Adipiodon",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "adipiodon"
+      ]
+    },
+    {
+      "raw_qd5948": "agomelatin",
+      "key": "agomelatin",
+      "generic_name": "Agomelatin",
+      "vietnamese_name": "Agomelatin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "agomelatin"
+      ]
+    },
+    {
+      "raw_qd5948": "alfuzosin",
+      "key": "alfuzosin",
+      "generic_name": "Alfuzosin",
+      "vietnamese_name": "Alfuzosin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "alfuzosin"
+      ]
+    },
+    {
+      "raw_qd5948": "aliskiren",
+      "key": "aliskiren",
+      "generic_name": "Aliskiren",
+      "vietnamese_name": "Aliskiren",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "aliskiren"
+      ]
+    },
+    {
+      "raw_qd5948": "alprazolam",
+      "key": "alprazolam",
+      "generic_name": "Alprazolam",
+      "vietnamese_name": "Alprazolam",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "alprazolam"
+      ]
+    },
+    {
+      "raw_qd5948": "amiodaron",
+      "key": "amiodarone",
+      "generic_name": "Amiodarone",
+      "vietnamese_name": "Amiodaron",
+      "atc_code": "C01BD01",
+      "drug_class": "Thuốc chống loạn nhịp nhóm III",
+      "aliases": [
+        "amiodaron",
+        "amiodarone"
+      ]
+    },
+    {
+      "raw_qd5948": "amisulpirid",
+      "key": "amisulpirid",
+      "generic_name": "Amisulpirid",
+      "vietnamese_name": "Amisulpirid",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "amisulpirid"
+      ]
+    },
+    {
+      "raw_qd5948": "amitriptylin",
+      "key": "amitriptylin",
+      "generic_name": "Amitriptylin",
+      "vietnamese_name": "Amitriptylin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "amitriptylin"
+      ]
+    },
+    {
+      "raw_qd5948": "arsenic trioxid",
+      "key": "arsenic-trioxide",
+      "generic_name": "Arsenic trioxide",
+      "vietnamese_name": "Arsenic trioxid",
+      "atc_code": "L01XX27",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "arsenic trioxid",
+        "arsenic trioxide",
+        "arsenic-trioxide"
+      ]
+    },
+    {
+      "raw_qd5948": "artemether/lumefantrin",
+      "key": "artemether-lumefantrine",
+      "generic_name": "Artemether/Lumefantrine",
+      "vietnamese_name": "Artemether/lumefantrin",
+      "atc_code": "P01BF01",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "artemether-lumefantrine",
+        "artemether/lumefantrin",
+        "artemether/lumefantrine"
+      ]
+    },
+    {
+      "raw_qd5948": "aspirin",
+      "key": "aspirin",
+      "generic_name": "Acetylsalicylic acid",
+      "vietnamese_name": "Aspirin (acid acetylsalicylic)",
+      "atc_code": "B01AC06",
+      "drug_class": "Thuốc chống kết tập tiểu cầu / NSAID",
+      "aliases": [
+        "acetylsalicylic acid",
+        "aspirin"
+      ]
+    },
+    {
+      "raw_qd5948": "atazanavir/ritonavir",
+      "key": "atazanavir-ritonavir",
+      "generic_name": "Atazanavir/Ritonavir",
+      "vietnamese_name": "Atazanavir/ritonavir",
+      "atc_code": "J05AR23",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "atazanavir-ritonavir",
+        "atazanavir/ritonavir"
+      ]
+    },
+    {
+      "raw_qd5948": "atazanavir/ritonavir (ritonavir)",
+      "key": "atazanavir-ritonavir",
+      "generic_name": "Atazanavir/Ritonavir",
+      "vietnamese_name": "Atazanavir/ritonavir (ritonavir)",
+      "atc_code": "J05AR23",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "atazanavir-ritonavir",
+        "atazanavir/ritonavir",
+        "atazanavir/ritonavir (ritonavir)"
+      ]
+    },
+    {
+      "raw_qd5948": "atorvastatin",
+      "key": "atorvastatin",
+      "generic_name": "Atorvastatin",
+      "vietnamese_name": "Atorvastatin",
+      "atc_code": "C10AA05",
+      "drug_class": "Thuốc hạ lipid máu nhóm Statin",
+      "aliases": [
+        "atorvastatin"
+      ]
+    },
+    {
+      "raw_qd5948": "atropin",
+      "key": "atropin",
+      "generic_name": "Atropin",
+      "vietnamese_name": "Atropin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "atropin"
+      ]
+    },
+    {
+      "raw_qd5948": "azithromycin",
+      "key": "azithromycin",
+      "generic_name": "Azithromycin",
+      "vietnamese_name": "Azithromycin",
+      "atc_code": "J01FA10",
+      "drug_class": "Kháng sinh nhóm Macrolid",
+      "aliases": [
+        "azithromycin"
+      ]
+    },
+    {
+      "raw_qd5948": "benazepril",
+      "key": "benazepril",
+      "generic_name": "Benazepril",
+      "vietnamese_name": "Benazepril",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "benazepril"
+      ]
+    },
+    {
+      "raw_qd5948": "bleomycin",
+      "key": "bleomycin",
+      "generic_name": "Bleomycin",
+      "vietnamese_name": "Bleomycin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "bleomycin"
+      ]
+    },
+    {
+      "raw_qd5948": "boceprevir",
+      "key": "boceprevir",
+      "generic_name": "Boceprevir",
+      "vietnamese_name": "Boceprevir",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "boceprevir"
+      ]
+    },
+    {
+      "raw_qd5948": "bosentan",
+      "key": "bosentan",
+      "generic_name": "Bosentan",
+      "vietnamese_name": "Bosentan",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "bosentan"
+      ]
+    },
+    {
+      "raw_qd5948": "brentuximab",
+      "key": "brentuximab",
+      "generic_name": "Brentuximab",
+      "vietnamese_name": "Brentuximab",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "brentuximab"
+      ]
+    },
+    {
+      "raw_qd5948": "brivudin",
+      "key": "brivudin",
+      "generic_name": "Brivudin",
+      "vietnamese_name": "Brivudin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "brivudin"
+      ]
+    },
+    {
+      "raw_qd5948": "bromocriptin",
+      "key": "bromocriptin",
+      "generic_name": "Bromocriptin",
+      "vietnamese_name": "Bromocriptin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "bromocriptin"
+      ]
+    },
+    {
+      "raw_qd5948": "bupropion",
+      "key": "bupropion",
+      "generic_name": "Bupropion",
+      "vietnamese_name": "Bupropion",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "bupropion"
+      ]
+    },
+    {
+      "raw_qd5948": "calci clorid",
+      "key": "calcium-chloride",
+      "generic_name": "Calcium chloride",
+      "vietnamese_name": "Calci clorid",
+      "atc_code": "B05XA07",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "calci clorid",
+        "calcium chloride",
+        "calcium-chloride"
+      ]
+    },
+    {
+      "raw_qd5948": "calci glubionat",
+      "key": "calcium-glubionate",
+      "generic_name": "Calcium glubionate",
+      "vietnamese_name": "Calci glubionat",
+      "atc_code": "A12AA02",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "calci glubionat",
+        "calcium glubionate",
+        "calcium-glubionate"
+      ]
+    },
+    {
+      "raw_qd5948": "calci gluconat",
+      "key": "calcium-gluconate",
+      "generic_name": "Calcium gluconate",
+      "vietnamese_name": "Calci gluconat",
+      "atc_code": "A12AA03",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "calci gluconat",
+        "calcium gluconate",
+        "calcium-gluconate"
+      ]
+    },
+    {
+      "raw_qd5948": "candesartan",
+      "key": "candesartan",
+      "generic_name": "Candesartan",
+      "vietnamese_name": "Candesartan",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "candesartan"
+      ]
+    },
+    {
+      "raw_qd5948": "capecitabin",
+      "key": "capecitabin",
+      "generic_name": "Capecitabin",
+      "vietnamese_name": "Capecitabin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "capecitabin"
+      ]
+    },
+    {
+      "raw_qd5948": "captopril",
+      "key": "captopril",
+      "generic_name": "Captopril",
+      "vietnamese_name": "Captopril",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "captopril"
+      ]
+    },
+    {
+      "raw_qd5948": "carbamazepin",
+      "key": "carbamazepin",
+      "generic_name": "Carbamazepin",
+      "vietnamese_name": "Carbamazepin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "carbamazepin"
+      ]
+    },
+    {
+      "raw_qd5948": "carvedilol",
+      "key": "carvedilol",
+      "generic_name": "Carvedilol",
+      "vietnamese_name": "Carvedilol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "carvedilol"
+      ]
+    },
+    {
+      "raw_qd5948": "ceftriaxon",
+      "key": "ceftriaxone",
+      "generic_name": "Ceftriaxone",
+      "vietnamese_name": "Ceftriaxon",
+      "atc_code": "J01DD04",
+      "drug_class": "Kháng sinh Cephalosporin thế hệ 3",
+      "aliases": [
+        "ceftriaxon",
+        "ceftriaxone"
+      ]
+    },
+    {
+      "raw_qd5948": "celecoxib",
+      "key": "celecoxib",
+      "generic_name": "Celecoxib",
+      "vietnamese_name": "Celecoxib",
+      "atc_code": "M01AH01",
+      "drug_class": "Thuốc kháng viêm không steroid ức chế chọn lọc COX-2 (NSAID)",
+      "aliases": [
+        "celecoxib"
+      ]
+    },
+    {
+      "raw_qd5948": "ciclosporin",
+      "key": "ciclosporin",
+      "generic_name": "Ciclosporin",
+      "vietnamese_name": "Ciclosporin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ciclosporin"
+      ]
+    },
+    {
+      "raw_qd5948": "cilostazol",
+      "key": "cilostazol",
+      "generic_name": "Cilostazol",
+      "vietnamese_name": "Cilostazol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "cilostazol"
+      ]
+    },
+    {
+      "raw_qd5948": "ciprofloxacin",
+      "key": "ciprofloxacin",
+      "generic_name": "Ciprofloxacin",
+      "vietnamese_name": "Ciprofloxacin",
+      "atc_code": "J01MA02",
+      "drug_class": "Kháng sinh nhóm Fluoroquinolone",
+      "aliases": [
+        "ciprofloxacin"
+      ]
+    },
+    {
+      "raw_qd5948": "citalopram",
+      "key": "citalopram",
+      "generic_name": "Citalopram",
+      "vietnamese_name": "Citalopram",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "citalopram"
+      ]
+    },
+    {
+      "raw_qd5948": "clarithromycin",
+      "key": "clarithromycin",
+      "generic_name": "Clarithromycin",
+      "vietnamese_name": "Clarithromycin",
+      "atc_code": "J01FA09",
+      "drug_class": "Kháng sinh nhóm Macrolid",
+      "aliases": [
+        "clarithromycin"
+      ]
+    },
+    {
+      "raw_qd5948": "clidinium",
+      "key": "clidinium",
+      "generic_name": "Clidinium",
+      "vietnamese_name": "Clidinium",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "clidinium"
+      ]
+    },
+    {
+      "raw_qd5948": "clomipramin",
+      "key": "clomipramin",
+      "generic_name": "Clomipramin",
+      "vietnamese_name": "Clomipramin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "clomipramin"
+      ]
+    },
+    {
+      "raw_qd5948": "clonixin",
+      "key": "clonixin",
+      "generic_name": "Clonixin",
+      "vietnamese_name": "Clonixin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "clonixin"
+      ]
+    },
+    {
+      "raw_qd5948": "clormadinon",
+      "key": "clormadinon",
+      "generic_name": "Clormadinon",
+      "vietnamese_name": "Clormadinon",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "clormadinon"
+      ]
+    },
+    {
+      "raw_qd5948": "cloroquin",
+      "key": "chloroquine",
+      "generic_name": "Chloroquine",
+      "vietnamese_name": "Cloroquin",
+      "atc_code": "P01BA01",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "chloroquine",
+        "cloroquin"
+      ]
+    },
+    {
+      "raw_qd5948": "clorpromazin",
+      "key": "chlorpromazine",
+      "generic_name": "Chlorpromazine",
+      "vietnamese_name": "Clorpromazin",
+      "atc_code": "N05AA01",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "chlorpromazine",
+        "clorpromazin"
+      ]
+    },
+    {
+      "raw_qd5948": "colchicin",
+      "key": "colchicin",
+      "generic_name": "Colchicin",
+      "vietnamese_name": "Colchicin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "colchicin"
+      ]
+    },
+    {
+      "raw_qd5948": "dabigatran",
+      "key": "dabigatran",
+      "generic_name": "Dabigatran",
+      "vietnamese_name": "Dabigatran",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "dabigatran"
+      ]
+    },
+    {
+      "raw_qd5948": "daclatasvir",
+      "key": "daclatasvir",
+      "generic_name": "Daclatasvir",
+      "vietnamese_name": "Daclatasvir",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "daclatasvir"
+      ]
+    },
+    {
+      "raw_qd5948": "danazol",
+      "key": "danazol",
+      "generic_name": "Danazol",
+      "vietnamese_name": "Danazol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "danazol"
+      ]
+    },
+    {
+      "raw_qd5948": "darunavir/ritonavir",
+      "key": "darunavir-ritonavir",
+      "generic_name": "Darunavir/Ritonavir",
+      "vietnamese_name": "Darunavir/ritonavir",
+      "atc_code": "J05AE10",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "darunavir-ritonavir",
+        "darunavir/ritonavir"
+      ]
+    },
+    {
+      "raw_qd5948": "darunavir/ritonavir (ritonavir)",
+      "key": "darunavir-ritonavir",
+      "generic_name": "Darunavir/Ritonavir",
+      "vietnamese_name": "Darunavir/ritonavir (ritonavir)",
+      "atc_code": "J05AE10",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "darunavir-ritonavir",
+        "darunavir/ritonavir",
+        "darunavir/ritonavir (ritonavir)"
+      ]
+    },
+    {
+      "raw_qd5948": "delamanid",
+      "key": "delamanid",
+      "generic_name": "Delamanid",
+      "vietnamese_name": "Delamanid",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "delamanid"
+      ]
+    },
+    {
+      "raw_qd5948": "desogestrel",
+      "key": "desogestrel",
+      "generic_name": "Desogestrel",
+      "vietnamese_name": "Desogestrel",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "desogestrel"
+      ]
+    },
+    {
+      "raw_qd5948": "dexamethason",
+      "key": "dexamethasone",
+      "generic_name": "Dexamethasone",
+      "vietnamese_name": "Dexamethason",
+      "atc_code": "H02AB02",
+      "drug_class": "Corticosteroid toàn thân",
+      "aliases": [
+        "dexamethason",
+        "dexamethasone"
+      ]
+    },
+    {
+      "raw_qd5948": "dexibuprofen",
+      "key": "dexibuprofen",
+      "generic_name": "Dexibuprofen",
+      "vietnamese_name": "Dexibuprofen",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "dexibuprofen"
+      ]
+    },
+    {
+      "raw_qd5948": "dexketoprofen",
+      "key": "dexketoprofen",
+      "generic_name": "Dexketoprofen",
+      "vietnamese_name": "Dexketoprofen",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "dexketoprofen"
+      ]
+    },
+    {
+      "raw_qd5948": "dexlansoprazol",
+      "key": "dexlansoprazol",
+      "generic_name": "Dexlansoprazol",
+      "vietnamese_name": "Dexlansoprazol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "dexlansoprazol"
+      ]
+    },
+    {
+      "raw_qd5948": "dextromethorphan",
+      "key": "dextromethorphan",
+      "generic_name": "Dextromethorphan",
+      "vietnamese_name": "Dextromethorphan",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "dextromethorphan"
+      ]
+    },
+    {
+      "raw_qd5948": "diclofenac",
+      "key": "diclofenac",
+      "generic_name": "Diclofenac",
+      "vietnamese_name": "Diclofenac",
+      "atc_code": "M01AB05",
+      "drug_class": "Thuốc kháng viêm không steroid (NSAID)",
+      "aliases": [
+        "diclofenac"
+      ]
+    },
+    {
+      "raw_qd5948": "dicycloverin",
+      "key": "dicycloverin",
+      "generic_name": "Dicycloverin",
+      "vietnamese_name": "Dicycloverin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "dicycloverin"
+      ]
+    },
+    {
+      "raw_qd5948": "dienogest",
+      "key": "dienogest",
+      "generic_name": "Dienogest",
+      "vietnamese_name": "Dienogest",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "dienogest"
+      ]
+    },
+    {
+      "raw_qd5948": "dihydroergotamin",
+      "key": "dihydroergotamin",
+      "generic_name": "Dihydroergotamin",
+      "vietnamese_name": "Dihydroergotamin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "dihydroergotamin"
+      ]
+    },
+    {
+      "raw_qd5948": "diltiazem",
+      "key": "diltiazem",
+      "generic_name": "Diltiazem",
+      "vietnamese_name": "Diltiazem",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "diltiazem"
+      ]
+    },
+    {
+      "raw_qd5948": "domperidon",
+      "key": "domperidon",
+      "generic_name": "Domperidon",
+      "vietnamese_name": "Domperidon",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "domperidon"
+      ]
+    },
+    {
+      "raw_qd5948": "donepezil",
+      "key": "donepezil",
+      "generic_name": "Donepezil",
+      "vietnamese_name": "Donepezil",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "donepezil"
+      ]
+    },
+    {
+      "raw_qd5948": "doxycyclin",
+      "key": "doxycycline",
+      "generic_name": "Doxycycline",
+      "vietnamese_name": "Doxycyclin",
+      "atc_code": "J01AA02",
+      "drug_class": "Kháng sinh nhóm Tetracyclin",
+      "aliases": [
+        "doxycyclin",
+        "doxycycline"
+      ]
+    },
+    {
+      "raw_qd5948": "doxylamin",
+      "key": "doxylamin",
+      "generic_name": "Doxylamin",
+      "vietnamese_name": "Doxylamin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "doxylamin"
+      ]
+    },
+    {
+      "raw_qd5948": "drospirenon",
+      "key": "drospirenon",
+      "generic_name": "Drospirenon",
+      "vietnamese_name": "Drospirenon",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "drospirenon"
+      ]
+    },
+    {
+      "raw_qd5948": "duloxetin",
+      "key": "duloxetin",
+      "generic_name": "Duloxetin",
+      "vietnamese_name": "Duloxetin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "duloxetin"
+      ]
+    },
+    {
+      "raw_qd5948": "dung dịch nuôi dưỡng đường tĩnh mạch chứa calci",
+      "key": "iv-nutrition-calcium",
+      "generic_name": "Parenteral nutrition with calcium",
+      "vietnamese_name": "Dung dịch nuôi dưỡng đường tĩnh mạch chứa calci",
+      "atc_code": "B05BA10",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "dung dịch nuôi dưỡng đường tĩnh mạch chứa calci",
+        "iv-nutrition-calcium",
+        "parenteral nutrition with calcium"
+      ]
+    },
+    {
+      "raw_qd5948": "efavirenz",
+      "key": "efavirenz",
+      "generic_name": "Efavirenz",
+      "vietnamese_name": "Efavirenz",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "efavirenz"
+      ]
+    },
+    {
+      "raw_qd5948": "eltrombopag",
+      "key": "eltrombopag",
+      "generic_name": "Eltrombopag",
+      "vietnamese_name": "Eltrombopag",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "eltrombopag"
+      ]
+    },
+    {
+      "raw_qd5948": "enalapril",
+      "key": "enalapril",
+      "generic_name": "Enalapril",
+      "vietnamese_name": "Enalapril",
+      "atc_code": "C09AA02",
+      "drug_class": "Thuốc ức chế men chuyển (ACEi - SADMANS / giữ Kali)",
+      "aliases": [
+        "enalapril"
+      ]
+    },
+    {
+      "raw_qd5948": "enzalutamid",
+      "key": "enzalutamid",
+      "generic_name": "Enzalutamid",
+      "vietnamese_name": "Enzalutamid",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "enzalutamid"
+      ]
+    },
+    {
+      "raw_qd5948": "ephedrin (sử dụng đường uống)",
+      "key": "ephedrine",
+      "generic_name": "Ephedrine",
+      "vietnamese_name": "Ephedrin (sử dụng đường uống)",
+      "atc_code": "R01AA03",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ephedrin (sử dụng đường uống)",
+        "ephedrine"
+      ]
+    },
+    {
+      "raw_qd5948": "eprosartan",
+      "key": "eprosartan",
+      "generic_name": "Eprosartan",
+      "vietnamese_name": "Eprosartan",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "eprosartan"
+      ]
+    },
+    {
+      "raw_qd5948": "ergometrin",
+      "key": "ergometrin",
+      "generic_name": "Ergometrin",
+      "vietnamese_name": "Ergometrin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ergometrin"
+      ]
+    },
+    {
+      "raw_qd5948": "ergotamin",
+      "key": "ergotamin",
+      "generic_name": "Ergotamin",
+      "vietnamese_name": "Ergotamin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ergotamin"
+      ]
+    },
+    {
+      "raw_qd5948": "erythromycin",
+      "key": "erythromycin",
+      "generic_name": "Erythromycin",
+      "vietnamese_name": "Erythromycin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "erythromycin"
+      ]
+    },
+    {
+      "raw_qd5948": "escitalopram",
+      "key": "escitalopram",
+      "generic_name": "Escitalopram",
+      "vietnamese_name": "Escitalopram",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "escitalopram"
+      ]
+    },
+    {
+      "raw_qd5948": "esomeprazol",
+      "key": "esomeprazole",
+      "generic_name": "Esomeprazole",
+      "vietnamese_name": "Esomeprazol",
+      "atc_code": "A02BC05",
+      "drug_class": "Thuốc ức chế bơm proton (PPI)",
+      "aliases": [
+        "esomeprazol",
+        "esomeprazole"
+      ]
+    },
+    {
+      "raw_qd5948": "estradiol valerat",
+      "key": "estradiol-valerat",
+      "generic_name": "Estradiol valerat",
+      "vietnamese_name": "Estradiol valerat",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "estradiol valerat",
+        "estradiol-valerat"
+      ]
+    },
+    {
+      "raw_qd5948": "estriol",
+      "key": "estriol",
+      "generic_name": "Estriol",
+      "vietnamese_name": "Estriol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "estriol"
+      ]
+    },
+    {
+      "raw_qd5948": "ethinyl estradiol",
+      "key": "ethinyl-estradiol",
+      "generic_name": "Ethinyl estradiol",
+      "vietnamese_name": "Ethinyl estradiol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ethinyl estradiol",
+        "ethinyl-estradiol"
+      ]
+    },
+    {
+      "raw_qd5948": "etodolac",
+      "key": "etodolac",
+      "generic_name": "Etodolac",
+      "vietnamese_name": "Etodolac",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "etodolac"
+      ]
+    },
+    {
+      "raw_qd5948": "etonogestrel",
+      "key": "etonogestrel",
+      "generic_name": "Etonogestrel",
+      "vietnamese_name": "Etonogestrel",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "etonogestrel"
+      ]
+    },
+    {
+      "raw_qd5948": "etoricoxib",
+      "key": "etoricoxib",
+      "generic_name": "Etoricoxib",
+      "vietnamese_name": "Etoricoxib",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "etoricoxib"
+      ]
+    },
+    {
+      "raw_qd5948": "everolimus",
+      "key": "everolimus",
+      "generic_name": "Everolimus",
+      "vietnamese_name": "Everolimus",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "everolimus"
+      ]
+    },
+    {
+      "raw_qd5948": "felodipin",
+      "key": "felodipin",
+      "generic_name": "Felodipin",
+      "vietnamese_name": "Felodipin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "felodipin"
+      ]
+    },
+    {
+      "raw_qd5948": "fentanyl",
+      "key": "fentanyl",
+      "generic_name": "Fentanyl",
+      "vietnamese_name": "Fentanyl",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "fentanyl"
+      ]
+    },
+    {
+      "raw_qd5948": "floctafenin",
+      "key": "floctafenin",
+      "generic_name": "Floctafenin",
+      "vietnamese_name": "Floctafenin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "floctafenin"
+      ]
+    },
+    {
+      "raw_qd5948": "fluconazol",
+      "key": "fluconazol",
+      "generic_name": "Fluconazol",
+      "vietnamese_name": "Fluconazol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "fluconazol"
+      ]
+    },
+    {
+      "raw_qd5948": "fluorouracil",
+      "key": "fluorouracil",
+      "generic_name": "Fluorouracil",
+      "vietnamese_name": "Fluorouracil",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "fluorouracil"
+      ]
+    },
+    {
+      "raw_qd5948": "fluoxetin",
+      "key": "fluoxetin",
+      "generic_name": "Fluoxetin",
+      "vietnamese_name": "Fluoxetin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "fluoxetin"
+      ]
+    },
+    {
+      "raw_qd5948": "flurbiprofen",
+      "key": "flurbiprofen",
+      "generic_name": "Flurbiprofen",
+      "vietnamese_name": "Flurbiprofen",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "flurbiprofen"
+      ]
+    },
+    {
+      "raw_qd5948": "fluvastatin",
+      "key": "fluvastatin",
+      "generic_name": "Fluvastatin",
+      "vietnamese_name": "Fluvastatin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "fluvastatin"
+      ]
+    },
+    {
+      "raw_qd5948": "fluvoxamin",
+      "key": "fluvoxamin",
+      "generic_name": "Fluvoxamin",
+      "vietnamese_name": "Fluvoxamin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "fluvoxamin"
+      ]
+    },
+    {
+      "raw_qd5948": "furazolidon",
+      "key": "furazolidon",
+      "generic_name": "Furazolidon",
+      "vietnamese_name": "Furazolidon",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "furazolidon"
+      ]
+    },
+    {
+      "raw_qd5948": "gemfibrozil",
+      "key": "gemfibrozil",
+      "generic_name": "Gemfibrozil",
+      "vietnamese_name": "Gemfibrozil",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "gemfibrozil"
+      ]
+    },
+    {
+      "raw_qd5948": "gestoden",
+      "key": "gestoden",
+      "generic_name": "Gestoden",
+      "vietnamese_name": "Gestoden",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "gestoden"
+      ]
+    },
+    {
+      "raw_qd5948": "glibenclamid",
+      "key": "glibenclamid",
+      "generic_name": "Glibenclamid",
+      "vietnamese_name": "Glibenclamid",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "glibenclamid"
+      ]
+    },
+    {
+      "raw_qd5948": "grazoprevir/elbasvir",
+      "key": "elbasvir-grazoprevir",
+      "generic_name": "Elbasvir/Grazoprevir",
+      "vietnamese_name": "Grazoprevir/elbasvir",
+      "atc_code": "J05AP54",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "elbasvir-grazoprevir",
+        "elbasvir/grazoprevir",
+        "grazoprevir/elbasvir"
+      ]
+    },
+    {
+      "raw_qd5948": "haloperidol",
+      "key": "haloperidol",
+      "generic_name": "Haloperidol",
+      "vietnamese_name": "Haloperidol",
+      "atc_code": "N05AD01",
+      "drug_class": "Thuốc chống loạn thần điển hình (nguy cơ kéo dài QTc)",
+      "aliases": [
+        "haloperidol"
+      ]
+    },
+    {
+      "raw_qd5948": "hydroxycloroquin",
+      "key": "hydroxychloroquine",
+      "generic_name": "Hydroxychloroquine",
+      "vietnamese_name": "Hydroxycloroquin",
+      "atc_code": "P01BA02",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "hydroxychloroquine",
+        "hydroxycloroquin"
+      ]
+    },
+    {
+      "raw_qd5948": "hyoscin butylbromid",
+      "key": "hyoscine-butylbromide",
+      "generic_name": "Hyoscine butylbromide",
+      "vietnamese_name": "Hyoscin butylbromid",
+      "atc_code": "A03BB01",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "hyoscin butylbromid",
+        "hyoscine butylbromide",
+        "hyoscine-butylbromide"
+      ]
+    },
+    {
+      "raw_qd5948": "hyoscyamin",
+      "key": "hyoscyamin",
+      "generic_name": "Hyoscyamin",
+      "vietnamese_name": "Hyoscyamin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "hyoscyamin"
+      ]
+    },
+    {
+      "raw_qd5948": "ibuprofen",
+      "key": "ibuprofen",
+      "generic_name": "Ibuprofen",
+      "vietnamese_name": "Ibuprofen",
+      "atc_code": "M01AE01",
+      "drug_class": "Thuốc kháng viêm không steroid (NSAID)",
+      "aliases": [
+        "ibuprofen"
+      ]
+    },
+    {
+      "raw_qd5948": "imidapril",
+      "key": "imidapril",
+      "generic_name": "Imidapril",
+      "vietnamese_name": "Imidapril",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "imidapril"
+      ]
+    },
+    {
+      "raw_qd5948": "indinavir +/- ritonavir",
+      "key": "indinavir-ritonavir",
+      "generic_name": "Indinavir/Ritonavir",
+      "vietnamese_name": "Indinavir +/- ritonavir",
+      "atc_code": "J05AE02",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "indinavir +/- ritonavir",
+        "indinavir-ritonavir",
+        "indinavir/ritonavir"
+      ]
+    },
+    {
+      "raw_qd5948": "indinavir/ritonavir (ritonavir)",
+      "key": "indinavir-ritonavir",
+      "generic_name": "Indinavir/Ritonavir",
+      "vietnamese_name": "Indinavir/ritonavir (ritonavir)",
+      "atc_code": "J05AE02",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "indinavir-ritonavir",
+        "indinavir/ritonavir",
+        "indinavir/ritonavir (ritonavir)"
+      ]
+    },
+    {
+      "raw_qd5948": "indomethacin",
+      "key": "indomethacin",
+      "generic_name": "Indomethacin",
+      "vietnamese_name": "Indomethacin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "indomethacin"
+      ]
+    },
+    {
+      "raw_qd5948": "iobitridol",
+      "key": "iobitridol",
+      "generic_name": "Iobitridol",
+      "vietnamese_name": "Iobitridol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "iobitridol"
+      ]
+    },
+    {
+      "raw_qd5948": "iodixanol",
+      "key": "iodixanol",
+      "generic_name": "Iodixanol",
+      "vietnamese_name": "Iodixanol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "iodixanol"
+      ]
+    },
+    {
+      "raw_qd5948": "iohexol",
+      "key": "iohexol",
+      "generic_name": "Iohexol",
+      "vietnamese_name": "Iohexol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "iohexol"
+      ]
+    },
+    {
+      "raw_qd5948": "iopamidol",
+      "key": "iopamidol",
+      "generic_name": "Iopamidol",
+      "vietnamese_name": "Iopamidol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "iopamidol"
+      ]
+    },
+    {
+      "raw_qd5948": "iopromid",
+      "key": "iopromid",
+      "generic_name": "Iopromid",
+      "vietnamese_name": "Iopromid",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "iopromid"
+      ]
+    },
+    {
+      "raw_qd5948": "ioxaglic natri/ioxaglic meglumin",
+      "key": "ioxaglate",
+      "generic_name": "Ioxaglate sodium/meglumine",
+      "vietnamese_name": "Ioxaglic natri/ioxaglic meglumin",
+      "atc_code": "V08AB03",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ioxaglate",
+        "ioxaglate sodium/meglumine",
+        "ioxaglic natri/ioxaglic meglumin"
+      ]
+    },
+    {
+      "raw_qd5948": "ioxitalamat natri/ioxitalamat meglumin",
+      "key": "ioxitalamate",
+      "generic_name": "Ioxitalamate sodium/meglumine",
+      "vietnamese_name": "Ioxitalamat natri/ioxitalamat meglumin",
+      "atc_code": "V08AA05",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ioxitalamat natri/ioxitalamat meglumin",
+        "ioxitalamate",
+        "ioxitalamate sodium/meglumine"
+      ]
+    },
+    {
+      "raw_qd5948": "irbesartan",
+      "key": "irbesartan",
+      "generic_name": "Irbesartan",
+      "vietnamese_name": "Irbesartan",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "irbesartan"
+      ]
+    },
+    {
+      "raw_qd5948": "irinotecan",
+      "key": "irinotecan",
+      "generic_name": "Irinotecan",
+      "vietnamese_name": "Irinotecan",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "irinotecan"
+      ]
+    },
+    {
+      "raw_qd5948": "isosorbid dinitrat",
+      "key": "isosorbid-dinitrat",
+      "generic_name": "Isosorbid dinitrat",
+      "vietnamese_name": "Isosorbid dinitrat",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "isosorbid dinitrat",
+        "isosorbid-dinitrat"
+      ]
+    },
+    {
+      "raw_qd5948": "isosorbid mononitrat",
+      "key": "isosorbid-mononitrat",
+      "generic_name": "Isosorbid mononitrat",
+      "vietnamese_name": "Isosorbid mononitrat",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "isosorbid mononitrat",
+        "isosorbid-mononitrat"
+      ]
+    },
+    {
+      "raw_qd5948": "isotretinoin",
+      "key": "isotretinoin",
+      "generic_name": "Isotretinoin",
+      "vietnamese_name": "Isotretinoin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "isotretinoin"
+      ]
+    },
+    {
+      "raw_qd5948": "itraconazol",
+      "key": "itraconazol",
+      "generic_name": "Itraconazol",
+      "vietnamese_name": "Itraconazol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "itraconazol"
+      ]
+    },
+    {
+      "raw_qd5948": "ivabradin",
+      "key": "ivabradin",
+      "generic_name": "Ivabradin",
+      "vietnamese_name": "Ivabradin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ivabradin"
+      ]
+    },
+    {
+      "raw_qd5948": "kali clorid (dạng thuốc viên sử dụng đường uống)",
+      "key": "kali-clorid",
+      "generic_name": "Kali clorid",
+      "vietnamese_name": "Kali clorid (dạng thuốc viên sử dụng đường uống)",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "kali clorid",
+        "kali clorid (dạng thuốc viên sử dụng đường uống)",
+        "kali-clorid"
+      ]
+    },
+    {
+      "raw_qd5948": "kali clorid (dạng uống giải phóng kéo dài)",
+      "key": "kali-clorid",
+      "generic_name": "Kali clorid",
+      "vietnamese_name": "Kali clorid (dạng uống giải phóng kéo dài)",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "kali clorid",
+        "kali clorid (dạng uống giải phóng kéo dài)",
+        "kali-clorid"
+      ]
+    },
+    {
+      "raw_qd5948": "ketoprofen",
+      "key": "ketoprofen",
+      "generic_name": "Ketoprofen",
+      "vietnamese_name": "Ketoprofen",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ketoprofen"
+      ]
+    },
+    {
+      "raw_qd5948": "ketorolac",
+      "key": "ketorolac",
+      "generic_name": "Ketorolac",
+      "vietnamese_name": "Ketorolac",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ketorolac"
+      ]
+    },
+    {
+      "raw_qd5948": "lansoprazol",
+      "key": "lansoprazol",
+      "generic_name": "Lansoprazol",
+      "vietnamese_name": "Lansoprazol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "lansoprazol"
+      ]
+    },
+    {
+      "raw_qd5948": "lercanidipin",
+      "key": "lercanidipin",
+      "generic_name": "Lercanidipin",
+      "vietnamese_name": "Lercanidipin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "lercanidipin"
+      ]
+    },
+    {
+      "raw_qd5948": "levodopa/carbidopa +/- entacapon",
+      "key": "levodopa-carbidopa-entacapone",
+      "generic_name": "Levodopa/Carbidopa/Entacapone",
+      "vietnamese_name": "Levodopa/carbidopa +/- entacapon",
+      "atc_code": "N04BA03",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "levodopa-carbidopa-entacapone",
+        "levodopa/carbidopa +/- entacapon",
+        "levodopa/carbidopa/entacapone"
+      ]
+    },
+    {
+      "raw_qd5948": "levofloxacin",
+      "key": "levofloxacin",
+      "generic_name": "Levofloxacin",
+      "vietnamese_name": "Levofloxacin",
+      "atc_code": "J01MA12",
+      "drug_class": "Kháng sinh nhóm Fluoroquinolone",
+      "aliases": [
+        "levofloxacin"
+      ]
+    },
+    {
+      "raw_qd5948": "levomepromazin",
+      "key": "levomepromazin",
+      "generic_name": "Levomepromazin",
+      "vietnamese_name": "Levomepromazin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "levomepromazin"
+      ]
+    },
+    {
+      "raw_qd5948": "levonorgestrel",
+      "key": "levonorgestrel",
+      "generic_name": "Levonorgestrel",
+      "vietnamese_name": "Levonorgestrel",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "levonorgestrel"
+      ]
+    },
+    {
+      "raw_qd5948": "levosulpirid",
+      "key": "levosulpirid",
+      "generic_name": "Levosulpirid",
+      "vietnamese_name": "Levosulpirid",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "levosulpirid"
+      ]
+    },
+    {
+      "raw_qd5948": "linezolid",
+      "key": "linezolid",
+      "generic_name": "Linezolid",
+      "vietnamese_name": "Linezolid",
+      "atc_code": "J01XX08",
+      "drug_class": "Kháng sinh Oxazolidinone",
+      "aliases": [
+        "linezolid"
+      ]
+    },
+    {
+      "raw_qd5948": "lisinopril",
+      "key": "lisinopril",
+      "generic_name": "Lisinopril",
+      "vietnamese_name": "Lisinopril",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "lisinopril"
+      ]
+    },
+    {
+      "raw_qd5948": "lopinavir/ritonavir",
+      "key": "lopinavir-ritonavir",
+      "generic_name": "Lopinavir/Ritonavir",
+      "vietnamese_name": "Lopinavir/ritonavir",
+      "atc_code": "J05AR10",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "lopinavir-ritonavir",
+        "lopinavir/ritonavir"
+      ]
+    },
+    {
+      "raw_qd5948": "lopinavir/ritonavir (lopinavir)",
+      "key": "lopinavir-ritonavir",
+      "generic_name": "Lopinavir/Ritonavir",
+      "vietnamese_name": "Lopinavir/ritonavir (lopinavir)",
+      "atc_code": "J05AR10",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "lopinavir-ritonavir",
+        "lopinavir/ritonavir",
+        "lopinavir/ritonavir (lopinavir)"
+      ]
+    },
+    {
+      "raw_qd5948": "lopinavir/ritonavir (ritonavir)",
+      "key": "lopinavir-ritonavir",
+      "generic_name": "Lopinavir/Ritonavir",
+      "vietnamese_name": "Lopinavir/ritonavir (ritonavir)",
+      "atc_code": "J05AR10",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "lopinavir-ritonavir",
+        "lopinavir/ritonavir",
+        "lopinavir/ritonavir (ritonavir)"
+      ]
+    },
+    {
+      "raw_qd5948": "lornoxicam",
+      "key": "lornoxicam",
+      "generic_name": "Lornoxicam",
+      "vietnamese_name": "Lornoxicam",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "lornoxicam"
+      ]
+    },
+    {
+      "raw_qd5948": "losartan",
+      "key": "losartan",
+      "generic_name": "Losartan",
+      "vietnamese_name": "Losartan",
+      "atc_code": "C09CA01",
+      "drug_class": "Thuốc đối kháng thụ thể angiotensin II (ARB)",
+      "aliases": [
+        "losartan"
+      ]
+    },
+    {
+      "raw_qd5948": "lovastatin",
+      "key": "lovastatin",
+      "generic_name": "Lovastatin",
+      "vietnamese_name": "Lovastatin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "lovastatin"
+      ]
+    },
+    {
+      "raw_qd5948": "loxoprofen",
+      "key": "loxoprofen",
+      "generic_name": "Loxoprofen",
+      "vietnamese_name": "Loxoprofen",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "loxoprofen"
+      ]
+    },
+    {
+      "raw_qd5948": "lynestrenol",
+      "key": "lynestrenol",
+      "generic_name": "Lynestrenol",
+      "vietnamese_name": "Lynestrenol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "lynestrenol"
+      ]
+    },
+    {
+      "raw_qd5948": "medroxyprogesteron",
+      "key": "medroxyprogesteron",
+      "generic_name": "Medroxyprogesteron",
+      "vietnamese_name": "Medroxyprogesteron",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "medroxyprogesteron"
+      ]
+    },
+    {
+      "raw_qd5948": "meloxicam",
+      "key": "meloxicam",
+      "generic_name": "Meloxicam",
+      "vietnamese_name": "Meloxicam",
+      "atc_code": "M01AC06",
+      "drug_class": "Thuốc kháng viêm không steroid (NSAID oxicam)",
+      "aliases": [
+        "meloxicam"
+      ]
+    },
+    {
+      "raw_qd5948": "metformin",
+      "key": "metformin",
+      "generic_name": "Metformin",
+      "vietnamese_name": "Metformin",
+      "atc_code": "A10BA02",
+      "drug_class": "Thuốc hạ đường huyết nhóm Biguanide",
+      "aliases": [
+        "metformin"
+      ]
+    },
+    {
+      "raw_qd5948": "methadon",
+      "key": "methadon",
+      "generic_name": "Methadon",
+      "vietnamese_name": "Methadon",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "methadon"
+      ]
+    },
+    {
+      "raw_qd5948": "methyldopa",
+      "key": "methyldopa",
+      "generic_name": "Methyldopa",
+      "vietnamese_name": "Methyldopa",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "methyldopa"
+      ]
+    },
+    {
+      "raw_qd5948": "methylergometrin",
+      "key": "methylergometrin",
+      "generic_name": "Methylergometrin",
+      "vietnamese_name": "Methylergometrin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "methylergometrin"
+      ]
+    },
+    {
+      "raw_qd5948": "methylphenidat",
+      "key": "methylphenidat",
+      "generic_name": "Methylphenidat",
+      "vietnamese_name": "Methylphenidat",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "methylphenidat"
+      ]
+    },
+    {
+      "raw_qd5948": "metoclopramid",
+      "key": "metoclopramid",
+      "generic_name": "Metoclopramid",
+      "vietnamese_name": "Metoclopramid",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "metoclopramid"
+      ]
+    },
+    {
+      "raw_qd5948": "mifepriston",
+      "key": "mifepriston",
+      "generic_name": "Mifepriston",
+      "vietnamese_name": "Mifepriston",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "mifepriston"
+      ]
+    },
+    {
+      "raw_qd5948": "milnacipran",
+      "key": "milnacipran",
+      "generic_name": "Milnacipran",
+      "vietnamese_name": "Milnacipran",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "milnacipran"
+      ]
+    },
+    {
+      "raw_qd5948": "minocyclin",
+      "key": "minocyclin",
+      "generic_name": "Minocyclin",
+      "vietnamese_name": "Minocyclin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "minocyclin"
+      ]
+    },
+    {
+      "raw_qd5948": "mirtazapin",
+      "key": "mirtazapin",
+      "generic_name": "Mirtazapin",
+      "vietnamese_name": "Mirtazapin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "mirtazapin"
+      ]
+    },
+    {
+      "raw_qd5948": "moxifloxacin",
+      "key": "moxifloxacin",
+      "generic_name": "Moxifloxacin",
+      "vietnamese_name": "Moxifloxacin",
+      "atc_code": "J01MA14",
+      "drug_class": "Kháng sinh nhóm Fluoroquinolone",
+      "aliases": [
+        "moxifloxacin"
+      ]
+    },
+    {
+      "raw_qd5948": "nabumeton",
+      "key": "nabumeton",
+      "generic_name": "Nabumeton",
+      "vietnamese_name": "Nabumeton",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "nabumeton"
+      ]
+    },
+    {
+      "raw_qd5948": "naproxen",
+      "key": "naproxen",
+      "generic_name": "Naproxen",
+      "vietnamese_name": "Naproxen",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "naproxen"
+      ]
+    },
+    {
+      "raw_qd5948": "nefopam",
+      "key": "nefopam",
+      "generic_name": "Nefopam",
+      "vietnamese_name": "Nefopam",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "nefopam"
+      ]
+    },
+    {
+      "raw_qd5948": "nicoradil",
+      "key": "nicoradil",
+      "generic_name": "Nicoradil",
+      "vietnamese_name": "Nicoradil",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "nicoradil"
+      ]
+    },
+    {
+      "raw_qd5948": "nifedipin",
+      "key": "nifedipin",
+      "generic_name": "Nifedipin",
+      "vietnamese_name": "Nifedipin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "nifedipin"
+      ]
+    },
+    {
+      "raw_qd5948": "nilotinib",
+      "key": "nilotinib",
+      "generic_name": "Nilotinib",
+      "vietnamese_name": "Nilotinib",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "nilotinib"
+      ]
+    },
+    {
+      "raw_qd5948": "nitroglycerin",
+      "key": "nitroglycerin",
+      "generic_name": "Nitroglycerin",
+      "vietnamese_name": "Nitroglycerin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "nitroglycerin"
+      ]
+    },
+    {
+      "raw_qd5948": "norelgestromin",
+      "key": "norelgestromin",
+      "generic_name": "Norelgestromin",
+      "vietnamese_name": "Norelgestromin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "norelgestromin"
+      ]
+    },
+    {
+      "raw_qd5948": "norethindron",
+      "key": "norethindron",
+      "generic_name": "Norethindron",
+      "vietnamese_name": "Norethindron",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "norethindron"
+      ]
+    },
+    {
+      "raw_qd5948": "norgestrel",
+      "key": "norgestrel",
+      "generic_name": "Norgestrel",
+      "vietnamese_name": "Norgestrel",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "norgestrel"
+      ]
+    },
+    {
+      "raw_qd5948": "olmesartan",
+      "key": "olmesartan",
+      "generic_name": "Olmesartan",
+      "vietnamese_name": "Olmesartan",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "olmesartan"
+      ]
+    },
+    {
+      "raw_qd5948": "omeprazol",
+      "key": "omeprazole",
+      "generic_name": "Omeprazole",
+      "vietnamese_name": "Omeprazol",
+      "atc_code": "A02BC01",
+      "drug_class": "Thuốc ức chế bơm proton (PPI)",
+      "aliases": [
+        "omeprazol",
+        "omeprazole"
+      ]
+    },
+    {
+      "raw_qd5948": "ondansetron",
+      "key": "ondansetron",
+      "generic_name": "Ondansetron",
+      "vietnamese_name": "Ondansetron",
+      "atc_code": "A04AA01",
+      "drug_class": "Thuốc chống nôn kháng thụ thể 5-HT3",
+      "aliases": [
+        "ondansetron"
+      ]
+    },
+    {
+      "raw_qd5948": "oxaliplatin",
+      "key": "oxaliplatin",
+      "generic_name": "Oxaliplatin",
+      "vietnamese_name": "Oxaliplatin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "oxaliplatin"
+      ]
+    },
+    {
+      "raw_qd5948": "oxcarbamazepin",
+      "key": "oxcarbamazepin",
+      "generic_name": "Oxcarbamazepin",
+      "vietnamese_name": "Oxcarbamazepin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "oxcarbamazepin"
+      ]
+    },
+    {
+      "raw_qd5948": "oxybutynin",
+      "key": "oxybutynin",
+      "generic_name": "Oxybutynin",
+      "vietnamese_name": "Oxybutynin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "oxybutynin"
+      ]
+    },
+    {
+      "raw_qd5948": "pantoprazol",
+      "key": "pantoprazole",
+      "generic_name": "Pantoprazole",
+      "vietnamese_name": "Pantoprazol",
+      "atc_code": "A02BC02",
+      "drug_class": "Thuốc ức chế bơm proton (PPI)",
+      "aliases": [
+        "pantoprazol",
+        "pantoprazole"
+      ]
+    },
+    {
+      "raw_qd5948": "paroxetin",
+      "key": "paroxetin",
+      "generic_name": "Paroxetin",
+      "vietnamese_name": "Paroxetin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "paroxetin"
+      ]
+    },
+    {
+      "raw_qd5948": "peginterferon-alpha (2a hoặc 2b)",
+      "key": "peginterferon-alfa",
+      "generic_name": "Peginterferon alfa",
+      "vietnamese_name": "Peginterferon-alpha (2a hoặc 2b)",
+      "atc_code": "L03AB10",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "peginterferon alfa",
+        "peginterferon-alfa",
+        "peginterferon-alpha (2a hoặc 2b)"
+      ]
+    },
+    {
+      "raw_qd5948": "perindopril",
+      "key": "perindopril",
+      "generic_name": "Perindopril",
+      "vietnamese_name": "Perindopril",
+      "atc_code": "C09AA04",
+      "drug_class": "Thuốc ức chế men chuyển (ACEi)",
+      "aliases": [
+        "perindopril"
+      ]
+    },
+    {
+      "raw_qd5948": "pethidin",
+      "key": "pethidin",
+      "generic_name": "Pethidin",
+      "vietnamese_name": "Pethidin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "pethidin"
+      ]
+    },
+    {
+      "raw_qd5948": "phenobarbital",
+      "key": "phenobarbital",
+      "generic_name": "Phenobarbital",
+      "vietnamese_name": "Phenobarbital",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "phenobarbital"
+      ]
+    },
+    {
+      "raw_qd5948": "phenylephrin (sử dụng đường uống)",
+      "key": "phenylephrine",
+      "generic_name": "Phenylephrine",
+      "vietnamese_name": "Phenylephrin (sử dụng đường uống)",
+      "atc_code": "R01AB01",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "phenylephrin (sử dụng đường uống)",
+        "phenylephrine"
+      ]
+    },
+    {
+      "raw_qd5948": "phenytoin",
+      "key": "phenytoin",
+      "generic_name": "Phenytoin",
+      "vietnamese_name": "Phenytoin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "phenytoin"
+      ]
+    },
+    {
+      "raw_qd5948": "piperaquin/dihydroartemisinin (piperaquin)",
+      "key": "dihydroartemisinin-piperaquine",
+      "generic_name": "Dihydroartemisinin/Piperaquine",
+      "vietnamese_name": "Piperaquin/dihydroartemisinin (piperaquin)",
+      "atc_code": "P01BF05",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "dihydroartemisinin-piperaquine",
+        "dihydroartemisinin/piperaquine",
+        "piperaquin/dihydroartemisinin (piperaquin)"
+      ]
+    },
+    {
+      "raw_qd5948": "piribedil",
+      "key": "piribedil",
+      "generic_name": "Piribedil",
+      "vietnamese_name": "Piribedil",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "piribedil"
+      ]
+    },
+    {
+      "raw_qd5948": "piroxicam",
+      "key": "piroxicam",
+      "generic_name": "Piroxicam",
+      "vietnamese_name": "Piroxicam",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "piroxicam"
+      ]
+    },
+    {
+      "raw_qd5948": "pitavastatin",
+      "key": "pitavastatin",
+      "generic_name": "Pitavastatin",
+      "vietnamese_name": "Pitavastatin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "pitavastatin"
+      ]
+    },
+    {
+      "raw_qd5948": "posaconazol",
+      "key": "posaconazol",
+      "generic_name": "Posaconazol",
+      "vietnamese_name": "Posaconazol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "posaconazol"
+      ]
+    },
+    {
+      "raw_qd5948": "pramipexol",
+      "key": "pramipexol",
+      "generic_name": "Pramipexol",
+      "vietnamese_name": "Pramipexol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "pramipexol"
+      ]
+    },
+    {
+      "raw_qd5948": "pravastatin",
+      "key": "pravastatin",
+      "generic_name": "Pravastatin",
+      "vietnamese_name": "Pravastatin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "pravastatin"
+      ]
+    },
+    {
+      "raw_qd5948": "praziquantel",
+      "key": "praziquantel",
+      "generic_name": "Praziquantel",
+      "vietnamese_name": "Praziquantel",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "praziquantel"
+      ]
+    },
+    {
+      "raw_qd5948": "propafenon",
+      "key": "propafenon",
+      "generic_name": "Propafenon",
+      "vietnamese_name": "Propafenon",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "propafenon"
+      ]
+    },
+    {
+      "raw_qd5948": "propofol",
+      "key": "propofol",
+      "generic_name": "Propofol",
+      "vietnamese_name": "Propofol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "propofol"
+      ]
+    },
+    {
+      "raw_qd5948": "pseudoephedrin (sử dụng đường uống)",
+      "key": "pseudoephedrine",
+      "generic_name": "Pseudoephedrine",
+      "vietnamese_name": "Pseudoephedrin (sử dụng đường uống)",
+      "atc_code": "R01BA02",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "pseudoephedrin (sử dụng đường uống)",
+        "pseudoephedrine"
+      ]
+    },
+    {
+      "raw_qd5948": "quetiapin",
+      "key": "quetiapin",
+      "generic_name": "Quetiapin",
+      "vietnamese_name": "Quetiapin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "quetiapin"
+      ]
+    },
+    {
+      "raw_qd5948": "quinapril",
+      "key": "quinapril",
+      "generic_name": "Quinapril",
+      "vietnamese_name": "Quinapril",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "quinapril"
+      ]
+    },
+    {
+      "raw_qd5948": "rabeprazol",
+      "key": "rabeprazol",
+      "generic_name": "Rabeprazol",
+      "vietnamese_name": "Rabeprazol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "rabeprazol"
+      ]
+    },
+    {
+      "raw_qd5948": "ramipril",
+      "key": "ramipril",
+      "generic_name": "Ramipril",
+      "vietnamese_name": "Ramipril",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ramipril"
+      ]
+    },
+    {
+      "raw_qd5948": "ranolazin",
+      "key": "ranolazin",
+      "generic_name": "Ranolazin",
+      "vietnamese_name": "Ranolazin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ranolazin"
+      ]
+    },
+    {
+      "raw_qd5948": "repaglinid",
+      "key": "repaglinid",
+      "generic_name": "Repaglinid",
+      "vietnamese_name": "Repaglinid",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "repaglinid"
+      ]
+    },
+    {
+      "raw_qd5948": "rifampicin",
+      "key": "rifampicin",
+      "generic_name": "Rifampicin",
+      "vietnamese_name": "Rifampicin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "rifampicin"
+      ]
+    },
+    {
+      "raw_qd5948": "rilpivirin",
+      "key": "rilpivirin",
+      "generic_name": "Rilpivirin",
+      "vietnamese_name": "Rilpivirin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "rilpivirin"
+      ]
+    },
+    {
+      "raw_qd5948": "ringer lactat",
+      "key": "ringer-lactate",
+      "generic_name": "Ringer's lactate",
+      "vietnamese_name": "Ringer lactat",
+      "atc_code": "B05BB01",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ringer lactat",
+        "ringer's lactate",
+        "ringer-lactate"
+      ]
+    },
+    {
+      "raw_qd5948": "rosuvastatin",
+      "key": "rosuvastatin",
+      "generic_name": "Rosuvastatin",
+      "vietnamese_name": "Rosuvastatin",
+      "atc_code": "C10AA07",
+      "drug_class": "Thuốc hạ lipid máu nhóm Statin",
+      "aliases": [
+        "rosuvastatin"
+      ]
+    },
+    {
+      "raw_qd5948": "rotigotin",
+      "key": "rotigotin",
+      "generic_name": "Rotigotin",
+      "vietnamese_name": "Rotigotin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "rotigotin"
+      ]
+    },
+    {
+      "raw_qd5948": "roxithromycin",
+      "key": "roxithromycin",
+      "generic_name": "Roxithromycin",
+      "vietnamese_name": "Roxithromycin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "roxithromycin"
+      ]
+    },
+    {
+      "raw_qd5948": "sacubitril/valsartan (sacubitril)",
+      "key": "sacubitril/valsartan",
+      "generic_name": "Sacubitril/valsartan",
+      "vietnamese_name": "Sacubitril/valsartan (sacubitril)",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "sacubitril/valsartan",
+        "sacubitril/valsartan (sacubitril)"
+      ]
+    },
+    {
+      "raw_qd5948": "saquinavir +/- ritonavir",
+      "key": "saquinavir-ritonavir",
+      "generic_name": "Saquinavir/Ritonavir",
+      "vietnamese_name": "Saquinavir +/- ritonavir",
+      "atc_code": "J05AE01",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "saquinavir +/- ritonavir",
+        "saquinavir-ritonavir",
+        "saquinavir/ritonavir"
+      ]
+    },
+    {
+      "raw_qd5948": "saquinavir/ritonavir",
+      "key": "saquinavir-ritonavir",
+      "generic_name": "Saquinavir/Ritonavir",
+      "vietnamese_name": "Saquinavir/ritonavir",
+      "atc_code": "J05AE01",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "saquinavir-ritonavir",
+        "saquinavir/ritonavir"
+      ]
+    },
+    {
+      "raw_qd5948": "saquinavir/ritonavir (ritonavir)",
+      "key": "saquinavir-ritonavir",
+      "generic_name": "Saquinavir/Ritonavir",
+      "vietnamese_name": "Saquinavir/ritonavir (ritonavir)",
+      "atc_code": "J05AE01",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "saquinavir-ritonavir",
+        "saquinavir/ritonavir",
+        "saquinavir/ritonavir (ritonavir)"
+      ]
+    },
+    {
+      "raw_qd5948": "sertralin",
+      "key": "sertralin",
+      "generic_name": "Sertralin",
+      "vietnamese_name": "Sertralin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "sertralin"
+      ]
+    },
+    {
+      "raw_qd5948": "sevofluran",
+      "key": "sevofluran",
+      "generic_name": "Sevofluran",
+      "vietnamese_name": "Sevofluran",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "sevofluran"
+      ]
+    },
+    {
+      "raw_qd5948": "sildenafil",
+      "key": "sildenafil",
+      "generic_name": "Sildenafil",
+      "vietnamese_name": "Sildenafil",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "sildenafil"
+      ]
+    },
+    {
+      "raw_qd5948": "simvastatin",
+      "key": "simvastatin",
+      "generic_name": "Simvastatin",
+      "vietnamese_name": "Simvastatin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "simvastatin"
+      ]
+    },
+    {
+      "raw_qd5948": "sofosbuvir",
+      "key": "sofosbuvir",
+      "generic_name": "Sofosbuvir",
+      "vietnamese_name": "Sofosbuvir",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "sofosbuvir"
+      ]
+    },
+    {
+      "raw_qd5948": "sofosbuvir/ledipasvir (ledipasvir)",
+      "key": "ledipasvir-sofosbuvir",
+      "generic_name": "Ledipasvir/Sofosbuvir",
+      "vietnamese_name": "Sofosbuvir/ledipasvir (ledipasvir)",
+      "atc_code": "J05AP51",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ledipasvir-sofosbuvir",
+        "ledipasvir/sofosbuvir",
+        "sofosbuvir/ledipasvir (ledipasvir)"
+      ]
+    },
+    {
+      "raw_qd5948": "solifenacin",
+      "key": "solifenacin",
+      "generic_name": "Solifenacin",
+      "vietnamese_name": "Solifenacin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "solifenacin"
+      ]
+    },
+    {
+      "raw_qd5948": "sotalol",
+      "key": "sotalol",
+      "generic_name": "Sotalol",
+      "vietnamese_name": "Sotalol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "sotalol"
+      ]
+    },
+    {
+      "raw_qd5948": "sparfloxacin",
+      "key": "sparfloxacin",
+      "generic_name": "Sparfloxacin",
+      "vietnamese_name": "Sparfloxacin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "sparfloxacin"
+      ]
+    },
+    {
+      "raw_qd5948": "spiramycin",
+      "key": "spiramycin",
+      "generic_name": "Spiramycin",
+      "vietnamese_name": "Spiramycin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "spiramycin"
+      ]
+    },
+    {
+      "raw_qd5948": "sulpirid",
+      "key": "sulpirid",
+      "generic_name": "Sulpirid",
+      "vietnamese_name": "Sulpirid",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "sulpirid"
+      ]
+    },
+    {
+      "raw_qd5948": "sumatriptan",
+      "key": "sumatriptan",
+      "generic_name": "Sumatriptan",
+      "vietnamese_name": "Sumatriptan",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "sumatriptan"
+      ]
+    },
+    {
+      "raw_qd5948": "sunitinib",
+      "key": "sunitinib",
+      "generic_name": "Sunitinib",
+      "vietnamese_name": "Sunitinib",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "sunitinib"
+      ]
+    },
+    {
+      "raw_qd5948": "tadalafil",
+      "key": "tadalafil",
+      "generic_name": "Tadalafil",
+      "vietnamese_name": "Tadalafil",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "tadalafil"
+      ]
+    },
+    {
+      "raw_qd5948": "talniflumat",
+      "key": "talniflumat",
+      "generic_name": "Talniflumat",
+      "vietnamese_name": "Talniflumat",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "talniflumat"
+      ]
+    },
+    {
+      "raw_qd5948": "tamoxifen",
+      "key": "tamoxifen",
+      "generic_name": "Tamoxifen",
+      "vietnamese_name": "Tamoxifen",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "tamoxifen"
+      ]
+    },
+    {
+      "raw_qd5948": "tegafur",
+      "key": "tegafur",
+      "generic_name": "Tegafur",
+      "vietnamese_name": "Tegafur",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "tegafur"
+      ]
+    },
+    {
+      "raw_qd5948": "telbivudin",
+      "key": "telbivudin",
+      "generic_name": "Telbivudin",
+      "vietnamese_name": "Telbivudin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "telbivudin"
+      ]
+    },
+    {
+      "raw_qd5948": "telmisartan",
+      "key": "telmisartan",
+      "generic_name": "Telmisartan",
+      "vietnamese_name": "Telmisartan",
+      "atc_code": "C09CA07",
+      "drug_class": "Thuốc chẹn thụ thể Angiotensin II (ARB - SADMANS)",
+      "aliases": [
+        "telmisartan"
+      ]
+    },
+    {
+      "raw_qd5948": "tenoxicam",
+      "key": "tenoxicam",
+      "generic_name": "Tenoxicam",
+      "vietnamese_name": "Tenoxicam",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "tenoxicam"
+      ]
+    },
+    {
+      "raw_qd5948": "tetracyclin",
+      "key": "tetracyclin",
+      "generic_name": "Tetracyclin",
+      "vietnamese_name": "Tetracyclin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "tetracyclin"
+      ]
+    },
+    {
+      "raw_qd5948": "thioridazin",
+      "key": "thioridazin",
+      "generic_name": "Thioridazin",
+      "vietnamese_name": "Thioridazin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "thioridazin"
+      ]
+    },
+    {
+      "raw_qd5948": "ticagrelor",
+      "key": "ticagrelor",
+      "generic_name": "Ticagrelor",
+      "vietnamese_name": "Ticagrelor",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "ticagrelor"
+      ]
+    },
+    {
+      "raw_qd5948": "tigecyclin",
+      "key": "tigecyclin",
+      "generic_name": "Tigecyclin",
+      "vietnamese_name": "Tigecyclin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "tigecyclin"
+      ]
+    },
+    {
+      "raw_qd5948": "tizanidin",
+      "key": "tizanidin",
+      "generic_name": "Tizanidin",
+      "vietnamese_name": "Tizanidin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "tizanidin"
+      ]
+    },
+    {
+      "raw_qd5948": "tolvaptan",
+      "key": "tolvaptan",
+      "generic_name": "Tolvaptan",
+      "vietnamese_name": "Tolvaptan",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "tolvaptan"
+      ]
+    },
+    {
+      "raw_qd5948": "tramadol",
+      "key": "tramadol",
+      "generic_name": "Tramadol",
+      "vietnamese_name": "Tramadol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "tramadol"
+      ]
+    },
+    {
+      "raw_qd5948": "trandolapril",
+      "key": "trandolapril",
+      "generic_name": "Trandolapril",
+      "vietnamese_name": "Trandolapril",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "trandolapril"
+      ]
+    },
+    {
+      "raw_qd5948": "trazodon",
+      "key": "trazodon",
+      "generic_name": "Trazodon",
+      "vietnamese_name": "Trazodon",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "trazodon"
+      ]
+    },
+    {
+      "raw_qd5948": "tretinoin",
+      "key": "tretinoin",
+      "generic_name": "Tretinoin",
+      "vietnamese_name": "Tretinoin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "tretinoin"
+      ]
+    },
+    {
+      "raw_qd5948": "trihexyphenidyl",
+      "key": "trihexyphenidyl",
+      "generic_name": "Trihexyphenidyl",
+      "vietnamese_name": "Trihexyphenidyl",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "trihexyphenidyl"
+      ]
+    },
+    {
+      "raw_qd5948": "valsartan",
+      "key": "valsartan",
+      "generic_name": "Valsartan",
+      "vietnamese_name": "Valsartan",
+      "atc_code": "C09CA03",
+      "drug_class": "Thuốc chẹn thụ thể Angiotensin II (ARB - SADMANS)",
+      "aliases": [
+        "valsartan"
+      ]
+    },
+    {
+      "raw_qd5948": "vardenafil",
+      "key": "vardenafil",
+      "generic_name": "Vardenafil",
+      "vietnamese_name": "Vardenafil",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "vardenafil"
+      ]
+    },
+    {
+      "raw_qd5948": "venlafaxin",
+      "key": "venlafaxin",
+      "generic_name": "Venlafaxin",
+      "vietnamese_name": "Venlafaxin",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "venlafaxin"
+      ]
+    },
+    {
+      "raw_qd5948": "verapamil",
+      "key": "verapamil",
+      "generic_name": "Verapamil",
+      "vietnamese_name": "Verapamil",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "verapamil"
+      ]
+    },
+    {
+      "raw_qd5948": "voriconazol",
+      "key": "voriconazol",
+      "generic_name": "Voriconazol",
+      "vietnamese_name": "Voriconazol",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "voriconazol"
+      ]
+    },
+    {
+      "raw_qd5948": "warfarin",
+      "key": "warfarin",
+      "generic_name": "Warfarin",
+      "vietnamese_name": "Warfarin",
+      "atc_code": "B01AA03",
+      "drug_class": "Thuốc kháng vitamin K",
+      "aliases": [
+        "warfarin"
+      ]
+    },
+    {
+      "raw_qd5948": "xanh methylen (sử dụng đường tiêm tĩnh mạch)",
+      "key": "methylene-blue",
+      "generic_name": "Methylthioninium chloride",
+      "vietnamese_name": "Xanh methylen (sử dụng đường tiêm tĩnh mạch)",
+      "atc_code": "V03AB17",
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "methylene-blue",
+        "methylthioninium chloride",
+        "xanh methylen (sử dụng đường tiêm tĩnh mạch)"
+      ]
+    },
+    {
+      "raw_qd5948": "zaltoprofen",
+      "key": "zaltoprofen",
+      "generic_name": "Zaltoprofen",
+      "vietnamese_name": "Zaltoprofen",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "zaltoprofen"
+      ]
+    },
+    {
+      "raw_qd5948": "zofenopril",
+      "key": "zofenopril",
+      "generic_name": "Zofenopril",
+      "vietnamese_name": "Zofenopril",
+      "atc_code": null,
+      "drug_class": "Thuốc danh mục QĐ 5948/QĐ-BYT",
+      "aliases": [
+        "zofenopril"
+      ]
+    }
+  ],
+  "sha256": "4e355b8561f5f8abea50834dfb0322a6ebc03fc970a68f199147aacde0bf45aa"
+}

@@ -1,0 +1,59 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: G00.9
+condition_name_vi: Viêm màng não mủ do vi khuẩn
+condition_name_en: Bacterial meningitis, unspecified
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-fever
+  - symp-headache
+  - symp-neck-stiffness
+  physical_signs: []
+lab_patterns:
+- loinc: 6690-2
+  direction: ABNORMAL
+  threshold_value: 15.0
+  unit: G/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Viêm màng não mủ do vi
+    khuẩn
+disposition_criteria:
+  outpatient:
+    conditions: Tuyệt đối không ngoại trú
+  inpatient_ward:
+    conditions: Nhập viện cấp cứu kháng sinh TM liều màng não trong 1 giờ
+  icu_admission:
+    criteria:
+    - Hôn mê / Co giật / Thoát vị não / Sốc
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-G009
+    name: Cấy máu 2 bộ + Chọc dò DNT + Dexamethasone trước KS
+    loinc: 600-7
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Viêm màng não mủ do vi khuẩn
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: ceftriaxone
+      dose: 2g
+      route: IV
+      frequency: Mỗi 12 giờ (liều màng não) + Vancomycin
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Hôn mê / Co giật / Thoát vị não / Sốc
+evidence:
+- source_id: src-byt-hoi-suc-2015
+  title: Hướng dẫn chẩn đoán và điều trị Viêm màng não mủ do vi khuẩn
+  quote: Nhập viện cấp cứu kháng sinh TM liều màng não trong 1 giờ

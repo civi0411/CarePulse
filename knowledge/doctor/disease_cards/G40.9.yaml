@@ -1,0 +1,59 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: G40.9
+condition_name_vi: Động kinh / Trạng thái động kinh
+condition_name_en: Epilepsy, unspecified
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-seizure
+  - symp-confusion
+  physical_signs: []
+lab_patterns:
+- loinc: 2951-2
+  direction: ABNORMAL
+  threshold_value: 125.0
+  unit: mmol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Động kinh / Trạng thái
+    động kinh
+disposition_criteria:
+  outpatient:
+    conditions: Cơn động kinh đã ổn định đang dùng thuốc ngoại trú
+  inpatient_ward:
+    conditions: Cơn giật mới khởi phát lần đầu cần tìm nguyên nhân
+  icu_admission:
+    criteria:
+    - Trạng thái động kinh > 5 phút không hồi phục tri giác
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-G409
+    name: Đường huyết mao mạch ngay + Điện giải Na+/Ca2+ + CT sọ
+    loinc: 2345-7
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Động kinh / Trạng thái động
+      kinh
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: diazepam
+      dose: 10mg
+      route: IV
+      frequency: Tiêm tĩnh mạch chậm cắt cơn cấp (theo dõi hô hấp)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Trạng thái động kinh > 5 phút không hồi phục tri giác
+evidence:
+- source_id: src-byt-hoi-suc-2015
+  title: Hướng dẫn chẩn đoán và điều trị Động kinh / Trạng thái động kinh
+  quote: Cơn giật mới khởi phát lần đầu cần tìm nguyên nhân

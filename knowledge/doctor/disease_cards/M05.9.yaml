@@ -1,0 +1,59 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: M05.9
+condition_name_vi: Viêm khớp dạng thấp huyết thanh dương tính
+condition_name_en: Rheumatoid arthritis
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-joint-pain
+  - symp-morning-stiffness
+  physical_signs: []
+lab_patterns:
+- loinc: 1988-5
+  direction: ABNORMAL
+  threshold_value: 20.0
+  unit: mg/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Viêm khớp dạng thấp huyết
+    thanh dương tính
+disposition_criteria:
+  outpatient:
+    conditions: Điều trị DMARDs ngoại trú (theo dõi men gan/CBC với MTX)
+  inpatient_ward:
+    conditions: Đợt bùng phát nặng / nhiễm trùng khớp thứ phát
+  icu_admission:
+    criteria:
+    - Viêm mạch dạng thấp nặng / chèn ép tủy cổ C1-C2
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-M059
+    name: CRP, VS, Anti-CCP, Men gan ALT trước khởi Methotrexate
+    loinc: 1742-6
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Viêm khớp dạng thấp huyết thanh
+      dương tính
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: methotrexate
+      dose: 10mg
+      route: PO
+      frequency: Mỗi TUẦN 1 lần (kèm Acid Folic — cảnh báo độc gan/tủy)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Viêm mạch dạng thấp nặng / chèn ép tủy cổ C1-C2
+evidence:
+- source_id: src-clinical-kg
+  title: Hướng dẫn chẩn đoán và điều trị Viêm khớp dạng thấp huyết thanh dương tính
+  quote: Đợt bùng phát nặng / nhiễm trùng khớp thứ phát

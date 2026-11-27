@@ -1,0 +1,219 @@
+schema_version: "1.0.0"
+provenance:
+  source_id: "src-clinical-kg"
+  name: "Drug-Induced Laboratory Artifacts & Pharmacodynamic Interferences (R&D CLS Detective KG Edges)"
+
+# Distinguish is_artifact=true (assay/tubular secretion artifact without real organ damage)
+# vs is_artifact=false (true pharmacodynamic/toxicological lab shift that mimics infection/disease).
+interferences:
+  # --- 1. Analytical / Assay & Secretion Artifacts (is_artifact: true) ---
+  - drug: "biotin"
+    loinc: "49563-0"
+    test_name: "Troponin T siêu nhạy (hs-cTnT)"
+    direction: "DECREASE"
+    is_artifact: true
+    interference_type: "ASSAY_INTERFERENCE"
+    mechanism: "Biotin liều cao cạnh tranh gắn streptavidin-biotin trên máy miễn dịch (Roche Elecsys), gây âm tính giả Troponin T"
+    clinical_action: "Đổi sang Troponin I không phụ thuộc biotin hoặc ngừng biotin ≥48h trước khi loại trừ ACS"
+    source_id: "S-UTD-INT"
+
+  - drug: "sulfamethoxazole-trimethoprim"
+    loinc: "2160-0"
+    test_name: "Creatinine huyết thanh"
+    direction: "INCREASE"
+    is_artifact: true
+    interference_type: "TUBULAR_SECRETION_BLOCK"
+    mechanism: "Trimethoprim ức chế bài tiết Creatinine ở ống lượn gần (OCT2/MATE), làm tăng Creatinine 15-30% mà không giảm GFR thực"
+    clinical_action: "Đối chiếu Cystatin C hoặc Urê máu (3094-0) trước khi chẩn đoán nhầm AKI và ngừng thuốc sớm"
+    source_id: "src-vn-duoc-thu-2022"
+
+  - drug: "cefoxitin"
+    loinc: "2160-0"
+    test_name: "Creatinine huyết thanh"
+    direction: "INCREASE"
+    is_artifact: true
+    interference_type: "ASSAY_INTERFERENCE"
+    mechanism: "Nhiễu phản ứng Jaffe khi định lượng Creatinine huyết thanh ngay sau truyền tĩnh mạch"
+    clinical_action: "Lấy mẫu trước liều tiếp theo hoặc dùng phương pháp enzyme"
+    source_id: "src-clinical-kg"
+
+  - drug: "ceftriaxone"
+    loinc: "1975-2"
+    test_name: "Bilirubin toàn phần"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "PHARMACODYNAMIC_BILIARY_SLUDGE"
+    mechanism: "Kết tủa calci-ceftriaxone tạo giả sỏi mật / tăng Bilirubin ứ mật hồi phục được"
+    clinical_action: "Siêu âm gan mật nếu tăng Bilirubin kèm đau hạ sườn phải; không truyền chung Y-site với Calci"
+    source_id: "src-vn-duoc-thu-2022"
+
+  # --- 2. Pharmacodynamic Shifts Mimicking Acute Pathology (is_artifact: false) ---
+  - drug: "methylprednisolone"
+    loinc: "6690-2"
+    test_name: "Tổng số lượng Bạch cầu (WBC)"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "DEMARGINATION_LEUKOCYTOSIS"
+    mechanism: "Corticoid gây tách bạch cầu bám thành mạch vào tuần hoàn (demargination), làm tăng WBC 2-5 G/L mà không tăng PCT"
+    clinical_action: "Đối chiếu Procalcitonin (33959-8) và nhiệt độ trước khi chẩn đoán nhầm bội nhiễm hoặc leo thang kháng sinh"
+    source_id: "src-byt-inpatient-pathways-2026"
+
+  - drug: "prednisolone"
+    loinc: "6690-2"
+    test_name: "Tổng số lượng Bạch cầu (WBC)"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "DEMARGINATION_LEUKOCYTOSIS"
+    mechanism: "Corticoid toàn thân tăng WBC tuần hoàn qua cơ chế demargination và ức chế apoptosis neutrophil"
+    clinical_action: "Kiểm tra PCT (33959-8) để phân biệt đáp ứng corticoid với nhiễm khuẩn tiến triển"
+    source_id: "src-byt-inpatient-pathways-2026"
+
+  - drug: "methylprednisolone"
+    loinc: "2345-7"
+    test_name: "Glucose máu"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "STEROID_HYPERGLYCEMIA"
+    mechanism: "Tăng tân tạo đường tại gan và kháng insulin ngoại biên"
+    clinical_action: "Theo dõi đường huyết mao mạch 4 lần/ngày, cân nhắc insulin chỉnh liều nếu Glucose > 10 mmol/L"
+    source_id: "src-byt-inpatient-pathways-2026"
+
+  - drug: "metformin"
+    loinc: "2524-7"
+    test_name: "Lactate máu"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "MALA_RISK"
+    mechanism: "Tích lũy Metformin khi suy thận/thiếu oxy mô gây ức chế chuỗi hô hấp ty thể và nhiễm toan lactic (MALA)"
+    clinical_action: "Ngừng ngay Metformin nếu Lactate tăng kèm eGFR < 30; kiểm tra khí máu pH (2744-1) để phân biệt với sốc nhiễm khuẩn"
+    source_id: "src-vn-duoc-thu-2022"
+
+  - drug: "salbutamol"
+    loinc: "2823-3"
+    test_name: "Kali máu (K+)"
+    direction: "DECREASE"
+    is_artifact: false
+    interference_type: "INTRACELLULAR_SHIFT"
+    mechanism: "Kích thích beta-2 adrenergic hoạt hóa bơm Na+/K+-ATPase đẩy K+ vào nội bào"
+    clinical_action: "Theo dõi K+ khi khí dung cường độ cao ở cơn hen nặng; kiểm tra ECG nếu K+ < 3.0 mmol/L"
+    source_id: "src-vn-duoc-thu-2022"
+
+  - drug: "furosemide"
+    loinc: "2823-3"
+    test_name: "Kali máu (K+)"
+    direction: "DECREASE"
+    is_artifact: false
+    interference_type: "RENAL_WASTING"
+    mechanism: "Lợi tiểu quai ức chế đồng vận chuyển NKCC2 gây thải K+ qua nước tiểu"
+    clinical_action: "Bù K+ và Mg2+ nếu giảm Kali máu, đặc biệt khi dùng kèm Digoxin hoặc thuốc kéo dài QTc"
+    source_id: "src-vn-duoc-thu-2022"
+
+  - drug: "spironolactone"
+    loinc: "2823-3"
+    test_name: "Kali máu (K+)"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "ALDOSTERONE_ANTAGONISM"
+    mechanism: "Giảm bài tiết K+ ở ống góp, nguy cơ tăng Kali máu nặng khi dùng kèm ACEi/ARB hoặc eGFR < 45"
+    clinical_action: "Kiểm tra ECG và ngừng/giảm liều nếu K+ >= 5.5 mmol/L"
+    source_id: "src-vn-duoc-thu-2022"
+
+  - drug: "enalapril"
+    loinc: "2823-3"
+    test_name: "Kali máu (K+)"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "RAAS_BLOCKADE"
+    mechanism: "Ức chế men chuyển giảm Aldosterone gây giữ Kali"
+    clinical_action: "Theo dõi K+ và Creatinine sau 5-7 ngày khởi trị hoặc chỉnh liều"
+    source_id: "src-vn-duoc-thu-2022"
+
+  - drug: "enalapril"
+    loinc: "2160-0"
+    test_name: "Creatinine huyết thanh"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "HEMODYNAMIC_EFFERENT_DILATION"
+    mechanism: "Giãn tiểu động mạch đi làm giảm áp lực lọc cầu thận (chấp nhận tăng nhẹ < 30% sau khởi trị)"
+    clinical_action: "Ngừng tạm nếu Creatinine tăng > 30% so với nền hoặc có dấu hiệu mất nước SADMANS"
+    source_id: "src-vn-duoc-thu-2022"
+
+  - drug: "vancomycin"
+    loinc: "2160-0"
+    test_name: "Creatinine huyết thanh"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "NEPHROTOXICITY_ATN"
+    mechanism: "Độc tính ống thận trực tiếp, tăng vọt nguy cơ khi phối hợp Piperacillin-Tazobactam hoặc đáy Vancomycin > 20 mcg/mL"
+    clinical_action: "Định lượng nồng độ đáy TDM (AUC/MIC), đánh giá KDIGO AKI và hiệu chỉnh khoảng cách liều"
+    source_id: "S-BYT-5631-2020"
+
+  - drug: "heparin"
+    loinc: "777-3"
+    test_name: "Tiểu cầu (Platelets)"
+    direction: "DECREASE"
+    is_artifact: false
+    interference_type: "HIT_SYNDROME"
+    mechanism: "Giảm tiểu cầu do Heparin (HIT type II) qua trung gian kháng thể PF4-Heparin thường xuất hiện ngày 5-10"
+    clinical_action: "Tính ngay điểm 4Ts; ngừng tất cả Heparin/LMWH nếu nghi ngờ HIT (giảm PLT > 50%) và chuyển chống đông thay thế"
+    source_id: "S-UTD-INT"
+
+  - drug: "enoxaparin"
+    loinc: "777-3"
+    test_name: "Tiểu cầu (Platelets)"
+    direction: "DECREASE"
+    is_artifact: false
+    interference_type: "HIT_SYNDROME"
+    mechanism: "Phản ứng chéo kháng thể HIT type II trên bệnh nhân tiếp xúc LMWH"
+    clinical_action: "Đếm tiểu cầu nền và theo dõi ngày 4-14; đánh giá 4Ts score nếu PLT giảm >= 30-50%"
+    source_id: "S-UTD-INT"
+
+  - drug: "linezolid"
+    loinc: "777-3"
+    test_name: "Tiểu cầu (Platelets)"
+    direction: "DECREASE"
+    is_artifact: false
+    interference_type: "MYELOSUPPRESSION"
+    mechanism: "Ức chế tủy xương phụ thuộc thời gian (> 10-14 ngày điều trị) và suy thận"
+    clinical_action: "Theo dõi công thức máu hàng tuần; cân nhắc xuống thang nếu dùng > 10 ngày"
+    source_id: "S-BYT-5631-2020"
+
+  - drug: "warfarin"
+    loinc: "6301-6"
+    test_name: "INR"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "VITAMIN_K_ANTAGONISM"
+    mechanism: "Tác dụng dược lý kháng vitamin K; tăng đột biến khi tương tác CYP2C9 (Levofloxacin, Fluconazole, Amiodarone)"
+    clinical_action: "Kiểm tra INR sớm sau 48-72h nếu thêm kháng sinh hoặc chống nấm; kích hoạt phác đồ đảo ngược nếu INR > 4.5"
+    source_id: "src-vn-duoc-thu-2022"
+
+  - drug: "acetaminophen"
+    loinc: "1742-6"
+    test_name: "Hoạt độ ALT (GPT)"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "HEPATOTOXICITY_NAPQI"
+    mechanism: "Quá liều hoặc tích lũy chất chuyển hóa NAPQI gây hoại tử tế bào gan trung tâm tiểu thùy (đặc biệt trên nền suy gan/nghiện rượu)"
+    clinical_action: "Rà tổng liều Paracetamol tích lũy từ tất cả thuốc phối hợp (kể cả chế phẩm giảm đau); định lượng nồng độ nếu nghi ngộ độc"
+    source_id: "src-vn-duoc-thu-2022"
+
+  - drug: "atorvastatin"
+    loinc: "1920-8"
+    test_name: "Hoạt độ AST (GOT)"
+    direction: "INCREASE"
+    is_artifact: false
+    interference_type: "HEPATOTOXICITY_OR_MYOPATHY"
+    mechanism: "Tăng transaminase do statin hoặc tăng AST thứ phát từ tiêu cơ vân khi ức chế CYP3A4 (Clarithromycin)"
+    clinical_action: "Kiểm tra thêm CK toàn phần và tìm thuốc ức chế CYP3A4 dùng kèm; ngừng statin nếu ALT/AST > 3x ULN"
+    source_id: "src-vn-duoc-thu-2022"
+
+  - drug: "hydrochlorothiazide"
+    loinc: "2951-2"
+    test_name: "Natri máu (Na+)"
+    direction: "DECREASE"
+    is_artifact: false
+    interference_type: "THIAZIDE_HYPONATREMIA"
+    mechanism: "Ức chế tái hấp thu Na+/Cl- ở ống lượn xa gây SIADH-like và hạ Na+ nặng ở người cao tuổi"
+    clinical_action: "Ngừng thiazide nếu Na+ < 130 mmol/L hoặc có triệu chứng thần kinh; tránh bù Na+ quá nhanh (> 8 mmol/L/24h)"
+    source_id: "src-vn-duoc-thu-2022"

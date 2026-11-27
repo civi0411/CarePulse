@@ -1,0 +1,60 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: G70.0
+condition_name_vi: Bệnh Nhược cơ / Cơn nhược cơ cấp
+condition_name_en: Myasthenia gravis
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-ptosis
+  - symp-dyspnea
+  - symp-weakness
+  physical_signs: []
+lab_patterns:
+- loinc: 2744-1
+  direction: ABNORMAL
+  threshold_value: 7.3
+  unit: pH
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Bệnh Nhược cơ / Cơn nhược
+    cơ cấp
+disposition_criteria:
+  outpatient:
+    conditions: Bệnh ổn định ngoại trú (tránh thuốc ức chế dẫn truyền thần kinh cơ)
+  inpatient_ward:
+    conditions: Yếu cơ tiến triển khó nuốt
+  icu_admission:
+    criteria:
+    - Cơn nhược cơ suy hô hấp (NIF < -20 cmH2O) — Cấm Aminoglycoside/Fluoroquinolone/MgSO4
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-G700
+    name: Khí máu, Đo áp lực hít vào âm (NIF), Tìm thuốc khởi phát
+    loinc: 2744-1
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Bệnh Nhược cơ / Cơn nhược cơ
+      cấp
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: pyridostigmine
+      dose: 60mg
+      route: PO
+      frequency: Mỗi 4-6 giờ (ngưng nếu đặt nội khí quản)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Cơn nhược cơ suy hô hấp (NIF < -20 cmH2O) — Cấm Aminoglycoside/Fluoroquinolone/MgSO4
+evidence:
+- source_id: src-clinical-kg
+  title: Hướng dẫn chẩn đoán và điều trị Bệnh Nhược cơ / Cơn nhược cơ cấp
+  quote: Yếu cơ tiến triển khó nuốt

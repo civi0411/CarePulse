@@ -1,0 +1,61 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: E11.9
+condition_name_vi: Đái tháo đường type 2 (ADA 2024)
+condition_name_en: Type 2 diabetes mellitus without complications
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-polyuria
+  - symp-fatigue
+  physical_signs: []
+lab_patterns:
+- loinc: 4548-4
+  direction: ABNORMAL
+  threshold_value: 10.0
+  unit: '%'
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Đái tháo đường type 2
+    (ADA 2024)
+disposition_criteria:
+  outpatient:
+    conditions: Kiểm soát ngoại trú theo HbA1c
+  inpatient_ward:
+    conditions: Nội trú kiểm soát đường huyết khi mắc bệnh cấp tính (mục tiêu 7.8-10
+      mmol/L)
+  icu_admission:
+    criteria:
+    - Biến chứng cấp DKA/HHS
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-E119
+    name: HbA1c, Glucose đói, Creatinine/eGFR, Lipid máu
+    loinc: 4548-4
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Đái tháo đường type 2 (ADA
+      2024)
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: metformin
+      dose: 500mg
+      route: PO
+      frequency: 2 lần/ngày sau ăn (ngưng nếu eGFR < 30 hoặc suy tim cấp/chụp cản
+        quang)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Biến chứng cấp DKA/HHS
+evidence:
+- source_id: SRC_ADA_DKA_2023
+  title: Hướng dẫn chẩn đoán và điều trị Đái tháo đường type 2 (ADA 2024)
+  quote: Nội trú kiểm soát đường huyết khi mắc bệnh cấp tính (mục tiêu 7.8-10 mmol/L)

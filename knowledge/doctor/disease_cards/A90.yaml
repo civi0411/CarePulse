@@ -1,0 +1,58 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: A90
+condition_name_vi: Sốt Dengue cổ điển
+condition_name_en: Dengue fever
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-fever
+  - symp-myalgia
+  physical_signs: []
+lab_patterns:
+- loinc: 777-3
+  direction: ABNORMAL
+  threshold_value: 100.0
+  unit: G/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Sốt Dengue cổ điển
+disposition_criteria:
+  outpatient:
+    conditions: Không dấu hiệu cảnh báo, theo dõi công thức máu mỗi ngày
+  inpatient_ward:
+    conditions: Chuyển A97.1 ngay khi xuất hiện đau bụng, nôn nhiều, cô đặc máu Hct
+      tăng
+  icu_admission:
+    criteria:
+    - Sốc Dengue / Xuất huyết nặng
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-A90
+    name: NS1Ag/IgM + Hct + Tiểu cầu hằng ngày (tránh tuyệt đối NSAID/Aspirin)
+    loinc: 777-3
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Sốt Dengue cổ điển
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: paracetamol
+      dose: 500mg
+      route: PO
+      frequency: Mỗi 6 giờ khi sốt >= 38.5°C (tối đa 60mg/kg/ngày)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Sốc Dengue / Xuất huyết nặng
+evidence:
+- source_id: src-clinical-kg
+  title: Hướng dẫn chẩn đoán và điều trị Sốt Dengue cổ điển
+  quote: Chuyển A97.1 ngay khi xuất hiện đau bụng, nôn nhiều, cô đặc máu Hct tăng

@@ -1,0 +1,58 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: J15.9
+condition_name_vi: Viêm phổi do vi khuẩn
+condition_name_en: Bacterial pneumonia, unspecified
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-fever
+  - symp-productive-cough
+  - symp-dyspnea
+  physical_signs: []
+lab_patterns:
+- loinc: 1988-5
+  direction: ABNORMAL
+  threshold_value: 50.0
+  unit: mg/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Viêm phổi do vi khuẩn
+disposition_criteria:
+  outpatient:
+    conditions: CURB-65 0-1, SpO2 >= 94%
+  inpatient_ward:
+    conditions: CURB-65 >= 2 hoặc bệnh nền phức tạp
+  icu_admission:
+    criteria:
+    - Suy hô hấp SpO2 < 90% hoặc tụt huyết áp
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-J159
+    name: X-quang ngực thẳng + CRP + Cấy đờm
+    loinc: 1988-5
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Viêm phổi do vi khuẩn
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: ceftriaxone
+      dose: 2g
+      route: IV
+      frequency: Mỗi 24 giờ
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Suy hô hấp SpO2 < 90% hoặc tụt huyết áp
+evidence:
+- source_id: src-by-cap-2020
+  title: Hướng dẫn chẩn đoán và điều trị Viêm phổi do vi khuẩn
+  quote: CURB-65 >= 2 hoặc bệnh nền phức tạp

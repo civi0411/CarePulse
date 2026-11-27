@@ -1,0 +1,58 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: N18.3
+condition_name_vi: Bệnh thận mạn giai đoạn 3
+condition_name_en: Chronic kidney disease, stage 3
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-edema
+  - symp-fatigue
+  physical_signs: []
+lab_patterns:
+- loinc: 2160-0
+  direction: ABNORMAL
+  threshold_value: 130.0
+  unit: umol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Bệnh thận mạn giai đoạn
+    3
+disposition_criteria:
+  outpatient:
+    conditions: Theo dõi ngoại trú định kỳ chỉnh liều thuốc theo eGFR
+  inpatient_ward:
+    conditions: Đợt cấp mất bù / tăng K+ / phù phổi
+  icu_admission:
+    criteria:
+    - CKD tiến triển suy thận cấp kèm tăng K+ đe dọa tim
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-N183
+    name: eGFR CKD-EPI, Tỷ số Albumin/Creatinine niệu (UACR)
+    loinc: 2160-0
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Bệnh thận mạn giai đoạn 3
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: empagliflozin
+      dose: 10mg
+      route: PO
+      frequency: Mỗi sáng bảo vệ thận nếu eGFR >= 20
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - CKD tiến triển suy thận cấp kèm tăng K+ đe dọa tim
+evidence:
+- source_id: src-kdigo-ckd-2024
+  title: Hướng dẫn chẩn đoán và điều trị Bệnh thận mạn giai đoạn 3
+  quote: Đợt cấp mất bù / tăng K+ / phù phổi

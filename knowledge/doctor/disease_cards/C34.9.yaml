@@ -1,0 +1,60 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: C34.9
+condition_name_vi: Ung thư phổi / Hội chứng cận u
+condition_name_en: Malignant neoplasm of bronchus and lung
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-cough
+  - symp-hemoptysis
+  - symp-weight-loss
+  physical_signs: []
+lab_patterns:
+- loinc: 17861-6
+  direction: ABNORMAL
+  threshold_value: 2.8
+  unit: mmol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Ung thư phổi / Hội chứng
+    cận u
+disposition_criteria:
+  outpatient:
+    conditions: Theo dõi ngoại trú / hóa xạ trị theo lịch
+  inpatient_ward:
+    conditions: Tràn dịch màng phổi ác tính / Tăng canxi máu / Hạ Na+ SIADH
+  icu_admission:
+    criteria:
+    - Chèn ép tĩnh mạch chủ trên / Ho ra máu nặng / Sốt giảm bạch cầu hạt
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-C349
+    name: Sinh thiết phế quản + Giải phẫu bệnh IHC + Calci + Na+ máu
+    loinc: 2951-2
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Ung thư phổi / Hội chứng cận
+      u
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: ondansetron
+      dose: 8mg
+      route: IV
+      frequency: Phòng nôn (kiểm tra QTc trước dùng)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Chèn ép tĩnh mạch chủ trên / Ho ra máu nặng / Sốt giảm bạch cầu hạt
+evidence:
+- source_id: src-clinical-kg
+  title: Hướng dẫn chẩn đoán và điều trị Ung thư phổi / Hội chứng cận u
+  quote: Tràn dịch màng phổi ác tính / Tăng canxi máu / Hạ Na+ SIADH

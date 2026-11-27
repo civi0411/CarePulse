@@ -1,0 +1,58 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: K26.0
+condition_name_vi: Loét tá tràng cấp xuất huyết
+condition_name_en: Acute duodenal ulcer with hemorrhage
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-melena
+  - symp-hematemesis
+  physical_signs: []
+lab_patterns:
+- loinc: 718-7
+  direction: ABNORMAL
+  threshold_value: 90.0
+  unit: g/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Loét tá tràng cấp xuất
+    huyết
+disposition_criteria:
+  outpatient:
+    conditions: Glasgow-Blatchford = 0
+  inpatient_ward:
+    conditions: Nhập nội soi tiêu hóa cầm máu trong 12-24h
+  icu_admission:
+    criteria:
+    - Sốc mất máu hoặc thủng kèm theo
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-K260
+    name: Công thức máu, INR, Creatinine, Nội soi tiêu hóa trên
+    loinc: 718-7
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Loét tá tràng cấp xuất huyết
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: pantoprazole
+      dose: 80mg
+      route: IV
+      frequency: Bolus 80mg rồi truyền 8mg/giờ
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Sốc mất máu hoặc thủng kèm theo
+evidence:
+- source_id: src-byt-hoi-suc-2015
+  title: Hướng dẫn chẩn đoán và điều trị Loét tá tràng cấp xuất huyết
+  quote: Nhập nội soi tiêu hóa cầm máu trong 12-24h

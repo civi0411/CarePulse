@@ -136,3 +136,91 @@ ranges:
     hypercapnia_cutoff: 50.0
     critical_high: 65.0
     clinical_interpretation: "PaCO2 > 50 mmHg kèm pH < 7.35 là tiêu chuẩn xác định suy hô hấp cấp Type 2 (tăng CO2) cần can thiệp thông khí hỗ trợ."
+
+  - loinc: "1960-4"
+    display: "Bicarbonate máu động mạch (HCO3-)"
+    unit: "mmol/L"
+    normal_min: 22.0
+    normal_max: 26.0
+    critical_low: 15.0
+    clinical_interpretation: "HCO3- < 22 mmol/L gợi ý toan chuyển hóa hoặc bù trừ kiềm hô hấp; > 26 mmol/L gợi ý kiềm chuyển hóa hoặc bù trừ toan hô hấp mạn (COPD)."
+
+  # 6. Huyết học & Lactate bổ sung
+  - loinc: "718-7"
+    display: "Hemoglobin (Huyết sắc tố - Hb)"
+    unit: "g/L"
+    normal_min: 120.0
+    normal_max: 170.0
+    critical_low: 70.0
+    clinical_interpretation: "Hemoglobin < 70 g/L là ngưỡng thiếu máu nặng cần cân nhắc truyền khối hồng cầu và tìm nguồn xuất huyết."
+
+  - loinc: "4544-3"
+    display: "Hematocrit (Dung tích hồng cầu - Hct)"
+    unit: "%"
+    normal_min: 36.0
+    normal_max: 50.0
+    critical_high: 55.0
+    clinical_interpretation: "Hct tăng >= 20% so với nền trong sốt xuất huyết Dengue là dấu hiệu cô đặc máu cảnh báo sốc."
+
+  - loinc: "2524-7"
+    display: "Acid Lactic (Lactate máu)"
+    unit: "mmol/L"
+    normal_min: 0.5
+    normal_max: 2.0
+    warning_high: 2.5
+    critical_high: 4.0
+    clinical_interpretation: "Lactate >= 2.0 mmol/L gợi ý giảm tưới máu mô / sốc nhiễm khuẩn; >= 4.0 mmol/L cần hồi sức dịch khẩn và ngưng ngay Metformin."
+
+  # 7. Gan mật & Tim mạch
+  - loinc: "1920-8"
+    display: "AST (GOT) huyết thanh"
+    unit: "U/L"
+    normal_min: 0.0
+    normal_max: 40.0
+    warning_high: 120.0
+    critical_high: 400.0
+    clinical_interpretation: "AST tăng > 3x ULN cảnh báo tổn thương tế bào gan cấp (DILI, xơ gan mất bù, tiền sản giật HELLP)."
+
+  - loinc: "1742-6"
+    display: "ALT (GPT) huyết thanh"
+    unit: "U/L"
+    normal_min: 0.0
+    normal_max: 40.0
+    warning_high: 120.0
+    critical_high: 400.0
+    clinical_interpretation: "ALT tăng > 3x ULN là dấu hiệu đặc hiệu tổn thương tế bào gan; cân nhắc giảm liều/ngưng thuốc độc gan (Paracetamol trần <= 2g/ngày)."
+
+  - loinc: "1975-2"
+    display: "Bilirubin toàn phần"
+    unit: "µmol/L"
+    normal_min: 3.4
+    normal_max: 17.1
+    warning_high: 34.0
+    critical_high: 85.0
+    clinical_interpretation: "Bilirubin > 34 µmol/L biểu hiện vàng da / ứ mật hoặc suy tế bào gan tiến triển."
+
+  - loinc: "1751-7"
+    display: "Albumin huyết thanh"
+    unit: "g/L"
+    normal_min: 35.0
+    normal_max: 50.0
+    critical_low: 25.0
+    clinical_interpretation: "Albumin < 28 g/L làm tăng tỷ lệ thuốc tự do gắn protein (Warfarin, Ceftriaxone, Valproate) và tăng nguy cơ cổ trướng."
+
+  - loinc: "49563-0"
+    display: "Troponin T siêu nhạy (hs-cTnT)"
+    unit: "ng/L"
+    normal_min: 0.0
+    normal_max: 14.0
+    warning_high: 29.0
+    critical_high: 52.0
+    clinical_interpretation: "hs-cTnT tăng kèm động học >= 20% gợi ý tổn thương cơ tim cấp / nhồi máu cơ tim; cần đối chiếu ECG."
+
+  - loinc: "33762-6"
+    display: "NT-proBNP huyết tương"
+    unit: "pg/mL"
+    normal_min: 0.0
+    normal_max: 125.0
+    warning_high: 450.0
+    critical_high: 1800.0
+    clinical_interpretation: "NT-proBNP tăng cao khẳng định quá tải thất trái / suy tim mất bù cấp."

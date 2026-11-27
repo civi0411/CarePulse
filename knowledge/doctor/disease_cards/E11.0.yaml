@@ -1,0 +1,60 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: E11.0
+condition_name_vi: Đái tháo đường type 2 có Hôn mê Tăng áp lực thẩm thấu (HHS)
+condition_name_en: Type 2 diabetes with hyperosmolarity
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-confusion
+  - symp-polyuria
+  physical_signs: []
+lab_patterns:
+- loinc: 2345-7
+  direction: ABNORMAL
+  threshold_value: 33.3
+  unit: mmol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Đái tháo đường type 2
+    có Hôn mê Tăng áp lực thẩm thấu (HHS)
+disposition_criteria:
+  outpatient:
+    conditions: Tuyệt đối không ngoại trú
+  inpatient_ward:
+    conditions: Nhập cấp cứu bù dịch và Insulin tĩnh mạch
+  icu_admission:
+    criteria:
+    - HHS nặng (Áp lực thẩm thấu > 320 mOsm/kg, rối loạn tri giác, tụt HA)
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-E110
+    name: Glucose, Na+, K+, Creatinine, Áp lực thẩm thấu máu, Khí máu
+    loinc: 2345-7
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Đái tháo đường type 2 có Hôn
+      mê Tăng áp lực thẩm thấu (HHS)
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: insulin-regular
+      dose: 0.1U/kg/giờ
+      route: IV
+      frequency: Truyền TM liên tục SAU KHI K+ >= 3.3 mmol/L và đã bù dịch 1 giờ đầu
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - HHS nặng (Áp lực thẩm thấu > 320 mOsm/kg, rối loạn tri giác, tụt HA)
+evidence:
+- source_id: SRC_ADA_DKA_2023
+  title: Hướng dẫn chẩn đoán và điều trị Đái tháo đường type 2 có Hôn mê Tăng áp lực
+    thẩm thấu (HHS)
+  quote: Nhập cấp cứu bù dịch và Insulin tĩnh mạch

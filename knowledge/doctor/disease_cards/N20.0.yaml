@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: N20.0
+condition_name_vi: Sỏi thận
+condition_name_en: Calculus of kidney
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-flank-pain
+  - symp-hematuria
+  physical_signs: []
+lab_patterns:
+- loinc: 2160-0
+  direction: ABNORMAL
+  threshold_value: 130.0
+  unit: umol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Sỏi thận
+disposition_criteria:
+  outpatient:
+    conditions: Sỏi nhỏ < 5mm kiểm soát đau tốt
+  inpatient_ward:
+    conditions: Đau quặn thận kháng trị / thận ứ nước
+  icu_admission:
+    criteria:
+    - Thận ứ mủ nhiễm trùng trên sỏi niệu
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-N200
+    name: Siêu âm hệ tiết niệu + Creatinine + Tổng phân tích nước tiểu
+    loinc: 2160-0
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Sỏi thận
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: paracetamol
+      dose: 1g
+      route: IV
+      frequency: Giảm đau thận trọng (tránh NSAID khi suy thận)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Thận ứ mủ nhiễm trùng trên sỏi niệu
+evidence:
+- source_id: src-vn-byt-ngoai-khoa
+  title: Hướng dẫn chẩn đoán và điều trị Sỏi thận
+  quote: Đau quặn thận kháng trị / thận ứ nước

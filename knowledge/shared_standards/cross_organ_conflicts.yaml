@@ -1,0 +1,73 @@
+schema_version: "1.0"
+description: "10 xung đột điều trị liên cơ quan (Cross-Organ Therapeutic Trade-offs) cho Làn 1"
+conflicts:
+  - id: CROSS_SEPSIS_VS_HFREF
+    organs: ["INFECTION_IMMUNE", "CARDIOVASCULAR"]
+    trigger_conditions: ["sepsis_or_lactate_high", "hfref_or_fluid_overload"]
+    severity: CRITICAL
+    reconciled_strategy: "Hồi sức dịch nhỏ giọt từng bolus 250mL đánh giá đáp ứng động (POCUS IVC/phổi), khởi động Noradrenaline sớm nếu MAP < 65 mmHg."
+    source_id: "src-surviving-sepsis-2021"
+
+  - id: CROSS_AKI_VS_GDMT_HF
+    organs: ["RENAL_ELECTROLYTE", "CARDIOVASCULAR"]
+    trigger_conditions: ["aki_or_hyperkalemia", "hf_acei_arb_mra"]
+    severity: HIGH
+    reconciled_strategy: "Tạm giữ MRA/ACEi/ARB khi K+ >= 5.5 mmol/L hoặc tăng Creatinine > 50%; duy trì SGLT2i nếu eGFR >= 20 và ổn định huyết động."
+    source_id: "SRC_BYT_ESC_HEART_FAILURE_2022"
+
+  - id: CROSS_GIBLEED_VS_ANTICOAG
+    organs: ["GASTRO_HEPATIC", "HEMATOLOGY_COAG"]
+    trigger_conditions: ["gi_bleeding_active", "anticoagulant_or_dapt"]
+    severity: CRITICAL
+    reconciled_strategy: "Tạm ngưng kháng đông/NSAID ngay lập tức khi có xuất huyết tiêu hóa Forrest Ia-IIb hoặc Hb tụt cấp; hội chẩn Tim mạch - Nội soi cân nhắc cầu nối sau cầm máu."
+    source_id: "src-vn-warfarin-guide"
+
+  - id: CROSS_COPD_VS_AFIB_HF_BB
+    organs: ["RESPIRATORY", "CARDIOVASCULAR"]
+    trigger_conditions: ["copd_exacerbation", "beta_blocker_nonselective"]
+    severity: HIGH
+    reconciled_strategy: "Tránh chẹn beta không chọn lọc (Propranolol/Carvedilol liều cao) trong đợt cấp co thắt phế quản; chuyển sang Bisoprolol/Metoprolol chọn lọc beta-1 liều thấp khi ổn định."
+    source_id: "src-by-copd-2023"
+
+  - id: CROSS_CIRRHOSIS_VS_DIURETIC_AKI
+    organs: ["GASTRO_HEPATIC", "RENAL_ELECTROLYTE"]
+    trigger_conditions: ["decompensated_cirrhosis_ascites", "creatinine_surge_or_hyponatremia"]
+    severity: HIGH
+    reconciled_strategy: "Ngưng lợi tiểu ngay nếu nghi hội chứng gan-thận hoặc Na < 125 mmol/L; truyền Albumin 20% 1g/kg/ngày theo dõi đáp ứng Creatinine."
+    source_id: "src-kdigo-aki-2012"
+
+  - id: CROSS_STEROID_VS_HYPERGLYCEMIA_SEPSIS
+    organs: ["ENDOCRINE_METABOLIC", "INFECTION_IMMUNE"]
+    trigger_conditions: ["systemic_steroid", "glucose_high_or_hba1c_high"]
+    severity: MODERATE
+    reconciled_strategy: "Theo dõi đường huyết mao mạch 4-6h/lần và khởi động phác đồ Insulin hiệu chỉnh (Basal-Bolus) tránh tăng đường huyết phản ứng làm nặng nhiễm khuẩn."
+    source_id: "SRC_ADA_DKA_2023"
+
+  - id: CROSS_THROMBOCYTOPENIA_VS_DVT
+    organs: ["HEMATOLOGY_COAG", "CARDIOVASCULAR"]
+    trigger_conditions: ["severe_thrombocytopenia", "vte_or_dvt"]
+    severity: CRITICAL
+    reconciled_strategy: "Chống chỉ định kháng đông liều điều trị khi tiểu cầu < 50 G/L; đánh giá đặt lưới lọc tĩnh mạch chủ dưới (IVC filter) tạm thời và tìm nguyên nhân giảm tiểu cầu."
+    source_id: "src-clinical-kg"
+
+  - id: CROSS_HYPONATREMIA_VS_NEURO_EDEMA
+    organs: ["RENAL_ELECTROLYTE", "NEURO_PSYCH"]
+    trigger_conditions: ["hyponatremia_severe", "neuro_altered_mental_status"]
+    severity: CRITICAL
+    reconciled_strategy: "Bù NaCl 3% có kiểm soát: tuyệt đối không tăng Na+ quá 8 mmol/L trong 24 giờ đầu nhằm phòng ngừa hủy myelin cầu não (ODS)."
+    source_id: "src-fluid-therapy"
+
+  - id: CROSS_PREGNANCY_VS_TERATOGEN_CT
+    organs: ["OBGYN_PEDIATRIC", "CARDIOVASCULAR"]
+    trigger_conditions: ["is_pregnant", "teratogen_or_high_radiation"]
+    severity: CRITICAL
+    reconciled_strategy: "Chống chỉ định ACEi/ARB/Warfarin 3 tháng đầu/Valproate trong thai kỳ; ưu tiên Siêu âm/MRI không gadolinium trước khi cân nhắc CT liều thấp khi đe dọa tính mạng."
+    source_id: "src-vn-duoc-thu-2022"
+
+  - id: CROSS_DELIRIUM_VS_SEDATIVE_RESP
+    organs: ["NEURO_PSYCH", "RESPIRATORY"]
+    trigger_conditions: ["delirium_or_hypercapnia", "benzodiazepine_or_opioid"]
+    severity: HIGH
+    reconciled_strategy: "Tránh Benzodiazepine ở người cao tuổi sảng hoặc suy hô hấp tăng CO2; tìm nguyên nhân thực thể và cân nhắc can thiệp không dùng thuốc trước."
+    source_id: "src-byt-hoi-suc-2015"
+

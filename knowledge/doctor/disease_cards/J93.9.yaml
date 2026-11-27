@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: J93.9
+condition_name_vi: Tràn khí màng phổi
+condition_name_en: Pneumothorax, unspecified
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-chest-pain
+  - symp-dyspnea
+  physical_signs: []
+lab_patterns:
+- loinc: 2744-1
+  direction: ABNORMAL
+  threshold_value: 7.35
+  unit: pH
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Tràn khí màng phổi
+disposition_criteria:
+  outpatient:
+    conditions: Tràn khí rất ít (<15%), ổn định theo dõi sát
+  inpatient_ward:
+    conditions: Tràn khí tự phát lượng vừa cần dẫn lưu kín
+  icu_admission:
+    criteria:
+    - Tràn khí màng phổi áp lực / tụt huyết áp / suy hô hấp
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-J939
+    name: X-quang phổi / POCUS tại giường khẩn
+    loinc: 2744-1
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Tràn khí màng phổi
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: paracetamol
+      dose: 1g
+      route: IV
+      frequency: Giảm đau sau đặt ống dẫn lưu màng phổi
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Tràn khí màng phổi áp lực / tụt huyết áp / suy hô hấp
+evidence:
+- source_id: src-byt-hoi-suc-2015
+  title: Hướng dẫn chẩn đoán và điều trị Tràn khí màng phổi
+  quote: Tràn khí tự phát lượng vừa cần dẫn lưu kín

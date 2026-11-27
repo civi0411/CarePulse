@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: N10
+condition_name_vi: Viêm thận bể thận cấp
+condition_name_en: Acute pyelonephritis
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-fever
+  - symp-flank-pain
+  physical_signs: []
+lab_patterns:
+- loinc: 6690-2
+  direction: ABNORMAL
+  threshold_value: 12.0
+  unit: G/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Viêm thận bể thận cấp
+disposition_criteria:
+  outpatient:
+    conditions: Thể nhẹ không nôn, tuân thủ tốt
+  inpatient_ward:
+    conditions: Cần kháng sinh tĩnh mạch + loại trừ sỏi gây tắc nghẽn
+  icu_admission:
+    criteria:
+    - Sốc nhiễm khuẩn đường niệu / thận ứ mủ
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-N10
+    name: Tổng phân tích nước tiểu, Cấy nước tiểu, Siêu âm thận
+    loinc: 2160-0
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Viêm thận bể thận cấp
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: ceftriaxone
+      dose: 2g
+      route: IV
+      frequency: Mỗi 24 giờ
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Sốc nhiễm khuẩn đường niệu / thận ứ mủ
+evidence:
+- source_id: S-BYT-5631-2020
+  title: Hướng dẫn chẩn đoán và điều trị Viêm thận bể thận cấp
+  quote: Cần kháng sinh tĩnh mạch + loại trừ sỏi gây tắc nghẽn

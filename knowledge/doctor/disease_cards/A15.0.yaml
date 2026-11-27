@@ -1,0 +1,59 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: A15.0
+condition_name_vi: Lao phổi AFB(+)
+condition_name_en: Respiratory tuberculosis, bacteriologically confirmed
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-chronic-cough
+  - symp-hemoptysis
+  - symp-night-sweats
+  - symp-weight-loss
+  physical_signs: []
+lab_patterns:
+- loinc: 1988-5
+  direction: ABNORMAL
+  threshold_value: 30.0
+  unit: mg/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Lao phổi AFB(+)
+disposition_criteria:
+  outpatient:
+    conditions: Điều trị ngoại trú cách ly tại nhà khi ổn định
+  inpatient_ward:
+    conditions: Lao phổi AFB(+) mới hoặc biến chứng ho ra máu/tràn dịch
+  icu_admission:
+    criteria:
+    - Suy hô hấp / Ho ra máu sét đánh
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-A150
+    name: Xpert MTB/RIF & Kiểm tra chức năng gan nền
+    loinc: 1742-6
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Lao phổi AFB(+)
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: isoniazid
+      dose: 300mg
+      route: PO
+      frequency: Mỗi sáng lúc đói (phối hợp RHZE)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Suy hô hấp / Ho ra máu sét đánh
+evidence:
+- source_id: src-by-cap-2020
+  title: Hướng dẫn chẩn đoán và điều trị Lao phổi AFB(+)
+  quote: Lao phổi AFB(+) mới hoặc biến chứng ho ra máu/tràn dịch

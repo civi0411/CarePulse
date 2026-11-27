@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: J47.9
+condition_name_vi: Giãn phế quản
+condition_name_en: Bronchiectasis
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-productive-cough
+  - symp-hemoptysis
+  physical_signs: []
+lab_patterns:
+- loinc: 6690-2
+  direction: ABNORMAL
+  threshold_value: 12.0
+  unit: G/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Giãn phế quản
+disposition_criteria:
+  outpatient:
+    conditions: Đợt ổn định
+  inpatient_ward:
+    conditions: Đợt cấp ho ra máu hoặc bội nhiễm mủ nhiều
+  icu_admission:
+    criteria:
+    - Ho ra máu lượng nhiều (>200mL/24h) / suy hô hấp
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-J479
+    name: Cấy đờm tìm P. aeruginosa & HRCT ngực
+    loinc: 6690-2
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Giãn phế quản
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: piperacillin-tazobactam
+      dose: 4.5g
+      route: IV
+      frequency: Mỗi 6 giờ
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Ho ra máu lượng nhiều (>200mL/24h) / suy hô hấp
+evidence:
+- source_id: src-by-copd-2023
+  title: Hướng dẫn chẩn đoán và điều trị Giãn phế quản
+  quote: Đợt cấp ho ra máu hoặc bội nhiễm mủ nhiều

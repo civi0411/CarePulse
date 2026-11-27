@@ -115,23 +115,63 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
 const getJSON = async <T,>(path: string) => (await call(path)).json() as Promise<T>
 
 // caseId: ngữ cảnh ca đã gắn (chỉ mã ca, máy chủ tự tra hồ sơ). Không gửi dữ liệu hồ sơ từ trình duyệt.
-export async function streamChat(message: string, threadId: string | null, onEvent: (e: AgEvent) => void, signal?: AbortSignal, caseId?: string | null, task?: string) {
-  const res = await call('/chat', { method: 'POST', body: JSON.stringify({ message, threadId, caseId: caseId ?? null, task: task ?? null }), signal })
-  if (!res.body) throw new ApiError(500, 'Không nhận được luồng trả lời')
-  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
-  let buf = ''
-  for (;;) {
-    const { value, done } = await reader.read()
-    if (done) break
-    buf += value
-    let i: number
-    while ((i = buf.indexOf('\n\n')) >= 0) {
-      const frame = buf.slice(0, i)
-      buf = buf.slice(i + 2)
-      const data = frame.split('\n').filter((l) => l.startsWith('data: ')).map((l) => l.slice(6)).join('\n')
-      if (data) onEvent(JSON.parse(data) as AgEvent)
-    }
+const API_ROOT = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1'
+
+export async function sendUnifiedChat(
+  params: {
+    message: string
+    role: string
+    threadId: string | null
+    caseId?: string | null
+    task?: string
+    order?: string
+    includeRag?: boolean
+  },
+  onEvent: (e: AgEvent) => void,
+  signal?: AbortSignal,
+): Promise<Record<string, unknown> | null> {
+  const headers = new Headers({ 'Content-Type': 'application/json' })
+  setAuth(headers)
+  const res = await fetch(`${API_ROOT}/chat`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      message: params.message,
+      role: params.role,
+      threadId: params.threadId,
+      case_id: params.caseId ?? null,
+      task: params.task ?? null,
+      order: params.order ?? '',
+      include_rag: Boolean(params.includeRag),
+    }),
+    signal,
+    cache: 'no-store',
+    credentials: 'omit',
+  })
+  if (!res.ok) {
+    const detail = await res.json().then((j) => (typeof j.detail === 'string' ? j.detail : j.detail?.detail || 'Yêu cầu không hợp lệ')).catch(() => res.statusText)
+    throw new ApiError(res.status, detail)
   }
+  const ct = res.headers.get('content-type') || ''
+  if (ct.includes('text/event-stream')) {
+    if (!res.body) throw new ApiError(500, 'Không nhận được luồng trả lời')
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+    let buf = ''
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buf += value
+      let i: number
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const frame = buf.slice(0, i)
+        buf = buf.slice(i + 2)
+        const data = frame.split('\n').filter((l) => l.startsWith('data: ')).map((l) => l.slice(6)).join('\n')
+        if (data) onEvent(JSON.parse(data) as AgEvent)
+      }
+    }
+    return null
+  }
+  return res.json() as Promise<Record<string, unknown>>
 }
 
 export const api = {
@@ -140,25 +180,4 @@ export const api = {
   library: () => getJSON<Diagnosis[]>('/library'),
   feedback: (messageId: string, rating: 'up' | 'down', reason?: FeedbackReason) =>
     call('/feedback', { method: 'POST', body: JSON.stringify({ messageId, rating, reason }) }),
-}
-
-// Soát an toàn thuốc bằng luật cố định (PRD F5) — backend/app/presentation/main.py POST /api/v1/safety/check.
-// Không dùng mô hình ngôn ngữ để quyết định; bác sĩ quyết định cuối.
-export type SafetyIssue = {
-  type: string; severity?: string; drug_pair?: string[]; mechanism?: string; management?: string
-  metric?: string; current_value?: number; threshold?: number; action?: string; recommended_dose?: string
-  allergy?: string; message?: string; nursing_task?: string
-}
-export type SafetyResult = {
-  drug_safety: { hard_blocks: SafetyIssue[]; warnings: SafetyIssue[]; safe: boolean }
-  allergy_safety: { blocks: SafetyIssue[]; warnings: SafetyIssue[]; safe: boolean }
-  is_safe_to_prescribe: boolean
-}
-export async function checkSafety(body: { proposed_drug: string; active_meds: string[]; egfr: number | null; allergies: string[] }) {
-  const base = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')
-  const res = await fetch(`${base}/api/v1/safety/check`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit',
-  })
-  if (!res.ok) throw new ApiError(res.status, 'Không soát được, kiểm tra lại dữ liệu nhập')
-  return res.json() as Promise<SafetyResult>
 }

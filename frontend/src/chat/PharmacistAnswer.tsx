@@ -79,7 +79,7 @@ function Evidence({ n, c, src, onSource }: { n: string; c?: Citation; src?: Phar
   )
 }
 
-export function PharmacistAnswer({ r, msgId, reusedOrder }: { r: PharmReply; msgId: string; reusedOrder?: number }) {
+export function PharmacistAnswer({ r, msgId, reusedOrder, retrievalMode }: { r: PharmReply; msgId: string; reusedOrder?: number; retrievalMode?: string }) {
   const anchor = (n: string | number) => `pharm-${msgId}-src-${n}`
   const sources: (PharmSource | PharmPassage)[] = r.sources.length ? r.sources : r.passages
   const renal = r.renal
@@ -94,6 +94,11 @@ export function PharmacistAnswer({ r, msgId, reusedOrder }: { r: PharmReply; msg
   return (
     <div className="answer text-[15px]" data-mod="3">
       <div className="mod"><b>3</b>Trợ lý Dược sĩ lâm sàng · Thẩm định an toàn thuốc</div>
+      {retrievalMode === 'DEGRADED' && (
+        <p role="alert" className="m-0 rounded-md border border-warn/40 bg-warn-soft px-2.5 py-1.5 text-[12.5px] font-medium text-warn">
+          Chế độ tra cứu chuẩn dự phòng: Kho tài liệu mở rộng tạm gián đoạn — chỉ dùng 4 bảng tra cứu chuẩn (QĐ 5948, DDInter, QĐ 2147, BHYT TT 37/2024), tạm ngắt suy luận tự do.
+        </p>
+      )}
       {reusedOrder && (
         <p className="m-0 rounded-md bg-soft px-2 py-1 text-[13px] text-ink-2">
           Tin này chỉ có câu hỏi nên dùng lại y lệnh của tin trước ({reusedOrder} dòng). Y lệnh chỉ giữ trong phiên này;
@@ -180,7 +185,7 @@ export function PharmacistAnswer({ r, msgId, reusedOrder }: { r: PharmReply; msg
 
       {r.bhyt && (
         <section>
-          <Heading>Danh mục thuốc BHYT · Phụ lục I, TT 20/2022, tra bảng</Heading>
+          <Heading>Danh mục thuốc BHYT · Phụ lục I, TT 20/2022 (cập nhật theo TT 37/2024/TT-BYT), tra bảng</Heading>
           <ul className="m-0 grid list-none gap-1.5 p-0 text-[14px]">
             {r.bhyt.rows.map((row) => {
               // Bản lưu trên máy chủ mở thẳng tới trang của dòng này; chưa có tệp thì chỉ ghi số trang

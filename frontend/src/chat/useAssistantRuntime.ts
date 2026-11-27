@@ -3,15 +3,15 @@
 // vẫn thấy hội thoại cũ. Tất cả chỉ nằm trong RAM của tab: không ghi localStorage/sessionStorage, tải lại trang là mất.
 import { useExternalStoreRuntime, type AppendMessage, type ThreadMessageLike } from '@assistant-ui/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ApiError, streamChat, type Answer } from '../lib/api'
-import { askPharmacist, splitOrderAndQuestion, type PharmReply } from '../lib/pharmacist'
+import { ApiError, sendUnifiedChat, type Answer, type CaseAnswer } from '../lib/api'
+import { splitOrderAndQuestion, type PharmReply } from '../lib/pharmacist'
 import { scrubPHI } from '../lib/phi'
 import type { RoleKey } from '../lib/roles'
 
 export type Step = { key: string; label: string; ms?: number; done: boolean }
 export type UserMsg = { id: string; role: 'user'; text: string; redacted: string[] }
 // reusedOrder: số dòng y lệnh lấy lại từ tin trước (tin này chỉ có câu hỏi), xem lastOrder bên dưới
-export type BotMsg = { id: string; role: 'assistant'; steps: Step[]; answer?: Answer; pharm?: PharmReply; reusedOrder?: number; error?: string; running: boolean }
+export type BotMsg = { id: string; role: 'assistant'; steps: Step[]; answer?: Answer; pharm?: PharmReply; reusedOrder?: number; retrievalMode?: string; error?: string; running: boolean }
 export type Msg = UserMsg | BotMsg
 type Conv = { msgs: Msg[]; thread: string | null; lastOrder: string }
 
@@ -23,7 +23,7 @@ const STEP_LABEL: Record<string, string> = {
   'case.orders': 'Đọc phiếu y lệnh của ca (soạn từ phác đồ)',
   'case.safety': 'Soát an toàn thuốc bằng luật cố định',
   'case.plan': 'Gợi ý kế hoạch từ hồ sơ và y lệnh chính thức',
-  'case.note': 'Nháp phiếu chăm sóc theo mẫu 09/BV-01',
+  'case.note': 'Nháp phiếu theo dõi TT 32/2023 (Mẫu 37/BV2–38/BV2)',
   'case.summary': 'Đọc hồ sơ ca',
   pharmacist_ask: 'Tra bảng an toàn thuốc, truy xuất nguồn, soạn câu trả lời',
 }
@@ -112,37 +112,143 @@ export function useAssistantRuntime(role: RoleKey, caseId: string | null, onAnsw
     const finish = (k: string, ms?: number) => patch((b) => ({ steps: b.steps.map((s) => (s.key === k ? { ...s, done: true, ms } : s)) }))
     let result: BotMsg | null = null
     try {
-      if (roleRef.current === 'doctor_drug' && !askedFor) {
-        start('pharmacist_ask')
-        const { question, order } = splitOrderAndQuestion(l1.text)
-        const reused = order ? '' : lastOrder.current // tin chỉ có câu hỏi: dùng lại y lệnh của tin trước trong phiên
-        if (order) lastOrder.current = order
-        const pharm = await askPharmacist(question, order || reused, ctrl.signal)
-        const reusedOrder = reused ? reused.split('\n').length : undefined
-        patch(() => ({ pharm, reusedOrder }))
-        result = { id: bid, role: 'assistant', steps: [], running: false, pharm, reusedOrder }
-        return
-      }
-      await streamChat(l1.text, thread.current, (ev) => {
-        const e = ev as Record<string, unknown>
-        switch (ev.type) {
-          case 'RUN_STARTED': thread.current = e.threadId as string; break
-          case 'STEP_STARTED': start(e.stepName as string); break
-          case 'STEP_FINISHED': finish(e.stepName as string, e.durationMs as number | undefined); break
-          case 'TOOL_CALL_START': start(e.toolCallName as string); break
-          case 'TOOL_CALL_END': patch((b) => ({ steps: b.steps.map((s) => ({ ...s, done: true })) })); break
-          case 'RUN_ERROR': patch(() => ({ error: e.message as string })); break
-          case 'CUSTOM':
-            if (e.name === 'user_message') {
-              const v = e.value as { text: string; redacted: string[] }
-              setMsgs((m) => m.map((x) => (x.id === uid && x.role === 'user' ? { ...x, text: v.text, redacted: [...new Set([...x.redacted, ...v.redacted])] } : x)))
-            } else if (e.name === 'answer') {
-              const answer = e.value as Answer
-              patch(() => ({ answer }))
-              result = { id: bid, role: 'assistant', steps: [], running: false, answer }
-            }
+      const isPharm = roleRef.current === 'doctor_drug' || (roleRef.current === 'supervisor' && /tương tác|ddi|egfr|clcr|bhyt|chỉnh liều|dị ứng|5948|thuốc/i.test(l1.text))
+      const isGeneralPharm = isPharm && !askedFor
+      const { question, order } = isGeneralPharm ? splitOrderAndQuestion(l1.text) : { question: l1.text, order: '' }
+      const reused = isGeneralPharm && !order ? lastOrder.current : ''
+      if (isGeneralPharm && order) lastOrder.current = order
+
+      if (isPharm) start('pharmacist_ask')
+
+      const jsonPayload = await sendUnifiedChat(
+        {
+          message: isGeneralPharm ? question : l1.text,
+          role: roleRef.current,
+          threadId: thread.current,
+          caseId: askedFor,
+          task,
+          order: order || reused,
+          includeRag: isPharm,
+        },
+        (ev) => {
+          const e = ev as Record<string, unknown>
+          switch (ev.type) {
+            case 'RUN_STARTED': thread.current = e.threadId as string; break
+            case 'STEP_STARTED': start(e.stepName as string); break
+            case 'STEP_FINISHED': finish(e.stepName as string, e.durationMs as number | undefined); break
+            case 'TOOL_CALL_START': start(e.toolCallName as string); break
+            case 'TOOL_CALL_END': patch((b) => ({ steps: b.steps.map((s) => ({ ...s, done: true })) })); break
+            case 'RUN_ERROR': patch(() => ({ error: e.message as string })); break
+            case 'CUSTOM':
+              if (e.name === 'user_message') {
+                const v = e.value as { text: string; redacted: string[] }
+                setMsgs((m) => m.map((x) => (x.id === uid && x.role === 'user' ? { ...x, text: v.text, redacted: [...new Set([...x.redacted, ...v.redacted])] } : x)))
+              } else if (e.name === 'answer') {
+                const answer = e.value as Answer
+                patch(() => ({ answer }))
+                result = { id: bid, role: 'assistant', steps: [], running: false, answer }
+              }
+          }
+        },
+        ctrl.signal,
+      )
+
+      if (jsonPayload) {
+        const retrievalMode = typeof jsonPayload.retrieval_mode === 'string' ? jsonPayload.retrieval_mode : undefined
+        if (jsonPayload.pharm_reply) {
+          const pharm = jsonPayload.pharm_reply as PharmReply
+          const reusedOrder = reused ? reused.split('\n').length : undefined
+          patch(() => ({ pharm, reusedOrder, retrievalMode }))
+          result = { id: bid, role: 'assistant', steps: [], running: false, pharm, reusedOrder, retrievalMode }
+        } else if (jsonPayload.status === 'clarify') {
+          const opts = (jsonPayload.options as { id: string; label: string }[] | undefined) ?? []
+          const answer: Answer = {
+            messageId: bid,
+            module: 1,
+            moduleName: 'Định tuyến lâm sàng',
+            kind: 'clarify',
+            question: l1.text,
+            options: opts.map((o) => ({ task: o.id, label: o.label })),
+          }
+          patch(() => ({ answer, retrievalMode }))
+          result = { id: bid, role: 'assistant', steps: [], running: false, answer, retrievalMode }
+        } else if (jsonPayload.status === 'out_of_scope') {
+          const answer: Answer = { messageId: bid, module: null, moduleName: null, kind: 'out_of_scope' }
+          patch(() => ({ answer }))
+          result = { id: bid, role: 'assistant', steps: [], running: false, answer }
+        } else if ((jsonPayload.data as Record<string, unknown> | undefined)?.kind === 'case') {
+          const answer = {
+            messageId: bid,
+            module: 1,
+            moduleName: 'Trợ lý ca bệnh',
+            ...(jsonPayload.data as Record<string, unknown>),
+          } as Answer
+          patch(() => ({ answer, retrievalMode }))
+          result = { id: bid, role: 'assistant', steps: [], running: false, answer, retrievalMode }
+        } else if (jsonPayload.role === 'pharmacist') {
+          const d = (jsonPayload.data as Record<string, unknown> | undefined) ?? {}
+          const warns = (jsonPayload.warnings as string[] | undefined) ?? []
+          const blocks = (jsonPayload.hard_blocks as string[] | undefined) ?? []
+          const summaryLines = [...blocks.map((b) => `- CHẶN: ${b}`), ...warns.map((w) => `- Cảnh báo: ${w}`)]
+          const pharm: PharmReply = {
+            answer: summaryLines.length ? summaryLines.join('\n') : 'Đã rà soát danh mục thuốc theo QĐ 5948, DDInter 2.0, QĐ 2147 Clcr và BHYT TT 37/2024.',
+            ok: blocks.length === 0,
+            llm_used: false,
+            drugs: (d.drugs as PharmReply['drugs']) ?? [],
+            contraindications: (d.contraindications as PharmReply['contraindications']) ?? null,
+            interactions: (d.interactions as PharmReply['interactions']) ?? [],
+            renal: (d.renal as PharmReply['renal']) ?? null,
+            bhyt: (d.bhyt as PharmReply['bhyt']) ?? null,
+            sources: [],
+            passages: [],
+            unverified: [],
+            verify_with: [],
+          }
+          patch(() => ({ pharm, retrievalMode }))
+          result = { id: bid, role: 'assistant', steps: [], running: false, pharm, retrievalMode }
+        } else {
+          const d = (jsonPayload.data as Record<string, unknown> | undefined) ?? {}
+          const prim = (d.primary_diagnosis as Record<string, unknown> | undefined)
+          const grounded = (d.grounded_summary as { text?: string } | undefined)?.text
+          const curb = (d.curb65 as { score?: number; recommendation?: string; severity?: string } | undefined)
+          const curbText = curb && typeof curb.score === 'number' ? `CURB-65: ${curb.score} (${curb.severity ?? ''}) — ${curb.recommendation ?? ''}. ` : ''
+          const msgText = (d.message as string | undefined) || grounded || `${curbText}${(jsonPayload.warnings as string[] | undefined)?.join('; ') || ''}`.trim()
+          const caseAnswer: CaseAnswer = {
+            kind: 'case',
+            view: jsonPayload.role === 'doctor' ? 'diagnosis' : 'safety',
+            caseId: askedFor ?? 'general',
+            headline: (d.headline as string | undefined)
+              || (prim ? `Chẩn đoán gợi ý: ${prim.icd10 ?? ''} · ${prim.condition_name_vi ?? prim.title ?? ''}` : 'Kết quả phân tích lâm sàng CarePulse'),
+            case: {
+              id: askedFor ?? 'general',
+              label: askedFor ?? 'Kiến thức chung',
+              room: '',
+              bed: '',
+              sex: '',
+              age: 0,
+              treatmentDay: 1,
+              allergies: [],
+              diagnoses: [],
+            },
+            primary_diagnosis: prim ? {
+              icd10: String(prim.icd10 || ''),
+              name_vi: String(prim.condition_name_vi || prim.title || prim.icd10 || ''),
+            } : undefined,
+            differential_diagnoses: d.differential_diagnoses as CaseAnswer['differential_diagnoses'],
+            disposition: d.disposition as CaseAnswer['disposition'],
+            prerequisite_orders: d.prerequisite_orders as CaseAnswer['prerequisite_orders'],
+            text: msgText,
+          }
+          const answer: Answer = {
+            messageId: bid,
+            module: jsonPayload.role === 'doctor' ? 1 : 3,
+            moduleName: jsonPayload.role === 'doctor' ? 'Bác sĩ AI · Chẩn đoán & Phác đồ' : 'Dược sĩ AI · Thẩm định An toàn',
+            ...caseAnswer,
+          }
+          patch(() => ({ answer, retrievalMode }))
+          result = { id: bid, role: 'assistant', steps: [], running: false, answer, retrievalMode }
         }
-      }, ctrl.signal, askedFor, task)
+      }
     } catch (err) {
       patch(() => ({
         error: ctrl.signal.aborted ? 'Đã dừng theo yêu cầu.'

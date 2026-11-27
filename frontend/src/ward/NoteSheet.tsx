@@ -1,4 +1,4 @@
-// Phiếu chăm sóc theo mẫu 09/BV-01, nhiều dòng theo giờ trong ca (PRD F12, nháp).
+// Phiếu theo dõi và chăm sóc theo Thông tư 32/2023/TT-BYT (Mẫu 37/BV2 – 38/BV2), nhiều dòng theo giờ trong ca.
 // Dòng đầu dựng từ hồ sơ, y lệnh chính thức và kế hoạch đã lưu; điều dưỡng thêm dòng theo giờ, sửa, ký trước khi ghi EMR.
 // Nội dung chỉ nằm trong bộ nhớ của khung này: không lưu xuống trình duyệt, không gửi lên máy chủ.
 import { ClipboardCopy, Plus, Trash2 } from 'lucide-react'

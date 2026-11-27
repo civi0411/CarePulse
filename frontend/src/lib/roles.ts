@@ -1,7 +1,6 @@
 // Hệ sinh thái Trợ lý Lâm sàng Đa tác nhân CarePulse (v4.1):
-// 3 vai trò chuyên môn bình đẳng: Bác sĩ, Dược sĩ lâm sàng, Điều dưỡng.
-// Khóa vai trùng với vai trong token và backend (orders.ROLES): tên biến token là VITE_WARD_TOKEN_<KHÓA VIẾT HOA>.
-export type RoleKey = 'doctor_order' | 'doctor_drug' | 'nurse'
+// Chế độ mặc định là Xem chung / Giám sát (1 nội dung chung hiển thị thống nhất, không phân mảnh rối mắt).
+export type RoleKey = 'supervisor' | 'doctor_order' | 'doctor_drug' | 'nurse'
 export type Scope = 'general' | 'visit'
 
 export type Example = { n: number; title: string; desc: string; example: string }
@@ -12,8 +11,20 @@ export type Role = {
 
 export const ROLES: Role[] = [
   {
-    key: 'doctor_order', label: 'Bác sĩ · Kê y lệnh & Chẩn đoán', short: 'Bác sĩ',
-    desc: 'Chẩn đoán phân biệt (DDx), CPOE y lệnh nháp, kháng sinh đồ WISCA, duyệt cổng Gate.',
+    key: 'supervisor', label: 'Xem chung · Giám sát & Điều phối', short: 'Giám sát',
+    desc: 'Một màn hình chung thống nhất toàn bộ lâm sàng, y lệnh, thẩm định dược, điều dưỡng và Trợ lý AI.',
+    hello: 'hôm nay cần xem hồ sơ ca bệnh hay hỏi Trợ lý AI điều gì?',
+    placeholder: 'Hỏi chẩn đoán, tương tác thuốc, eGFR, quy trình điều dưỡng hoặc dán y lệnh (không ghi tên, mã NB)…',
+    tools: { safety: true },
+    examples: [
+      { n: 1, title: 'Đánh giá & Chẩn đoán phân biệt', desc: 'CURB-65/PSI và chẩn đoán phân biệt', example: 'Đánh giá nguy cơ và chẩn đoán phân biệt cho bệnh nhân nam 68 tuổi viêm phổi' },
+      { n: 3, title: 'Kiểm tra DDI & Chỉnh liều eGFR', desc: 'Tra bảng QĐ 5948, DDInter, QĐ 2147, BHYT TT 37/2024', example: 'eGFR 48 có cần chỉnh liều levofloxacin không?' },
+      { n: 2, title: 'Kế hoạch & Quy trình Điều dưỡng', desc: 'NANDA-I · NIC · NOC và chuẩn thao tác CP03', example: 'Lập kế hoạch chăm sóc: nữ 70 tuổi, COPD đợt cấp, ho khạc đờm nhiều, khó thở, SpO2 89, lo lắng' },
+    ],
+  },
+  {
+    key: 'doctor_order', label: 'Bác sĩ điều trị', short: 'Bác sĩ',
+    desc: 'Chẩn đoán 4 thành phần, phác đồ WISCA, ký duyệt y lệnh & cổng kiểm soát.',
     hello: 'cần hội đồng chẩn đoán hay y lệnh cho ca bệnh nào?',
     placeholder: 'Hỏi chẩn đoán, kháng sinh đồ WISCA, phác đồ điều trị (không ghi tên, mã người bệnh)…',
     tools: { safety: true },
@@ -24,8 +35,8 @@ export const ROLES: Role[] = [
     ],
   },
   {
-    key: 'doctor_drug', label: 'Dược sĩ lâm sàng · Thẩm định an toàn', short: 'Dược sĩ',
-    desc: 'Thẩm định an toàn thuốc (DDI 320k cặp, chỉnh liều eGFR, chuỗi R1 dị ứng, tương kỵ IV, BHYT).',
+    key: 'doctor_drug', label: 'Dược sĩ lâm sàng', short: 'Dược sĩ',
+    desc: 'Thẩm định an toàn thuốc (255/255 QĐ 5948, eGFR/CrCl, chuỗi R1, tương kỵ IV, BHYT TT 37/2024).',
     hello: 'cần thẩm định an toàn thuốc hay tương tác nào?',
     placeholder: 'Hỏi tương tác DDI, chỉnh liều eGFR, BHYT. Dán y lệnh: Shift+Enter xuống dòng, dòng cuối là câu hỏi…',
     tools: { safety: true },
@@ -36,8 +47,8 @@ export const ROLES: Role[] = [
     ],
   },
   {
-    key: 'nurse', label: 'Điều dưỡng · Kế hoạch chăm sóc & 5 Đúng', short: 'Điều dưỡng',
-    desc: 'Giám sát 5 Đúng, lịch tiêm truyền 24h (MAR), kế hoạch NANDA-I / NIC / NOC, quy trình kỹ thuật SOP.',
+    key: 'nurse', label: 'Điều dưỡng', short: 'Điều dưỡng',
+    desc: 'MAR 24h, kiểm tra 5 Đúng, sinh hiệu/Foley, NANDA-I/NIC/NOC và Mẫu 37/BV2–38/BV2 (TT 32/2023).',
     hello: 'hôm nay cần tra cứu quy trình hay kế hoạch chăm sóc?',
     placeholder: 'Hỏi quy trình SOP, kế hoạch chăm sóc hoặc mô tả tình trạng người bệnh (không ghi tên, mã)…',
     tools: { safety: false },

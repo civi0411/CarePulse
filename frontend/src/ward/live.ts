@@ -25,7 +25,11 @@ export function useCase(cid: string, role: RoleKey) {
     return () => { alive = false; off() }
   }, [cid, role])
   const update = useCallback((s: Sheet) => { setSheet(s); publishSheet(s) }, [])
-  const reload = useCallback(() => { ward.orders(cid).then(update).catch(() => {}) }, [cid, update])
+  const reload = useCallback(() => {
+    Promise.all([ward.record(cid), ward.orders(cid)])
+      .then(([r, s]) => { setRec(r); update(s) })
+      .catch(() => {})
+  }, [cid, update])
   return { rec, sheet, err, update, reload }
 }
 

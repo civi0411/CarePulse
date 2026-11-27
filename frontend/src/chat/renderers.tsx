@@ -21,14 +21,24 @@ const RENDERERS: Record<AnswerKind, (p: RenderProps) => ReactNode> = {
   case: ({ m, ask, onToast }) => m.answer?.kind === 'case' ? <CaseAnswer a={m.answer} onAsk={ask} onToast={onToast} /> : null,
   pharmacist: ({ m }) => (
     <Suspense fallback={<p className="note m-0">Đang hiển thị…</p>}>
-      <PharmacistAnswer r={m.pharm!} msgId={m.id} reusedOrder={m.reusedOrder} />
+      <PharmacistAnswer r={m.pharm!} msgId={m.id} reusedOrder={m.reusedOrder} retrievalMode={m.retrievalMode} />
     </Suspense>
   ),
 }
 
 export function RenderAnswer(p: RenderProps) {
   const k = answerKind(p.m)
-  return k ? <>{RENDERERS[k](p)}</> : null
+  if (!k) return null
+  return (
+    <>
+      {p.m.retrievalMode === 'DEGRADED' && k !== 'pharmacist' && (
+        <div role="alert" className="mb-2 rounded-lg border border-warn/40 bg-warn-soft px-3 py-2 text-[12.5px] text-warn">
+          <b>Chế độ tra cứu chuẩn dự phòng:</b> Kho tài liệu mở rộng tạm gián đoạn — chỉ dùng dữ liệu bảng quy chuẩn, tạm ngắt suy luận tự do.
+        </div>
+      )}
+      {RENDERERS[k](p)}
+    </>
+  )
 }
 
 // Nhãn ngắn của một câu trả lời cho lịch sử thao tác (không chứa câu hỏi, chỉ loại công cụ và kết quả)

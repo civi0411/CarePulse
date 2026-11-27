@@ -1,11 +1,11 @@
 // Tab Kế hoạch điều dưỡng (PRD F6, F7): mở khi y lệnh chính thức. AI đề xuất đầu mục NANDA-I · NOC · NIC,
 // điều dưỡng chọn, sửa, viết thêm. Đầu mục cần chỉ định y khoa → đề nghị gửi bác sĩ (không nằm trong kế hoạch).
-import { ArrowRightLeft, Check, CheckCircle2, Clock, Lock, PauseCircle, Plus, Send, ShieldAlert, Stethoscope, X } from 'lucide-react'
+import { Activity, ArrowRightLeft, Check, CheckCircle2, Clock, Lock, PauseCircle, Plus, Send, ShieldAlert, Stethoscope, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '../components/ui/button'
 import type { Diagnosis } from '../lib/api'
 import type { RoleKey } from '../lib/roles'
-import { ward, type Authority, type CarePlanState, type FiveRights, type NursingTaskItem, type Plan, type PlanPayload } from '../lib/ward'
+import { ward, type Authority, type CarePlanState, type CaseRecord, type FiveRights, type NursingTaskItem, type Plan, type PlanPayload } from '../lib/ward'
 import { cn } from '../lib/utils'
 import { pingActivity } from '../lib/activity'
 import { ErrorNote, fmtTime, roleShort } from './bits'
@@ -72,8 +72,103 @@ const HOLD_REASONS = [
   'Nghi ngờ phản ứng dị ứng / quá mẫn',
 ]
 
-function NursingTaskBoard({ cid, role, onToast }: { cid: string; role: RoleKey; onToast: (m: string) => void }) {
+export function QuickBedsideVitalsBar({
+  cid,
+  rec,
+  onToast,
+  onChanged,
+}: {
+  cid: string
+  rec: CaseRecord
+  onToast: (m: string) => void
+  onChanged: () => void
+}) {
+  const vMap = Object.fromEntries(rec.vitals.map((v) => [v.key, v.value]))
+  const [spo2, setSpo2] = useState(vMap.spo2 ? String(vMap.spo2) : '')
+  const [hr, setHr] = useState(vMap.hr ? String(vMap.hr) : '')
+  const [sbp, setSbp] = useState(vMap.sbp ? String(vMap.sbp) : '')
+  const [temp, setTemp] = useState(vMap.temp ? String(vMap.temp) : '')
+  const [urine, setUrine] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    const next = Object.fromEntries(rec.vitals.map((v) => [v.key, v.value]))
+    setSpo2(next.spo2 ? String(next.spo2) : '')
+    setHr(next.hr ? String(next.hr) : '')
+    setSbp(next.sbp ? String(next.sbp) : '')
+    setTemp(next.temp ? String(next.temp) : '')
+  }, [cid, rec.vitals])
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSaving(true)
+    try {
+      const payload: Record<string, number> = {}
+      if (spo2.trim()) payload.spo2 = Number(spo2)
+      if (hr.trim()) payload.hr = Number(hr)
+      if (sbp.trim()) payload.sbp = Number(sbp)
+      if (temp.trim()) payload.temp = Number(temp)
+      if (urine.trim()) payload.urine_output_ml_hr = Number(urine)
+      if (rec.weightKg) payload.weight_kg = rec.weightKg
+      const res = await ward.recordVitals(cid, payload)
+      if (res.aki_alert?.triggered) {
+        onToast(`⚠️ Đã lưu & bật cảnh báo KDIGO AKI thiểu niệu (${res.aki_alert.ml_per_kg_hr} mL/kg/giờ) sang Bác sĩ!`)
+      } else {
+        onToast('Đã cập nhật sinh hiệu & nước tiểu tại giường.')
+      }
+      onChanged()
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Không lưu được sinh hiệu')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <section className="rounded-xl border border-line bg-card p-3.5">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="m-0 flex items-center gap-1.5 font-display text-[14.5px] font-bold text-ink">
+          <Activity className="size-4 text-sky" /> Nhập nhanh Sinh hiệu & Nước tiểu Foley Tại giường
+        </h3>
+        <span className="text-[12px] text-muted">Nước tiểu Foley &lt; 0,5 mL/kg/giờ sẽ báo ngay Bác sĩ (KDIGO AKI)</span>
+      </div>
+      <form onSubmit={(e) => void submit(e)} className="grid gap-2 sm:grid-cols-6 items-end text-[12.5px]">
+        <label className="grid gap-0.5">
+          <span className="text-muted">SpO₂ (%)</span>
+          <input type="number" className="field tabular-nums" value={spo2} onChange={(e) => setSpo2(e.target.value)} placeholder="95" />
+        </label>
+        <label className="grid gap-0.5">
+          <span className="text-muted">Mạch (l/p)</span>
+          <input type="number" className="field tabular-nums" value={hr} onChange={(e) => setHr(e.target.value)} placeholder="88" />
+        </label>
+        <label className="grid gap-0.5">
+          <span className="text-muted">HA tâm thu</span>
+          <input type="number" className="field tabular-nums" value={sbp} onChange={(e) => setSbp(e.target.value)} placeholder="120" />
+        </label>
+        <label className="grid gap-0.5">
+          <span className="text-muted">Nhiệt độ (°C)</span>
+          <input type="number" step="0.1" className="field tabular-nums" value={temp} onChange={(e) => setTemp(e.target.value)} placeholder="37.0" />
+        </label>
+        <label className="grid gap-0.5">
+          <span className="text-muted font-semibold text-ink">Nước tiểu Foley (mL/h)</span>
+          <input type="number" step="1" className="field tabular-nums border-sky/40" value={urine} onChange={(e) => setUrine(e.target.value)} placeholder="vd: 20" />
+        </label>
+        <Button type="submit" size="sm" disabled={saving} className="min-h-[38px]">
+          {saving ? 'Đang lưu...' : 'Lưu sinh hiệu'}
+        </Button>
+      </form>
+      {rec.clinical_radar?.aki_oliguria_alert?.triggered && (
+        <div role="alert" className="mt-2.5 rounded-lg border border-danger/35 bg-danger-soft px-3 py-2 text-[12.5px] font-semibold text-danger">
+          {rec.clinical_radar.aki_oliguria_alert.message}
+        </div>
+      )}
+    </section>
+  )
+}
+
+export function NursingTaskBoard({ cid, role, rec, sheetVersion, onToast, onChanged }: { cid: string; role: RoleKey; rec?: CaseRecord; sheetVersion?: number; onToast: (m: string) => void; onChanged?: () => void }) {
   const [tasks, setTasks] = useState<NursingTaskItem[]>([])
+  const [shiftFilter, setShiftFilter] = useState<'all' | 'urgent' | 'morning' | 'evening' | 'done'>('all')
   const [activeTask, setActiveTask] = useState<NursingTaskItem | null>(null)
   const [holdTaskTarget, setHoldTaskTarget] = useState<NursingTaskItem | null>(null)
   const [holdReason, setHoldReason] = useState('')
@@ -88,6 +183,7 @@ function NursingTaskBoard({ cid, role, onToast }: { cid: string; role: RoleKey; 
   const [secondNurse, setSecondNurse] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const dualSignEnforced = Boolean(rec?.ward_feature_config?.high_alert_dual_sign_enforced)
 
   const load = () => {
     ward.tasks(cid)
@@ -95,7 +191,7 @@ function NursingTaskBoard({ cid, role, onToast }: { cid: string; role: RoleKey; 
       .catch((e) => setErr((e instanceof Error ? e.message : String(e))))
   }
 
-  useEffect(() => { load() }, [cid])
+  useEffect(() => { load() }, [cid, sheetVersion])
 
   const complete = async () => {
     if (!activeTask) return
@@ -103,9 +199,10 @@ function NursingTaskBoard({ cid, role, onToast }: { cid: string; role: RoleKey; 
     setErr(null)
     try {
       await ward.completeTask(cid, activeTask.task_id, fiveRights, secondNurse.trim() || undefined)
-      onToast(`Đã hoàn tất nhiệm vụ: ${activeTask.title}`)
+      onToast(`Đã ghi nhận thực hiện: ${activeTask.title}`)
       setActiveTask(null)
       load()
+      onChanged?.()
     } catch (e: unknown) {
       setErr((e instanceof Error ? e.message : String(e)) || 'Lỗi khi hoàn tất nhiệm vụ')
     } finally {
@@ -119,9 +216,10 @@ function NursingTaskBoard({ cid, role, onToast }: { cid: string; role: RoleKey; 
     setErr(null)
     try {
       await ward.holdTask(cid, holdTaskTarget.task_id, holdReason.trim())
-      onToast(`Đã ghi nhận hoãn cữ y lệnh: ${holdTaskTarget.title}`)
+      onToast(`Đã ghi nhận hoãn cữ thuốc: ${holdTaskTarget.title}`)
       setHoldTaskTarget(null)
       load()
+      onChanged?.()
     } catch (e: unknown) {
       setErr((e instanceof Error ? e.message : String(e)) || 'Lỗi khi hoãn cữ y lệnh')
     } finally {
@@ -133,135 +231,171 @@ function NursingTaskBoard({ cid, role, onToast }: { cid: string; role: RoleKey; 
   const heldCount = tasks.filter((t) => t.status === 'HELD').length
   const lockedCount = tasks.filter((t) => !!t.lock_reason && t.status !== 'HELD').length
 
+  const filteredTasks = tasks.filter((t) => {
+    if (shiftFilter === 'done') return t.status === 'COMPLETED'
+    if (shiftFilter === 'urgent') return t.status === 'PENDING' && (t.scheduled_time === 'STAT' || Boolean(t.ysite_alert) || Boolean(t.soft_blood_culture_reminder))
+    if (shiftFilter === 'morning') return t.status !== 'COMPLETED' && ['06:00', '08:00', '12:00'].includes(t.scheduled_time)
+    if (shiftFilter === 'evening') return t.status !== 'COMPLETED' && ['14:00', '16:00', '18:00', '20:00', '00:00'].includes(t.scheduled_time)
+    return true
+  })
+
+  const translateLockReason = (reason: string) =>
+    reason.includes('GATE_4') ? 'Chờ Bác sĩ ký duyệt y lệnh chính thức' : reason
+
   return (
-    <section className="rounded-2xl border border-line bg-card p-4 shadow-[var(--shadow-1)]">
+    <section className="rounded-xl border border-line bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <div>
           <h2 className="m-0 flex items-center gap-2 font-display text-[16px] font-bold text-ink">
-            <Clock className="size-4 text-primary" aria-hidden />
-            Lịch Trình Nhiệm Vụ Điều Dưỡng 24 Giờ & MAR (JCI IPSG 1-3)
+            <Clock className="size-4 text-sky" aria-hidden />
+            Lịch Thực Hiện Y Lệnh MAR 24 Giờ (Chuẩn 5 Đúng)
           </h2>
           <p className="note m-0 mt-0.5 text-ink-2">
-            Phân rã y lệnh chính thức thành lịch tiêm truyền, đo sinh hiệu, rút máu TDM và chăm sóc thiết bị.
+            Tự động phân rã theo khung giờ ca trực từ y lệnh đã duyệt.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-[12px]">
+        <div className="flex items-center gap-2 text-[12px] tabular-nums">
           <span className="rounded-full bg-paper px-2.5 py-1 border border-line font-medium">
             Tổng: <b>{tasks.length}</b>
           </span>
-          <span className="rounded-full bg-[var(--mint-soft)] text-[var(--mint-ink)] px-2.5 py-1 font-semibold">
+          <span className="rounded-full bg-ok-soft text-ok px-2.5 py-1 font-semibold">
             Đã xong: <b>{completedCount}</b>
           </span>
           {heldCount > 0 && (
-            <span className="rounded-full bg-amber-500/20 text-amber-800 px-2.5 py-1 font-semibold flex items-center gap-1 border border-amber-500/30">
+            <span className="rounded-full bg-warn-soft text-warn px-2.5 py-1 font-semibold flex items-center gap-1 border border-warn/30">
               <PauseCircle className="size-3" /> Hoãn cữ: <b>{heldCount}</b>
             </span>
           )}
           {lockedCount > 0 && (
             <span className="rounded-full bg-warn-soft text-warn px-2.5 py-1 font-semibold flex items-center gap-1">
-              <Lock className="size-3" /> Tạm khóa: <b>{lockedCount}</b>
+              <Lock className="size-3" /> Chờ duyệt: <b>{lockedCount}</b>
             </span>
           )}
         </div>
       </div>
 
+      {/* Bộ lọc ca trực */}
+      <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Lọc theo khung giờ ca trực">
+        {[
+          { key: 'all', label: `Tất cả (${tasks.length})` },
+          { key: 'urgent', label: 'Cần chú ý / STAT' },
+          { key: 'morning', label: 'Ca Sáng (06h–12h)' },
+          { key: 'evening', label: 'Ca Chiều–Đêm (14h–00h)' },
+          { key: 'done', label: `Đã xong (${completedCount})` },
+        ].map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            role="radio"
+            aria-checked={shiftFilter === f.key}
+            onClick={() => setShiftFilter(f.key as typeof shiftFilter)}
+            className={cn('ghost text-[12px]', shiftFilter === f.key && '!border-ink !bg-ink !text-bg')}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
       {err && <div className="mt-3"><ErrorNote msg={err} onClose={() => setErr(null)} /></div>}
 
-      <div className="mt-3 grid gap-2">
-        {tasks.map((t) => {
+      <div className="mt-3 grid gap-2.5">
+        {filteredTasks.map((t) => {
           const isDone = t.status === 'COMPLETED'
           const isHeld = t.status === 'HELD'
           const isLocked = Boolean(t.lock_reason) && !isHeld
-          const isAutoHold = t.title.includes('AUTO_HOLD_DOSE') || Boolean(t.description?.includes('AUTO_HOLD_DOSE'))
-          const isNew = t.title.includes('[MỚI]') || Boolean(t.description?.includes('[MỚI]'))
-          const isStop = t.title.includes('[NGỪNG]') || Boolean(t.description?.includes('[NGỪNG]'))
-          const isYSite = t.title.includes('Y-SITE') || Boolean(t.description?.includes('Y-SITE'))
+          const isCancelled = t.status === 'CANCELLED'
+          const ysite = t.ysite_alert
 
           return (
             <div
               key={t.task_id}
               className={cn(
-                'flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border p-3 transition-colors',
-                isDone ? 'border-line/70 bg-paper/60 opacity-80'
-                : isHeld ? 'border-amber-400/80 bg-amber-50/50'
-                : isAutoHold ? 'border-rose-400 bg-rose-50/40'
-                : isLocked ? 'border-warn/30 bg-warn-soft/20'
-                : 'border-line bg-paper shadow-sm'
+                'flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors',
+                isDone ? 'border-line/70 bg-paper/60 opacity-75'
+                : isHeld ? 'border-warn/50 bg-warn-soft/35'
+                : isCancelled ? 'border-danger/30 bg-danger-soft/20 opacity-70'
+                : isLocked ? 'border-warn/30 bg-warn-soft/15'
+                : 'border-line bg-paper',
               )}
             >
               <div className="flex items-start gap-3 flex-1 min-w-0">
-                <span className="code font-bold min-w-[54px] text-center text-[13px] bg-card px-2 py-1 rounded border border-line">
+                <span className="code font-bold min-w-[56px] text-center text-[13px] bg-card px-2 py-1.5 rounded-lg border border-line tabular-nums">
                   {t.scheduled_time}
                 </span>
                 <div className="flex-1 min-w-0">
-                  {isAutoHold && (
-                    <div className="mb-1.5 flex items-center gap-1.5 rounded-lg border border-rose-500/50 bg-rose-500/15 px-2.5 py-1 text-[12px] font-bold text-rose-700">
-                      <ShieldAlert className="size-3.5 shrink-0" />
-                      TỰ ĐỘNG TẠM HOÃN: Theo cảnh báo an toàn cận lâm sàng!
-                    </div>
-                  )}
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[14px] font-bold text-ink">{t.title}</span>
+                    <span className={cn('text-[14.5px] font-bold text-ink', isCancelled && 'line-through')}>{t.title}</span>
+                    {t.diff_badge === 'NEW' && (
+                      <span className="rounded bg-sky-soft px-2 py-0.5 text-[11px] font-bold text-sky-ink border border-sky/30">MỚI KÊ</span>
+                    )}
+                    {t.diff_badge === 'MODIFIED' && (
+                      <span className="rounded bg-warn-soft px-2 py-0.5 text-[11px] font-bold text-warn border border-warn/30">ĐỔI LIỀU</span>
+                    )}
+                    {t.diff_badge === 'STOPPED' && (
+                      <span className="rounded bg-danger-soft px-2 py-0.5 text-[11px] font-bold text-danger border border-danger/30">ĐÃ NGỪNG</span>
+                    )}
                     {isHeld && (
-                      <span className="inline-flex items-center gap-1 rounded bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-500/40">
+                      <span className="inline-flex items-center gap-1 rounded bg-warn-soft px-2 py-0.5 text-[11px] font-bold text-warn border border-warn/40">
                         <PauseCircle className="size-3" /> ĐÃ HOÃN CỮ
                       </span>
                     )}
-                    {isNew && (
-                      <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-500/30">
-                        [MỚI]
-                      </span>
-                    )}
-                    {isStop && (
-                      <span className="inline-flex items-center gap-1 rounded bg-rose-500/15 px-2 py-0.5 text-[11px] font-bold text-rose-700 border border-rose-500/30">
-                        [NGỪNG]
-                      </span>
-                    )}
-                    {isYSite && (
-                      <span className="inline-flex items-center gap-1 rounded bg-purple-500/15 px-2 py-0.5 text-[11px] font-bold text-purple-700 border border-purple-500/30">
-                        Y-SITE CẨN TRỌNG
-                      </span>
-                    )}
                     {t.requires_double_check && (
-                      <span className="inline-flex items-center gap-1 rounded bg-danger/10 px-2 py-0.5 text-[11px] font-bold text-danger border border-danger/30">
-                        <ShieldAlert className="size-3" /> High-Alert: 2 ĐD Đối kiểm (IPSG 3)
+                      <span className="inline-flex items-center gap-1 rounded bg-danger-soft px-2 py-0.5 text-[11px] font-bold text-danger border border-danger/30">
+                        <ShieldAlert className="size-3" /> Thuốc Nguy Cơ Cao
                       </span>
                     )}
-                    {isLocked && (
+                    {isLocked && t.lock_reason && (
                       <span className="inline-flex items-center gap-1 rounded bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn">
-                        <Lock className="size-3" /> {t.lock_reason}
+                        <Lock className="size-3" /> {translateLockReason(t.lock_reason)}
                       </span>
                     )}
                   </div>
-                  {t.description && <p className="m-0 mt-0.5 text-[12.5px] text-muted">{t.description}</p>}
+
+                  {ysite && (
+                    <div className={cn(
+                      'mt-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold',
+                      ysite.severity === 'HARD_BLOCK_NEONATE' ? 'border-danger/45 bg-danger-soft text-danger' : 'border-warn/40 bg-warn-soft text-warn',
+                    )}>
+                      {ysite.message}
+                    </div>
+                  )}
+
+                  {t.soft_blood_culture_reminder && !isDone && (
+                    <div className="mt-1.5 rounded-lg border border-sky/30 bg-sky-soft/60 px-2.5 py-1.5 text-[12px] text-sky-ink">
+                      {t.soft_blood_culture_reminder}
+                    </div>
+                  )}
+
+                  {t.description && <p className="m-0 mt-1 text-[12.5px] text-muted">{t.description}</p>}
                   {isHeld && (
-                    <p className="m-0 mt-1 text-[12px] text-amber-900 bg-amber-100/70 p-1.5 rounded border border-amber-300 font-medium">
-                      Lý do hoãn cữ: {t.lock_reason || 'Điều dưỡng tạm hoãn cữ theo dõi lâm sàng'}
+                    <p className="m-0 mt-1 text-[12px] text-warn bg-warn-soft/50 p-1.5 rounded border border-warn/30 font-medium">
+                      Lý do hoãn cữ: {t.held_reason || t.lock_reason || 'Điều dưỡng tạm hoãn cữ theo dõi lâm sàng'}
                     </p>
                   )}
                   {isDone && (
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px] text-muted">
-                      <span className="inline-flex items-center gap-1 text-[var(--mint-ink)] font-medium">
-                        <CheckCircle2 className="size-3.5" /> Hoàn tất bởi {t.executed_by}
+                      <span className="inline-flex items-center gap-1 text-ok font-medium">
+                        <CheckCircle2 className="size-3.5" /> Đã thực hiện bởi {t.executed_by}
                       </span>
-                      {t.double_check_nurse_id && (
-                        <span>· ĐD đối kiểm: <b>{t.double_check_nurse_id}</b></span>
-                      )}
-                      {t.five_rights && (
-                        <span className="code">5 Đúng: Đã xác thực</span>
-                      )}
+                      {t.double_check_nurse_id && <span>· ĐD đối kiểm: <b>{t.double_check_nurse_id}</b></span>}
+                      {t.five_rights && <span className="code">5 Đúng: Đạt</span>}
                     </div>
                   )}
                 </div>
               </div>
 
-              {!isDone && !isHeld && !isLocked && (role === 'nurse') && (
-                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                  <Button size="sm" onClick={() => { setActiveTask(t); setErr(null) }}>
-                    <Check className="size-3.5 mr-1" /> Ký Thực Hiện (MAR)
+              {!isDone && !isHeld && !isLocked && !isCancelled && role === 'nurse' && (
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Button size="sm" className="min-h-[44px] px-4" onClick={() => { setActiveTask(t); setErr(null) }}>
+                    <Check className="size-4 mr-1" /> Xác nhận 5 Đúng
                   </Button>
-                  <Button size="sm" variant="outline" className="border-amber-300 text-amber-800 hover:bg-amber-50" onClick={() => { setHoldTaskTarget(t); setHoldReason(''); setErr(null) }}>
-                    <PauseCircle className="size-3.5 mr-1 text-amber-600" /> Hoãn cữ / Hold
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="min-h-[44px] border-warn/40 text-warn hover:bg-warn-soft"
+                    onClick={() => { setHoldTaskTarget(t); setHoldReason(''); setErr(null) }}
+                  >
+                    <PauseCircle className="size-4 mr-1" /> Hoãn cữ
                   </Button>
                 </div>
               )}
@@ -272,52 +406,33 @@ function NursingTaskBoard({ cid, role, onToast }: { cid: string; role: RoleKey; 
 
       {holdTaskTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-card p-5 shadow-2xl animate-in fade-in-50">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-card p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
               <div>
-                <h3 className="m-0 font-display text-[16px] font-bold text-amber-900 flex items-center gap-1.5">
-                  <PauseCircle className="size-5 text-amber-600" /> Hoãn Cữ Thuốc Tại Giường
+                <h3 className="m-0 font-display text-[16px] font-bold text-warn flex items-center gap-1.5">
+                  <PauseCircle className="size-5" /> Hoãn Cữ Thuốc Tại Giường
                 </h3>
                 <p className="note m-0 mt-0.5">{holdTaskTarget.title} ({holdTaskTarget.scheduled_time})</p>
               </div>
-              <button type="button" onClick={() => setHoldTaskTarget(null)} className="ghost p-1">
-                <X className="size-4" />
-              </button>
+              <button type="button" onClick={() => setHoldTaskTarget(null)} className="ghost p-1"><X className="size-4" /></button>
             </div>
             <div className="mt-3 grid gap-2.5 text-[13px]">
-              <p className="text-muted m-0">Chọn lý do nhanh hoặc nhập lý do lâm sàng hoãn cữ dùng thuốc:</p>
+              <p className="text-muted m-0">Chọn nhanh lý do lâm sàng:</p>
               <div className="flex flex-wrap gap-1">
                 {HOLD_REASONS.map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setHoldReason(r)}
-                    className="text-[11.5px] rounded-full border border-line bg-paper px-2 py-0.5 text-ink hover:border-ink"
-                  >
+                  <button key={r} type="button" onClick={() => setHoldReason(r)} className="text-[11.5px] rounded-full border border-line bg-paper px-2 py-1 text-ink hover:border-ink">
                     {r}
                   </button>
                 ))}
               </div>
               <label className="grid gap-1 text-[13px] font-medium text-ink">
                 Lý do hoãn cữ (bắt buộc):
-                <textarea
-                  className="field min-h-16 text-[14px]"
-                  value={holdReason}
-                  onChange={(e) => setHoldReason(e.target.value)}
-                  placeholder="Nhập lý do hoãn cữ theo dõi..."
-                  autoFocus
-                  required
-                />
+                <textarea className="field min-h-16 text-[14px]" value={holdReason} onChange={(e) => setHoldReason(e.target.value)} autoFocus required />
               </label>
             </div>
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="outline" onClick={() => setHoldTaskTarget(null)}>Hủy</Button>
-              <Button
-                variant="default"
-                className="bg-amber-600 hover:bg-amber-700 text-white"
-                disabled={holding || holdReason.trim().length < 3}
-                onClick={handleHoldTask}
-              >
+              <Button disabled={holding || holdReason.trim().length < 3} onClick={handleHoldTask}>
                 {holding ? 'Đang lưu...' : 'Xác Nhận Hoãn Cữ'}
               </Button>
             </div>
@@ -327,28 +442,26 @@ function NursingTaskBoard({ cid, role, onToast }: { cid: string; role: RoleKey; 
 
       {activeTask && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-line bg-card p-5 shadow-2xl animate-in fade-in-50">
+          <div className="w-full max-w-lg rounded-2xl border border-line bg-card p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
               <div>
-                <h3 className="m-0 font-display text-[16px] font-bold text-ink">Bảng Kiểm 5 Đúng & Xác Nhận MAR</h3>
+                <h3 className="m-0 font-display text-[16px] font-bold text-ink">Bảng Kiểm 5 Đúng & Ghi Giờ Thực Hiện</h3>
                 <p className="note m-0 mt-0.5">{activeTask.title}</p>
               </div>
-              <button type="button" onClick={() => setActiveTask(null)} className="ghost p-1">
-                <X className="size-4" />
-              </button>
+              <button type="button" onClick={() => setActiveTask(null)} className="ghost p-1"><X className="size-4" /></button>
             </div>
 
             <div className="mt-3 grid gap-2.5 text-[13px]">
               <div className="rounded-xl border border-line bg-paper p-3 grid gap-2">
-                <b className="text-ink">Quy tắc 5 Đúng (JCI IPSG 1):</b>
+                <b className="text-ink">Bảng kiểm 5 Đúng:</b>
                 {[
-                  { key: 'right_patient', label: '1. Đúng người bệnh (Đối chiếu họ tên, ngày sinh, số giường)' },
-                  { key: 'right_drug', label: '2. Đúng thuốc (Kiểm tra nhãn mác, hạn dùng, biệt dược/hoạt chất)' },
-                  { key: 'right_dose', label: '3. Đúng liều lượng (Kiểm tra hàm lượng và liều bác sĩ kê)' },
-                  { key: 'right_route', label: '4. Đúng đường dùng (Đường uống / Tiêm truyền tĩnh mạch / Dưới da)' },
-                  { key: 'right_time', label: '5. Đúng thời điểm (Đúng khung giờ và tần suất y lệnh)' },
+                  { key: 'right_patient', label: '1. Đúng người bệnh (Họ tên, năm sinh, số giường)' },
+                  { key: 'right_drug', label: '2. Đúng thuốc (Đối chiếu nhãn & hoạt chất)' },
+                  { key: 'right_dose', label: '3. Đúng liều lượng' },
+                  { key: 'right_route', label: '4. Đúng đường dùng & tốc độ truyền' },
+                  { key: 'right_time', label: '5. Đúng thời điểm' },
                 ].map(({ key, label }) => (
-                  <label key={key} className="flex items-center gap-2 cursor-pointer">
+                  <label key={key} className="flex items-center gap-2 cursor-pointer min-h-[32px]">
                     <input
                       type="checkbox"
                       checked={fiveRights[key as keyof FiveRights] as boolean}
@@ -361,19 +474,25 @@ function NursingTaskBoard({ cid, role, onToast }: { cid: string; role: RoleKey; 
               </div>
 
               {activeTask.requires_double_check && (
-                <div className="rounded-xl border border-danger/30 bg-danger/5 p-3 grid gap-1.5">
-                  <b className="flex items-center gap-1.5 text-danger">
-                    <ShieldAlert className="size-4" /> Yêu cầu Đối kiểm Độc lập 2 Điều dưỡng (JCI IPSG 3)
+                <div className="rounded-xl border border-warn/40 bg-warn-soft/35 p-3 grid gap-1.5">
+                  <b className="flex items-center gap-1.5 text-warn">
+                    <ShieldAlert className="size-4" /> Thuốc Nguy Cơ Cao (Lưu ý an toàn 5 Đúng)
                   </b>
-                  <p className="note m-0 text-ink-2">Thuốc nguy cơ cao bắt buộc điều dưỡng thứ hai đối kiểm và ghi nhận mã nhân viên.</p>
-                  <input
-                    type="text"
-                    value={secondNurse}
-                    onChange={(e) => setSecondNurse(e.target.value)}
-                    placeholder="Nhập mã nhân viên Điều dưỡng thứ 2 (vd: nurse-02)"
-                    className="field mt-1"
-                    required
-                  />
+                  <p className="note m-0 text-ink-2">
+                    {dualSignEnforced
+                      ? 'Bệnh viện yêu cầu nhập mã Điều dưỡng thứ hai cùng đối kiểm.'
+                      : 'Chế độ tiêu chuẩn: kiểm tra kỹ liều và tốc độ truyền (nhập mã ĐD đối kiểm nếu có).'}
+                  </p>
+                  {dualSignEnforced && (
+                    <input
+                      type="text"
+                      value={secondNurse}
+                      onChange={(e) => setSecondNurse(e.target.value)}
+                      placeholder="Nhập mã Điều dưỡng đối kiểm (vd: dd-02)"
+                      className="field mt-1"
+                      required
+                    />
+                  )}
                 </div>
               )}
             </div>
@@ -383,10 +502,11 @@ function NursingTaskBoard({ cid, role, onToast }: { cid: string; role: RoleKey; 
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="outline" onClick={() => setActiveTask(null)}>Hủy</Button>
               <Button
-                disabled={submitting || (activeTask.requires_double_check && !secondNurse.trim())}
+                className="min-h-[44px]"
+                disabled={submitting || (dualSignEnforced && activeTask.requires_double_check && !secondNurse.trim())}
                 onClick={complete}
               >
-                {submitting ? 'Đang ký số...' : 'Ký Số Xác Nhận Hoàn Tất'}
+                {submitting ? 'Đang lưu...' : 'Xác Nhận Đã Thực Hiện'}
               </Button>
             </div>
           </div>
@@ -443,7 +563,6 @@ export function NursingPlan({ cid, role, version, onToast, onChanged }: { cid: s
   return (
     <div className="grid gap-3" data-mod="2">
       <ErrorNote msg={err} onClose={() => setErr(null)} />
-      <NursingTaskBoard cid={cid} role={role} onToast={onToast} />
       {st.locked ? (
         <section className="flex items-start gap-2 rounded-2xl border border-line bg-paper px-4 py-3">
           <Lock className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />

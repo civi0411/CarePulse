@@ -1,8 +1,8 @@
 // Mảnh giao diện dùng chung cho luồng theo người bệnh. Màu chỉ mang nghĩa trạng thái và luôn kèm chữ / biểu tượng.
-import { AlertTriangle, BookOpen, Check, CircleSlash, FileText, Info, Scale, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, BookOpen, Check, CircleSlash, Info, Scale, ShieldCheck, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useState } from 'react'
 import { ROLES, type RoleKey } from '../lib/roles'
-import { SIGNERS, STATUS_LABEL, signerOf, type EvidenceBundle, type FactItem, type Finding, type HypothesisFalsification, type OrderLine, type RejectedOption, type SheetStatus, type SourceBrief } from '../lib/ward'
+import { SIGNERS, STATUS_LABEL, signerOf, ward, type EvidenceBundle, type Finding, type HypothesisFalsification, type OrderLine, type RejectedOption, type SheetStatus, type SourceBrief } from '../lib/ward'
 import { cn } from '../lib/utils'
 
 export const roleShort = (r: RoleKey | string) => ROLES.find((x) => x.key === r)?.short ?? r
@@ -117,40 +117,46 @@ export function CoverageBar({ bundle }: { bundle?: EvidenceBundle }) {
   const pending = cs?.paraclinical_pending || []
   const failClosed = cs?.safety_fail_closed
   const reasons = cs?.fail_closed_reasons || []
+  const degraded = bundle.retrieval_mode === 'DEGRADED'
 
   return (
-    <div className="mb-3 rounded-xl border border-line bg-paper p-3 text-[12px] shadow-sm">
-      <div className="mb-2 flex items-center justify-between border-b border-line pb-1.5 font-semibold text-ink">
+    <div className="mb-3 rounded-xl border border-line bg-paper p-3 text-[12px]">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-1.5 font-semibold text-ink">
         <span className="flex items-center gap-1.5">
           <ShieldCheck className="size-4 text-sky" />
-          Huy hiệu Độ phủ Tri thức & An toàn Lâm sàng (Coverage-Aware)
+          Độ phủ Tri thức Y khoa & An toàn Hồ sơ
         </span>
-        {failClosed ? (
-          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700">
-            FAIL-CLOSED ACTIVE
-          </span>
-        ) : (
-          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-            100% COVERED
-          </span>
-        )}
+        <div className="flex items-center gap-1.5">
+          {degraded && (
+            <span className="rounded-full border border-warn/40 bg-warn-soft px-2.5 py-0.5 text-[11px] font-bold text-warn">
+              Chế độ tra cứu dự phòng (Đang dùng bảng chuẩn)
+            </span>
+          )}
+          {failClosed ? (
+            <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-[11px] font-bold text-danger">
+              Cần Bác sĩ kiểm tra trực tiếp
+            </span>
+          ) : (
+            <span className="rounded-full bg-ok-soft px-2.5 py-0.5 text-[11px] font-semibold text-ok">
+              Đủ dữ liệu an toàn nền
+            </span>
+          )}
+        </div>
       </div>
       <div className="grid gap-2 sm:grid-cols-3">
-        {/* Đèn 1: Dược viện Gold */}
         <div className="flex items-start gap-2 rounded-lg bg-soft p-2">
-          <div className="mt-0.5 size-2.5 shrink-0 rounded-full bg-emerald-500 shadow-sm" />
+          <div className="mt-0.5 size-2.5 shrink-0 rounded-full bg-ok" />
           <div>
-            <div className="font-medium text-ink">Đèn 1: Tri thức Dược viện Gold</div>
-            <div className="text-[11.5px] text-muted">100% chuẩn hóa Bộ Y tế & Dược thư QG</div>
+            <div className="font-medium text-ink">Danh mục Dược chuẩn</div>
+            <div className="text-[11.5px] text-muted">Đối chiếu 255/255 cặp QĐ 5948 & Dược thư QG</div>
           </div>
         </div>
 
-        {/* Đèn 2: Cận lâm sàng */}
         <div className="flex items-start gap-2 rounded-lg bg-soft p-2">
-          <div className={cn('mt-0.5 size-2.5 shrink-0 rounded-full shadow-sm', pending.length === 0 ? 'bg-emerald-500' : 'bg-amber-500')} />
+          <div className={cn('mt-0.5 size-2.5 shrink-0 rounded-full', pending.length === 0 ? 'bg-ok' : 'bg-warn')} />
           <div>
             <div className="font-medium text-ink">
-              {pending.length === 0 ? 'Đèn 2: Cận lâm sàng đủ' : `Đèn 2: Chờ ${pending.length} kết quả CLS`}
+              {pending.length === 0 ? 'Cận lâm sàng cốt lõi đủ' : `Đang chờ ${pending.length} kết quả CLS`}
             </div>
             <div className="text-[11.5px] text-muted">
               {pending.length === 0 ? 'Đã có đủ xét nghiệm trọng yếu' : pending.join(', ')}
@@ -158,24 +164,23 @@ export function CoverageBar({ bundle }: { bundle?: EvidenceBundle }) {
           </div>
         </div>
 
-        {/* Đèn 3: Dữ liệu an toàn */}
         <div className="flex items-start gap-2 rounded-lg bg-soft p-2">
-          <div className={cn('mt-0.5 size-2.5 shrink-0 rounded-full shadow-sm', failClosed ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500')} />
+          <div className={cn('mt-0.5 size-2.5 shrink-0 rounded-full', failClosed ? 'bg-danger' : 'bg-ok')} />
           <div>
-            <div className={cn('font-medium', failClosed ? 'font-semibold text-rose-700' : 'text-ink')}>
-              {failClosed ? 'Đèn 3: Phòng vệ Đóng (Fail-Closed)' : 'Đèn 3: Dữ liệu an toàn xác thực'}
+            <div className={cn('font-medium', failClosed ? 'font-semibold text-danger' : 'text-ink')}>
+              {failClosed ? 'Thiếu thông số an toàn nền' : 'Thông số an toàn đã xác thực'}
             </div>
             <div className="text-[11.5px] text-muted">
-              {failClosed ? reasons[0] || 'Thiếu dữ liệu an toàn trọng yếu' : 'Đầy đủ tiền sử dị ứng, cân nặng & eGFR'}
+              {failClosed ? reasons[0] || 'Cần bổ sung dị ứng, cân nặng hoặc eGFR' : 'Đầy đủ tiền sử dị ứng, cân nặng & eGFR'}
             </div>
           </div>
         </div>
       </div>
 
       {failClosed && (
-        <div className="mt-2 rounded-lg bg-rose-50 p-2 text-[11.5px] text-rose-800">
-          <b>Lưu ý An toàn:</b> Hệ thống từ chối dán nhãn "An Toàn" và yêu cầu Bác sĩ xác nhận khi kê y lệnh thường quy.
-          <span className="ml-1 font-semibold text-rose-900 underline">Quyền ký cấp cứu STAT Break-the-Glass không bao giờ bị khóa!</span>
+        <div className="mt-2 rounded-lg bg-danger-soft p-2 text-[11.5px] text-danger">
+          <b>Lưu ý an toàn:</b> Hệ thống chưa tự động xác nhận độ an toàn khi thiếu thông số nền; Bác sĩ kiểm tra trực tiếp trước khi ký.{' '}
+          <span className="font-semibold underline">Y lệnh Cấp cứu Khẩn (STAT) luôn mở.</span>
         </div>
       )}
     </div>
@@ -187,16 +192,16 @@ export function RejectedOptionsCard({ options }: { options?: RejectedOption[] })
   if (!options || options.length === 0) return null
 
   return (
-    <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-[12.5px] text-amber-950 shadow-sm">
+    <div className="mb-3 rounded-xl border border-warn/30 bg-warn-soft/50 p-3 text-[12.5px] text-ink">
       <div className="flex items-center justify-between font-semibold">
-        <span className="flex items-center gap-1.5 text-amber-800">
+        <span className="flex items-center gap-1.5 text-warn">
           <CircleSlash className="size-4" />
-          Tùy chọn bị loại trừ (Negative Retrieval / Phủ định tất định): {options.length} phương án
+          Thuốc không phù hợp trên người bệnh này (Hệ thống đã lọc bỏ): {options.length} mục
         </span>
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}
-          className="text-[11.5px] font-medium text-amber-800 underline hover:text-amber-950"
+          className="text-[11.5px] font-medium text-warn underline"
         >
           {expanded ? 'Thu gọn' : 'Xem chi tiết'}
         </button>
@@ -205,16 +210,16 @@ export function RejectedOptionsCard({ options }: { options?: RejectedOption[] })
       {expanded && (
         <div className="mt-2 space-y-2">
           {options.map((opt, idx) => (
-            <div key={idx} className="rounded-lg border border-amber-200/80 bg-white p-2.5 shadow-xs">
+            <div key={idx} className="rounded-lg border border-warn/30 bg-card p-2.5">
               <div className="flex items-center justify-between font-medium text-ink">
-                <span className="font-semibold text-rose-700">{opt.candidate_name}</span>
-                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-mono text-amber-800">
+                <span className="font-semibold text-danger">{opt.candidate_name}</span>
+                <span className="rounded bg-warn-soft px-1.5 py-0.5 text-[11px] font-mono text-warn">
                   {opt.contraindication_code}
                 </span>
               </div>
               <p className="mt-1 text-[12px] text-ink-2"><b>Lý do loại trừ:</b> {opt.reason}</p>
               {opt.alternative_suggested && (
-                <p className="mt-0.5 text-[12px] text-emerald-700"><b>Đề xuất thay thế:</b> {opt.alternative_suggested}</p>
+                <p className="mt-0.5 text-[12px] text-ok"><b>Gợi ý thay thế:</b> {opt.alternative_suggested}</p>
               )}
               <div className="mt-1 text-[11px] text-muted">Căn cứ: <span className="font-mono">{opt.source_id}</span></div>
             </div>
@@ -229,11 +234,11 @@ export function FalsificationCard({ falsifications }: { falsifications?: Hypothe
   if (!falsifications || falsifications.length === 0) return null
 
   return (
-    <div className="mb-3 rounded-xl border border-line bg-paper p-3 text-[12.5px] shadow-sm">
+    <div className="mb-3 rounded-xl border border-line bg-paper p-3 text-[12.5px]">
       <div className="mb-2 flex items-center justify-between border-b border-line pb-1.5 font-semibold text-ink">
         <span className="flex items-center gap-1.5">
-          <Scale className="size-4 text-indigo-600" />
-          Đánh giá Phản nghiệm Đa giả thuyết (Pro vs. Con trên Knowledge Graph)
+          <Scale className="size-4 text-sky" />
+          Biện luận Ủng hộ & Loại trừ theo Dữ kiện Lâm sàng
         </span>
       </div>
 
@@ -242,15 +247,11 @@ export function FalsificationCard({ falsifications }: { falsifications?: Hypothe
           <div key={idx} className="rounded-lg border border-line bg-card p-2.5">
             <div className="flex items-center justify-between font-medium text-ink">
               <span className="font-semibold">{hf.candidate_name} <span className="text-muted font-normal">({hf.candidate_icd})</span></span>
-              <span className={cn('rounded px-1.5 py-0.5 text-[11px] font-mono',
-                hf.falsification_score > 0.5 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700')}>
-                Điểm phản nghiệm: {hf.falsification_score}
-              </span>
             </div>
 
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              <div className="rounded bg-emerald-50/60 p-2 text-[11.5px] text-emerald-950">
-                <b className="text-emerald-800">PRO (Ủng hộ):</b>
+              <div className="rounded bg-ok-soft/60 p-2 text-[11.5px] text-ink">
+                <b className="text-ok">Điểm ủng hộ:</b>
                 {hf.supporting_evidence.length > 0 ? (
                   <ul className="mt-1 list-disc pl-4 space-y-0.5">
                     {hf.supporting_evidence.map((s, i) => <li key={i}>{s}</li>)}
@@ -258,19 +259,19 @@ export function FalsificationCard({ falsifications }: { falsifications?: Hypothe
                 ) : <span className="block mt-0.5 text-muted">Chưa có bằng chứng ủng hộ trực tiếp</span>}
               </div>
 
-              <div className="rounded bg-rose-50/60 p-2 text-[11.5px] text-rose-950">
-                <b className="text-rose-800">CON (Phản bác / Thiếu):</b>
+              <div className="rounded bg-danger-soft/50 p-2 text-[11.5px] text-ink">
+                <b className="text-danger">Điểm cần loại trừ / còn thiếu:</b>
                 {hf.refuting_or_missing.length > 0 ? (
                   <ul className="mt-1 list-disc pl-4 space-y-0.5">
                     {hf.refuting_or_missing.map((s, i) => <li key={i}>{s}</li>)}
                   </ul>
-                ) : <span className="block mt-0.5 text-muted">Không có bằng chứng mâu thuẫn trực tiếp</span>}
+                ) : <span className="block mt-0.5 text-muted">Chưa ghi nhận mâu thuẫn trực tiếp</span>}
               </div>
             </div>
 
             {hf.unexplained_findings.length > 0 && (
-              <div className="mt-1.5 rounded bg-amber-50 p-2 text-[11.5px] text-amber-900">
-                <b className="text-amber-800">Bất thường chưa giải thích (sau khi trừ bệnh nền):</b>
+              <div className="mt-1.5 rounded bg-warn-soft p-2 text-[11.5px] text-warn">
+                <b>Bất thường chưa giải thích được (ngoài bệnh nền):</b>
                 <ul className="mt-0.5 list-disc pl-4 space-y-0.5">
                   {hf.unexplained_findings.map((u, i) => <li key={i}>{u}</li>)}
                 </ul>
@@ -283,43 +284,53 @@ export function FalsificationCard({ falsifications }: { falsifications?: Hypothe
   )
 }
 
-export function FactChip({ fact }: { fact: FactItem }) {
-  const [open, setOpen] = useState(false)
-
+export function FeedbackThumb({
+  cid,
+  targetType,
+  targetId,
+  onToast,
+}: {
+  cid: string
+  targetType: 'regimen' | 'diagnosis' | 'step_down' | 'care_note' | 'panel'
+  targetId: string
+  onToast?: (m: string) => void
+}) {
+  const [voted, setVoted] = useState<'up' | 'down' | null>(null)
+  const send = async (rating: 'up' | 'down') => {
+    setVoted(rating)
+    try {
+      await ward.sendFeedback(cid, { target_type: targetType, target_id: targetId, rating })
+      onToast?.(rating === 'up' ? 'Đã ghi nhận đánh giá: Gợi ý hữu ích' : 'Đã ghi nhận góp ý để cải thiện hệ thống')
+    } catch {
+      setVoted(null)
+    }
+  }
   return (
-    <span className="relative inline-block">
+    <span className="inline-flex items-center gap-1" aria-label="Đánh giá gợi ý">
       <button
         type="button"
-        onClick={() => setOpen(!open)}
-        className="inline-flex items-center gap-1 rounded bg-sky/10 px-1.5 py-0.5 font-mono text-[11px] text-sky hover:bg-sky/20 transition-colors"
+        onClick={() => void send('up')}
+        aria-pressed={voted === 'up'}
+        title="Hữu ích"
+        className={cn(
+          'inline-flex items-center justify-center rounded-md border px-1.5 py-1 text-[11px] cursor-pointer transition-colors',
+          voted === 'up' ? 'border-ok bg-ok-soft text-ok' : 'border-line bg-card text-muted hover:text-ink',
+        )}
       >
-        <FileText className="size-3" />
-        [{fact.fact_id}]
+        <ThumbsUp className="size-3" />
       </button>
-
-      {open && (
-        <div className="absolute left-0 top-full z-50 mt-1 w-72 rounded-lg border border-line bg-paper p-3 text-[12px] shadow-lg">
-          <div className="flex items-center justify-between border-b border-line pb-1 font-semibold text-ink">
-            <span className="font-mono text-sky">{fact.fact_id}</span>
-            <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
-              {fact.authority_tier}
-            </span>
-          </div>
-          <p className="mt-1.5 text-ink-2">{fact.claim}</p>
-          <div className="mt-2 text-[11px] text-muted">
-            <div><b>Nguồn:</b> {fact.source_id}</div>
-            {fact.source_ref && <div><b>Điều khoản:</b> {fact.source_ref}</div>}
-            <div><b>Trạng thái:</b> {fact.status}</div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="mt-2 block w-full rounded border border-line bg-soft py-1 text-center text-[11px] font-medium text-ink hover:bg-soft-2"
-          >
-            Đóng
-          </button>
-        </div>
-      )}
+      <button
+        type="button"
+        onClick={() => void send('down')}
+        aria-pressed={voted === 'down'}
+        title="Chưa phù hợp"
+        className={cn(
+          'inline-flex items-center justify-center rounded-md border px-1.5 py-1 text-[11px] cursor-pointer transition-colors',
+          voted === 'down' ? 'border-danger bg-danger-soft text-danger' : 'border-line bg-card text-muted hover:text-ink',
+        )}
+      >
+        <ThumbsDown className="size-3" />
+      </button>
     </span>
   )
 }

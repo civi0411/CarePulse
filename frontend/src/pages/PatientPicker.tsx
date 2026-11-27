@@ -1,174 +1,324 @@
-// Trang 1 · Chọn người bệnh. Tìm theo buồng, giường, mã ICD-10, chẩn đoán, dị ứng, thuốc đang dùng; lọc theo việc cần làm.
-// Chọn một ca → trang hồ sơ, trợ lý nhận ngữ cảnh ca đó (chỉ gửi mã ca). Hoặc hỏi kiến thức chung, không gắn người bệnh.
-// Danh sách chỉ giữ trong bộ nhớ; ô tìm kiếm không lưu xuống trình duyệt.
-import { AlertOctagon, ArrowRight, BookOpenCheck, CircleSlash, ClipboardList, Search, Workflow } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
-import { Duck } from '../components/Decor'
-import { roleOf, type RoleKey } from '../lib/roles'
-import { STATUS_LABEL, signerOf, type CaseListItem } from '../lib/ward'
+// Bảng Điều Phối Khoa Phòng (Ward Census Board — chuẩn Data-Dense Clinical Table theo từng bệnh nhân).
+import { AlertCircle, ChevronRight, Search } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Button } from '../components/ui/button'
+import { StatusBadge } from '../components/ui/clinical'
+import type { RoleKey } from '../lib/roles'
 import { cn } from '../lib/utils'
-import { Progress } from '../ward/bits'
+import type { CaseListItem } from '../lib/ward'
 
-// Số dòng còn chờ vai này ký. Điều dưỡng không ký y lệnh nên luôn là 0.
-const mineLeft = (c: CaseListItem, r: RoleKey) => {
-  const s = signerOf(r)
-  return s && c.orders.lines ? c.orders.lines - (c.orders.confirmed[s] ?? 0) : 0
-}
+const PAGE_SIZE = 25
 
-type Filter = 'all' | 'mine' | 'outpatient' | 'blocked' | 'allergy' | 'plan' | 'requests' | 'discharged'
-const FILTERS: { key: Filter; label: string; test: (c: CaseListItem, r: RoleKey) => boolean }[] = [
+type FilterKey = 'all' | 'blocked' | 'exceptions' | 'pending' | 'stable'
+
+const FILTERS: { key: FilterKey; label: string; test: (c: CaseListItem) => boolean }[] = [
   { key: 'all', label: 'Tất cả', test: () => true },
-  { key: 'mine', label: 'Chờ vai tôi xác nhận', test: (c, r) => mineLeft(c, r) > 0 },
-  { key: 'outpatient', label: 'Ngoại trú (TT 52)', test: (c) => !c.bed || c.bed === 'Ngoại trú' || c.room.toLowerCase().includes('khám') },
-  { key: 'blocked', label: 'Có dòng bị chặn', test: (c) => c.orders.blocked > 0 },
-  { key: 'allergy', label: 'Có dị ứng', test: (c) => c.allergies.length > 0 },
-  { key: 'plan', label: 'Chưa lập kế hoạch ĐD', test: (c) => c.plan === 'none' },
-  { key: 'requests', label: 'Có đề nghị chờ', test: (c) => c.openRequests > 0 },
-  { key: 'discharged', label: 'Đã ra viện', test: (c) => !!c.dischargedAt },
+  { key: 'blocked', label: 'Cần xử lý gấp', test: (c) => c.orders.blocked > 0 },
+  { key: 'exceptions', label: 'Ngoại lệ Dược', test: (c) => Boolean(c.hasPharmacyException) },
+  {
+    key: 'pending',
+    label: 'Chờ duyệt / Nháp',
+    test: (c) => c.orders.blocked === 0 && (c.orders.warnings > 0 || c.orders.status !== 'official' || c.openRequests > 0),
+  },
+  {
+    key: 'stable',
+    label: 'Ổn định',
+    test: (c) => c.orders.blocked === 0 && c.orders.warnings === 0 && c.orders.status === 'official' && c.openRequests === 0,
+  },
 ]
 
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
-const haystack = (c: CaseListItem) => fold([c.label, c.patientId, c.room, c.bed, c.sex, `${c.age}`, `N${c.treatmentDay}`, ...c.allergies,
-  ...c.diagnoses.flatMap((d) => [d.icd10, d.title])].join(' '))
+const haystack = (c: CaseListItem) =>
+  [c.label, c.id, c.patientId, c.room, c.bed, c.bodySystem?.primary.label_vi ?? '', ...c.allergies, ...c.diagnoses.flatMap((d) => [d.icd10, d.title])].join(' ').toLowerCase()
 
-function PatientCard({ c, role, onOpen, highlight }: { c: CaseListItem; role: RoleKey; onOpen: () => void; highlight?: boolean }) {
-  const dx = c.diagnoses.find((d) => d.primary) ?? c.diagnoses[0]
-  const others = c.diagnoses.filter((d) => d !== dx)
-  const o = c.orders
-  const left = mineLeft(c, role)
-  return (
-    <li>
-      <button type="button" onClick={onOpen} data-case={c.id}
-        className={cn('pcard', highlight && 'demo-flash ring-2 ring-sky', o.blocked > 0 && 'is-blocked')}>
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <b className="font-display text-[17px] leading-tight">{c.label}</b>
-              <span className="code !text-[12.5px]">{c.patientId}</span>
-              <span className="code !text-[12.5px]">{c.room} · {c.bed}</span>
-            </div>
-            <p className="m-0 text-[13px] text-muted">{c.sex}, {c.age} tuổi · ngày điều trị {c.treatmentDay}</p>
-          </div>
-          <ArrowRight className="pcard-go mt-1 size-4 shrink-0 text-muted" aria-hidden />
-        </div>
-        <p className="m-0 mt-2 text-[14px] leading-snug"><span className="code mr-1 !text-ink-2">{dx.icd10}</span>{dx.title.split(' (')[0]}
-          {dx.known === false && <span className="ml-1.5 rounded bg-soft px-1.5 text-[11.5px] text-muted">mã chưa có trong danh mục ICD-10</span>}</p>
-        {others.length > 0 && <p className="m-0 text-[12.5px] text-muted">Kèm: {others.map((d) => `${d.icd10} ${d.title.split(' (')[0]}`).join('; ')}</p>}
-        <div className="mt-2.5 mb-2.5 flex flex-wrap gap-1.5">
-          {(!c.bed || c.bed === 'Ngoại trú' || c.room.toLowerCase().includes('khám')) && (
-            <span className="rounded-full bg-sky-500/15 text-sky-700 px-2.5 py-0.5 text-[11.5px] font-bold border border-sky-500/30">
-              Ngoại trú (TT 52)
-            </span>
-          )}
-          {c.dischargedAt && (
-            <span className="rounded-full bg-soft px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-2 border border-line">
-              Đã ra viện
-            </span>
-          )}
-          {c.allergies.length > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-danger-soft px-2.5 py-0.5 text-[11.5px] font-bold text-danger border border-danger/30">
-              <AlertOctagon className="size-3" aria-hidden /> Dị ứng: {c.allergies.join(', ')}
-            </span>
-          )}
-          <span className={cn('rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold border', o.status === 'official' ? 'bg-ok-soft text-ok border-ok/30' : o.status === 'degraded' || c.mode === 'manual' ? 'bg-warn-soft text-warn border-warn/30' : 'bg-soft text-ink-2 border-line')}>
-            Y lệnh: {c.mode === 'manual' && o.status !== 'official' ? 'Bác sĩ tự kê' : STATUS_LABEL[o.status]}
-          </span>
-          {o.blocked > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-danger px-2.5 py-0.5 text-[11.5px] font-bold text-white shadow-xs">
-              <CircleSlash className="size-3" aria-hidden /> {o.blocked} dòng bị chặn
-            </span>
-          )}
-          {o.warnings > 0 && (
-            <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[11.5px] font-semibold text-warn border border-warn/30">
-              {o.warnings} cảnh báo
-            </span>
-          )}
-          <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] border', c.plan === 'saved' ? 'bg-[var(--mint-soft)] text-[var(--mint-ink)] border-[var(--mint-soft)] font-medium' : 'bg-soft text-muted border-line')}>
-            <ClipboardList className="size-3" aria-hidden />
-            {c.plan === 'saved' ? 'Hồ sơ ĐD: Đã lập' : 'Hồ sơ ĐD: Chưa lập'}
-          </span>
-          {c.openRequests > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--mint-soft)] px-2 py-0.5 text-[11.5px] text-[var(--mint-ink)] font-semibold border border-[var(--mint-soft)]">
-              <Workflow className="size-3" aria-hidden /> {c.openRequests} đề nghị
-            </span>
-          )}
-        </div>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-line-2 pt-2">
-          {o.lines ? <Progress done={o.fullyConfirmed} total={o.lines} /> : <span className="text-[12.5px] text-muted">Chưa có dòng y lệnh</span>}
-          {left > 0 && <span className="rounded-full bg-[var(--sky-soft)] px-2 py-0.5 text-[12px] font-semibold text-[var(--sky-ink)]">Việc của bạn: {left} dòng</span>}
-        </div>
-      </button>
-    </li>
-  )
-}
-
-export function PatientPicker({ cases, role, onOpen, onGeneral, demoPick }: {
-  cases: CaseListItem[] | null; role: RoleKey; onOpen: (id: string) => void; onGeneral: () => void; demoPick?: string | null
+export function PatientPicker({
+  cases,
+  error,
+  onRetry,
+  onOpen,
+}: {
+  cases: CaseListItem[] | null
+  error?: string | null
+  onRetry?: () => void
+  role: RoleKey
+  onOpen: (cid: string) => void
 }) {
   const [q, setQ] = useState('')
-  const [f, setF] = useState<Filter>('all')
-  const input = useRef<HTMLInputElement>(null)
-  const r = roleOf(role)
-  const list = useMemo(() => {
-    const words = fold(q).split(/\s+/).filter(Boolean)
-    const test = FILTERS.find((x) => x.key === f)!.test
-    return (cases ?? []).filter((c) => test(c, role) && words.every((w) => haystack(c).includes(w)))
-  }, [cases, q, f, role])
+  const [f, setF] = useState<FilterKey>('all')
+  const [sysFilter, setSysFilter] = useState<string>('ALL')
+  const [page, setPage] = useState(1)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const counts = useMemo(() => {
+    const all = cases ?? []
+    return {
+      all: all.length,
+      blocked: all.filter(FILTERS[1].test).length,
+      exceptions: all.filter(FILTERS[2].test).length,
+      pending: all.filter(FILTERS[3].test).length,
+      stable: all.filter(FILTERS[4].test).length,
+    }
+  }, [cases])
+
+  const bodySystems = useMemo(() => {
+    const map = new Map<string, { id: string; short_vi: string; count: number }>()
+    for (const c of cases ?? []) {
+      const p = c.bodySystem?.primary
+      if (!p) continue
+      const prev = map.get(p.id)
+      map.set(p.id, { id: p.id, short_vi: p.short_vi, count: (prev?.count ?? 0) + 1 })
+    }
+    return Array.from(map.values())
+  }, [cases])
+
+  const filtered = useMemo(() => {
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    const test = FILTERS.find((x) => x.key === f)?.test ?? FILTERS[0].test
+    return (cases ?? []).filter((c) => {
+      if (!test(c)) return false
+      if (sysFilter !== 'ALL') {
+        const pId = c.bodySystem?.primary.id
+        const sIds = (c.bodySystem?.secondary ?? []).map((s) => s.id)
+        if (pId !== sysFilter && !sIds.includes(sysFilter)) return false
+      }
+      return words.every((w) => haystack(c).includes(w))
+    })
+  }, [cases, q, f, sysFilter])
+
+  useEffect(() => {
+    setPage(1)
+  }, [q, f, sysFilter])
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const safePage = Math.min(page, totalPages)
+  const pagedList = useMemo(
+    () => filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filtered, safePage],
+  )
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto grid w-full max-w-[1080px] gap-4 px-4 pt-6 pb-10">
-        <section className="picker-hero">
-          <span className="picker-duck" aria-hidden><Duck size={40} /></span>
-          <div className="min-w-0">
-            <h1 className="m-0 font-display text-[clamp(24px,3.4vw,34px)] leading-[1.1] font-extrabold tracking-[-0.03em]">Chào {r.short}, <mark>chọn người bệnh</mark> để bắt đầu</h1>
-            <p className="m-0 mt-1.5 max-w-[60ch] text-[14.5px] text-ink-2">Trợ lý sẽ đọc hồ sơ của người bệnh đã chọn: y lệnh, xét nghiệm, kế hoạch chăm sóc. Mọi câu trả lời có nguồn, người làm chuyên môn quyết định cuối.</p>
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-5 sm:px-6">
+        {/* Tóm tắt Khoa phòng & Chỉ số An toàn */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="m-0 text-[20px] font-bold text-ink">Bảng Điều phối Khoa phòng</h1>
+            <p className="m-0 mt-0.5 text-[13px] text-muted tabular-nums">
+              Đang theo dõi {counts.all} hồ sơ người bệnh · Ưu tiên xử lý ca có cảnh báo Đỏ hoặc chờ ký duyệt
+            </p>
           </div>
-        </section>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge tone="danger">Chặn đỏ: {counts.blocked}</StatusBadge>
+            <StatusBadge tone="warn">Chờ duyệt: {counts.pending}</StatusBadge>
+            <StatusBadge tone="ok">Ổn định: {counts.stable}</StatusBadge>
+          </div>
+        </div>
 
-        <div className="grid gap-2">
-          <label className="relative block">
+        {/* Thanh Tìm kiếm & 4 Bộ lọc */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <label className="relative block min-w-[240px] flex-1">
             <span className="sr-only">Tìm người bệnh</span>
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" aria-hidden />
-            <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" spellCheck={false}
-              onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) onOpen(list[0].id) }}
-              placeholder="Tìm theo mã người bệnh, buồng, giường, mã ICD-10, chẩn đoán, dị ứng…"
-              className="h-12 w-full rounded-2xl border-[1.5px] border-line-2 bg-card pr-4 pl-10 text-base shadow-[var(--shadow-1)] outline-none focus:border-sky" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
+            <input
+              ref={inputRef}
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+              onKeyDown={(e) => { if (e.key === 'Enter' && filtered[0]) onOpen(filtered[0].id) }}
+              placeholder="Tìm theo tên, mã ca, phòng/giường, ICD-10, dị ứng…"
+              className="h-9 w-full rounded-lg border border-line-2 bg-card pr-3 pl-9 text-[13.5px] text-ink outline-none focus:border-sky"
+            />
           </label>
-          <div className="flex gap-1.5 overflow-x-auto pb-1" role="radiogroup" aria-label="Lọc danh sách">
+          <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Lọc danh sách ca bệnh">
+            {bodySystems.length > 0 && (
+              <select
+                aria-label="Lọc theo hệ cơ quan"
+                value={sysFilter}
+                onChange={(e) => setSysFilter(e.target.value)}
+                className="h-9 rounded-lg border border-line-2 bg-card px-2.5 text-[12.5px] font-medium text-ink outline-none focus:border-sky cursor-pointer"
+              >
+                <option value="ALL">Hệ cơ quan: Tất cả ({counts.all})</option>
+                {bodySystems.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.short_vi} ({s.count})
+                  </option>
+                ))}
+              </select>
+            )}
             {FILTERS.map((x) => {
-              const n = (cases ?? []).filter((c) => x.test(c, role)).length
+              const active = f === x.key
               return (
-                <button key={x.key} type="button" role="radio" aria-checked={f === x.key} onClick={() => setF(x.key)}
-                  className={cn('ghost flex-none whitespace-nowrap', f === x.key && '!border-ink !bg-ink !text-bg')}>{x.label} <span className="opacity-70">{n}</span></button>
+                <button
+                  key={x.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setF(x.key)}
+                  className={cn(
+                    'rounded-lg border px-3 py-1.5 text-[12.5px] font-medium cursor-pointer tabular-nums transition-colors',
+                    active
+                      ? 'border-sky bg-sky text-white'
+                      : 'border-line bg-card text-ink-2 hover:bg-soft',
+                  )}
+                >
+                  {x.label} <span className={cn('ml-1 opacity-80', active ? 'text-white' : 'text-muted')}>{counts[x.key]}</span>
+                </button>
               )
             })}
           </div>
         </div>
 
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="m-0 font-display text-[16px] font-bold">Người bệnh nội trú · khoa Nội <span className="text-[13px] font-normal text-muted">({list.length}/{cases?.length ?? 0})</span></h2>
-          <span className="text-[12px] text-muted">Nguồn: data/patients · tên hiển thị viết tắt</span>
-        </div>
+        {/* Bảng Dữ liệu Y khoa Chuẩn */}
+        <div className="overflow-hidden rounded-xl border border-line bg-card">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-[13.5px]">
+              <thead>
+                <tr className="border-b border-line bg-soft/70 text-[12px] font-semibold uppercase tracking-wide text-muted">
+                  <th className="px-4 py-2.5 whitespace-nowrap">Phòng / Giường</th>
+                  <th className="px-4 py-2.5 whitespace-nowrap">Người bệnh</th>
+                  <th className="px-4 py-2.5">Chẩn đoán chính</th>
+                  <th className="px-4 py-2.5">AI Phân loại · CLS & Theo dõi</th>
+                  <th className="px-4 py-2.5 whitespace-nowrap">Y lệnh & An toàn</th>
+                  <th className="px-4 py-2.5 text-right whitespace-nowrap">Mở</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {cases === null ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-8 text-center text-muted">
+                      {error ? (
+                        <div className="inline-flex flex-col items-center gap-2 text-danger">
+                          <span className="inline-flex items-center gap-1.5 font-medium">
+                            <AlertCircle className="size-4" aria-hidden /> {error}
+                          </span>
+                          {onRetry && (
+                            <Button size="sm" variant="outline" onClick={onRetry}>Thử tải lại</Button>
+                          )}
+                        </div>
+                      ) : (
+                        'Đang tải danh sách bệnh nhân…'
+                      )}
+                    </td>
+                  </tr>
+                ) : pagedList.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-8 text-center text-muted">
+                      Không tìm thấy hồ sơ nào khớp bộ lọc hiện tại.
+                    </td>
+                  </tr>
+                ) : (
+                  pagedList.map((c) => {
+                    const dx = c.diagnoses.find((d) => d.primary) ?? c.diagnoses[0]
+                    const isBlocked = c.orders.blocked > 0
+                    const hasWarn = c.orders.warnings > 0
+                    const isOfficial = c.orders.status === 'official'
 
-        {!cases && <p className="note m-0">Đang tải danh sách…</p>}
-        {cases && !list.length && (
-          <div className="rounded-2xl border border-dashed border-line-2 px-4 py-8 text-center text-muted">
-            Không có người bệnh khớp. <button type="button" className="link-btn" onClick={() => { setQ(''); setF('all'); input.current?.focus() }}>Xóa bộ lọc</button>
+                    return (
+                      <tr
+                        key={c.id}
+                        onClick={() => onOpen(c.id)}
+                        className="cursor-pointer transition-colors hover:bg-soft/60"
+                      >
+                        <td className="px-4 py-3 whitespace-nowrap font-mono text-[12.5px] font-semibold text-ink tabular-nums">
+                          {c.room} · {c.bed}
+                          {c.dischargedAt && (
+                            <span className="ml-1.5 rounded bg-soft px-1.5 py-0.5 font-sans text-[10.5px] font-medium text-muted">
+                              Ra viện
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <div className="font-semibold text-ink">{c.label}</div>
+                          <div className="text-[12px] text-muted tabular-nums">
+                            {c.sex}, {c.age}t · Ngày {c.treatmentDay} · <span className="font-mono">{c.patientId}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 max-w-[260px]">
+                          {dx ? (
+                            <div className="truncate text-ink" title={`${dx.icd10} · ${dx.title}`}>
+                              <span className="mr-1.5 rounded bg-soft px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink-2">
+                                {dx.icd10}
+                              </span>
+                              {dx.title.split(' (')[0]}
+                            </div>
+                          ) : (
+                            <span className="text-muted">Chưa ghi nhận</span>
+                          )}
+                          {c.allergies.length > 0 && (
+                            <div className="mt-1 flex items-center gap-1 text-[11.5px] font-semibold text-danger">
+                              <AlertCircle className="size-3 shrink-0" /> Dị ứng: {c.allergies.join(', ')}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 max-w-[280px]">
+                          <div className="flex flex-wrap items-center gap-1">
+                            <StatusBadge tone={c.aiLevel === 'critical' ? 'danger' : c.aiLevel === 'watch' ? 'warn' : 'ok'}>
+                              {c.aiLevel === 'critical' ? 'Xử lý gấp' : c.aiLevel === 'watch' ? 'Theo dõi' : 'Ổn định'}
+                            </StatusBadge>
+                            {(c.triageAlerts ?? []).slice(0, 2).map((t) => (
+                              <span key={t} className="rounded bg-soft px-1.5 py-0.5 text-[11.5px] font-medium text-ink-2 tabular-nums">
+                                {t}
+                              </span>
+                            ))}
+                            {(!c.triageAlerts || c.triageAlerts.length === 0) && (
+                              <span className="text-[12px] text-muted">CLS bình thường</span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {isBlocked ? (
+                              <StatusBadge tone="danger">Chặn {c.orders.blocked}</StatusBadge>
+                            ) : hasWarn ? (
+                              <StatusBadge tone="warn">Lưu ý {c.orders.warnings}</StatusBadge>
+                            ) : isOfficial ? (
+                              <StatusBadge tone="ok">Chính thức</StatusBadge>
+                            ) : (
+                              <StatusBadge tone="info">Bản nháp</StatusBadge>
+                            )}
+                            {c.orders.lines > 0 && (
+                              <span className="text-[12px] text-muted tabular-nums">
+                                {c.orders.fullyConfirmed}/{c.orders.lines} dòng
+                              </span>
+                            )}
+                            {c.openRequests > 0 && (
+                              <StatusBadge tone="warn">ĐD đề nghị {c.openRequests}</StatusBadge>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-sky-ink">
+                            Mở hồ sơ <ChevronRight className="size-4" />
+                          </span>
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
           </div>
-        )}
-        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((c) => <PatientCard key={c.id} c={c} role={role} onOpen={() => onOpen(c.id)} highlight={demoPick === c.id} />)}
-        </ul>
 
-        <button type="button" onClick={onGeneral} className="general-card" data-mod="1">
-          <span className="demo-ico"><BookOpenCheck className="size-[18px]" aria-hidden /></span>
-          <span className="min-w-0 flex-1 text-left">
-            <b className="block text-[15px]">Hỏi kiến thức chung</b>
-            <span className="block text-[13px] text-muted">Tra quy trình, căn cứ khuyến cáo, tương tác thuốc… không gắn người bệnh nào.</span>
-          </span>
-          <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
-        </button>
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-paper px-4 py-2.5 text-[12.5px] text-muted tabular-nums">
+              <span>
+                Hiển thị {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filtered.length)} / {filtered.length} ca
+              </span>
+              <div className="flex items-center gap-1.5">
+                <Button size="sm" variant="outline" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+                  Trước
+                </Button>
+                <span className="px-2 font-semibold text-ink">
+                  {safePage} / {totalPages}
+                </span>
+                <Button size="sm" variant="outline" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>
+                  Sau
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

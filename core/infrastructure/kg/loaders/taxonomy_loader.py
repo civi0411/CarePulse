@@ -95,6 +95,12 @@ class TaxonomyAndSyndromeLoader(IKGBlockLoader):
             return
         with open(path, encoding="utf-8") as f:
             data = yaml.load(f, Loader=SafeLoader) or {}
+        who_root = "WHO_ICD10_TAXONOMY"
+        if not G.has_node(who_root):
+            G.add_node(who_root, node_type="WHOChapter", name_vi="Bảng phân loại bệnh tật Quốc tế ICD-10 (WHO)")
+        # Anchor root into main connected component via Clinical/Internal medicine
+        if G.has_node("SPEC_Nội tổng quát"):
+            G.add_edge(who_root, "SPEC_Nội tổng quát", key="WHO_ROOT_SPEC", relation="BELONGS_TO_SPECIALTY")
         for arch in data.get("syndrome_archetypes", []):
             ch = str(arch.get("chapter") or "").strip()
             if not ch:
@@ -110,6 +116,7 @@ class TaxonomyAndSyndromeLoader(IKGBlockLoader):
                 baseline_workup=arch.get("baseline_workup", []),
                 safe_guardrails=arch.get("safe_guardrails", []),
             )
+            G.add_edge(ch_id, who_root, key=f"WHO_PART_{ch}", relation="PART_OF_WHO_TAXONOMY")
             spec = arch.get("specialty") or "Nội tổng quát"
             spec_id = f"SPEC_{spec}"
             if not G.has_node(spec_id):

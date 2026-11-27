@@ -14,6 +14,7 @@ Tuân thủ Clean Architecture (Infrastructure / Governance Layer):
 from __future__ import annotations
 
 import json
+import logging
 import os
 import threading
 from dataclasses import asdict, dataclass, field
@@ -40,6 +41,7 @@ class KillSwitchManager:
         "enable_mar_soft_hold": True,
         "enable_tier_c_vision": True,
         "enable_two_lane_orders": True,
+        "enable_experimental_rd": False,
         "global_maintenance_bypass": False,
     }
 
@@ -48,6 +50,7 @@ class KillSwitchManager:
         "enable_mar_soft_hold": "Cho phép Điều dưỡng hoãn cữ MAR có lý do chuyên môn.",
         "enable_tier_c_vision": "Cho phép TurnEngine tiếp nhận kết quả AI Vision X-quang/ECG (Tier C).",
         "enable_two_lane_orders": "Cho phép Bác sĩ điều trị ký chốt Y lệnh trực tiếp mở khóa MAR 24h.",
+        "enable_experimental_rd": "Nhánh R&D thử nghiệm (Conformal Gate, Prescribing Cascade, Early Warning) — TẮT mặc định ở Pilot.",
         "global_maintenance_bypass": "Chế độ bảo trì toàn cục: Đóng băng AI, chuyển giao diện sang Read-Only.",
     }
 
@@ -157,7 +160,8 @@ class KillSwitchManager:
                     if k in self.DEFAULT_FLAGS:
                         self._flags[k] = bool(v)
             return True
-        except Exception:
+        except Exception as exc:
+            logging.getLogger("KillSwitch").warning("Failed loading KillSwitch state from %s: %s", p, exc)
             return False
 
 

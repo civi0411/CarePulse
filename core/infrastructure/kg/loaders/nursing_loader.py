@@ -55,11 +55,20 @@ class NursingKGLoader(IKGBlockLoader):
         nanda_dir = base_path / "nurse" / "care_plans" / "nanda_nic_noc"
         if not nanda_dir.exists() or not nanda_dir.is_dir():
             return
-        for sub in ("qt01_copd", "qt03_suy_tim_nmct", "qt04_can_thiep_mach_vanh"):
+        # Ánh xạ các quy trình chăm sóc NANDA/NIC/NOC CSV vào đúng mã bệnh ICD-10 nguồn
+        proc_to_icds = {
+            "qt01_copd": ("J44.1", "J44.9"),
+            "qt03_suy_tim_nmct": ("I50.9", "I21.9"),
+            "qt04_can_thiep_mach_vanh": ("I21.9", "I20.0", "I25.1"),
+        }
+        for sub, icds in proc_to_icds.items():
             sub_dir = nanda_dir / sub
             cd_file, mt_file, nh_file = sub_dir / "chan_doan.csv", sub_dir / "muc_tieu.csv", sub_dir / "nhom_can_thiep.csv"
             if not (cd_file.exists() and mt_file.exists() and nh_file.exists()):
                 continue
+            for icd in icds:
+                if icd not in G:
+                    G.add_node(icd, node_type="Condition")
             try:
                 cd_map: dict[str, str] = {}
                 with open(cd_file, encoding="utf-8-sig") as f:
@@ -72,6 +81,8 @@ class NursingKGLoader(IKGBlockLoader):
                             cd_map[row_id] = nid
                         if nid not in G:
                             G.add_node(nid, node_type="NANDADiagnosis", display_name=row.get("ten_chan_doan", nid), procedure=sub)
+                        for icd in icds:
+                            G.add_edge(icd, nid, key=f"TRIG_NANDA_{icd}_{nid}", relation="TRIGGERS", procedure=sub)
                 mt_map: dict[str, str] = {}
                 with open(mt_file, encoding="utf-8-sig") as f:
                     for row in csv.DictReader(f):

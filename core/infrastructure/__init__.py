@@ -22,6 +22,10 @@ from core.infrastructure.repositories.sqlite_encounter_repo import (
 # Mặc định sử dụng SqliteEncounterRepository (hồ sơ bệnh nhân thật từ SQLite)
 encounter_repository = sqlite_encounter_repository
 
+from core.infrastructure.bootstrap import bootstrap_runtime
+
+bootstrap_runtime()
+
 __all__ = [
     "InMemoryEncounterRepository",
     "SqliteEncounterRepository",

@@ -154,21 +154,31 @@ class ClinicalRetrievalFilterEngine:
         patient_context: Dict[str, Any] = {}
 
         if encounter is not None:
-            # Lấy ICD-10 từ primary / secondary diagnosis
-            if hasattr(encounter, "diagnosis"):
-                diag = encounter.diagnosis
-                if hasattr(diag, "primary_icd10") and diag.primary_icd10:
-                    icd10_codes.append(diag.primary_icd10)
-                if hasattr(diag, "secondary_icd10") and diag.secondary_icd10:
-                    for s in diag.secondary_icd10:
-                        if s and s not in icd10_codes:
+            # Lấy ICD-10 từ real Encounter (primary_diagnosis.icd10) lẫn legacy/mock (diagnosis.primary_icd10)
+            for attr_name in ("primary_diagnosis", "diagnosis"):
+                diag = getattr(encounter, attr_name, None)
+                if diag is None:
+                    continue
+                for code_attr in ("icd10", "primary_icd10"):
+                    code = getattr(diag, code_attr, None)
+                    if isinstance(code, str) and code and code not in icd10_codes:
+                        icd10_codes.append(code)
+                sec_list = getattr(diag, "secondary_icd10", None)
+                if isinstance(sec_list, (list, tuple)):
+                    for s in sec_list:
+                        if isinstance(s, str) and s and s not in icd10_codes:
                             icd10_codes.append(s)
+
+            for sec_diag in getattr(encounter, "secondary_diagnoses", []) or []:
+                code = getattr(sec_diag, "icd10", None)
+                if isinstance(code, str) and code and code not in icd10_codes:
+                    icd10_codes.append(code)
 
             # Lấy thuốc từ active orders
             if hasattr(encounter, "orders"):
                 for ord_item in encounter.orders:
                     drug_name = getattr(ord_item, "drug_name", "") or getattr(ord_item, "medication", "")
-                    if drug_name and drug_name not in drug_generics:
+                    if isinstance(drug_name, str) and drug_name and drug_name not in drug_generics:
                         drug_generics.append(drug_name)
 
             # Patient context

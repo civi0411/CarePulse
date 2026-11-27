@@ -289,13 +289,22 @@ class PharmacyKGLoader(IKGBlockLoader):
         byt_file = (base.parent / "data" / "pharmacist" / "lookup" / "qd5948_ccd.json").resolve()
         if byt_file.exists():
             try:
+                from core.infrastructure.kg.drug_normalizer import drug_normalizer
+
+                def _canon_drug(raw: str) -> str:
+                    norm = drug_normalizer.normalize(raw)
+                    if norm.get("is_mapped") and norm.get("key"):
+                        return str(norm["key"]).lower()
+                    return raw.strip().lower()
+
                 with open(byt_file, encoding="utf-8") as f:
                     for pair in (json.load(f) or {}).get("pairs", []):
-                        d_a, d_b = pair.get("a", "").strip().lower(), pair.get("b", "").strip().lower()
+                        raw_a, raw_b = pair.get("a", "").strip(), pair.get("b", "").strip()
+                        d_a, d_b = _canon_drug(raw_a), _canon_drug(raw_b)
                         if d_a and d_b:
-                            for dn in (d_a, d_b):
+                            for dn, raw_lbl in ((d_a, raw_a), (d_b, raw_b)):
                                 if dn not in G:
-                                    G.add_node(dn, node_type="Drug", name_en=dn, name_vi=dn)
+                                    G.add_node(dn, node_type="Drug", name_en=dn, name_vi=raw_lbl.lower())
                             pairs = ((d_a, d_b), (d_b, d_a)) if d_a != d_b else ((d_a, d_b),)
                             for s_d, t_d in pairs:
                                 G.add_edge(

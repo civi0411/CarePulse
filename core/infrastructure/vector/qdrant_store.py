@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import re
+import threading
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -44,6 +45,7 @@ VECTOR_DIM = 384
 
 _EMBED_MODEL = None
 _SPARSE_MODEL = None
+_LOCAL_QDRANT_CLIENTS: Dict[str, Any] = {}
 
 
 def get_embedding_model():
@@ -102,6 +104,13 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             return "REAL_HYBRID"
         return "DEGRADED"
 
+    @staticmethod
+    def _normalize_domain(domain: Optional[str]) -> Optional[str]:
+        if not domain:
+            return None
+        d = domain.strip().lower()
+        return {"pharmacist": "pharmacy", "nurse": "nursing"}.get(d, d)
+
     def _do_retrieve(
         self,
         clean_query: str,
@@ -109,9 +118,25 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
         **filters: Any
     ) -> List[RetrievedChunk]:
         """Hiện thực hợp đồng BaseKnowledgeRetriever."""
-        domain = filters.get("domain")
+        domain = self._normalize_domain(filters.get("domain"))
         doc_type = filters.get("doc_type")
-        hits = self.search_chunks(query=clean_query, domain=domain, doc_type=doc_type, limit=top_k, filters=filters)
+        doc_types = filters.get("doc_types")
+        drugs = list(filters.get("drugs") or filters.get("active_meds") or [])
+        if filters.get("proposed_drug") and filters.get("proposed_drug") not in drugs:
+            drugs.append(filters.get("proposed_drug"))
+
+        allowed_payload_keys = {"source_id", "status", "condition_icd10", "access", "lang"}
+        payload_filters = {k: v for k, v in filters.items() if k in allowed_payload_keys and v is not None}
+
+        hits = self.search_chunks(
+            query=clean_query,
+            domain=domain,
+            doc_type=doc_type,
+            doc_types=doc_types,
+            drugs=drugs or None,
+            limit=top_k,
+            filters=payload_filters or None,
+        )
         chunks: List[RetrievedChunk] = []
         for idx, h in enumerate(hits, 1):
             chunks.append(
@@ -123,21 +148,41 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                     text=str(h.get("text") or h.get("content") or ""),
                     score=float(h.get("score", 1.0)),
                     strategy="qdrant_dual_vector",
+                    channel="TEXT",
                     metadata=h,
                 )
             )
         return chunks
 
     def _init_client(self) -> None:
-        """Khởi tạo QdrantClient cục bộ (không cần server Docker)."""
+        """Khởi tạo QdrantClient: ưu tiên QDRANT_URL (Server mode đa worker) trước khi fallback local path."""
         try:
+            import os
             from qdrant_client import QdrantClient
+
+            qdrant_url = os.getenv("QDRANT_URL", "").strip()
+            if qdrant_url:
+                api_key = os.getenv("QDRANT_API_KEY") or None
+                client = _LOCAL_QDRANT_CLIENTS.get(qdrant_url)
+                if client is None:
+                    client = QdrantClient(url=qdrant_url, api_key=api_key)
+                    _LOCAL_QDRANT_CLIENTS[qdrant_url] = client
+                self._client = client
+                self._ensure_collection()
+                return
+
             self.storage_path.mkdir(parents=True, exist_ok=True)
-            self._client = QdrantClient(path=str(self.storage_path))
+            resolved = str(self.storage_path.resolve())
+            client = _LOCAL_QDRANT_CLIENTS.get(resolved)
+            if client is None:
+                client = QdrantClient(path=resolved)
+                _LOCAL_QDRANT_CLIENTS[resolved] = client
+            self._client = client
             self._ensure_collection()
         except Exception as e:
             logger.warning(f"QdrantClient local initialization note: {e}. Sẽ dùng fallback gold JSONL.")
             self._client = None
+            self.last_retrieval_mode = "DEGRADED"
 
     def _ensure_collection(self) -> None:
         """Đảm bảo collection tồn tại với cấu hình Dual-Vector (Dense 384 + Sparse BM25)."""
@@ -188,13 +233,14 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
 
     def count(self, domain: Optional[str] = None) -> int:
         """Đếm số chunk theo domain hoặc toàn bộ."""
+        norm_domain = self._normalize_domain(domain)
         if self._client is not None:
             try:
                 from qdrant_client import models
                 filt = None
-                if domain:
+                if norm_domain:
                     filt = models.Filter(
-                        must=[models.FieldCondition(key="domain", match=models.MatchValue(value=domain))]
+                        must=[models.FieldCondition(key="domain", match=models.MatchValue(value=norm_domain))]
                     )
                 res = self._client.count(collection_name=self.collection_name, count_filter=filt)
                 cnt = int(res.count)
@@ -203,7 +249,7 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             except Exception as e:
                 logger.debug(f"Qdrant count error: {e}")
 
-        chunks = self._get_gold_chunks(domain)
+        chunks = self._get_gold_chunks(norm_domain)
         return len(chunks)
 
     def _embed_texts(self, texts: List[str]) -> List[List[float]]:
@@ -498,6 +544,8 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
         - Temporal Drift Compensation qua UnifiedRetrievalFabric
         - Lost-in-the-Middle (LITM) Context Re-ranking
         """
+        norm_domain = self._normalize_domain(domain)
+        qdrant_ok = False
         # 1. Thử tìm kiếm vector qua Qdrant nếu client sẵn sàng
         if self._client is not None:
             try:
@@ -508,8 +556,8 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                     qdrant_filter = clinical_filter_engine.to_qdrant_filter(filter_spec)
                 else:
                     must_conditions: List[Any] = []
-                    if domain:
-                        must_conditions.append(models.FieldCondition(key="domain", match=models.MatchValue(value=domain)))
+                    if norm_domain:
+                        must_conditions.append(models.FieldCondition(key="domain", match=models.MatchValue(value=norm_domain)))
                     if doc_type:
                         if doc_type in ("sop_procedure", "nursing_sop"):
                             must_conditions.append(models.FieldCondition(key="doc_type", match=models.MatchAny(any=["sop_procedure", "nursing_sop"])))
@@ -592,6 +640,7 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                         with_payload=True,
                     )
 
+                qdrant_ok = True
                 results = []
                 for pt in res.points:
                     p = dict(pt.payload or {})
@@ -616,9 +665,9 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             except Exception as e:
                 logger.debug(f"Qdrant vector search handled: {e}")
 
-        # 2. Deterministic lexical fallback qua gold chunks (gắn cờ DEGRADED)
-        self.last_retrieval_mode = "DEGRADED"
-        gold_chunks = self._get_gold_chunks(domain)
+        # 2. Deterministic lexical fallback qua gold chunks (chỉ gắn cờ DEGRADED khi Qdrant lỗi/không khả dụng)
+        self.last_retrieval_mode = "REAL_HYBRID" if qdrant_ok else "DEGRADED"
+        gold_chunks = self._get_gold_chunks(norm_domain)
         if not gold_chunks:
             return []
 
@@ -627,7 +676,7 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             type_set.add("sop_procedure")
             type_set.add("nursing_sop")
 
-        drug_set = set(drugs or [])
+        drug_set = {str(d).lower().strip() for d in (drugs or []) if d}
         tokens = set(re.findall(r"\w+", query.lower()))
         scored: List[Tuple[float, Dict[str, Any]]] = []
 
@@ -635,8 +684,11 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             if type_set and c.get("doc_type") not in type_set:
                 continue
             if drug_set:
-                mentioned = set(c.get("drugs_mentioned") or [])
-                if c.get("drug") not in drug_set and not (mentioned & drug_set):
+                mentioned = {str(m).lower().strip() for m in (c.get("drugs_mentioned") or [])}
+                c_drug = str(c.get("drug") or "").lower().strip()
+                drug_hit = (c_drug in drug_set) or bool(mentioned & drug_set)
+                # Giữ thêm đoạn tổng quát (không gắn thuốc cụ thể) với điểm thấp hơn nếu khống chế thuốc quá hẹp
+                if not drug_hit and (c_drug or mentioned):
                     continue
 
             text = (c.get("text") or c.get("content") or "").lower()
@@ -688,6 +740,7 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
 
     def _get_gold_chunks(self, domain: Optional[str] = None) -> List[Dict[str, Any]]:
         """Đọc và nạp các chunk mẫu từ thư mục data/*/gold/ để làm fallback tin cậy."""
+        domain = self._normalize_domain(domain)
         cache_key = domain or "all"
         if cache_key in self._gold_cache:
             return self._gold_cache[cache_key]
@@ -766,11 +819,26 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
 
 
 _SINGLETON_STORE: Optional[UnifiedQdrantStore] = None
+_STORE_LOCK = threading.Lock()
 
 
 def get_unified_vector_store() -> UnifiedQdrantStore:
-    """Lấy singleton instance của UnifiedQdrantStore."""
+    """Lấy singleton instance của UnifiedQdrantStore (thread-safe)."""
     global _SINGLETON_STORE
     if _SINGLETON_STORE is None:
-        _SINGLETON_STORE = UnifiedQdrantStore()
+        with _STORE_LOCK:
+            if _SINGLETON_STORE is None:
+                _SINGLETON_STORE = UnifiedQdrantStore()
     return _SINGLETON_STORE
+
+
+def peek_retrieval_mode() -> str:
+    """Kiểm tra nhanh chế độ truy xuất hiện tại mà không chặn I/O hoặc tranh khóa file Qdrant."""
+    if _SINGLETON_STORE is not None:
+        if _SINGLETON_STORE.retrieval_mode == "DEGRADED" or getattr(_SINGLETON_STORE, "last_retrieval_mode", "") == "DEGRADED":
+            return "DEGRADED"
+        return "REAL_HYBRID"
+    lock_file = DEFAULT_QDRANT_PATH / ".lock"
+    if not DEFAULT_QDRANT_PATH.exists() or lock_file.exists():
+        return "DEGRADED"
+    return "REAL_HYBRID"

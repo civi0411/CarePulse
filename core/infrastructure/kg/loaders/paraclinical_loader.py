@@ -30,6 +30,7 @@ class ParaclinicalTriggerLoader(IKGBlockLoader):
         self._load_loinc_catalogue(graph, base_path)
         self._load_imaging_findings(graph, base_path)
         self._load_cls_triggers(graph, base_path)
+        self._load_drug_lab_interferences(graph, base_path)
 
     def _load_icd_indicated_labs_and_meds(self, G: nx.MultiDiGraph, base: Path) -> None:
         path = base / "shared_standards" / "icd10_catalogue.yaml"
@@ -152,6 +153,16 @@ class ParaclinicalTriggerLoader(IKGBlockLoader):
                     if organ_norm not in G:
                         G.add_node(organ_norm, node_type="OrganSystem", name_vi=organ)
                     G.add_edge(code, organ_norm, key="AFFECTS_ORGAN", relation="AFFECTS_ORGAN")
+                    organ_cluster_map = {
+                        "cardiovascular": "CHEST_PAIN",
+                        "respiratory": "ACUTE_DYSPNEA",
+                        "abdominal": "ACUTE_ABDOMEN",
+                        "neuro": "STROKE_NEURO",
+                        "musculoskeletal": "MSK_AUTOIMMUNE",
+                    }
+                    cid = organ_cluster_map.get(organ_norm)
+                    if cid and G.has_node(cid):
+                        G.add_edge(organ_norm, cid, key=f"ORG_CLU_{organ_norm}_{cid}", relation="BELONGS_TO_CLUSTER")
         except Exception as e:
             logger.warning("Error loading imaging findings: %s", e)
 
@@ -168,6 +179,20 @@ class ParaclinicalTriggerLoader(IKGBlockLoader):
                 action = tr.get("action", "WARN")
                 if f_code not in G:
                     G.add_node(f_code, node_type="ImagingFinding", title_en=tr.get("title", f_code))
+                # Connect FIND_LAB_* findings to their source LOINC LabTest nodes
+                lab_finding_to_loinc = {
+                    "FIND_LAB_AKI_DETECTED": "2160-0",
+                    "FIND_LAB_HYPOGLYCEMIA_CRITICAL": "2345-7",
+                    "FIND_LAB_THROMBOCYTOPENIA_CRITICAL": "777-3",
+                    "FIND_LAB_ANEMIA_CRITICAL": "718-7",
+                    "FIND_LAB_TROPONIN_INFARCTION": "49563-0",
+                    "FIND_LAB_HYPONATREMIA_CRITICAL": "2951-2",
+                    "FIND_LAB_COAGULOPATHY_HIGH_INR": "6301-6",
+                    "FIND_LAB_LACTATE_CRITICAL": "2524-7",
+                }
+                src_loinc = lab_finding_to_loinc.get(f_code)
+                if src_loinc and G.has_node(src_loinc):
+                    G.add_edge(src_loinc, f_code, key=f"TRIG_FIND_{src_loinc}_{f_code}", relation="INDICATES_CRITICAL_FINDING")
                 target_node = tr.get("target_specialty") or f"ACTION_{action}"
                 if target_node not in G:
                     G.add_node(target_node, node_type="ClinicalAction", action=action)
@@ -186,4 +211,44 @@ class ParaclinicalTriggerLoader(IKGBlockLoader):
                 )
         except Exception as e:
             logger.warning("Error loading CLS triggers: %s", e)
+
+    def _load_drug_lab_interferences(self, G: nx.MultiDiGraph, base: Path) -> None:
+        """Nạp cạnh Drug -[ALTERS_LAB]-> LabTest phục vụ CLS Detective phân biệt nhiễu thuốc vs bệnh lý thực."""
+        path = base / "shared_standards" / "drug_lab_interferences.yaml"
+        if not path.exists():
+            return
+        try:
+            from core.infrastructure.kg.drug_normalizer import drug_normalizer
+
+            with open(path, encoding="utf-8") as f:
+                data = yaml.load(f, Loader=SafeLoader) or {}
+            for item in data.get("interferences", []):
+                raw_drug = str(item.get("drug") or "").strip()
+                loinc = str(item.get("loinc") or "").strip()
+                if not raw_drug or not loinc:
+                    continue
+                norm = drug_normalizer.normalize(raw_drug)
+                drug_key = (
+                    str(norm["key"]).lower()
+                    if norm.get("is_mapped") and norm.get("key")
+                    else raw_drug.lower()
+                )
+                if drug_key not in G:
+                    G.add_node(drug_key, node_type="Drug", name_en=norm.get("generic_name") or raw_drug, name_vi=raw_drug)
+                if loinc not in G:
+                    G.add_node(loinc, node_type="LabTest", name_vi=item.get("test_name", loinc))
+                G.add_edge(
+                    drug_key,
+                    loinc,
+                    key=f"ALTERS_LAB_{drug_key}_{loinc}_{item.get('direction', '')}",
+                    relation="ALTERS_LAB",
+                    direction=item.get("direction", "UNKNOWN"),
+                    is_artifact=bool(item.get("is_artifact", False)),
+                    interference_type=item.get("interference_type", ""),
+                    mechanism=item.get("mechanism", ""),
+                    clinical_action=item.get("clinical_action", ""),
+                    source_id=item.get("source_id", "src-clinical-kg"),
+                )
+        except Exception as e:
+            logger.warning("Error loading drug_lab_interferences.yaml: %s", e)
 

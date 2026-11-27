@@ -339,6 +339,98 @@ def search_clinical_evidence(
     }
 
 
+def check_drug_lab_interferences(
+    active_meds: List[str],
+    abnormal_loincs: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Tool 9 (R&D CLS Detective): Kiểm tra cạnh Drug -[ALTERS_LAB]-> LabTest để tách nhiễu thuốc vs bệnh lý thực."""
+    from core.infrastructure.kg.drug_normalizer import drug_normalizer
+    from core.infrastructure.kg.service import ClinicalKnowledgeGraphService
+
+    G = ClinicalKnowledgeGraphService().graph
+    loinc_filter = {l.strip() for l in (abnormal_loincs or []) if l}
+    matches: List[Dict[str, Any]] = []
+    fact_ids: List[str] = []
+
+    for med in active_meds:
+        norm = drug_normalizer.normalize(med)
+        d_key = str(norm["key"]).lower() if norm.get("is_mapped") and norm.get("key") else med.strip().lower()
+        if not G.has_node(d_key):
+            continue
+        for _, target_loinc, _, edge_data in G.out_edges(d_key, keys=True, data=True):
+            if edge_data.get("relation") != "ALTERS_LAB":
+                continue
+            if loinc_filter and str(target_loinc) not in loinc_filter:
+                continue
+            fid = f"FACT-DRUGLAB-{len(matches) + 1:03d}"
+            fact_ids.append(fid)
+            matches.append({
+                "fact_id": fid,
+                "drug": d_key,
+                "loinc": target_loinc,
+                "test_name": G.nodes[target_loinc].get("name_vi", str(target_loinc)),
+                "direction": edge_data.get("direction"),
+                "is_artifact": bool(edge_data.get("is_artifact", False)),
+                "interference_type": edge_data.get("interference_type", ""),
+                "mechanism": edge_data.get("mechanism", ""),
+                "clinical_action": edge_data.get("clinical_action", ""),
+                "source_id": edge_data.get("source_id", "src-clinical-kg"),
+            })
+
+    return {
+        "tool": "check_drug_lab_interferences",
+        "data": matches,
+        "data_quality": {"checked_meds": len(active_meds), "matched_edges": len(matches)},
+        "coverage_report": {"artifacts_found": sum(1 for m in matches if m["is_artifact"])},
+        "fact_ids": fact_ids,
+    }
+
+
+def compute_multivariate_slopes(
+    encounter: Encounter,
+    previous_labs: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Tool 10 (R&D Radar Sớm): Tính vận tốc biến thiên đa biến từ DerivedTimeline và trạng thái ModelRegistry."""
+    from core.infrastructure.ml.model_registry import ModelRegistry
+
+    tl = DerivedTimeline.build(encounter, previous_labs=previous_labs)
+    registry = ModelRegistry()
+    active_models = registry.list_active_models()
+    fact_ids = [v["fact_id"] for v in tl.lab_trends.values() if "fact_id" in v]
+    return {
+        "tool": "compute_multivariate_slopes",
+        "data": {
+            "lab_trends": tl.lab_trends,
+            "vital_snapshot": tl.vital_snapshot,
+            "active_ml_models": active_models,
+        },
+        "data_quality": tl.data_quality,
+        "coverage_report": {"tracked_labs": len(tl.lab_trends), "active_ml_count": len(active_models)},
+        "fact_ids": fact_ids,
+    }
+
+
+def simulate_what_if(
+    proposed_drug: str,
+    active_meds: List[str],
+    hypothetical_egfr: Optional[float] = None,
+    allergies: Optional[List[str]] = None,
+    comorbidities: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Tool 11 (R&D Counterfactual Simulator): Mô phỏng phản thực SafetyGrid trên thay đổi giả định (<30ms)."""
+    return {
+        **check_constraints(
+            proposed_drug=proposed_drug,
+            active_meds=active_meds,
+            egfr=hypothetical_egfr,
+            allergies=allergies,
+            comorbidities=comorbidities,
+        ),
+        "tool": "simulate_what_if",
+        "hypothetical_egfr": hypothetical_egfr,
+    }
+
+
 CLINICAL_TOOLS_REGISTRY: Dict[str, Any] = {
     "get_snapshot": get_snapshot,
     "get_lab_trend": get_lab_trend,
@@ -348,6 +440,17 @@ CLINICAL_TOOLS_REGISTRY: Dict[str, Any] = {
     "check_constraints": check_constraints,
     "query_kg_subgraph": query_kg_subgraph,
     "search_clinical_evidence": search_clinical_evidence,
+}
+
+RD_INVESTIGATION_TOOLS_REGISTRY: Dict[str, Any] = {
+    "check_drug_lab_interferences": check_drug_lab_interferences,
+    "compute_multivariate_slopes": compute_multivariate_slopes,
+    "simulate_what_if": simulate_what_if,
+}
+
+ALL_CLINICAL_TOOLS_REGISTRY: Dict[str, Any] = {
+    **CLINICAL_TOOLS_REGISTRY,
+    **RD_INVESTIGATION_TOOLS_REGISTRY,
 }
 
 CLINICAL_TOOLS_SCHEMA: List[Dict[str, Any]] = [
@@ -446,5 +549,46 @@ CLINICAL_TOOLS_SCHEMA: List[Dict[str, Any]] = [
         },
     },
 ]
+
+RD_INVESTIGATION_TOOLS_SCHEMA: List[Dict[str, Any]] = [
+    {
+        "name": "check_drug_lab_interferences",
+        "description": "Kiểm tra cạnh Drug -[ALTERS_LAB]-> LabTest trong KG để phân biệt nhiễu xét nghiệm do thuốc vs bệnh lý thực.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "active_meds": {"type": "array", "items": {"type": "string"}, "description": "Thuốc đang dùng"},
+                "abnormal_loincs": {"type": "array", "items": {"type": "string"}, "description": "Mã LOINC bất thường"},
+            },
+            "required": ["active_meds"],
+        },
+    },
+    {
+        "name": "compute_multivariate_slopes",
+        "description": "Tính vận tốc biến thiên cận lâm sàng và liệt kê ML model ACTIVE từ ModelRegistry.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "encounter": {"type": "object", "description": "Đối tượng ca bệnh"},
+            },
+            "required": ["encounter"],
+        },
+    },
+    {
+        "name": "simulate_what_if",
+        "description": "Mô phỏng phản thực SafetyGrid trên các giả định eGFR hoặc thuốc thay thế (<30ms).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "proposed_drug": {"type": "string", "description": "Thuốc giả định"},
+                "active_meds": {"type": "array", "items": {"type": "string"}, "description": "Thuốc đang dùng"},
+                "hypothetical_egfr": {"type": "number", "description": "Mức lọc cầu thận giả định"},
+            },
+            "required": ["proposed_drug", "active_meds"],
+        },
+    },
+]
+
+ALL_CLINICAL_TOOLS_SCHEMA: List[Dict[str, Any]] = CLINICAL_TOOLS_SCHEMA + RD_INVESTIGATION_TOOLS_SCHEMA
 
 

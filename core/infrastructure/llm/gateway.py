@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from core.infrastructure.governance.pii_redactor import pii_redactor
 from core.infrastructure.governance.prompt_guard import prompt_guard, PromptInjectionDetectedError
@@ -86,6 +86,32 @@ class LLMGateway(ABC):
         """Kiểm tra và khử sạch PII/PHI."""
         res = pii_redactor.redact_clinical_text(text)
         return res.text
+
+    def generate_with_ephemeral_projection(
+        self,
+        encounter: Any,
+        query: str,
+        trusted_sources: str = "",
+        system_prompt: str = "",
+        max_tokens: int = 16000,
+    ):
+        """Chiếu Encounter qua EphemeralClinicalProjection (Zero-PHI + T_k) rồi gọi generate_grounded."""
+        import json as _json
+        from core.infrastructure.governance.ephemeral_projection import EphemeralClinicalProjection
+
+        proj = EphemeralClinicalProjection.project_from(encounter)
+        projected_sources = "\n".join(
+            part for part in (
+                f"EPHEMERAL_CLINICAL_PROJECTION_ZERO_PHI:\n{_json.dumps(proj.model_dump(), ensure_ascii=False)}",
+                trusted_sources,
+            ) if part
+        )
+        return self.generate_grounded(
+            system_prompt=system_prompt,
+            trusted_sources=projected_sources,
+            user_context=query,
+            max_tokens=max_tokens,
+        )
 
     @abstractmethod
     def _do_generate(self, prompt: str, system_prompt: str) -> str:

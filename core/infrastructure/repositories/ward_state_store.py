@@ -5,23 +5,28 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-_DEFAULT_DB_PATH = Path("data/patients/ward_state.db")
+_DEFAULT_DB_PATH = Path(__file__).resolve().parents[3] / "data" / "patients" / "ward_state.db"
 
 
 class WardStateStore:
     """Kho lưu trữ trạng thái bệnh phòng và nhiệm vụ điều dưỡng nội trú trên SQLite."""
 
     def __init__(self, db_path: Optional[Path] = None):
-        self.db_path = db_path or _DEFAULT_DB_PATH
+        self.db_path = Path(db_path or _DEFAULT_DB_PATH).resolve()
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.RLock()
         self._init_db()
 
     def _get_conn(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(str(self.db_path))
+        conn = sqlite3.connect(str(self.db_path), timeout=10.0)
         conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=5000")
+        conn.execute("PRAGMA synchronous=NORMAL")
         return conn
 
     def _init_db(self) -> None:

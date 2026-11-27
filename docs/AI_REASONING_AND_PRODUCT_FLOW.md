@@ -41,7 +41,7 @@ CarePulse/
 
 ## 3. KNOWLEDGE GRAPH & TRUY VẤN GRAPHRAG (`core/infrastructure/kg/`)
 
-Đồ thị tri thức lâm sàng là `nx.MultiDiGraph` nạp hoàn toàn từ `knowledge/` qua [`builder.py`](../core/infrastructure/kg/builder.py) và các domain loaders (`loaders/pharmacy_loader.py`, `loaders/nursing_loader.py`, `loaders/orderset_loader.py`), hiện đạt **2.168 nodes** và **4.589 edges**.
+Đồ thị tri thức lâm sàng là `nx.MultiDiGraph` nạp hoàn toàn từ `knowledge/` qua [`builder.py`](../core/infrastructure/kg/builder.py) và các domain loaders (`loaders/pharmacy_loader.py`, `loaders/nursing_loader.py`, `loaders/orderset_loader.py`), hiện đạt **2.092 nodes** và **4.884 edges**.
 
 - **Cấu trúc Node chính:** `Condition` (ICD-10), `Symptom` / `Evidence`, `LabTest` (LOINC), `Drug`, `DrugClass`, `OrganFunction`, `SpecialtyHub`, `DiseaseCluster`, `SyndromeCluster`, `NANDADiagnosis`, `NOCOutcome`, `NICIntervention`, `ImagingFinding`, `WHOChapter`.
 - **Cấu trúc Edge chính:** `PRESENTS_SYMPTOM`, `HAS_CANDIDATE_DDX`, `INDICATES_WORKUP`, `MONITORED_BY`, `INTERACTS_WITH`, `BYT_5948_CONTRAINDICATED`, `DOSE_ADJUSTED_FOR`, `CROSS_REACTS_WITH`, `IV_INCOMPATIBLE_WITH`, `LACTATION_RISK`, `TRIGGERS`, `CLS_TRIGGERS_ACTION`, `MANAGED_BY_HUB`, `PART_OF_CLUSTER`.

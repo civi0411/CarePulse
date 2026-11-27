@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarePulse — Kiến trúc Trực quan &amp; Flow Sản phẩm (Visual Pitch Deck)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --line: #dbe3ee;
+      --sky: #0284c7;
+      --sky-deep: #0369a1;
+      --sky-soft: #e0f2fe;
+      --mint: #059669;
+      --mint-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --violet: #7c3aed;
+      --violet-soft: #ede9fe;
+      --shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.14);
+      --font-head: 'Bricolage Grotesque', 'Be Vietnam Pro', system-ui, sans-serif;
+      --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    html.dark {
+      --bg: #070d16;
+      --surface: #0f172a;
+      --surface-2: #162235;
+      --ink: #f8fafc;
+      --ink-2: #cbd5e1;
+      --muted: #94a3b8;
+      --line: #243247;
+      --sky: #38bdf8;
+      --sky-deep: #7dd3fc;
+      --sky-soft: #0c2b44;
+      --mint: #34d399;
+      --mint-soft: #093024;
+      --amber: #fbbf24;
+      --amber-soft: #36250a;
+      --red: #f87171;
+      --red-soft: #3f1414;
+      --violet: #a78bfa;
+      --violet-soft: #271a49;
+      --shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body); background: var(--bg); color: var(--ink); line-height: 1.45; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 54px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-weight: 800; font-size: 17px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--sky), var(--mint)); box-shadow: 0 0 0 4px var(--sky-soft); }
+    .brand small { font-family: var(--font-body); font-size: 11px; font-weight: 600; color: var(--sky-deep); background: var(--sky-soft); padding: 2px 9px; border-radius: 999px; }
+
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      font-family: var(--font-body); font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      padding: 6px 12px; border-radius: 9px; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--sky); color: var(--sky-deep); }
+    .btn.primary { background: var(--sky); color: #fff; border-color: var(--sky); }
+    .counter { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 56px; text-align: center; }
+
+    .progress-track { position: fixed; top: 54px; left: 0; right: 0; height: 3px; background: var(--line); z-index: 99; }
+    .progress-fill { height: 100%; width: 8%; background: linear-gradient(90deg, var(--sky), var(--mint)); transition: width 0.25s; }
+
+    .deck { padding: 72px 20px 30px; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .slide {
+      display: none; width: 100%; max-width: 1240px; min-height: calc(100vh - 108px);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+      box-shadow: var(--shadow); padding: 28px 36px; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .slide.active { display: flex; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    body.all-mode .deck { flex-direction: column; gap: 26px; padding-bottom: 60px; }
+    body.all-mode .slide { display: flex !important; min-height: 670px; }
+    body.all-mode .progress-track { display: none; }
+
+    .slide-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .eyebrow { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sky-deep); }
+    .eyebrow.rd { color: var(--violet); }
+    .eyebrow.safe { color: var(--mint); }
+    .tag { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
+
+    h1, h2, h3 { font-family: var(--font-head); letter-spacing: -0.02em; }
+    .slide-h { font-size: clamp(22px, 2.4vw, 31px); line-height: 1.18; }
+    .slide-sub { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .slide-foot { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+
+    .diagram-wrap {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    svg text { font-family: var(--font-body); }
+    svg .svg-title { font-family: var(--font-head); font-weight: 700; }
+    svg .svg-mono { font-family: var(--font-mono); font-weight: 600; }
+
+    .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; }
+    .card.white { background: var(--surface); }
+    .card.sky { background: var(--sky-soft); }
+    .card.mint { background: var(--mint-soft); }
+    .card.amber { background: var(--amber-soft); }
+    .card.red { background: var(--red-soft); }
+    .card.violet { background: var(--violet-soft); }
+    .card h3 { font-size: 14.5px; margin-bottom: 4px; }
+    .card p { font-size: 12.6px; color: var(--ink-2); }
+
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 15px; }
+    .kpi-num { font-family: var(--font-head); font-size: clamp(22px, 2.3vw, 31px); font-weight: 800; color: var(--sky-deep); line-height: 1.1; }
+    .kpi-num.mint { color: var(--mint); }
+    .kpi-num.violet { color: var(--violet); }
+    .kpi-num.amber { color: var(--amber); }
+    .kpi-lbl { font-size: 11.8px; color: var(--muted); margin-top: 3px; }
+
+    .cover-hero {
+      background: radial-gradient(circle at top right, var(--sky-soft), transparent 55%),
+                  radial-gradient(circle at bottom left, var(--mint-soft), transparent 45%), var(--surface);
+    }
+    .cover-title {
+      font-size: clamp(32px, 3.8vw, 48px); line-height: 1.09; font-weight: 800;
+      background: linear-gradient(125deg, var(--ink) 35%, var(--sky-deep) 75%, var(--mint) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; max-width: 960px;
+    }
+
+    code { font-family: var(--font-mono); font-size: 11.2px; background: var(--sky-soft); color: var(--sky-deep); padding: 1px 5px; border-radius: 5px; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; z-index: 200; justify-content: flex-end; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer { width: min(390px, 92vw); height: 100%; background: var(--surface); border-left: 1px solid var(--line); padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+    .nav-item { text-align: left; width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); cursor: pointer; font-size: 12.2px; display: flex; gap: 9px; }
+    .nav-item.active { border-color: var(--sky); background: var(--sky-soft); color: var(--sky-deep); font-weight: 700; }
+
+    @media (max-width: 960px) {
+      .g2, .g3, .g4 { grid-template-columns: 1fr; }
+      .slide { padding: 18px 14px; min-height: auto; }
+      .brand small { display: none; }
+    }
+    @media print {
+      .topbar, .progress-track, .drawer-backdrop { display: none !important; }
+      body { background: #fff; }
+      .deck { padding: 0; display: block; }
+      .slide { display: flex !important; page-break-after: always; box-shadow: none; margin-bottom: 14px; min-height: 92vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <span>CarePulse</span>
+      <small>Visual Architecture &amp; Product Flow (14 Slides)</small>
+    </div>
+    <div class="controls">
+      <button class="btn" id="btnIndex">Mục lục (14)</button>
+      <button class="btn" id="btnAllMode">Xem toàn bộ</button>
+      <button class="btn" id="btnTheme">Sáng / Tối</button>
+      <button class="btn" id="btnPrev">← Trước</button>
+      <span class="counter" id="counter">01 / 14</span>
+      <button class="btn primary" id="btnNext">Tiếp →</button>
+    </div>
+  </header>
+
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+
+  <main class="deck" id="deck">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active cover-hero" data-title="CarePulse là gì? (Tóm tắt 10 giây)">
+      <div class="slide-top">
+        <span class="eyebrow">01 · CAREPULSE TRONG 10 GIÂY</span>
+        <span class="tag">Trợ lý AI Lâm sàng Đứng trên Mọi HIS</span>
+      </div>
+      <div class="slide-body" style="gap: 20px;">
+        <h1 class="cover-title">CarePulse — Bộ não AI Đồng hành cùng Bác sĩ · Dược sĩ · Điều dưỡng</h1>
+        <p style="font-size: 16.5px; color: var(--ink-2); max-width: 920px;">
+          Không thay HIS cũ của bệnh viện. CarePulse đứng <strong>bên trên HIS</strong>, gom dữ liệu người bệnh, đọc cận lâm sàng 5 khối, kiểm tra an toàn thuốc, chia lịch tiêm truyền 24h và bàn giao xuất viện — theo luật sắt:
+          <strong>"AI Soạn Nháp · Luật Cứng Chặn Rủi Ro · Chuyên Gia Ký Chốt"</strong>.
+        </p>
+        <div class="diagram-wrap" style="padding: 16px;">
+          <svg viewBox="0 0 1100 135" width="100%" height="130">
+            <defs>
+              <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+              </marker>
+            </defs>
+            <rect x="10" y="22" width="215" height="90" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+            <text x="117" y="55" text-anchor="middle" font-size="15" class="svg-title" fill="#0f172a">1. HIS Bệnh viện sẵn có</text>
+            <text x="117" y="78" text-anchor="middle" font-size="12" fill="#475569">Bệnh án · Xét nghiệm · Kho Dược</text>
+            <text x="117" y="96" text-anchor="middle" font-size="11" fill="#0369a1" class="svg-mono">Đọc 3 Views / FHIR R4</text>
+
+            <line x1="225" y1="67" x2="270" y2="67" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr1)" />
+
+            <rect x="275" y="22" width="195" height="90" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+            <text x="372" y="55" text-anchor="middle" font-size="14" class="svg-title" fill="#5b21b6">2. Airlock Khử PHI</text>
+            <text x="372" y="77" text-anchor="middle" font-size="12" fill="#4c1d95">Xóa Tên, CCCD, SĐT</text>
+            <text x="372" y="96" text-anchor="middle" font-size="11" fill="#6d28d9" class="svg-mono">Zero-PHI Privacy</text>
+
+            <line x1="470" y1="67" x2="515" y2="67" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr1)" />
+
+            <rect x="520" y="14" width="295" height="106" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" />
+            <text x="667" y="46" text-anchor="middle" font-size="15" class="svg-title" fill="#0369a1">3. Bộ não CarePulse</text>
+            <text x="667" y="69" text-anchor="middle" font-size="12" fill="#0f172a">CLS 5 Khối + KG (2.092 nodes)</text>
+            <text x="667" y="88" text-anchor="middle" font-size="12" fill="#0f172a">SafetyGrid Cứng + 3 Đột phá R&amp;D</text>
+            <text x="667" y="106" text-anchor="middle" font-size="11" fill="#0369a1" class="svg-mono">Xuất Bản Nháp (DRAFT)</text>
+
+            <line x1="815" y1="67" x2="860" y2="67" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr1)" />
+
+            <rect x="865" y="22" width="225" height="90" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="977" y="55" text-anchor="middle" font-size="15" class="svg-title" fill="#065f46">4. Ê-kíp Ký Chốt</text>
+            <text x="977" y="77" text-anchor="middle" font-size="12" fill="#064e3b">Bác sĩ · Dược sĩ · Điều dưỡng</text>
+            <text x="977" y="96" text-anchor="middle" font-size="11" fill="#047857" class="svg-mono">4 Human Gates · Audit Bất biến</text>
+          </svg>
+        </div>
+        <div class="g4">
+          <div class="kpi"><div class="kpi-num">6 Chặng</div><div class="kpi-lbl">Theo sát 1 người bệnh từ lúc vào viện tới xuất viện</div></div>
+          <div class="kpi"><div class="kpi-num mint">3 Vai Trò</div><div class="kpi-lbl">Bác sĩ · Dược sĩ · Điều dưỡng dùng chung 1 hồ sơ</div></div>
+          <div class="kpi"><div class="kpi-num violet">3 Đột phá R&amp;D</div><div class="kpi-lbl">Double-Fault · MAR Decay · Conformal + Verifier V0–V7</div></div>
+          <div class="kpi"><div class="kpi-num amber">677 / 677</div><div class="kpi-lbl">Tests đạt chuẩn (27 AST Contracts · 74.260 mã ICD-10)</div></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Dùng ← / → để xem từng sơ đồ kiến trúc · Bấm "Xem toàn bộ" để in PDF</span><span>01 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 2 (NEW): BEFORE vs AFTER CAREPULSE — REAL CLINICAL SCENARIO -->
+    <section class="slide" data-title="Trước &amp; Sau CarePulse: Kịch Bản Ca Bệnh Thực">
+      <div class="slide-top">
+        <span class="eyebrow">02 · VẤN ĐỀ &amp; GIẢI PHÁP (BEFORE / AFTER)</span>
+        <span class="tag">1 ca bệnh thực — 2 kịch bản trái ngược</span>
+      </div>
+      <div class="slide-body" style="gap:14px;">
+        <h2 class="slide-h">Không Có CarePulse vs Có CarePulse: Rủi Ro Thuốc Thực Sự</h2>
+        <p class="slide-sub">Bệnh nhân nam 68 tuổi, suy thận CKD-3 (eGFR 32), nhập viện vì viêm phổi nặng (CURB-65 = 3). Bác sĩ cân nhắc kê Ciprofloxacin + Warfarin.</p>
+        <div class="diagram-wrap" style="padding: 18px 20px;">
+          <svg viewBox="0 0 1100 390" width="100%" height="380">
+            <defs>
+              <marker id="arrBA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+              </marker>
+              <marker id="arrBAr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+              </marker>
+              <marker id="arrBAg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+              </marker>
+            </defs>
+
+            <!-- LEFT COLUMN: WITHOUT -->
+            <rect x="10" y="10" width="510" height="370" rx="16" fill="#fef2f2" stroke="#fca5a5" stroke-width="2"/>
+            <text x="265" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#991b1b">✗  KHÔNG CÓ CarePulse</text>
+
+            <!-- Step boxes WITHOUT -->
+            <rect x="30" y="58" width="470" height="52" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+            <text x="265" y="80" text-anchor="middle" font-size="13" fill="#374151" font-weight="600">Bác sĩ tra cứu thủ công 3 phần mềm khác nhau</text>
+            <text x="265" y="99" text-anchor="middle" font-size="12" fill="#6b7280">HIS riêng · Vidal/MIMS riêng · BHYT riêng → không link với nhau</text>
+
+            <line x1="265" y1="110" x2="265" y2="128" stroke="#fca5a5" stroke-width="2" marker-end="url(#arrBAr)"/>
+
+            <rect x="30" y="130" width="470" height="52" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+            <text x="265" y="152" text-anchor="middle" font-size="13" fill="#374151" font-weight="600">Kê Ciprofloxacin 500mg x 2 lần/ngày (liều chuẩn)</text>
+            <text x="265" y="171" text-anchor="middle" font-size="12" fill="#dc2626">Không biết eGFR = 32 → liều cần giảm 50% với CKD-3!</text>
+
+            <line x1="265" y1="182" x2="265" y2="200" stroke="#fca5a5" stroke-width="2" marker-end="url(#arrBAr)"/>
+
+            <rect x="30" y="202" width="470" height="52" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+            <text x="265" y="224" text-anchor="middle" font-size="13" fill="#374151" font-weight="600">Điều dưỡng thực thi y lệnh như được viết</text>
+            <text x="265" y="243" text-anchor="middle" font-size="12" fill="#dc2626">Cipro + Warfarin → không ai cảnh báo tương tác tăng INR!</text>
+
+            <line x1="265" y1="254" x2="265" y2="272" stroke="#fca5a5" stroke-width="2" marker-end="url(#arrBAr)"/>
+
+            <rect x="30" y="274" width="470" height="68" rx="10" fill="#fecaca" stroke="#dc2626" stroke-width="2"/>
+            <text x="265" y="300" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">KẾT QUẢ: RỦI RO CAO</text>
+            <text x="265" y="320" text-anchor="middle" font-size="12" fill="#7f1d1d">Xuất huyết do quá liều Cipro + tương tác DDI Warfarin</text>
+            <text x="265" y="338" text-anchor="middle" font-size="12" fill="#7f1d1d">Tái nhập viện · Kiện tụng y khoa · Chi phí phát sinh</text>
+
+            <!-- RIGHT COLUMN: WITH -->
+            <rect x="580" y="10" width="510" height="370" rx="16" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+            <text x="835" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="#14532d">✓  CÓ CarePulse</text>
+
+            <rect x="600" y="58" width="470" height="52" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+            <text x="835" y="80" text-anchor="middle" font-size="13" fill="#374151" font-weight="600">Bác sĩ nhập triệu chứng → CarePulse đọc HIS ngay</text>
+            <text x="835" y="99" text-anchor="middle" font-size="12" fill="#6b7280">CLS 5 Khối tự phân cụm lab → CURB-65=3 · eGFR=32 nổi bật</text>
+
+            <line x1="835" y1="110" x2="835" y2="128" stroke="#86efac" stroke-width="2" marker-end="url(#arrBAg)"/>
+
+            <rect x="600" y="130" width="470" height="52" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+            <text x="835" y="152" text-anchor="middle" font-size="13" fill="#374151" font-weight="600">SafetyGrid bắt: Cipro + CKD-3 → giảm liều 50%</text>
+            <text x="835" y="171" text-anchor="middle" font-size="12" fill="#059669">DDInter 320.574 cặp: Cipro+Warfarin → cảnh báo CRITICAL INR</text>
+
+            <line x1="835" y1="182" x2="835" y2="200" stroke="#86efac" stroke-width="2" marker-end="url(#arrBAg)"/>
+
+            <rect x="600" y="202" width="470" height="52" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+            <text x="835" y="224" text-anchor="middle" font-size="13" fill="#374151" font-weight="600">Xuất 3 Phương án Thay Thế An Toàn (DRAFT, chờ ký)</text>
+            <text x="835" y="243" text-anchor="middle" font-size="12" fill="#059669">Levofloxacin (thay Cipro) · Giảm Warfarin · Monitor INR hằng ngày</text>
+
+            <line x1="835" y1="254" x2="835" y2="272" stroke="#86efac" stroke-width="2" marker-end="url(#arrBAg)"/>
+
+            <rect x="600" y="274" width="470" height="68" rx="10" fill="#bbf7d0" stroke="#059669" stroke-width="2"/>
+            <text x="835" y="300" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">KẾT QUẢ: AN TOÀN</text>
+            <text x="835" y="320" text-anchor="middle" font-size="12" fill="#166534">Bác sĩ ký chốt GATE_4 với phác đồ đã được SafetyGrid xác nhận</text>
+            <text x="835" y="338" text-anchor="middle" font-size="12" fill="#166534">Lịch 24h tự động → Điều dưỡng thực thi đúng · 0 sai số liều</text>
+          </svg>
+        </div>
+        <div class="g4" style="margin-top:4px;">
+          <div class="kpi"><div class="kpi-num red">DDInter</div><div class="kpi-lbl">320.574 cặp tương tác thuốc được tra ngay &lt; 100ms</div></div>
+          <div class="kpi"><div class="kpi-num amber">eGFR</div><div class="kpi-lbl">Chỉnh liều thận tự động theo 6 ngưỡng suy thận</div></div>
+          <div class="kpi"><div class="kpi-num mint">GATE_4</div><div class="kpi-lbl">3 bên ký: Bác sĩ · Dược sĩ · Điều dưỡng — không ai tự qua được</div></div>
+          <div class="kpi"><div class="kpi-num violet">DRAFT</div><div class="kpi-lbl">AI soạn nháp. Con người chốt. Luật cứng không thể ghi đè</div></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>SafetyGrid: core/clinical_domains/pharmacy/safety_grid.py · DDInter: data/pharmacist/ddinter.sqlite (320.574 cặp)</span><span>02 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 3 (NEW): MASTER REASONING CHAIN — INPUT → ENGINE → OUTPUT -->
+    <section class="slide" data-title="Chuỗi Suy Luận Chủ Đạo: Input → Lõi AI → Output Đa Vai">
+      <div class="slide-top">
+        <span class="eyebrow">03 · CHUỖI SUY LUẬN CHỦ ĐẠO (MASTER REASONING CHAIN)</span>
+        <span class="tag">Nhiều đầu vào → 5 lớp xử lý → Nhiều đầu ra theo vai trò</span>
+      </div>
+      <div class="slide-body" style="gap:12px;">
+        <h2 class="slide-h">Từ Dữ Liệu Thô → Quyết Định Có Căn Cứ: Chuỗi Lý Luận 5 Lớp</h2>
+        <p class="slide-sub">Mỗi câu hỏi lâm sàng đi qua 5 lớp song song trước khi thành đề xuất có thể ký: Knowledge Graph lý luận logic, Conformal Gate định lượng bất định, SafetyGrid chặn rủi ro, RAG truy xuất bằng chứng, LLM tổng hợp ngôn ngữ + Verifier 8 lớp chống ảo giác.</p>
+        <div class="diagram-wrap" style="padding: 14px 16px;">
+          <svg viewBox="0 0 1100 420" width="100%" height="410">
+            <defs>
+              <marker id="arrM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+              </marker>
+              <marker id="arrMg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+              </marker>
+              <marker id="arrMv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+              </marker>
+            </defs>
+
+            <!-- ===== COLUMN 1: INPUTS ===== -->
+            <rect x="10" y="10" width="195" height="400" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="107" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">INPUTS</text>
+            <text x="107" y="52" text-anchor="middle" font-size="10.5" fill="#64748b">Dữ liệu đầu vào</text>
+
+            <rect x="22" y="62" width="171" height="44" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="107" y="80" text-anchor="middle" font-size="11.5" fill="#0369a1" font-weight="600">HIS + EMR</text>
+            <text x="107" y="97" text-anchor="middle" font-size="10" fill="#075985">Bệnh án · Phẫu thuật · Đơn cũ</text>
+
+            <rect x="22" y="116" width="171" height="44" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="107" y="134" text-anchor="middle" font-size="11.5" fill="#0369a1" font-weight="600">CLS 5 Khối Lab</text>
+            <text x="107" y="151" text-anchor="middle" font-size="10" fill="#075985">Sinh hoá · Huyết học · Vi sinh · X-quang · ECG</text>
+
+            <rect x="22" y="170" width="171" height="44" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="107" y="188" text-anchor="middle" font-size="11.5" fill="#0369a1" font-weight="600">Sinh hiệu thực &amp; ảo</text>
+            <text x="107" y="205" text-anchor="middle" font-size="10" fill="#075985">HR · SpO2 · MAP · Nhiệt độ</text>
+
+            <rect x="22" y="224" width="171" height="44" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+            <text x="107" y="242" text-anchor="middle" font-size="11.5" fill="#5b21b6" font-weight="600">Ngữ Cảnh Bệnh Nhân</text>
+            <text x="107" y="259" text-anchor="middle" font-size="10" fill="#4c1d95">Dị ứng · CKD-stage · Mang thai · Bảo hiểm</text>
+
+            <rect x="22" y="278" width="171" height="44" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+            <text x="107" y="296" text-anchor="middle" font-size="11.5" fill="#5b21b6" font-weight="600">Câu Hỏi Lâm Sàng</text>
+            <text x="107" y="313" text-anchor="middle" font-size="10" fill="#4c1d95">Chatbox · Tab Y lệnh · Tab Chăm sóc</text>
+
+            <rect x="22" y="332" width="171" height="44" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+            <text x="107" y="350" text-anchor="middle" font-size="11.5" fill="#92400e" font-weight="600">Zero-PHI Airlock</text>
+            <text x="107" y="367" text-anchor="middle" font-size="10" fill="#78350f">Xóa Tên · CCCD · SĐT trước khi vào engine</text>
+
+            <!-- ===== ARROWS INPUT → ENGINE ===== -->
+            <line x1="205" y1="84" x2="295" y2="145" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrM)"/>
+            <line x1="205" y1="138" x2="295" y2="175" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrM)"/>
+            <line x1="205" y1="192" x2="295" y2="210" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrM)"/>
+            <line x1="205" y1="246" x2="295" y2="240" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrMv)"/>
+            <line x1="205" y1="300" x2="295" y2="275" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrMv)"/>
+            <line x1="205" y1="354" x2="295" y2="310" stroke="#d97706" stroke-width="1.5" marker-end="url(#arrM)"/>
+
+            <!-- ===== COLUMN 2: REASONING ENGINE (5 layers) ===== -->
+            <rect x="300" y="10" width="490" height="400" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5"/>
+            <text x="545" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#0369a1">REASONING ENGINE (5 Lớp Xử Lý Song Song)</text>
+            <text x="545" y="52" text-anchor="middle" font-size="10.5" fill="#0284c7">CarePulse Core · core/agents/ · core/clinical_domains/ · core/infrastructure/</text>
+
+            <!-- Layer 1: KG -->
+            <rect x="315" y="62" width="460" height="58" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+            <text x="545" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">1. Knowledge Graph (KG) — Suy Luận Logic Tiền Định</text>
+            <text x="545" y="98" text-anchor="middle" font-size="11" fill="#374151">2.092 nodes · 4.884 edges · LOINCCanonicalResolver · DrugNormalizer ATC</text>
+            <text x="545" y="113" text-anchor="middle" font-size="10.5" fill="#6d28d9" font-style="italic">Tra cứu quan hệ nhân quả, chống chỉ định và con đường suy luận — không dùng LLM</text>
+
+            <!-- Layer 2: Conformal Gate -->
+            <rect x="315" y="130" width="460" height="58" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+            <text x="545" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">2. Conformal Gate — Định Lượng Độ Bất Định (Mới Toàn Thế Giới)</text>
+            <text x="545" y="166" text-anchor="middle" font-size="11" fill="#374151">ICD-10 Hierarchical Pooling (36,5%) · 93,7% Coverage (vượt ngưỡng 90%)</text>
+            <text x="545" y="181" text-anchor="middle" font-size="10.5" fill="#0284c7" font-style="italic">Tự động nói "không chắc" và chuyển Tier C (21 chương WHO) thay vì đoán sai</text>
+
+            <!-- Layer 3: SafetyGrid -->
+            <rect x="315" y="198" width="460" height="58" rx="10" fill="#fff1f2" stroke="#dc2626" stroke-width="2"/>
+            <text x="545" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">3. SafetyGrid — Phanh An Toàn Cứng (KHÔNG THỂ GHI ĐÈ)</text>
+            <text x="545" y="234" text-anchor="middle" font-size="11" fill="#374151">DDInter 320.574 · QĐ 5948 / 633 cặp · 6 ngưỡng eGFR · LactMed 410 bài</text>
+            <text x="545" y="249" text-anchor="middle" font-size="10.5" fill="#dc2626" font-style="italic">Phản hồi &lt; 100ms · AI không được ghi đè kết quả blocked/CRITICAL</text>
+
+            <!-- Layer 4: RAG Engine -->
+            <rect x="315" y="266" width="460" height="58" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+            <text x="545" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">4. RAG Engine — Truy Xuất Bằng Chứng Y Học</text>
+            <text x="545" y="302" text-anchor="middle" font-size="11" fill="#374151">5.091 gold chunks · Dual-Vector (Dense 384d + BM25 Sparse) · RRF Fusion</text>
+            <text x="545" y="317" text-anchor="middle" font-size="10.5" fill="#059669" font-style="italic">BM25 + FAISS + Reciprocal Rank Fusion (Lost-in-the-Middle đã xử lý)</text>
+
+            <!-- Layer 5: LLM + Verifier -->
+            <rect x="315" y="334" width="460" height="66" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+            <text x="545" y="354" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">5. Gemini LLM + Verifier V0–V7 (8 Lớp Chống Ảo Giác)</text>
+            <text x="545" y="370" text-anchor="middle" font-size="11" fill="#374151">ClaimPlan SHA-256 100% invariant · V0 Format · V1 Source · V2 DDI · V3 Dose</text>
+            <text x="545" y="386" text-anchor="middle" font-size="10.5" fill="#d97706" font-style="italic">V4 Gate · V5 Lab · V6 BHYT · V7 LOINC · PostLLM Verifier bắt lỗi trước khi hiển thị</text>
+
+            <!-- ===== ARROWS ENGINE → OUTPUTS ===== -->
+            <line x1="790" y1="91" x2="880" y2="80" stroke="#059669" stroke-width="1.8" marker-end="url(#arrMg)"/>
+            <line x1="790" y1="159" x2="880" y2="140" stroke="#059669" stroke-width="1.8" marker-end="url(#arrMg)"/>
+            <line x1="790" y1="227" x2="880" y2="220" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrMg)"/>
+            <line x1="790" y1="295" x2="880" y2="300" stroke="#059669" stroke-width="1.8" marker-end="url(#arrMg)"/>
+            <line x1="790" y1="367" x2="880" y2="360" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrMg)"/>
+
+            <!-- ===== COLUMN 3: OUTPUTS ===== -->
+            <rect x="885" y="10" width="205" height="400" rx="14" fill="#f0fdf4" stroke="#059669" stroke-width="2"/>
+            <text x="987" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">OUTPUTS</text>
+            <text x="987" y="52" text-anchor="middle" font-size="10.5" fill="#059669">Đề xuất có căn cứ, chờ ký</text>
+
+            <rect x="898" y="58" width="179" height="52" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+            <text x="987" y="77" text-anchor="middle" font-size="11" fill="#065f46" font-weight="700">Bác sĩ (GATE_3)</text>
+            <text x="987" y="93" text-anchor="middle" font-size="10" fill="#374151">Chẩn đoán nháp</text>
+            <text x="987" y="107" text-anchor="middle" font-size="10" fill="#374151">3 phương án điều trị</text>
+
+            <rect x="898" y="122" width="179" height="52" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+            <text x="987" y="141" text-anchor="middle" font-size="11" fill="#065f46" font-weight="700">Dược sĩ (GATE_4)</text>
+            <text x="987" y="157" text-anchor="middle" font-size="10" fill="#374151">Báo cáo DDI · eGFR</text>
+            <text x="987" y="171" text-anchor="middle" font-size="10" fill="#374151">Kiểm BHYT TT 20/2022</text>
+
+            <rect x="898" y="186" width="179" height="52" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+            <text x="987" y="205" text-anchor="middle" font-size="11" fill="#065f46" font-weight="700">Điều dưỡng</text>
+            <text x="987" y="221" text-anchor="middle" font-size="10" fill="#374151">MAR 24h chia slot</text>
+            <text x="987" y="235" text-anchor="middle" font-size="10" fill="#374151">Phiếu CS 09/BV-01</text>
+
+            <rect x="898" y="250" width="179" height="52" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+            <text x="987" y="269" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">Hệ thống</text>
+            <text x="987" y="285" text-anchor="middle" font-size="10" fill="#374151">SBAR Transfer Letter</text>
+            <text x="987" y="299" text-anchor="middle" font-size="10" fill="#374151">Bệnh án 01/BV-BYT</text>
+
+            <rect x="898" y="314" width="179" height="68" rx="8" fill="#bbf7d0" stroke="#059669" stroke-width="2"/>
+            <text x="987" y="336" text-anchor="middle" font-size="11.5" fill="#14532d" font-weight="700">Audit Trail</text>
+            <text x="987" y="352" text-anchor="middle" font-size="10" fill="#166534">Mọi đề xuất ghi vào</text>
+            <text x="987" y="366" text-anchor="middle" font-size="10" fill="#166534">EventStore bất biến</text>
+            <text x="987" y="380" text-anchor="middle" font-size="10" fill="#166534">SHA-256 · Append-only</text>
+          </svg>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Toàn bộ 5 lớp chạy song song trong một inference call · core/agents/orchestrator.py · core/agents/pipeline.py</span><span>03 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 2: THE BIG PICTURE - HOW CAREPULSE SITS ON TOP OF HOSPITAL -->
+    <section class="slide" data-title="Sơ đồ 1: CarePulse Đứng Ở Đâu Trong Bệnh Viện?">
+      <div class="slide-top">
+        <span class="eyebrow">04 · BỨC TRANH LỚN (SYSTEM ARCHITECTURE DIAGRAM)</span>
+        <span class="tag">Nhìn 1 hình hiểu ngay toàn bộ hệ thống</span>
+      </div>
+      <div>
+        <h2 class="slide-h">CarePulse Đứng Trên HIS Như Thế Nào? (Kiến trúc 4 Tầng Dễ Hiểu)</h2>
+        <p class="slide-sub">Mỗi tầng có đúng 1 nhiệm vụ: Giao diện ở trên cùng → Điều phối Đa tác nhân ở giữa → Kho Tri thức &amp; Phanh An toàn → Dữ liệu HIS Bệnh viện ở dưới cùng.</p>
+      </div>
+      <div class="slide-body">
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 1120 430" width="100%" height="410">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+              </marker>
+            </defs>
+
+            <!-- TẦNG 1: UI -->
+            <rect x="20" y="10" width="1080" height="84" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <text x="42" y="34" font-size="13" class="svg-mono" fill="#0369a1">TẦNG 1 · GIAO DIỆN NGƯỜI DÙNG (React 19 · 1 Màn hình Chung · Đổi Vai Tức Thì)</text>
+            <rect x="42" y="45" width="235" height="38" rx="9" fill="#ffffff" stroke="#7dd3fc" />
+            <text x="159" y="69" text-anchor="middle" font-size="12.5" class="svg-title" fill="#0f172a">Bảng Điều phối 110 Ca (9+1 Hệ)</text>
+            <rect x="295" y="45" width="255" height="38" rx="9" fill="#ffffff" stroke="#7dd3fc" />
+            <text x="422" y="69" text-anchor="middle" font-size="12.5" class="svg-title" fill="#0f172a">Tab 1–2: CLS 5 Khối &amp; Y lệnh GATE_4</text>
+            <rect x="568" y="45" width="255" height="38" rx="9" fill="#ffffff" stroke="#7dd3fc" />
+            <text x="695" y="69" text-anchor="middle" font-size="12.5" class="svg-title" fill="#0f172a">Tab 3–4: MAR 24h · 37/BV2 · Xuất viện</text>
+            <rect x="841" y="45" width="240" height="38" rx="9" fill="#ffffff" stroke="#7dd3fc" />
+            <text x="961" y="69" text-anchor="middle" font-size="12.5" class="svg-title" fill="#0f172a">Chatbox AI Đa vai (SSE Trích nguồn)</text>
+
+            <line x1="560" y1="94" x2="560" y2="118" stroke="#475569" stroke-width="2" marker-end="url(#arr2)" />
+            <text x="572" y="111" font-size="11" fill="#475569" class="svg-mono">FastAPI REST · HL7 FHIR R4 · CDS Hooks (&lt; 100ms) · 12 Router Mounts</text>
+
+            <!-- TẦNG 2: AI AGENTS & SAFETY -->
+            <rect x="20" y="122" width="1080" height="106" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" />
+            <text x="42" y="146" font-size="13" class="svg-mono" fill="#6d28d9">TẦNG 2 · BỘ NÃO ĐIỀU PHỐI ĐA TÁC NHÂN &amp; R&amp;D (core/agents/ · core/clinical_domains/)</text>
+
+            <rect x="42" y="158" width="185" height="56" rx="10" fill="#ffffff" stroke="#c4b5fd" />
+            <text x="134" y="181" text-anchor="middle" font-size="13" class="svg-title" fill="#0f172a">1. Chẩn đoán &amp; CLS</text>
+            <text x="134" y="200" text-anchor="middle" font-size="11" fill="#475569">5 Khối CLS · Double-Fault</text>
+
+            <rect x="245" y="158" width="195" height="56" rx="10" fill="#ffffff" stroke="#c4b5fd" />
+            <text x="342" y="181" text-anchor="middle" font-size="13" class="svg-title" fill="#0f172a">2. Conformal Gate</text>
+            <text x="342" y="200" text-anchor="middle" font-size="11" fill="#475569">Tự biết từ chối ca hiếm</text>
+
+            <rect x="458" y="158" width="205" height="56" rx="10" fill="#ffffff" stroke="#c4b5fd" />
+            <text x="560" y="181" text-anchor="middle" font-size="13" class="svg-title" fill="#0f172a">3. Soạn Y lệnh + Safety</text>
+            <text x="560" y="200" text-anchor="middle" font-size="11" fill="#475569">DDI · eGFR · BHYT · Cascade</text>
+
+            <rect x="681" y="158" width="195" height="56" rx="10" fill="#ffffff" stroke="#c4b5fd" />
+            <text x="778" y="181" text-anchor="middle" font-size="13" class="svg-title" fill="#0f172a">4. Điều dưỡng 24h</text>
+            <text x="778" y="200" text-anchor="middle" font-size="11" fill="#475569">MAR · Y-site · NANDA/37BV2</text>
+
+            <rect x="894" y="158" width="187" height="56" rx="10" fill="#ffffff" stroke="#c4b5fd" />
+            <text x="987" y="181" text-anchor="middle" font-size="13" class="svg-title" fill="#0f172a">5. Giám sát &amp; Ra viện</text>
+            <text x="987" y="200" text-anchor="middle" font-size="11" fill="#475569">SBAR 7 Khoa · IV-PO · 01BV</text>
+
+            <line x1="560" y1="228" x2="560" y2="252" stroke="#475569" stroke-width="2" marker-end="url(#arr2)" />
+
+            <!-- TẦNG 3: KNOWLEDGE + AI + AUDIT -->
+            <rect x="20" y="256" width="1080" height="86" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="42" y="280" font-size="13" class="svg-mono" fill="#047857">TẦNG 3 · TRI THỨC Y KHOA, KHO VECTOR &amp; BẢO MẬT AI (core/infrastructure/)</text>
+
+            <rect x="42" y="290" width="245" height="40" rx="9" fill="#ffffff" stroke="#6ee7b7" />
+            <text x="164" y="314" text-anchor="middle" font-size="12.5" class="svg-title" fill="#0f172a">KG Y khoa (2.092 nodes / 4.884 cạnh)</text>
+
+            <rect x="305" y="290" width="250" height="40" rx="9" fill="#ffffff" stroke="#6ee7b7" />
+            <text x="430" y="314" text-anchor="middle" font-size="12.5" class="svg-title" fill="#0f172a">Qdrant Vector (5.091 chunks sạch)</text>
+
+            <rect x="573" y="290" width="250" height="40" rx="9" fill="#ffffff" stroke="#6ee7b7" />
+            <text x="698" y="314" text-anchor="middle" font-size="12.5" class="svg-title" fill="#0f172a">LLM Airlock + Verifier V0–V7</text>
+
+            <rect x="841" y="290" width="240" height="40" rx="9" fill="#ffffff" stroke="#6ee7b7" />
+            <text x="961" y="314" text-anchor="middle" font-size="12.5" class="svg-title" fill="#0f172a">Audit Trigger Bất Biến (Zero-PHI)</text>
+
+            <line x1="560" y1="342" x2="560" y2="366" stroke="#475569" stroke-width="2" marker-end="url(#arr2)" />
+
+            <!-- TẦNG 4: HOST HOSPITAL HIS + OVERLAY -->
+            <rect x="20" y="370" width="1080" height="50" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" />
+            <text x="560" y="400" text-anchor="middle" font-size="13.5" class="svg-title" fill="#1e293b">
+              TẦNG 4 · HẠ TẦNG BỆNH VIỆN ĐANG CHẠY: HIS / LIS / RIS + Kho Dược (formulary.db 107 thuốc · 4.148 BHYT) + 3 Tệp Overlay Viện
+            </text>
+          </svg>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Nguyên tắc phụ thuộc 1 chiều: Giao diện mỏng → Agents → Ports → Tri thức / HIS</span><span>04 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 3: END-TO-END PATIENT FLOW DIAGRAM (6 STAGES) -->
+    <section class="slide" data-title="Sơ đồ 2: Đường Đi 1 Ca Bệnh Qua 6 Chặng Hỗ Trợ">
+      <div class="slide-top">
+        <span class="eyebrow">03 · TOÀN BỘ FLOW HỖ TRỢ THEO DÒNG THỜI GIAN CA BỆNH</span>
+        <span class="tag">Từ Tiếp nhận → CLS → Đơn thuốc → Điều dưỡng → Xuất viện</span>
+      </div>
+      <div>
+        <h2 class="slide-h">Một Ca Bệnh Đi Qua 6 Chặng của CarePulse Như Thế Nào?</h2>
+        <p class="slide-sub">Ví dụ thực chiến: BN cao tuổi nhập viện vì <strong>Viêm phổi (J18.9)</strong> + bệnh nền <strong>Rung nhĩ, Suy thận (eGFR 34)</strong> + đang uống <strong>Warfarin ngoại viện</strong>.</p>
+      </div>
+      <div class="slide-body">
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 1120 390" width="100%" height="370">
+            <defs>
+              <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+              </marker>
+              <marker id="arr3r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+              </marker>
+            </defs>
+
+            <!-- Row 1: Chặng 1 -> Chặng 2 -> Chặng 3 -->
+            <rect x="20" y="20" width="320" height="145" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+            <rect x="20" y="20" width="320" height="30" rx="14" fill="#0284c7" />
+            <text x="180" y="40" text-anchor="middle" font-size="13" class="svg-title" fill="#ffffff">CHẶNG 1 · TIẾP NHẬN &amp; NGOẠI VIỆN</text>
+            <text x="36" y="72" font-size="12.5" fill="#0f172a">• Đọc HIS (Zero-PHI) + Sinh hiệu + Dị ứng</text>
+            <text x="36" y="94" font-size="12.5" fill="#0f172a">• Tự gom thuốc viện khác: <tspan font-weight="700" fill="#dc2626">Warfarin 2mg</tspan></text>
+            <text x="36" y="116" font-size="12.5" fill="#0f172a">• Phân vào <tspan font-weight="700">9+1 Hệ Cơ Quan</tspan> trên Bảng Khoa</text>
+            <text x="36" y="144" font-size="11.5" class="svg-mono" fill="#0369a1">Đầu ra: Hồ sơ đầy đủ ngoại viện</text>
+
+            <line x1="340" y1="92" x2="395" y2="92" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr3)" />
+
+            <rect x="400" y="20" width="320" height="145" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2" />
+            <rect x="400" y="20" width="320" height="30" rx="14" fill="#7c3aed" />
+            <text x="560" y="40" text-anchor="middle" font-size="13" class="svg-title" fill="#ffffff">CHẶNG 2 · CLS 5 KHỐI &amp; CHẨN ĐOÁN</text>
+            <text x="416" y="72" font-size="12.5" fill="#0f172a">• Gom Sinh hóa, X-quang, ECG, Vi sinh, Nước tiểu</text>
+            <text x="416" y="94" font-size="12.5" fill="#0f172a">• R&amp;D: Chặn nhiễu thuốc–XN &amp; MAR cũ</text>
+            <text x="416" y="116" font-size="12.5" fill="#0f172a">• Chấm CURB-65, AKI · Conformal Gate</text>
+            <text x="416" y="144" font-size="11.5" class="svg-mono" fill="#6d28d9">GATE_3: Bác sĩ bấm Chốt Chẩn đoán</text>
+
+            <line x1="720" y1="92" x2="775" y2="92" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr3)" />
+
+            <rect x="780" y="20" width="320" height="145" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2" />
+            <rect x="780" y="20" width="320" height="30" rx="14" fill="#059669" />
+            <text x="940" y="40" text-anchor="middle" font-size="13" class="svg-title" fill="#ffffff">CHẶNG 3 · SOẠN ĐƠN &amp; PHANH AN TOÀN</text>
+            <text x="796" y="72" font-size="12.5" fill="#0f172a">• Đề xuất 3 Phương án + CLS tiên quyết</text>
+            <text x="796" y="94" font-size="12.5" fill="#dc2626" font-weight="700">• CHẶN ĐỎ: Levofloxacin + Warfarin → Đổi đơn!</text>
+            <text x="796" y="116" font-size="12.5" fill="#0f172a">• Soát eGFR 34, QTc, BHYT TT 20/2022</text>
+            <text x="796" y="144" font-size="11.5" class="svg-mono" fill="#047857">GATE_4: BS + Dược sĩ ký đồng thuận</text>
+
+            <!-- Connector Down -->
+            <path d="M 940 165 L 940 195 L 180 195 L 180 220" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr3)" />
+
+            <!-- Row 2: Chặng 4 -> Chặng 5 -> Chặng 6 -->
+            <rect x="20" y="225" width="320" height="145" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+            <rect x="20" y="225" width="320" height="30" rx="14" fill="#d97706" />
+            <text x="180" y="245" text-anchor="middle" font-size="13" class="svg-title" fill="#ffffff">CHẶNG 4 · ĐIỀU DƯỠNG MAR 24H</text>
+            <text x="36" y="277" font-size="12.5" fill="#0f172a">• Ký GATE_4 mới <tspan font-weight="700" fill="#059669">mở khóa</tspan> nút phát thuốc</text>
+            <text x="36" y="299" font-size="12.5" fill="#0f172a">• Chia giờ 24h · TDM 06:00 · Warfarin 18:00</text>
+            <text x="36" y="321" font-size="12.5" fill="#0f172a">• Đối kiểm High-Alert x2 · Cảnh báo Y-site</text>
+            <text x="36" y="349" font-size="11.5" class="svg-mono" fill="#b45309">Tự soạn nháp Phiếu 37/BV2 (CP03 RAG)</text>
+
+            <line x1="340" y1="297" x2="395" y2="297" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr3)" />
+
+            <rect x="400" y="225" width="320" height="145" rx="14" fill="#ffffff" stroke="#dc2626" stroke-width="2" />
+            <rect x="400" y="225" width="320" height="30" rx="14" fill="#dc2626" />
+            <text x="560" y="245" text-anchor="middle" font-size="13" class="svg-title" fill="#ffffff">CHẶNG 5 · DIỄN BIẾN &amp; ĐỔI KHOA</text>
+            <text x="416" y="277" font-size="12.5" fill="#0f172a">• Theo dõi ΔLab &amp; Sinh hiệu hàng ngày</text>
+            <text x="416" y="299" font-size="12.5" fill="#dc2626" font-weight="700">• Nếu trở nặng → Báo đổi khoa (7 Hubs)</text>
+            <text x="416" y="321" font-size="12.5" fill="#0f172a">• Tự sinh Phiếu Bàn giao SBAR sang ICU/Ngoại</text>
+            <text x="416" y="349" font-size="11.5" class="svg-mono" fill="#b91c1c">Không mất dấu thuốc/CLS khi chuyển khoa</text>
+
+            <line x1="720" y1="297" x2="775" y2="297" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr3)" />
+
+            <rect x="780" y="225" width="320" height="145" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+            <rect x="780" y="225" width="320" height="30" rx="14" fill="#0f172a" />
+            <text x="940" y="245" text-anchor="middle" font-size="13" class="svg-title" fill="#ffffff">CHẶNG 6 · XUỐNG THANG &amp; RA VIỆN</text>
+            <text x="796" y="277" font-size="12.5" fill="#0f172a">• Ổn định → Xét tiêu chuẩn tiêm sang uống (IV-PO)</text>
+            <text x="796" y="299" font-size="12.5" fill="#0f172a">• Xuất Tổng kết <tspan font-weight="700">01/BV-BYT</tspan> + Đơn về nhà</text>
+            <text x="796" y="321" font-size="12.5" fill="#0f172a">• In sẵn 5 Cờ Đỏ cảnh báo &amp; lưu tái khám</text>
+            <text x="796" y="349" font-size="11.5" class="svg-mono" fill="#334155">GATE_6 (IV-PO) · GATE_5 (Xuất viện)</text>
+          </svg>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Xuyên suốt 6 chặng, mọi câu hỏi đều có Chatbox AI Đa vai giải đáp có trích dẫn nguồn</span><span>05 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 4: UI WORKSPACE DIAGRAM (WHAT EACH ROLE SEES) -->
+    <section class="slide" data-title="Sơ đồ 3: Giao diện Chung — 3 Vai Trò Tách Rạch Ròi">
+      <div class="slide-top">
+        <span class="eyebrow">04 · MÀN HÌNH THỰC TẾ TRÊN GIAO DIỆN (UI FLOW)</span>
+        <span class="tag">1 Hồ sơ Chung · 3 Góc nhìn Chuyên môn</span>
+      </div>
+      <div>
+        <h2 class="slide-h">Trên Màn Hình Thực Tế: 3 Vai Cùng Bấm Trên Một Bệnh Án</h2>
+      </div>
+      <div class="slide-body">
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 1120 355" width="100%" height="340">
+            <defs>
+              <marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+              </marker>
+            </defs>
+
+            <!-- Left: PatientPicker -->
+            <rect x="20" y="20" width="235" height="315" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+            <rect x="20" y="20" width="235" height="36" rx="14" fill="#0284c7" />
+            <text x="137" y="43" text-anchor="middle" font-size="13" class="svg-title" fill="#fff">Bảng Điều phối Khoa</text>
+            <rect x="36" y="70" width="203" height="36" rx="8" fill="#fee2e2" stroke="#fca5a5" />
+            <text x="137" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">Chặn đỏ: Cần xử lý gấp</text>
+            <rect x="36" y="116" width="203" height="36" rx="8" fill="#fef3c7" stroke="#fcd34d" />
+            <text x="137" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Ngoại lệ Dược · Chờ duyệt</text>
+            <rect x="36" y="162" width="203" height="36" rx="8" fill="#e0f2fe" stroke="#7dd3fc" />
+            <text x="137" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">Lọc 9+1 Hệ Cơ Quan</text>
+            <rect x="36" y="208" width="203" height="112" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
+            <text x="137" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">110 Ca Đa Khoa Mẫu</text>
+            <text x="137" y="258" text-anchor="middle" font-size="11.5" fill="#475569">Tìm theo ICD-10 / Giường /</text>
+            <text x="137" y="276" text-anchor="middle" font-size="11.5" fill="#475569">Dị ứng / Tên ca bệnh</text>
+            <text x="137" y="302" text-anchor="middle" font-size="11" class="svg-mono" fill="#0369a1">Chọn 1 ca →</text>
+
+            <line x1="255" y1="175" x2="295" y2="175" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr4)" />
+
+            <!-- Center: 4 Tabs Workspace -->
+            <rect x="300" y="20" width="510" height="315" rx="14" fill="#ffffff" stroke="#334155" stroke-width="2" />
+            <rect x="300" y="20" width="510" height="36" rx="14" fill="#0f172a" />
+            <text x="555" y="43" text-anchor="middle" font-size="13" class="svg-title" fill="#fff">Không gian Bệnh án 4 Tab (PatientWorkspace)</text>
+
+            <rect x="318" y="68" width="228" height="118" rx="10" fill="#e0f2fe" stroke="#0284c7" />
+            <text x="332" y="90" font-size="13" class="svg-title" fill="#0369a1">Tab 1 · Tổng quan &amp; CLS</text>
+            <text x="332" y="112" font-size="12" fill="#0f172a">• Sinh hiệu + Thuốc ngoại viện</text>
+            <text x="332" y="132" font-size="12" fill="#0f172a">• 5 Tab CLS + Đồ thị KG ca bệnh</text>
+            <text x="332" y="152" font-size="12" fill="#0f172a">• Nút Giả lập CLS &amp; Chuyển khoa</text>
+            <text x="332" y="172" font-size="11" class="svg-mono" fill="#0369a1">Trọng tâm: Bác sĩ</text>
+
+            <rect x="562" y="68" width="230" height="118" rx="10" fill="#d1fae5" stroke="#059669" />
+            <text x="576" y="90" font-size="13" class="svg-title" fill="#047857">Tab 2 · Y lệnh &amp; GATE_4</text>
+            <text x="576" y="112" font-size="12" fill="#0f172a">• Apply 3 Phương án phác đồ</text>
+            <text x="576" y="132" font-size="12" fill="#0f172a">• Bắt thiếu CLS + Chặn DDI/eGFR</text>
+            <text x="576" y="152" font-size="12" fill="#0f172a">• Ký 2 chiều BS–DS + Cấp cứu STAT</text>
+            <text x="576" y="172" font-size="11" class="svg-mono" fill="#047857">Trọng tâm: Bác sĩ &amp; Dược sĩ</text>
+
+            <rect x="318" y="200" width="228" height="118" rx="10" fill="#fef3c7" stroke="#d97706" />
+            <text x="332" y="222" font-size="13" class="svg-title" fill="#b45309">Tab 3 · MAR 24h &amp; ĐD</text>
+            <text x="332" y="244" font-size="12" fill="#0f172a">• Lịch thuốc 24h (khóa theo GATE_4)</text>
+            <text x="332" y="264" font-size="12" fill="#0f172a">• Kế hoạch NANDA-I / NIC / NOC</text>
+            <text x="332" y="284" font-size="12" fill="#0f172a">• Nháp Phiếu 37/BV2 – 38/BV2</text>
+            <text x="332" y="304" font-size="11" class="svg-mono" fill="#b45309">Trọng tâm: Điều dưỡng</text>
+
+            <rect x="562" y="200" width="230" height="118" rx="10" fill="#f1f5f9" stroke="#64748b" />
+            <text x="576" y="222" font-size="13" class="svg-title" fill="#334155">Tab 4 · Nhật ký &amp; Quản trị</text>
+            <text x="576" y="244" font-size="12" fill="#0f172a">• Lịch sử thao tác bất biến</text>
+            <text x="576" y="264" font-size="12" fill="#0f172a">• Công tắc Kill-Switch AI nóng</text>
+            <text x="576" y="284" font-size="12" fill="#0f172a">• Xuất viện 01/BV-BYT &amp; In FHIR</text>
+            <text x="576" y="304" font-size="11" class="svg-mono" fill="#475569">Trọng tâm: Trưởng khoa / QLCL</text>
+
+            <line x1="810" y1="175" x2="850" y2="175" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr4)" />
+
+            <!-- Right: Unified Chat Drawer -->
+            <rect x="855" y="20" width="245" height="315" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" />
+            <rect x="855" y="20" width="245" height="36" rx="14" fill="#7c3aed" />
+            <text x="977" y="43" text-anchor="middle" font-size="13" class="svg-title" fill="#fff">AI Chat Drawer (3 Vai)</text>
+            <text x="872" y="84" font-size="12.5" font-weight="700" fill="#4c1d95">Hỏi đáp ngay trên ca bệnh:</text>
+            <rect x="872" y="98" width="211" height="52" rx="8" fill="#ffffff" stroke="#c4b5fd" />
+            <text x="882" y="119" font-size="11.5" fill="#0f172a">• Bác sĩ: Gợi ý DDX &amp; cận lâm sàng</text>
+            <text x="882" y="138" font-size="11.5" fill="#0f172a">• Dược sĩ: Hỏi BHYT, DDI &amp; QĐ 5948</text>
+            <rect x="872" y="160" width="211" height="52" rx="8" fill="#ffffff" stroke="#c4b5fd" />
+            <text x="882" y="181" font-size="11.5" fill="#0f172a">• Điều dưỡng: Tra quy trình CP03</text>
+            <text x="882" y="200" font-size="11.5" fill="#0f172a">  và thao tác tiêm truyền 5 Đúng</text>
+            <rect x="872" y="226" width="211" height="90" rx="8" fill="#ede9fe" stroke="#a78bfa" />
+            <text x="977" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">Chống Ảo giác &amp; Che PHI</text>
+            <text x="977" y="274" text-anchor="middle" font-size="11.5" fill="#4c1d95">Luôn trích [FACT-ID] &amp; nguồn BYT</text>
+            <text x="977" y="294" text-anchor="middle" font-size="11.5" fill="#4c1d95">Sai → Fallback bảng chuẩn 100%</text>
+          </svg>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Không chia rẽ dữ liệu: Sửa 1 thông số ở Tab 1 → Tab 2, Tab 3 và Chatbox đều thấy ngay</span><span>06 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 5: CLS 5 BLOCKS + R&D #1 PIPELINE -->
+    <section class="slide" data-title="Sơ đồ 4 [R&D #1]: Luồng Xử lý CLS 5 Khối & Chống Nhiễu">
+      <div class="slide-top">
+        <span class="eyebrow rd">05 · R&amp;D ĐỘC BẢN #1 · XỬ LÝ CẬN LÂM SÀNG THÔNG MINH</span>
+        <span class="tag">Double-Fault Guard · MAR-Intervention Decay (MIMIC-IV Verified)</span>
+      </div>
+      <div>
+        <h2 class="slide-h">Cách CarePulse Xử Lý Kết Quả CLS 5 Khối Trước Khi Đưa Ra Kết Luận</h2>
+        <p class="slide-sub">Khác biệt R&amp;D: Không tin mù quáng vào con số xét nghiệm vừa trả về — luôn kiểm tra xem <strong>thuốc đang truyền có làm nhiễu hay làm cũ xét nghiệm đó không</strong>.</p>
+      </div>
+      <div class="slide-body">
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 1120 300" width="100%" height="285">
+            <defs>
+              <marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+              </marker>
+            </defs>
+
+            <!-- 5 CLS Inputs -->
+            <rect x="20" y="18" width="220" height="44" rx="9" fill="#e0f2fe" stroke="#0284c7" /><text x="130" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369a1">1. Sinh hóa · Huyết học</text>
+            <rect x="20" y="72" width="220" height="44" rx="9" fill="#ede9fe" stroke="#7c3aed" /><text x="130" y="99" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5b21b6">2. CĐHA (X-quang / CT + AI)</text>
+            <rect x="20" y="126" width="220" height="44" rx="9" fill="#fef3c7" stroke="#d97706" /><text x="130" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">3. Chức năng (ECG QTc / Echo)</text>
+            <rect x="20" y="180" width="220" height="44" rx="9" fill="#d1fae5" stroke="#059669" /><text x="130" y="207" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">4. Vi sinh &amp; Kháng sinh đồ</text>
+            <rect x="20" y="234" width="220" height="44" rx="9" fill="#ffffff" stroke="#64748b" /><text x="130" y="261" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">5. Nước tiểu · Khí máu · Dịch</text>
+
+            <line x1="240" y1="150" x2="290" y2="150" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr5)" />
+
+            <!-- LOINC + Sanity -->
+            <rect x="295" y="48" width="200" height="202" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+            <text x="395" y="82" text-anchor="middle" font-size="14" class="svg-title" fill="#0369a1">Chuẩn hóa &amp; Lọc</text>
+            <text x="395" y="110" text-anchor="middle" font-size="12" fill="#0f172a">• Dịch về mã LOINC</text>
+            <text x="395" y="135" text-anchor="middle" font-size="12" fill="#0f172a">• Chặn gõ nhầm (Sanity)</text>
+            <text x="395" y="160" text-anchor="middle" font-size="12" fill="#0f172a">• Bắt ngưỡng Hoảng loạn</text>
+            <text x="395" y="185" text-anchor="middle" font-size="12" fill="#0f172a">• Tính ΔLab &amp; KDIGO AKI</text>
+            <text x="395" y="222" text-anchor="middle" font-size="11" class="svg-mono" fill="#0284c7">LOINCCanonicalResolver</text>
+
+            <line x1="495" y1="150" x2="545" y2="150" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr5)" />
+
+            <!-- R&D Filters -->
+            <rect x="550" y="24" width="290" height="250" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5" />
+            <text x="695" y="54" text-anchor="middle" font-size="14" class="svg-title" fill="#5b21b6">2 Bộ Lọc R&amp;D Độc Bản</text>
+            <rect x="568" y="70" width="254" height="86" rx="10" fill="#ffffff" stroke="#c4b5fd" />
+            <text x="695" y="93" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369a1">1. Double-Fault Drug–Lab</text>
+            <text x="695" y="114" text-anchor="middle" font-size="11.5" fill="#334155">Thuốc đang dùng có làm tăng/giảm giả</text>
+            <text x="695" y="132" text-anchor="middle" font-size="11.5" fill="#334155">xét nghiệm? → Ép xét chỉ số đối chứng</text>
+            <text x="695" y="148" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#059669">MIMIC-IV: 184/184 cặp đã quét</text>
+
+            <rect x="568" y="168" width="254" height="90" rx="10" fill="#ffffff" stroke="#fcd34d" />
+            <text x="695" y="191" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">2. MAR-Intervention Decay</text>
+            <text x="695" y="212" text-anchor="middle" font-size="11.5" fill="#334155">Mới tiêm Insulin/Kali/Lợi tiểu? → Gắn nhãn</text>
+            <text x="695" y="230" text-anchor="middle" font-size="11.5" fill="#334155">XN cũ là STALE_BY_INTERVENTION</text>
+            <text x="695" y="247" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#b45309">MIMIC-IV: Bắt 66/466 (14.2%) XN cũ</text>
+
+            <line x1="840" y1="150" x2="885" y2="150" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr5)" />
+
+            <!-- Outputs -->
+            <rect x="890" y="48" width="210" height="202" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="995" y="82" text-anchor="middle" font-size="14" class="svg-title" fill="#065f46">Quyết định Chính xác</text>
+            <text x="995" y="114" text-anchor="middle" font-size="12" fill="#064e3b">✓ Gợi ý đúng Bệnh (3 tầng)</text>
+            <text x="995" y="142" text-anchor="middle" font-size="12" fill="#064e3b">✓ Diagnostic Pivot kịp thời</text>
+            <text x="995" y="170" text-anchor="middle" font-size="12" fill="#064e3b">✓ Đề xuất chuyển khoa SBAR</text>
+            <text x="995" y="198" text-anchor="middle" font-size="12" fill="#064e3b">✓ Không chỉnh liều theo XN cũ</text>
+          </svg>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Số liệu thực nghiệm trích từ MIMIC-IV Demo (251 lượt nhập viện · 5.041 biến cố lab)</span><span>07 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 6: R&D #2 CONFORMAL GATE & DIAGNOSTIC TIERS -->
+    <section class="slide" data-title="Sơ đồ 5 [R&D #2]: Conformal Gate Biết Từ Chối Ca Hiếm">
+      <div class="slide-top">
+        <span class="eyebrow rd">06 · R&amp;D ĐỘC BẢN #2 · PHÂN TẦNG BỆNH &amp; BẢO CHỨNG CA HIẾM</span>
+        <span class="tag">Hierarchical Mondrian Conformal Gate · DDXPlus Verified</span>
+      </div>
+      <div>
+        <h2 class="slide-h">Khi Gặp Bệnh Lạ / Ít Dữ Liệu: AI Tự Biết "Giơ Tay Không Đoán Bừa"</h2>
+        <p class="slide-sub">Mọi AI thông thường ép ra 1 con số % tự tin dễ đánh lừa bác sĩ. CarePulse tách rạch ròi 3 tầng ICD-10 và chạy Cổng Conformal để bảo chứng độ phủ ≥ 90%.</p>
+      </div>
+      <div class="slide-body">
+        <div class="g-asym">
+          <div class="diagram-wrap">
+            <svg viewBox="0 0 620 295" width="100%" height="280">
+              <defs>
+                <marker id="arr6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                </marker>
+              </defs>
+              <rect x="15" y="20" width="170" height="72" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+              <text x="100" y="48" text-anchor="middle" font-size="13" class="svg-title" fill="#0369a1">Bệnh Phổ biến (Tier A/B)</text>
+              <text x="100" y="68" text-anchor="middle" font-size="11.5" fill="#0f172a">22 Gold Cards + 52 Order Sets</text>
+              <text x="100" y="84" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#0369a1">Đủ mẫu → Tự tin cao</text>
+
+              <rect x="15" y="112" width="170" height="76" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+              <text x="100" y="138" text-anchor="middle" font-size="13" class="svg-title" fill="#5b21b6">Ca Hiếm (n_g &lt; 30)</text>
+              <text x="100" y="158" text-anchor="middle" font-size="11.5" fill="#0f172a">Gộp phân cấp lên Chương</text>
+              <text x="100" y="175" text-anchor="middle" font-size="11.5" fill="#0f172a">ICD-10 (Hierarchical Pool)</text>
+
+              <rect x="15" y="208" width="170" height="68" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+              <text x="100" y="234" text-anchor="middle" font-size="13" class="svg-title" fill="#b45309">Ngoài danh mục (Tier C)</text>
+              <text x="100" y="253" text-anchor="middle" font-size="11.5" fill="#0f172a">21 Chương WHO · Cấm tự kê</text>
+
+              <line x1="185" y1="56" x2="235" y2="115" stroke="#475569" stroke-width="2" marker-end="url(#arr6)" />
+              <line x1="185" y1="150" x2="235" y2="150" stroke="#475569" stroke-width="2" marker-end="url(#arr6)" />
+              <line x1="185" y1="242" x2="235" y2="185" stroke="#475569" stroke-width="2" marker-end="url(#arr6)" />
+
+              <rect x="240" y="65" width="170" height="170" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2.5" />
+              <text x="325" y="102" text-anchor="middle" font-size="14" class="svg-title" fill="#6d28d9">Conformal Gate</text>
+              <text x="325" y="130" text-anchor="middle" font-size="12" fill="#0f172a">Đo độ bất định chuẩn hóa</text>
+              <text x="325" y="155" text-anchor="middle" font-size="12" fill="#0f172a">Độ phủ thực nghiệm: <tspan font-weight="700" fill="#0284c7">93.7%</tspan></text>
+              <text x="325" y="180" text-anchor="middle" font-size="12" fill="#0f172a">Gộp ca hiếm: <tspan font-weight="700" fill="#d97706">36.5%</tspan></text>
+              <text x="325" y="212" text-anchor="middle" font-size="11" class="svg-mono" fill="#7c3aed">Mục tiêu ≥ 90.0%</text>
+
+              <line x1="410" y1="120" x2="455" y2="90" stroke="#059669" stroke-width="2.5" marker-end="url(#arr6)" />
+              <line x1="410" y1="185" x2="455" y2="215" stroke="#d97706" stroke-width="2.5" marker-end="url(#arr6)" />
+
+              <rect x="460" y="42" width="145" height="90" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+              <text x="532" y="74" text-anchor="middle" font-size="12.5" class="svg-title" fill="#065f46">Đủ tin cậy</text>
+              <text x="532" y="96" text-anchor="middle" font-size="11.5" fill="#064e3b">Đề xuất phác đồ</text>
+              <text x="532" y="114" text-anchor="middle" font-size="11.5" fill="#064e3b">chẩn đoán đích</text>
+
+              <rect x="460" y="168" width="145" height="95" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+              <text x="532" y="198" text-anchor="middle" font-size="12.5" class="svg-title" fill="#92400e">Bất định cao</text>
+              <text x="532" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Chủ động ABSTAIN</text>
+              <text x="532" y="236" text-anchor="middle" font-size="11" fill="#78350f">Mời Hội chẩn khoa</text>
+              <text x="532" y="252" text-anchor="middle" font-size="10.5" fill="#047857" font-weight="700">Safety Lane 1 vẫn 100%</text>
+            </svg>
+          </div>
+          <div class="card white" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3>Biểu đồ Thực nghiệm DDXPlus (n = 2.000)</h3>
+              <svg viewBox="0 0 380 200" width="100%" height="190" style="margin-top:8px;">
+                <line x1="42" y1="15" x2="42" y2="160" stroke="#94a3b8" stroke-width="1.2" />
+                <line x1="42" y1="160" x2="365" y2="160" stroke="#94a3b8" stroke-width="1.2" />
+                <line x1="42" y1="32" x2="365" y2="32" stroke="#d97706" stroke-dasharray="5 4" stroke-width="1.4" />
+                <text x="48" y="26" font-size="10" fill="#b45309" class="svg-mono">Ngưỡng bảo chứng 90%</text>
+                <rect x="65" y="27" width="52" height="133" rx="6" fill="#0284c7" /><text x="91" y="21" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">93.7%</text><text x="91" y="178" text-anchor="middle" font-size="10" fill="#475569">Độ phủ</text>
+                <rect x="145" y="40" width="52" height="120" rx="6" fill="#7c3aed" /><text x="171" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c3aed">86.4%</text><text x="171" y="178" text-anchor="middle" font-size="10" fill="#475569">Abstain</text>
+                <rect x="225" y="108" width="52" height="52" rx="6" fill="#d97706" /><text x="251" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">36.5%</text><text x="251" y="178" text-anchor="middle" font-size="10" fill="#475569">Gộp hiếm</text>
+                <rect x="302" y="18" width="52" height="142" rx="6" fill="#059669" /><text x="328" y="12" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">100%</text><text x="328" y="178" text-anchor="middle" font-size="10" fill="#475569">An toàn L1</text>
+              </svg>
+            </div>
+            <p style="font-size:12.3px;"><strong>Ý nghĩa lâm sàng:</strong> Thà "từ chối đoán" để mời bác sĩ chuyên khoa còn hơn đưa ra 1 chẩn đoán sai đầy tự tin.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>core/agents/council/conformal_gate.py · core/clinical_domains/doctor/icd10_resolver.py (74.260 mã ICD-10)</span><span>08 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 7: PRESCRIBING & FORMULARY FUNNEL DIAGRAM -->
+    <section class="slide" data-title="Sơ đồ 6: Phễu Kê Đơn Gắn Kho Dược & Phanh SafetyGrid">
+      <div class="slide-top">
+        <span class="eyebrow safe">07 · LUỒNG TỰ KÊ Y LỆNH GẮN KHO DƯỢC &amp; AN TOÀN</span>
+        <span class="tag">Từ Mã Bệnh → Kho Dược → Phanh Cứng → Bản Nháp GATE_4</span>
+      </div>
+      <div>
+        <h2 class="slide-h">Làm Sao CarePulse Nối Đúng Bệnh Vào Đúng Thuốc Trong Kho Dược Mà Không Ảo Giác?</h2>
+      </div>
+      <div class="slide-body">
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 1120 270" width="100%" height="260">
+            <defs>
+              <marker id="arr7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+              </marker>
+            </defs>
+
+            <rect x="18" y="38" width="185" height="190" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <text x="110" y="68" text-anchor="middle" font-size="13.5" class="svg-title" fill="#0369a1">1. Bệnh → Mã ATC</text>
+            <text x="110" y="96" text-anchor="middle" font-size="11.5" fill="#0f172a">22 Gold Disease Cards</text>
+            <text x="110" y="116" text-anchor="middle" font-size="11.5" fill="#0f172a">+ 52 Bộ Order Sets BYT</text>
+            <text x="110" y="145" text-anchor="middle" font-size="11.5" fill="#334155">Lấy đúng nhóm hoạt chất</text>
+            <text x="110" y="164" text-anchor="middle" font-size="11.5" fill="#334155">&amp; CLS tiên quyết bắt buộc</text>
+            <text x="110" y="205" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#0369a1">Tier C: Cấm tự kê đặc hiệu</text>
+
+            <line x1="203" y1="133" x2="238" y2="133" stroke="#059669" stroke-width="2.5" marker-end="url(#arr7)" />
+
+            <rect x="242" y="38" width="205" height="190" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2" />
+            <text x="344" y="68" text-anchor="middle" font-size="13.5" class="svg-title" fill="#047857">2. Kho Dược &amp; BHYT</text>
+            <text x="344" y="96" text-anchor="middle" font-size="11.5" fill="#0f172a"><tspan class="svg-mono" fill="#0369a1">formulary.db</tspan> (107 thuốc)</text>
+            <text x="344" y="116" text-anchor="middle" font-size="11.5" fill="#0f172a"><tspan class="svg-mono" fill="#0369a1">bhyt</tspan> (4.148 dòng TT20)</text>
+            <text x="344" y="136" text-anchor="middle" font-size="11.5" fill="#0f172a">Kháng sinh đồ <tspan font-weight="700">WISCA</tspan></text>
+            <text x="344" y="168" text-anchor="middle" font-size="11.5" fill="#334155">Khớp biệt dược · Hàm lượng</text>
+            <text x="344" y="205" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#b45309">Pha 1: Nối live stock &gt; 0</text>
+
+            <line x1="447" y1="133" x2="482" y2="133" stroke="#059669" stroke-width="2.5" marker-end="url(#arr7)" />
+
+            <rect x="486" y="22" width="225" height="222" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2" />
+            <text x="598" y="52" text-anchor="middle" font-size="14" class="svg-title" fill="#b91c1c">3. Phanh SafetyGrid</text>
+            <text x="598" y="80" text-anchor="middle" font-size="11.8" fill="#0f172a">✓ DDI: QĐ 5948 + DDInter (320K)</text>
+            <text x="598" y="102" text-anchor="middle" font-size="11.8" fill="#0f172a">✓ Chỉnh liều thận eGFR / CrCl</text>
+            <text x="598" y="124" text-anchor="middle" font-size="11.8" fill="#0f172a">✓ Dị ứng chéo &amp; SCAR</text>
+            <text x="598" y="146" text-anchor="middle" font-size="11.8" fill="#0f172a">✓ Thai kỳ · LactMed (410) · QTc</text>
+            <text x="598" y="168" text-anchor="middle" font-size="11.8" fill="#0f172a">✓ Bắt Thác Kê Đơn (Cascade)</text>
+            <text x="598" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">Chạm luật → CHẶN &amp; ĐỔI THUỐC</text>
+            <text x="598" y="222" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#991b1b">Chạy tất định &lt; 100 ms</text>
+
+            <line x1="711" y1="133" x2="746" y2="133" stroke="#059669" stroke-width="2.5" marker-end="url(#arr7)" />
+
+            <rect x="750" y="38" width="165" height="190" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+            <text x="832" y="68" text-anchor="middle" font-size="13.5" class="svg-title" fill="#5b21b6">4. 3 Phương án</text>
+            <text x="832" y="100" text-anchor="middle" font-size="11.5" fill="#0f172a">• Option 1: Đầu tay BYT</text>
+            <text x="832" y="125" text-anchor="middle" font-size="11.5" fill="#0f172a">• Option 2: Bảo tồn thận</text>
+            <text x="832" y="150" text-anchor="middle" font-size="11.5" fill="#0f172a">• Option 3: Cấp cứu / PO</text>
+            <text x="832" y="182" text-anchor="middle" font-size="11" fill="#4c1d95">+ Prerequisite Workup</text>
+            <text x="832" y="205" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#6d28d9">Pha 1: LLM JSON Schema</text>
+
+            <line x1="915" y1="133" x2="950" y2="133" stroke="#059669" stroke-width="2.5" marker-end="url(#arr7)" />
+
+            <rect x="954" y="38" width="148" height="190" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="1028" y="68" text-anchor="middle" font-size="13.5" class="svg-title" fill="#065f46">5. Ký GATE_4</text>
+            <text x="1028" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#064e3b">Bác sĩ ký</text>
+            <text x="1028" y="124" text-anchor="middle" font-size="14" font-weight="800" fill="#059669">+</text>
+            <text x="1028" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#064e3b">Dược sĩ ký</text>
+            <text x="1028" y="176" text-anchor="middle" font-size="11" fill="#065f46">Sửa thuốc → Reset DS</text>
+            <text x="1028" y="205" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#047857">STAT Cấp cứu &lt; 300ms</text>
+          </svg>
+        </div>
+        <div class="g2">
+          <div class="card white"><h3>Chiến lược Đổi Thuốc Thông Minh</h3><p>Khi bị chặn (vd <code>Levofloxacin + Warfarin</code> hay <code>NSAID</code> ở bệnh nhân suy thận), hệ thống tự đề xuất phương án thay thế an toàn (<code>Ceftriaxone + Azithromycin</code> hoặc <code>Paracetamol</code>) kèm lý do minh bạch.</p></div>
+          <div class="card white"><h3>Bắt Thác Kê Đơn (<code>Prescribing Cascade</code>)</h3><p>Chặn tình trạng kê thêm thuốc mới để chữa tác dụng phụ do thuốc cũ đang uống gây ra ở người cao tuổi đa bệnh nền.</p></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>SafetyGrid &amp; CDS Hooks order-select phản hồi &lt; 100 ms · Xuất Bundle HL7 FHIR R4</span><span>09 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 8: CLOSED-LOOP GATE_4 -> NURSING MAR 24H -> MONITORING -->
+    <section class="slide" data-title="Sơ đồ 7: Vòng Khép Kín BS ↔ DS ↔ Điều dưỡng & MAR 24h">
+      <div class="slide-top">
+        <span class="eyebrow safe">08 · VÒNG KHÉP KÍN Y LỆNH ↔ GIƯỜNG BỆNH ĐIỀU DƯỠNG</span>
+        <span class="tag">Khóa An Toàn Trước Ký · MAR 24h · JCI IPSG 1–3 · TT 32/2023</span>
+      </div>
+      <div>
+        <h2 class="slide-h">Từ Chữ Ký GATE_4 Đến Lịch Tiêm Truyền 24h &amp; Phiếu Chăm Sóc Điều Dưỡng</h2>
+      </div>
+      <div class="slide-body">
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 1120 310" width="100%" height="295">
+            <defs>
+              <marker id="arr8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+              </marker>
+            </defs>
+
+            <!-- DRAFT LOCKED -->
+            <rect x="20" y="30" width="220" height="125" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2" />
+            <text x="130" y="62" text-anchor="middle" font-size="14" class="svg-title" fill="#b91c1c">Phiếu đang DRAFT</text>
+            <text x="130" y="90" text-anchor="middle" font-size="12" fill="#0f172a">Tác vụ thuốc Điều dưỡng</text>
+            <text x="130" y="110" text-anchor="middle" font-size="12.5" font-weight="700" fill="#dc2626">BỊ KHÓA CỨNG (LOCKED)</text>
+            <text x="130" y="136" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#991b1b">Chờ BS &amp; DS duyệt GATE_4</text>
+
+            <line x1="240" y1="92" x2="295" y2="92" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr8)" />
+            <text x="267" y="80" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#0369a1">GATE_4</text>
+
+            <!-- OFFICIAL UNLOCKED -->
+            <rect x="300" y="30" width="265" height="125" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="432" y="62" text-anchor="middle" font-size="14" class="svg-title" fill="#065f46">Chuyển OFFICIAL → MỞ KHÓA</text>
+            <text x="432" y="90" text-anchor="middle" font-size="12" fill="#064e3b">• Tự chia lịch MAR 24h theo cữ</text>
+            <text x="432" y="110" text-anchor="middle" font-size="12" fill="#064e3b">• Warfarin 18:00 · TDM 06:00</text>
+            <text x="432" y="130" text-anchor="middle" font-size="12" fill="#064e3b">• Chăm sóc CVC q8h / Foley q12h</text>
+
+            <line x1="565" y1="92" x2="620" y2="92" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr8)" />
+
+            <!-- BEDSIDE SAFETY -->
+            <rect x="625" y="30" width="235" height="125" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+            <text x="742" y="62" text-anchor="middle" font-size="14" class="svg-title" fill="#92400e">Kiểm Soát Tại Giường</text>
+            <text x="742" y="90" text-anchor="middle" font-size="12" fill="#0f172a">• 5 Đúng (TT 23/2011)</text>
+            <text x="742" y="110" text-anchor="middle" font-size="12" fill="#0f172a">• High-Alert: 2 ĐD đối kiểm</text>
+            <text x="742" y="130" text-anchor="middle" font-size="12" fill="#b91c1c" font-weight="700">• Chặn Y-site Ceftriaxone-Canxi</text>
+
+            <line x1="860" y1="92" x2="905" y2="92" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr8)" />
+
+            <!-- CARE PLAN & 37/BV2 -->
+            <rect x="910" y="30" width="190" height="125" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <text x="1005" y="62" text-anchor="middle" font-size="14" class="svg-title" fill="#0369a1">Hồ sơ Điều dưỡng</text>
+            <text x="1005" y="90" text-anchor="middle" font-size="12" fill="#0f172a">• NANDA-I · NIC · NOC</text>
+            <text x="1005" y="110" text-anchor="middle" font-size="12" fill="#0f172a">• 12 Quy trình CP03</text>
+            <text x="1005" y="130" text-anchor="middle" font-size="12" fill="#0369a1" font-weight="700">• Nháp Phiếu 37/BV2</text>
+
+            <!-- Bottom Feedback & Step-down loop -->
+            <rect x="20" y="190" width="335" height="98" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="1.8" />
+            <text x="187" y="218" text-anchor="middle" font-size="13.5" class="svg-title" fill="#0f172a">ĐD Gửi Đề nghị Ngược về Bác sĩ</text>
+            <text x="187" y="242" text-anchor="middle" font-size="12" fill="#475569">Thiếu y lệnh, phát hiện bất thường tại giường</text>
+            <text x="187" y="264" text-anchor="middle" font-size="11.5" class="svg-mono" fill="#0369a1">Tab 3 Nursing Request → Bác sĩ duyệt</text>
+
+            <rect x="385" y="190" width="350" height="98" rx="14" fill="#ffffff" stroke="#dc2626" stroke-width="1.8" />
+            <text x="560" y="218" text-anchor="middle" font-size="13.5" class="svg-title" fill="#b91c1c">Theo Dõi Trở Nặng → Chuyển Khoa SBAR</text>
+            <text x="560" y="242" text-anchor="middle" font-size="12" fill="#475569">7 Trung tâm chuyên khoa (ICU, Ngoại, Sản, Nhi...)</text>
+            <text x="560" y="264" text-anchor="middle" font-size="11.5" class="svg-mono" fill="#dc2626">Tự sinh SBAR mang nguyên thuốc &amp; CLS sang</text>
+
+            <rect x="765" y="190" width="335" height="98" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+            <text x="932" y="218" text-anchor="middle" font-size="13.5" class="svg-title" fill="#065f46">Ổn định → Xuống Thang &amp; Xuất Viện</text>
+            <text x="932" y="242" text-anchor="middle" font-size="12" fill="#475569">GATE_6: IV → PO (khóa 7 ca cấm)</text>
+            <text x="932" y="264" text-anchor="middle" font-size="11.5" class="svg-mono" fill="#059669">GATE_5: Bệnh án 01/BV-BYT + 5 Cờ Đỏ</text>
+          </svg>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Đảm bảo điều dưỡng không tự kê đơn, bác sĩ không quên điều kiện tại giường</span><span>10 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 9: R&D #3 VERIFIER V0-V7 & KNOWLEDGE ENGINE -->
+    <section class="slide" data-title="Sơ đồ 8 [R&D #3]: Động cơ Tri thức Kép & Chống Ảo giác V0–V7">
+      <div class="slide-top">
+        <span class="eyebrow rd">09 · R&amp;D ĐỘC BẢN #3 · ĐỘNG CƠ TRI THỨC KÉP &amp; CHỐNG ẢO GIÁC LLM</span>
+        <span class="tag">Graph + Vector · ClaimPlan 20/20 Invariant · Verifier V0–V7</span>
+      </div>
+      <div>
+        <h2 class="slide-h">Tại Sao LLM Trong CarePulse Không Thể "Nói Bừa" Hay Lọt Dữ Liệu Bệnh Nhân?</h2>
+      </div>
+      <div class="slide-body">
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 1120 295" width="100%" height="280">
+            <defs>
+              <marker id="arr9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+              </marker>
+            </defs>
+
+            <rect x="18" y="35" width="215" height="225" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+            <text x="125" y="65" text-anchor="middle" font-size="13.5" class="svg-title" fill="#0369a1">1. Động cơ Tri thức Kép</text>
+            <rect x="34" y="82" width="183" height="72" rx="9" fill="#e0f2fe" />
+            <text x="125" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">Knowledge Graph</text>
+            <text x="125" y="126" text-anchor="middle" font-size="11" fill="#0f172a">2.092 nodes · 4.884 cạnh</text>
+            <text x="125" y="143" text-anchor="middle" font-size="10.5" fill="#475569">Biết "Đúng Luật &amp; Chéo khoa"</text>
+            <rect x="34" y="166" width="183" height="74" rx="9" fill="#d1fae5" />
+            <text x="125" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">Unified Qdrant RAG</text>
+            <text x="125" y="210" text-anchor="middle" font-size="11" fill="#0f172a">Dense 384 + Sparse BM25</text>
+            <text x="125" y="227" text-anchor="middle" font-size="10.5" fill="#475569">5.091 chunks sạch (3 vai)</text>
+
+            <line x1="233" y1="147" x2="275" y2="147" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr9)" />
+
+            <rect x="280" y="55" width="195" height="185" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+            <text x="377" y="88" text-anchor="middle" font-size="13.5" class="svg-title" fill="#5b21b6">2. Airlock &amp; ClaimPlan</text>
+            <text x="377" y="120" text-anchor="middle" font-size="11.5" fill="#0f172a">• Khử sạch PHI 100%</text>
+            <text x="377" y="144" text-anchor="middle" font-size="11.5" fill="#0f172a">• Chặn Prompt Injection</text>
+            <text x="377" y="168" text-anchor="middle" font-size="11.5" fill="#0f172a">• Gắn mã [FACT-ID] cố định</text>
+            <text x="377" y="205" text-anchor="middle" font-size="11" class="svg-mono" fill="#6d28d9">20/20 lần chạy = 1 Hash</text>
+
+            <line x1="475" y1="147" x2="515" y2="147" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr9)" />
+
+            <rect x="520" y="75" width="145" height="145" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+            <text x="592" y="114" text-anchor="middle" font-size="14" class="svg-title" fill="#0f172a">3. LLM</text>
+            <text x="592" y="140" text-anchor="middle" font-size="11.5" fill="#475569">Chỉ tổng hợp câu trả lời</text>
+            <text x="592" y="160" text-anchor="middle" font-size="11.5" fill="#475569">trên các Fact đã chốt</text>
+            <text x="592" y="190" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#0369a1">5 hãng LLM</text>
+
+            <line x1="665" y1="147" x2="705" y2="147" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr9)" />
+
+            <rect x="710" y="28" width="225" height="238" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.2" />
+            <text x="822" y="58" text-anchor="middle" font-size="13.5" class="svg-title" fill="#92400e">4. Verifier V0–V7</text>
+            <text x="726" y="86" font-size="11.5" fill="#0f172a"><tspan class="svg-mono" fill="#92400e">V0</tspan> 0% PHI lọt trong cả &lt;thinking&gt;</text>
+            <text x="726" y="109" font-size="11.5" fill="#0f172a"><tspan class="svg-mono" fill="#92400e">V1</tspan> Mọi [FACT-ID] phải tồn tại</text>
+            <text x="726" y="132" font-size="11.5" fill="#0f172a"><tspan class="svg-mono" fill="#92400e">V2</tspan> Khớp số &amp; đơn vị (1g=1000mg)</text>
+            <text x="726" y="155" font-size="11.5" fill="#0f172a"><tspan class="svg-mono" fill="#92400e">V3</tspan> Chống "rửa trích dẫn"</text>
+            <text x="726" y="178" font-size="11.5" fill="#0f172a"><tspan class="svg-mono" fill="#92400e">V4</tspan> Cấm sót cảnh báo đỏ</text>
+            <text x="726" y="201" font-size="11.5" fill="#0f172a"><tspan class="svg-mono" fill="#92400e">V5</tspan> Thuốc nằm trong allow-list</text>
+            <text x="726" y="224" font-size="11.5" fill="#0f172a"><tspan class="svg-mono" fill="#92400e">V6–V7</tspan> Chặn kết luận XN tạm</text>
+
+            <line x1="935" y1="147" x2="972" y2="147" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr9)" />
+
+            <rect x="976" y="48" width="128" height="90" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="1040" y="82" text-anchor="middle" font-size="12.5" class="svg-title" fill="#065f46">ĐẠT 8 LỚP</text>
+            <text x="1040" y="104" text-anchor="middle" font-size="11.5" fill="#064e3b">Hiển thị kèm</text>
+            <text x="1040" y="122" text-anchor="middle" font-size="11.5" fill="#064e3b">trích nguồn chuẩn</text>
+
+            <rect x="976" y="158" width="128" height="90" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2" />
+            <text x="1040" y="190" text-anchor="middle" font-size="12.5" class="svg-title" fill="#b91c1c">RỚT BẤT KỲ</text>
+            <text x="1040" y="212" text-anchor="middle" font-size="11.5" fill="#991b1b">Chặn tức thì →</text>
+            <text x="1040" y="230" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">Fallback mẫu chuẩn</text>
+          </svg>
+        </div>
+      </div>
+      <div class="slide-foot"><span>core/infrastructure/kg/ · core/infrastructure/vector/qdrant_store.py · core/infrastructure/llm/verifier.py</span><span>11 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 10: 4 DATA PILLARS DIAGRAM -->
+    <section class="slide" data-title="Sơ đồ 9: Phân hóa 4 Vùng Dữ liệu Sạch (Data · KG · AI · Evals)">
+      <div class="slide-top">
+        <span class="eyebrow">10 · KIẾN TRÚC PHÂN TÁCH 4 VÙNG DỮ LIỆU</span>
+        <span class="tag">Khóa cứng bằng 27 AST Architecture Contracts</span>
+      </div>
+      <div>
+        <h2 class="slide-h">4 Vùng Dữ Liệu Tách Biệt Tuyệt Đối — Chống Bẩn Tri Thức &amp; Bảo Vệ Bệnh Án</h2>
+        <p class="slide-sub">Hệ thống AI y tế hay sụp đổ vì trộn chung PDF thô, dữ liệu bệnh nhân và tập benchmark vào 1 kho. CarePulse tách 4 vùng vật lý một chiều.</p>
+      </div>
+      <div class="slide-body">
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 1120 265" width="100%" height="250">
+            <defs>
+              <marker id="arr10" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+              </marker>
+            </defs>
+
+            <rect x="20" y="25" width="245" height="215" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <text x="142" y="54" text-anchor="middle" font-size="14" class="svg-title" fill="#0369a1">1. Dữ liệu Bệnh nhân</text>
+            <text x="142" y="76" text-anchor="middle" font-size="11.5" class="svg-mono" fill="#0284c7">data/patients/ (2.9 MB)</text>
+            <text x="36" y="108" font-size="12" fill="#0f172a">• 110 ca mẫu + HIS Views thật</text>
+            <text x="36" y="130" font-size="12" fill="#0f172a">• Chứa định danh PHI</text>
+            <rect x="36" y="155" width="213" height="68" rx="9" fill="#ffffff" stroke="#fca5a5" />
+            <text x="142" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">LUẬT CẤM:</text>
+            <text x="142" y="202" text-anchor="middle" font-size="11" fill="#991b1b">Cấm chảy ngược vào KG/Vector</text>
+
+            <rect x="295" y="25" width="245" height="215" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="417" y="54" text-anchor="middle" font-size="14" class="svg-title" fill="#065f46">2. Tri thức Chuẩn (KG)</text>
+            <text x="417" y="76" text-anchor="middle" font-size="11.5" class="svg-mono" fill="#047857">knowledge/ (1.8 MB · Git)</text>
+            <text x="311" y="108" font-size="12" fill="#0f172a">• 124 file YAML/CSV người duyệt</text>
+            <text x="311" y="130" font-size="12" fill="#0f172a">• Trần &lt; 2 MB · 0 MD5 trùng</text>
+            <rect x="311" y="155" width="213" height="68" rx="9" fill="#ffffff" stroke="#6ee7b7" />
+            <text x="417" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">VAI TRÒ DUY NHẤT:</text>
+            <text x="417" y="202" text-anchor="middle" font-size="11" fill="#064e3b">Dựng KG &amp; Phanh SafetyGrid</text>
+
+            <rect x="570" y="25" width="255" height="215" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+            <text x="697" y="54" text-anchor="middle" font-size="14" class="svg-title" fill="#5b21b6">3. Data AI (5 Lớp Vòng đời)</text>
+            <text x="697" y="76" text-anchor="middle" font-size="11.5" class="svg-mono" fill="#6d28d9">data/ (181M) &amp; models/</text>
+            <text x="586" y="108" font-size="11.5" fill="#0f172a">1) Bronze (thô) → 2) Gold (5.091)</text>
+            <text x="586" y="128" font-size="11.5" fill="#0f172a">3) Compiled KB &amp; Qdrant (38M)</text>
+            <text x="586" y="148" font-size="11.5" fill="#0f172a">4) Models (Tier B) · 5) ThinAIState</text>
+            <rect x="586" y="166" width="223" height="57" rx="9" fill="#ffffff" stroke="#c4b5fd" />
+            <text x="697" y="191" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">KHÓA AUDIT:</text>
+            <text x="697" y="210" text-anchor="middle" font-size="11" fill="#4c1d95">SQLite trigger cấm Sửa / Xóa</text>
+
+            <rect x="855" y="25" width="245" height="215" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+            <text x="977" y="54" text-anchor="middle" font-size="14" class="svg-title" fill="#92400e">4. Benchmarks &amp; Evals</text>
+            <text x="977" y="76" text-anchor="middle" font-size="11.5" class="svg-mono" fill="#b45309">datasets/ (1.9G) · evals/</text>
+            <text x="871" y="108" font-size="12" fill="#0f172a">• MIMIC-IV · DDXPlus · PrimeKG</text>
+            <text x="871" y="130" font-size="12" fill="#0f172a">• Chỉ hiệu chuẩn &amp; Shadow test</text>
+            <rect x="871" y="155" width="213" height="68" rx="9" fill="#ffffff" stroke="#fcd34d" />
+            <text x="977" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">CONTRACT 11:</text>
+            <text x="977" y="202" text-anchor="middle" font-size="11" fill="#78350f">Cấm core/ đọc trực tiếp</text>
+          </svg>
+        </div>
+        <div class="card white"><p style="font-size:13px;"><strong>Quản trị Model AI (<code>models/registry.yaml</code>):</strong> Mọi model ML/CV bị khóa ở bậc <strong><code>TIER_B_ADVISORY</code></strong> (<code>LightGBM AKI</code> Active AUC 0.84; <code>VinDr-CXR</code>, <code>ECG 1D-ResNet</code>, <code>CT Brain</code>, <code>YOLO Nội soi</code> chạy <strong>Shadow</strong> — chỉ bật UI khi ≥ 500 ca nội viện &amp; AUC ≥ 0.80).</p></div>
+      </div>
+      <div class="slide-foot"><span>100% thay đổi kiến trúc bị kiểm tra tự động qua 27 AST Architecture Contracts (677 tests passed)</span><span>12 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 11: ALL STANDARDS MATRIX -->
+    <section class="slide" data-title="Sơ đồ 10: Hệ thống Toàn bộ 5 Nhóm Chuẩn của Sản phẩm">
+      <div class="slide-top">
+        <span class="eyebrow safe">11 · HỆ THỐNG TOÀN BỘ CHUẨN CỦA SẢN PHẨM</span>
+        <span class="tag">Pháp lý Bộ Y tế VN · Lâm sàng Quốc tế · Liên thông HIS · Bảo mật · Kỹ thuật</span>
+      </div>
+      <div>
+        <h2 class="slide-h">CarePulse Xây Trên Nền Chuẩn Thật — Không Tự Chế Quy Trình</h2>
+      </div>
+      <div class="slide-body">
+        <div class="diagram-wrap" style="padding: 14px;">
+          <svg viewBox="0 0 1120 310" width="100%" height="295">
+            <!-- Center Hub -->
+            <rect x="415" y="105" width="290" height="100" rx="18" fill="#0f172a" stroke="#0284c7" stroke-width="3" />
+            <text x="560" y="145" text-anchor="middle" font-size="18" class="svg-title" fill="#ffffff">CAREPULSE CORE</text>
+            <text x="560" y="170" text-anchor="middle" font-size="12" fill="#7dd3fc">100% Khuyến cáo gắn source_id</text>
+            <text x="560" y="190" text-anchor="middle" font-size="11" class="svg-mono" fill="#34d399">Strict Provenance Registry</text>
+
+            <!-- Top-Left: BYT VN -->
+            <rect x="20" y="12" width="355" height="132" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <text x="38" y="37" font-size="13.5" class="svg-title" fill="#0369a1">1. Pháp lý &amp; Phác đồ Bộ Y tế VN</text>
+            <text x="38" y="60" font-size="11.8" fill="#0f172a">• Luật KBCB 2023 · <tspan font-weight="700">TT 32/2023</tspan> (01/BV, 37/BV2)</text>
+            <text x="38" y="80" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">TT 23/2011</tspan> (5 Đúng) · <tspan font-weight="700">TT 52/2017</tspan> (Ngoại trú)</text>
+            <text x="38" y="100" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">TT 20/2022 BHYT</tspan> (4.148 dòng) · <tspan font-weight="700">QĐ 5948</tspan> (633 cặp)</text>
+            <text x="38" y="120" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">QĐ 5631</tspan> (AMS) · Dược thư 2022 · QĐ 2147/2874/1857</text>
+            <line x1="375" y1="95" x2="415" y2="128" stroke="#0284c7" stroke-width="2.5" />
+
+            <!-- Top-Right: International -->
+            <rect x="745" y="12" width="355" height="132" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="763" y="37" font-size="13.5" class="svg-title" fill="#065f46">2. Lâm sàng &amp; An toàn Quốc tế</text>
+            <text x="763" y="60" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">JCI IPSG 1–3</tspan> (High-Alert x2) · Bàn giao <tspan font-weight="700">SBAR</tspan></text>
+            <text x="763" y="80" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">ISMP 2024</tspan> (High-Alert, LASA, Error-Prone)</text>
+            <text x="763" y="100" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">KDIGO</tspan> (AKI/CKD) · <tspan font-weight="700">IDSA · GOLD 2024 · ESC</tspan></text>
+            <text x="763" y="120" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">LactMed</tspan> (410) · <tspan font-weight="700">DDInter</tspan> (320K) · <tspan font-weight="700">NANDA/NIC/NOC</tspan></text>
+            <line x1="745" y1="95" x2="705" y2="128" stroke="#059669" stroke-width="2.5" />
+
+            <!-- Bottom-Left: Interoperability -->
+            <rect x="20" y="166" width="355" height="132" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+            <text x="38" y="191" font-size="13.5" class="svg-title" fill="#92400e">3. Liên thông HIS &amp; Mã hóa Y khoa</text>
+            <text x="38" y="215" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">HL7 FHIR R4</tspan> (Chuyển đổi 2 chiều Encounter ↔ Bundle)</text>
+            <text x="38" y="235" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">CDS Hooks 2.0</tspan> (<tspan class="svg-mono" fill="#92400e">order-select</tspan> &lt; 100 ms)</text>
+            <text x="38" y="255" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">WHO ICD-10</tspan> (74.260 mã) · <tspan font-weight="700">LOINC 2.74</tspan> · <tspan font-weight="700">WHO ATC</tspan></text>
+            <text x="38" y="275" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">WISCA</tspan> Kháng sinh đồ nội viện (Wilson 95% CI)</text>
+            <line x1="375" y1="215" x2="415" y2="185" stroke="#d97706" stroke-width="2.5" />
+
+            <!-- Bottom-Right: Security & Engineering -->
+            <rect x="745" y="166" width="355" height="132" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+            <text x="763" y="191" font-size="13.5" class="svg-title" fill="#5b21b6">4. Bảo mật AI &amp; Kiến trúc Phần mềm</text>
+            <text x="763" y="215" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">Zero-PHI Airlock</tspan> (Luật KBCB 2023 · HIPAA-aligned)</text>
+            <text x="763" y="235" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">Append-Only Audit</tspan> (SQLite triggers) · <tspan font-weight="700">4 Human Gates</tspan></text>
+            <text x="763" y="255" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">Clean + Hexagonal OOP</tspan> · <tspan font-weight="700">27 AST Contracts</tspan></text>
+            <text x="763" y="275" font-size="11.8" fill="#0f172a">• <tspan font-weight="700">ML TIER_B_ADVISORY</tspan> (Shadow ≥ 500 ca · AUC ≥ 0.80)</text>
+            <line x1="745" y1="215" x2="705" y2="185" stroke="#7c3aed" stroke-width="2.5" />
+          </svg>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Danh bạ nguồn minh chứng hợp pháp tại knowledge/shared_standards/sources.yaml</span><span>13 / 14</span></div>
+    </section>
+
+    <!-- SLIDE 12: ZERO-FORK B2B DEPLOYMENT & LIVE VS ROADMAP -->
+    <section class="slide" data-title="Cắm Viện Mới Trong 3 Bước & Minh bạch Live vs Roadmap">
+      <div class="slide-top">
+        <span class="eyebrow safe">12 · TRIỂN KHAI B2B ĐA BỆNH VIỆN &amp; HIỆN TRẠNG</span>
+        <span class="tag">Zero-Fork Deployment · Live Today vs Roadmap</span>
+      </div>
+      <div>
+        <h2 class="slide-h">Triển Khai Cho Bệnh Viện Mới Trong 3 Bước &amp; Lộ Trình 3 Chặng</h2>
+      </div>
+      <div class="slide-body">
+        <div class="diagram-wrap" style="padding: 12px;">
+          <svg viewBox="0 0 1120 110" width="100%" height="105">
+            <defs>
+              <marker id="arr12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+              </marker>
+            </defs>
+            <rect x="20" y="15" width="330" height="80" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <text x="185" y="43" text-anchor="middle" font-size="13.5" class="svg-title" fill="#0369a1">Bước 1 · Cắm Cổng Đọc HIS</text>
+            <text x="185" y="65" text-anchor="middle" font-size="11.5" fill="#0f172a">Nối 3 View HIS hoặc HL7 FHIR R4 / CDS Hooks</text>
+            <text x="185" y="82" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#0369a1">Không đụng database gốc bệnh viện</text>
+
+            <line x1="350" y1="55" x2="390" y2="55" stroke="#059669" stroke-width="2.5" marker-end="url(#arr12)" />
+
+            <rect x="395" y="15" width="330" height="80" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+            <text x="560" y="43" text-anchor="middle" font-size="13.5" class="svg-title" fill="#065f46">Bước 2 · Nạp 3 Tệp Overlay Viện</text>
+            <text x="560" y="65" text-anchor="middle" font-size="11.5" fill="#0f172a">mapping_rules · formulary_mapping · wisca</text>
+            <text x="560" y="82" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#047857">Giữ nguyên 98% Core Tri thức &amp; Code</text>
+
+            <line x1="725" y1="55" x2="765" y2="55" stroke="#059669" stroke-width="2.5" marker-end="url(#arr12)" />
+
+            <rect x="770" y="15" width="330" height="80" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+            <text x="935" y="43" text-anchor="middle" font-size="13.5" class="svg-title" fill="#5b21b6">Bước 3 · Shadow Mode → Bật Thật</text>
+            <text x="935" y="65" text-anchor="middle" font-size="11.5" fill="#0f172a">Chạy ngầm 6 tuần đối chiếu ca thật (AUC ≥ 0.80)</text>
+            <text x="935" y="82" text-anchor="middle" font-size="10.5" class="svg-mono" fill="#6d28d9">Clinical Lead &amp; DS Trưởng ký mở</text>
+          </svg>
+        </div>
+
+        <div class="g2">
+          <div class="card mint">
+            <h3>Đã Hoàn Chỉnh &amp; Demo Live Hôm Nay</h3>
+            <p style="margin-top:6px;">Trọn bộ Flow 6 Chặng trên 1 Giao diện (110 ca · 9+1 Hệ · CLS 5 Khối · Giả lập CLS · GATE_4 · MAR 24h · SBAR · IV-PO · 01/BV-BYT · Chat SSE), KG 2.092/4.884, Qdrant 5.091 chunks, SafetyGrid, 3 đột phá R&amp;D, HL7 FHIR R4 &amp; <code>677/677</code> tests.</p>
+          </div>
+          <div class="card white">
+            <h3>Lộ trình Mở rộng 3 Chặng Tiếp theo</h3>
+            <p style="margin-top:6px;"><strong>1. Kho Dược &amp; LLM:</strong> Nối tồn kho thực <code>formulary.db</code> (hiện seed = 0) &amp; bật LLM JSON Schema (<code>tools.py</code> + <code>V5</code>). &nbsp;|&nbsp; <strong>2. CV/ECG Active:</strong> Đủ ≥ 500 ca Shadow bật X-quang, ECG, CT, Nội soi. &nbsp;|&nbsp; <strong>3. Safe Flywheel:</strong> Dùng log <code>ThinAIStore</code> giảm mỏi cảnh báo theo khoa.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>CarePulse — Live Backend :8000 &amp; Frontend :5173</span><span>14 / 14</span></div>
+    </section>
+
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 style="font-size:15.5px;">Mục lục (12 Visual Slides)</h3>
+        <button class="btn" id="btnCloseDrawer">Đóng</button>
+      </div>
+      <div id="navList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('counter');
+      const progress = document.getElementById('progress');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnAll = document.getElementById('btnAllMode');
+      const btnTheme = document.getElementById('btnTheme');
+      const btnIndex = document.getElementById('btnIndex');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const btnCloseDrawer = document.getElementById('btnCloseDrawer');
+      const navList = document.getElementById('navList');
+
+      let idx = 0;
+
+      function renderNav() {
+        navList.innerHTML = '';
+        slides.forEach((s, i) => {
+          const b = document.createElement('button');
+          b.className = 'nav-item' + (i === idx ? ' active' : '');
+          const n = String(i + 1).padStart(2, '0');
+          b.innerHTML = `<span class="num">${n}</span><span>${s.dataset.title || 'Slide ' + n}</span>`;
+          b.onclick = () => {
+            go(i);
+            backdrop.classList.remove('open');
+            if (document.body.classList.contains('all-mode')) {
+              s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          };
+          navList.appendChild(b);
+        });
+      }
+
+      function go(nextIdx) {
+        idx = (nextIdx + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+        const cur = String(idx + 1).padStart(2, '0');
+        const tot = String(slides.length).padStart(2, '0');
+        counter.textContent = `${cur} / ${tot}`;
+        progress.style.width = `${((idx + 1) / slides.length) * 100}%`;
+        renderNav();
+      }
+
+      btnPrev.onclick = () => go(idx - 1);
+      btnNext.onclick = () => go(idx + 1);
+      btnAll.onclick = () => {
+        const isAll = document.body.classList.toggle('all-mode');
+        btnAll.textContent = isAll ? 'Chế độ Slide' : 'Xem toàn bộ';
+      };
+      btnTheme.onclick = () => document.documentElement.classList.toggle('dark');
+      btnIndex.onclick = () => { renderNav(); backdrop.classList.add('open'); };
+      btnCloseDrawer.onclick = () => backdrop.classList.remove('open');
+      backdrop.onclick = (e) => { if (e.target === backdrop) backdrop.classList.remove('open'); };
+
+      document.addEventListener('keydown', (e) => {
+        if (document.body.classList.contains('all-mode')) return;
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault(); go(idx + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault(); go(idx - 1);
+        } else if (e.key === 'Home') {
+          go(0);
+        } else if (e.key === 'End') {
+          go(slides.length - 1);
+        }
+      });
+
+      go(0);
+    })();
+  </script>
+</body>
+</html>

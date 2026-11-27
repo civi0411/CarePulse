@@ -12,17 +12,108 @@ export type OrderSummary = {
   confirmed: Record<Signer, number>; fullyConfirmed: number
 }
 // Vai có ô xác nhận trên dòng y lệnh. Điều dưỡng thực hiện y lệnh (mệnh lệnh bắt buộc), không ký duyệt.
-export type Signer = Exclude<RoleKey, 'nurse'>
+export type Signer = 'doctor_order' | 'doctor_drug'
 export const SIGNERS: Signer[] = ['doctor_order', 'doctor_drug']
-export const signerOf = (r: RoleKey): Signer | null => (r === 'nurse' ? null : r)
+export const signerOf = (r: RoleKey): Signer | null => (r === 'nurse' ? null : r === 'supervisor' ? 'doctor_order' : r)
+export type BodySystemInfo = { id: string; label_vi: string; short_vi: string }
+export type CaseBodySystem = { primary: BodySystemInfo; secondary: BodySystemInfo[] }
+export type CLSBlockSummary = {
+  block_id: 'lis_core' | 'microbiology' | 'imaging' | 'functional_endoscopy' | 'bedside'
+  title_vi: string; item_count: number; abnormal_count: number; has_data: boolean; ai_highlights: string[]
+}
+export type UnifiedParaclinicalDTO = {
+  blocks: CLSBlockSummary[]
+  lis_core: Lab[]
+  microbiology: { organism_name: string; specimen: string; colony_count?: string; antibiotic_name?: string; mic_value?: number; mic_unit?: string; interpretation: 'S' | 'I' | 'R'; guideline_standard?: string; mismatch?: boolean; ai_judgment: string }[]
+  imaging: { report_id: string; report_title: string; findings: string; impression: string; performer_name?: string; authority_tier?: string; authority_label_vi?: string; snomed_codes?: string[]; data_json?: Record<string, unknown> }[]
+  functional_endoscopy: { report_id: string; report_title: string; findings: string; impression: string; recommendation?: string; performer_name?: string; data_json?: Record<string, unknown> }[]
+  bedside: { label: string; value: string; status: 'normal' | 'warning' | 'critical'; ai_judgment: string }[]
+}
 export type CaseHead = {
   id: string; patientId: string; dischargedAt?: string | null; label: string; room: string; bed: string; sex: string; age: number; treatmentDay: number; admittedAt: string
-  allergies: string[]; diagnoses: Dx[]
+  allergies: string[]; diagnoses: Dx[]; bodySystem?: CaseBodySystem
 }
-export type CaseListItem = CaseHead & { orders: OrderSummary; mode: 'pathway' | 'manual'; plan: 'saved' | 'none'; openRequests: number }
+export type CaseListItem = CaseHead & {
+  orders: OrderSummary; mode: 'pathway' | 'manual'; plan: 'saved' | 'none'; openRequests: number
+  triageAlerts?: string[]; aiLevel?: 'critical' | 'watch' | 'ok'; hasPharmacyException?: boolean
+}
 
 export type Vital = { key: string; label: string; value: number; unit: string; ref: string; flag: 'normal' | 'abnormal' }
-export type Lab = { loinc: string; name: string; value: number; unit: string; min: number | null; max: number | null; flag: 'high' | 'low' | 'normal'; previous: number | null; note: string }
+export type LabFreshness = { weight: number; status: 'FRESH' | 'STALE_BY_AGE' | 'STALE_BY_INTERVENTION'; invalidated_by_mar: string[] }
+export type DrugLabInterference = { drug: string; direction: string; is_artifact: boolean; mechanism: string; clinical_action: string; source_id: string }
+export type Lab = {
+  loinc: string; name: string; value: number; unit: string; min: number | null; max: number | null
+  flag: 'high' | 'low' | 'normal'; previous: number | null; note: string
+  freshness?: LabFreshness; drug_interferences?: DrugLabInterference[]
+}
+export type PanelInterpretation = {
+  panel_id: string
+  panel_name_vi: string
+  detected_syndromes: string[]
+  severity: 'NORMAL' | 'WARNING' | 'CRITICAL'
+  calculations: Record<string, unknown>
+  clinical_findings: string[]
+  recommended_next_checks: string[]
+  source_id?: string
+}
+export type UnmaskingAlert = { masked_condition: string; masking_drug: string; evidence_summary: string; recommended_action: string; severity: string }
+export type DoubleFaultAlert = {
+  lab_key: string; drug_name: string; is_artifact: boolean; interference_type: string
+  orthogonal_guard_passed: boolean; guard_reason: string; source_id: string
+  orthogonal_evi_tests?: { test_name: string; loinc: string; reason: string }[]
+}
+export type AkiOliguriaAlert = {
+  triggered: boolean; stage: string; urine_output_ml_hr: number; ml_per_kg_hr: number
+  weight_kg: number; weight_assumed?: boolean; message: string; recommended_actions: string[]
+}
+export type PrescribingCascadeAlert = {
+  cascade_id: string; culprit_drug: string; iatrogenic_manifestation: string
+  downstream_order_or_risk: string; root_cause_recommendation: string; severity: string; source_id: string
+}
+export type EarlyWarningAdvisory = {
+  model_id: string; prediction_label: string; probability: number
+  shap_top_features: string[]; tier: string; suggested_action: string; display_color: string
+}
+export type ConformalGateStatus = {
+  prediction_set: string[]; abstain_diagnosis: boolean; stratum_used: string
+  calibration_n: number; pooled_to_parent: boolean; q_hat: number
+  lane1_safety_untouched: boolean; clinician_notice: string
+}
+export type TransferTrigger = {
+  trigger_type: string; target_department: string; urgency: string
+  rationale: string; mandatory_orders: string[]
+}
+export type ClinicalRadar = {
+  orphan_anomalies: string[]; unmasking_alerts: UnmaskingAlert[]; double_fault_alerts: DoubleFaultAlert[]
+  prescribing_cascades?: PrescribingCascadeAlert[]
+  conformal_gate?: ConformalGateStatus | null
+  early_warning?: EarlyWarningAdvisory | null
+  transfer_recommendation?: TransferTrigger | null
+  stale_by_intervention: (LabFreshness & { loinc: string; name: string; value: number; unit: string })[]
+  aki_oliguria_alert?: AkiOliguriaAlert | null
+  cross_specialty_consult?: {
+    mdt_triggered: boolean; trigger_reasons: string[]; conflict_entropy: number
+    trade_offs: { conflict_id: string; specialty_a: string; specialty_b: string; conflict_axis: string; reconciled_strategy: string; monitoring_thresholds: string[]; source_id: string }[]
+  } | null
+}
+export type StructuredDiagnosis = {
+  primary_condition: { icd10: string; title: string; status: 'CONFIRMED' | 'PROBABLE' | 'SUSPECTED'; status_label_vi: string }
+  severity_and_staging: string
+  acute_complications: string[]
+  comorbidities_and_vn_epidemiology: { comorbidities: string[]; epidemiology_notes: string[] }
+  differential_board: {
+    active_confirmed: { icd10: string; title: string; status: string; basis: string }[]
+    consider_further: { icd10: string; title: string; reason: string }[]
+    must_not_miss: { icd10: string; title: string; rule_out: string }[]
+  }
+  hide_uncalibrated_probability: boolean
+}
+export type WardFeatureConfig = {
+  bedside_device_ledger_enabled: boolean
+  high_alert_dual_sign_enforced: boolean
+  pharmacy_review_mode?: 'self_governed' | 'exception_queue' | 'dual_sign'
+  experimental_rd_enabled?: boolean
+}
 export type Curb65 = { score: number; items: { code: string; label: string; hit: boolean }[]; sources: string[] }
 export type StepDown = { met: boolean; items: { label: string; ok: boolean }[]; sources: string[] }
 export type Assessment = { curb65?: Curb65; stepDown?: StepDown }
@@ -66,9 +157,16 @@ export type ClinicalBrief = {
   }[]
 }
 export type CaseRecord = CaseHead & {
+  department?: string
+  weightKg?: number | null
+  external_context?: { scope: string; label_vi: string; external_meds: string[]; comorbidities_count: number }
   chiefComplaint: string; history: string; homeMeds: string[]; nursing: { braden?: number; morse?: number }
   vitals: Vital[]; vitalsSource: string; labs: Lab[]; labsSource: string; assessment: Assessment
   sources: Record<string, SourceBrief>; clinicalBrief?: ClinicalBrief; evidenceBundle?: EvidenceBundle
+  cls_blocks?: UnifiedParaclinicalDTO
+  panel_interpretations?: PanelInterpretation[]; clinical_radar?: ClinicalRadar
+  structured_diagnosis?: StructuredDiagnosis; ward_feature_config?: WardFeatureConfig
+  audit_sha256?: string
 }
 
 export type RejectedOption = {
@@ -143,6 +241,11 @@ export type NursingTaskItem = {
   executed_at?: string | null
   five_rights?: FiveRights | null
   lock_reason?: string | null
+  diff_badge?: 'NEW' | 'MODIFIED' | 'STOPPED' | null
+  cancel_reason?: string | null
+  held_reason?: string | null
+  ysite_alert?: { rule: string; severity: 'HARD_BLOCK_NEONATE' | 'FLUSH_NACL_ADULT'; message: string } | null
+  soft_blood_culture_reminder?: string | null
 }
 export type Finding = { level: 'block' | 'warning' | 'info'; kind: string; severity: string; title: string; text: string; action: string; sources: string[] }
 export type Note = { text: string; sources: string[] }
@@ -167,7 +270,7 @@ export type Sheet = {
   summary: OrderSummary; requests: NurseRequest[]; sources: Record<string, SourceBrief>
   stat_break_the_glass?: boolean; is_outpatient?: boolean; post_audit_tickets?: Record<string, unknown>[]
   safety_version?: number; operating_mode?: string
-  evidenceBundle?: EvidenceBundle
+  evidenceBundle?: EvidenceBundle; audit_sha256?: string
 }
 export type LineFields = Pick<OrderLine, 'kind' | 'drug' | 'dose' | 'route' | 'frequency' | 'duration' | 'text' | 'reason'>
 
@@ -206,17 +309,30 @@ export type PlanPayload = {
 // Vai đang thao tác chỉ dùng để chọn token. Backend lấy danh tính và vai từ token đã ký, không từ body.
 // Token cấp bằng scripts/security/issue_dev_token.py, đặt trong frontend/.env.local (VITE_WARD_TOKEN_<VAI>),
 // chỉ dùng khi SSO chưa liên kết; giữ trong bộ nhớ trang, không lưu xuống trình duyệt.
-let actingRole: RoleKey = 'nurse'
+let actingRole: RoleKey = 'supervisor'
 export const getActingRole = () => actingRole
 export const setActingRole = (role: RoleKey) => { actingRole = role }
-const tokenFor = (role: RoleKey): string | undefined => import.meta.env[`VITE_WARD_TOKEN_${role.toUpperCase()}`]
-// Token của vai đang thao tác (nếu có), dùng chung cho mọi API cần biết vai: ward, chatbox điều dưỡng (RBAC kho tri thức)
-export const setAuth = (headers: Headers) => { const t = tokenFor(actingRole); if (t) headers.set('Authorization', `Bearer ${t}`) }
+const tokenFor = (role: RoleKey, path?: string): string | undefined => {
+  if (role === 'supervisor') {
+    const p = path || ''
+    if (p.includes('/exceptions') || p.includes('/pharmacist')) return import.meta.env.VITE_WARD_TOKEN_DOCTOR_DRUG
+    if (p.includes('/vitals') || p.includes('/tasks/') || p.endsWith('/careplan') || p.endsWith('/requests')) {
+      return import.meta.env.VITE_WARD_TOKEN_NURSE || import.meta.env.VITE_WARD_TOKEN_DOCTOR_ORDER
+    }
+    return import.meta.env.VITE_WARD_TOKEN_DOCTOR_ORDER
+  }
+  return import.meta.env[`VITE_WARD_TOKEN_${role.toUpperCase()}`]
+}
+// Token của vai đang thao tác (nếu có), dùng chung cho mọi API cần biết vai
+export const setAuth = (headers: Headers, path?: string) => {
+  const t = tokenFor(actingRole, path)
+  if (t) headers.set('Authorization', `Bearer ${t}`)
+}
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.body) headers.set('Content-Type', 'application/json')
-  setAuth(headers)
+  setAuth(headers, `${init.method || 'GET'}:${path}`)
   const res = await fetch(`${BASE}${path}`, { ...init, headers, cache: 'no-store', credentials: 'omit' })
   if (!res.ok) {
     const detail = await res.json().then((j) => (typeof j.detail === 'string' ? j.detail : 'Yêu cầu không hợp lệ')).catch(() => res.statusText)
@@ -305,10 +421,23 @@ export const ward = {
     post<Sheet>(`${p(cid)}/orders/${lid}/override`, { reason_code, note, expected_safety_version }),
   updateDiagnosis: (cid: string, icd10: string, title: string, reason = '', comorbidities?: string[]) =>
     post<{ ok: boolean; sheet: Sheet }>(`${p(cid)}/diagnosis`, { icd10, title, reason, comorbidities }),
+  applyRegimen: (cid: string, option_id: string) =>
+    post<Sheet>(`${p(cid)}/orders/apply-regimen`, { option_id }),
+  confirmAllSafe: (cid: string, dwell_time_ms: number, expected_version?: number, expected_safety_version?: number) =>
+    post<{ sheet: Sheet; confirmed_count: number; confirmed_items: string[]; skipped_count: number; dwell_time_ms: number }>(
+      `${p(cid)}/orders/confirm-all-safe`,
+      { dwell_time_ms, expected_version, expected_safety_version },
+    ),
+  recordVitals: (cid: string, body: { temp?: number; hr?: number; sbp?: number; dbp?: number; rr?: number; spo2?: number; urine_output_ml_hr?: number; weight_kg?: number }) =>
+    post<{ record: CaseRecord; aki_alert: AkiOliguriaAlert | null }>(`${p(cid)}/vitals`, body),
+  sendFeedback: (cid: string, body: { target_type: 'regimen' | 'diagnosis' | 'step_down' | 'care_note' | 'panel'; target_id: string; rating: 'up' | 'down'; note?: string }) =>
+    post<{ ok: boolean; feedback_id: string; gate_id: string; action: string }>(`${p(cid)}/feedback`, body),
   note: (cid: string) => call<{ note: CareNote; headline: string }>(`${p(cid)}/note`),
   postClsEvent: (cid: string, event: ClsEventRequest) => post<ClsTriggerResult>(`${p(cid)}/cls-event`, event),
   discharge: (cid: string) => post<{ ok: boolean; encounter_id: string; ttl_hours: number }>(`${p(cid)}/discharge`, {}),
-  killSwitches: () => call<{ switches: Record<string, boolean>; audit_trail: { timestamp: string; action: string; feature_name: string; updated_by: string; reason: string }[] }>('/governance/kill-switches'),
+  transfer: (cid: string, to_department: string, reason: string) =>
+    post<{ record: CaseRecord; from_department: string; to_department: string; sbar: Record<string, unknown> }>(`${p(cid)}/transfer`, { to_department, reason }),
+  killSwitches: () => call<{ switches: Record<string, boolean | { enabled: boolean; raw_state?: boolean; description?: string }>; audit_trail: { timestamp: string; action: string; feature_name: string; updated_by: string; reason: string }[] }>('/governance/kill-switches'),
   setKillSwitch: (feature_name: string, enabled: boolean, reason?: string) =>
     post<{ ok: boolean; feature_name: string; enabled: boolean; changed: boolean }>(`/governance/kill-switches/${feature_name}`, { enabled, reason }),
   reset: () => post<{ ok: boolean }>('/reset', {}),

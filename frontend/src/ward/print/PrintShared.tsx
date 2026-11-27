@@ -15,7 +15,7 @@ export const TEMPLATES: { id: TemplateId; title: string; subtitle: string }[] = 
   { id: 'opd_prescription', title: '2. Đơn thuốc Ngoại trú', subtitle: 'Thông tư 52/2017/TT-BYT (1 chữ ký Bác sĩ)' },
   { id: 'inpatient_treatment_sheet', title: '3. Tờ Điều trị / Y lệnh Nội trú', subtitle: 'Phiếu y lệnh nội trú diễn tiến từng ngày' },
   { id: 'mar_24h_chart', title: '4. Bảng MAR & Công khai thuốc 24h', subtitle: 'Lịch thực hiện thuốc theo 4 cữ và đối kiểm 5 Đúng' },
-  { id: 'nursing_care_sheet_09', title: '5. Phiếu Chăm sóc Điều dưỡng (Mẫu 09)', subtitle: 'Thông tư 32/2023/TT-BYT (NANDA/NIC/NOC)' },
+  { id: 'nursing_care_sheet_09', title: '5. Phiếu Chăm sóc Điều dưỡng (TT 32/2023)', subtitle: 'Thông tư 32/2023/TT-BYT (Mẫu 37/BV2 – 38/BV2 · NANDA/NIC/NOC)' },
   { id: 'sbar_handover_sheet', title: '6. Phiếu Bàn giao Chuyển khoa SBAR', subtitle: 'Tình trạng SBAR kèm PKTail & CLS đang chờ' },
   { id: 'discharge_summary_01', title: '7. Giấy Tổng kết Bệnh án (Mẫu 01)', subtitle: 'Mẫu số 01/BV-BYT ra viện chính thức' },
   { id: 'discharge_instructions_patient', title: '8. Tờ Dặn dò Ra viện 4 buổi', subtitle: 'Lịch thuốc Sáng-Trưa-Chiều-Tối & 5 Cờ đỏ cấp cứu' },
@@ -34,18 +34,13 @@ export const safe = (v: unknown): string => {
   return s === '' ? '[___]' : s
 }
 
-export function pseudoSha256(seed: string): string {
-  let h1 = 0xdeadbeef
-  let h2 = 0x41c6ce57
-  for (let i = 0; i < seed.length; i++) {
-    const ch = seed.charCodeAt(i)
-    h1 = Math.imul(h1 ^ ch, 2654435761)
-    h2 = Math.imul(h2 ^ ch, 1597334677)
+export async function computeSha256Hex(seed: string): Promise<string> {
+  if (typeof globalThis.crypto?.subtle?.digest === 'function') {
+    const buf = new TextEncoder().encode(seed)
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', buf)
+    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase()
   }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
-  const part = (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(16, '0')
-  return (part + part + part + part).slice(0, 64).toUpperCase()
+  return '[___]'
 }
 
 export function PrintFooter({ version, printedAt, hash }: { version: number; printedAt: string; hash: string }) {
@@ -54,7 +49,7 @@ export function PrintFooter({ version, printedAt, hash }: { version: number; pri
       <div className="flex flex-wrap items-center justify-between gap-1 font-mono">
         <span>Phiên bản hồ sơ: v{version}</span>
         <span>Thời điểm in: {printedAt}</span>
-        <span>Mã kiểm toán toàn vẹn: SHA256:{hash.slice(0, 16)}...{hash.slice(-8)}</span>
+        <span>Mã xác thực bản in: {hash.slice(0, 12)}</span>
       </div>
       <p className="m-0 mt-0.5 text-center text-[10px] text-black/50">
         Hệ thống CarePulse Hospital AI Co-Pilot · Dữ liệu được xác thực số và đối chiếu an toàn tiền định theo quy định Bộ Y tế.

@@ -1,9 +1,6 @@
-// Client cho chatbox trợ lý dược sĩ (core/pharmacist): POST /api/v1/pharmacist/chat/ask (vai Dược sĩ lâm sàng).
+// Client cho chatbox trợ lý dược sĩ: POST /api/v1/chat (vai Dược sĩ lâm sàng).
 // Nội dung chỉ đi trong thân request, không lưu hội thoại.
-import { ApiError } from './api'
-
 const ROOT = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')
-const BASE = ROOT + '/api/v1/pharmacist'
 
 // Link máy chủ trả về dạng tương đối "/api/..." (vd bản lưu PDF mở theo trang): ghép gốc API như các request khác
 export const apiHref = (url: string) => (url.startsWith('/api/') ? ROOT + url : url)
@@ -72,28 +69,4 @@ export function splitOrderAndQuestion(text: string): { question: string; order: 
     return { question: m[2], order: [...lines.slice(0, -1), m[1]].join('\n') }
   }
   return { question: last, order: lines.slice(0, -1).join('\n') }
-}
-
-// Giới hạn của pharmacist_router.py. Kiểm trước khi gửi: lỗi 422 của FastAPI chỉ hiện được "HTTP 422".
-const MAX_QUESTION = 2000, MAX_ORDER = 8000
-const n = (x: number) => x.toLocaleString('vi-VN')
-
-export async function askPharmacist(question: string, order: string, signal?: AbortSignal): Promise<PharmReply> {
-  if (question.length > MAX_QUESTION) {
-    throw new ApiError(422, `Dòng cuối được hiểu là câu hỏi nhưng dài ${n(question.length)} ký tự (tối đa ${n(MAX_QUESTION)}). `
-      + 'Dán y lệnh xong, bấm Shift+Enter xuống dòng rồi mới gõ câu hỏi.')
-  }
-  if (order.length > MAX_ORDER) {
-    throw new ApiError(422, `Y lệnh dài ${n(order.length)} ký tự (tối đa ${n(MAX_ORDER)}). Bỏ bớt dòng không cần soát rồi gửi lại.`)
-  }
-  const res = await fetch(`${BASE}/chat/ask`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, order }),
-    cache: 'no-store', credentials: 'omit', signal,
-  })
-  if (!res.ok) {
-    // 503: kho tri thức chưa sẵn sàng (detail là object, Safe Mode); 502: lỗi xử lý (detail là chuỗi)
-    const detail = await res.json().then((j) => (typeof j.detail === 'string' ? j.detail : j.detail?.detail)).catch(() => null)
-    throw new ApiError(res.status, detail || `HTTP ${res.status}`)
-  }
-  return res.json() as Promise<PharmReply>
 }

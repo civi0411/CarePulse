@@ -1,5 +1,5 @@
 import { AlertCircle, AlertTriangle, CheckCircle2, Cpu, HeartPulse, ShieldAlert, Stethoscope, TestTube, Workflow, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '../components/ui/button'
 import { ward, type ClsEventRequest, type ClsTriggerResult } from '../lib/ward'
 import { cn } from '../lib/utils'
@@ -107,6 +107,13 @@ export function ClsSimulationModal({
   const [err, setErr] = useState<string | null>(null)
   const [result, setResult] = useState<ClsTriggerResult | null>(null)
 
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !loading) onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, loading, onClose])
+
   if (!open) return null
 
   const selected = SCENARIOS.find((s) => s.id === selectedId) || SCENARIOS[0]
@@ -128,7 +135,7 @@ export function ClsSimulationModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in-50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in-50" onClick={(e) => { if (e.target === e.currentTarget && !loading) onClose() }}>
       <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-line bg-card shadow-2xl overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-start justify-between border-b border-line px-5 py-3.5 bg-paper">
@@ -138,11 +145,11 @@ export function ClsSimulationModal({
                 <Workflow className="size-4" />
               </span>
               <h3 className="m-0 font-display text-[17px] font-bold text-ink">
-                Mô Phỏng Biến Cố Cận Lâm Sàng & Phân Bổ 5 Đích (TurnEngine)
+                Giả lập Kết quả Cận lâm sàng Mới (Chế độ Huấn luyện)
               </h3>
             </div>
             <p className="m-0 mt-1 text-[12.5px] text-muted">
-              Kiểm chứng cơ chế Incremental TurnEngine Tk: Khi LIS/RIS trả kết quả, AI tự động phân bổ đa hướng (Chẩn đoán, Y lệnh, MAR, Dược và Khóa Selective 409).
+              Mô phỏng khi Khoa XN/CĐHA trả kết quả mới: hệ thống tự động cập nhật chẩn đoán, y lệnh, lịch MAR và cảnh báo an toàn.
             </p>
           </div>
           <button type="button" onClick={onClose} className="ghost p-1 text-muted hover:text-ink" aria-label="Đóng">
@@ -187,7 +194,7 @@ export function ClsSimulationModal({
                       <b className="text-[13.5px] text-ink block truncate">{s.title}</b>
                       <span className="text-[11.5px] text-muted block line-clamp-1 mt-0.5">{s.subtitle}</span>
                       <span className="inline-block mt-1 font-mono text-[10.5px] px-1.5 py-0.2 rounded bg-card border border-line text-muted">
-                        {s.tier}
+                        {s.tier === 'TIER_A_CERTIFIED' ? 'Kết quả chính thức Khoa XN/CĐHA' : 'Gợi ý AI hỗ trợ đọc ảnh'}
                       </span>
                     </div>
                   </button>

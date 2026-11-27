@@ -1,26 +1,18 @@
 // Tab Y lệnh (PRD F3, F4, F5): AI soạn nháp từ phác đồ → bác sĩ, dược sĩ xác nhận từng dòng → chính thức → in / xuất FHIR.
 // Điều dưỡng không ký y lệnh (mệnh lệnh bắt buộc): chỉ góp ý thực hiện, nhận y lệnh qua MAR khi phiếu chính thức.
 // Quyền theo vai do backend kiểm; giao diện chỉ ẩn nút không dùng được và giải thích vì sao.
-import { CircleSlash, ClipboardList, Download, FilePlus2, History, MessageSquare, Pencil, Printer, ShieldAlert, Trash2, Undo2, Workflow } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { CircleSlash, ClipboardList, Download, FilePlus2, History, MessageSquare, Pencil, ShieldAlert, Trash2, Undo2, Workflow } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '../components/ui/button'
 import type { RoleKey } from '../lib/roles'
-import { KIND_LABEL, SIGNERS, signerOf, ward, type CaseRecord, type LineFields, type OrderLine, type Sheet, type SourceBrief } from '../lib/ward'
+import { KIND_LABEL, signerOf, ward, type CaseRecord, type LineFields, type OrderLine, type Sheet, type SourceBrief } from '../lib/ward'
 import { cn } from '../lib/utils'
 import { pingActivity } from '../lib/activity'
 import { ConfirmPills, ErrorNote, FindingRow, Progress, RejectedOptionsCard, SafetyBadge, SheetBadge, Sources, fmtTime, roleShort } from './bits'
-import { PrintTemplatesModal } from './PrintTemplates'
-import { ClsSimulationModal } from './ClsSimulationModal'
 
 type Act = (fn: () => Promise<Sheet>, ok?: string) => Promise<boolean>
 
 const FIELD_LABEL: Record<string, string> = { drug: 'Thuốc', dose: 'Liều', route: 'Đường dùng', frequency: 'Cách dùng', duration: 'Thời gian', text: 'Nội dung', reason: 'Lý do' }
-const ROLE_HINT: Record<RoleKey, string> = {
-  doctor_order: 'Bạn sửa, thêm, bỏ dòng và xác nhận. Sửa một dòng sẽ đặt lại xác nhận của dược sĩ trên dòng đó.',
-  doctor_drug: 'Bạn thẩm định an toàn dược: tương tác, chức năng thận, BHYT và xác nhận. Chỉ bác sĩ viết y lệnh sửa dòng.',
-  nurse: 'Y lệnh là mệnh lệnh bắt buộc: bạn không ký duyệt. Góp ý về khả năng thực hiện (đường truyền, giờ dùng, theo dõi) khi cần; thực hiện theo MAR khi phiếu chính thức.',
-}
 
 function Field({ label, value, onChange, wide, required }: { label: string; value: string; onChange: (v: string) => void; wide?: boolean; required?: boolean }) {
   return (
@@ -89,7 +81,7 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
   const blocked = l.safety.status === 'blocked'
   const signer = signerOf(role)
   const mine = signer ? Boolean(l.confirm[signer]) : false
-  const isDoctor = role === 'doctor_order'
+  const isDoctor = role === 'doctor_order' || role === 'supervisor'
   const canConfirm = !blocked || Boolean(l.overridden)
   const order = [...l.safety.findings].sort((a, b) => ['block', 'warning', 'info'].indexOf(a.level) - ['block', 'warning', 'info'].indexOf(b.level))
   const nurseNotes = [...l.safety.nurseNotes, ...l.notes]
@@ -131,7 +123,7 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
 
         {blocked && !l.overridden && (
           <p className="m-0 mt-2 flex items-start gap-1.5 text-[13.5px] font-semibold text-danger"><CircleSlash className="mt-0.5 size-4 shrink-0" aria-hidden />
-            Luật an toàn chặn dòng này. Bác sĩ cần sửa dòng, bỏ dòng hoặc ghi đè có lý do chuyên môn (Structured Override).</p>
+            Luật an toàn chặn dòng này. Bác sĩ cần sửa dòng, bỏ dòng hoặc chọn Vẫn chỉ định có kiểm soát (chuyển Dược hậu kiểm).</p>
         )}
         {l.safetyChanged && !blocked && (
           <p className="m-0 mt-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-[13px] text-warn">Kết quả soát an toàn vừa đổi do dòng khác thay đổi. Xác nhận của dược sĩ đã được đặt lại.</p>
@@ -185,7 +177,7 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
           {isDoctor ? <>
             {blocked && !l.overridden && (
               <Button size="sm" variant="outline" className="border-rose-400 text-rose-700 hover:bg-rose-50" onClick={() => setMode(mode === 'override' ? 'view' : 'override')}>
-                <ShieldAlert className="size-3.5 mr-1" />Ghi đè (Structured Override)
+                <ShieldAlert className="size-3.5 mr-1" />Vẫn chỉ định có kiểm soát
               </Button>
             )}
             <Button size="sm" variant="outline" onClick={() => setMode(mode === 'edit' ? 'view' : 'edit')}><Pencil />Sửa</Button>
@@ -204,12 +196,12 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
           if (ok) setMode('view')
         }}>
           <div className="flex items-center gap-1.5 font-semibold text-rose-800 text-[13.5px]">
-            <ShieldAlert className="size-4" /> Bác sĩ ghi đè cảnh báo an toàn (bắt buộc ghi rõ lý do):
+            <ShieldAlert className="size-4" /> Vẫn chỉ định có kiểm soát (Tự động đẩy hồ sơ Dược sĩ hậu kiểm):
           </div>
           <label className="grid gap-1 text-[13px] text-rose-900 font-medium">
-            Lý do ghi đè mã hóa (Coded Reason):
+            Lý do chuyên môn khi vượt cảnh báo:
             <select className="field text-ink bg-white" value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)}>
-              {OVERRIDE_REASONS.map((r) => <option key={r.code} value={r.code}>{r.label} ({r.code})</option>)}
+              {OVERRIDE_REASONS.map((r) => <option key={r.code} value={r.code}>{r.label}</option>)}
             </select>
           </label>
           <label className="grid gap-1 text-[13px] text-rose-900 font-medium">
@@ -256,36 +248,6 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
   )
 }
 
-function PrintSheet({ sheet, rec }: { sheet: Sheet; rec: CaseRecord }) {
-  const live = sheet.lines.filter((l) => !l.removed)
-  return createPortal(
-    <div className="print-root">
-      <p className="print-demo">DỮ LIỆU MINH HỌA · KHÔNG DÙNG CHO NGƯỜI BỆNH THẬT · CHƯA GHI VÀO HỆ THỐNG BỆNH VIỆN</p>
-      <h1>PHIẾU Y LỆNH</h1>
-      <p>{rec.label} · {rec.room} {rec.bed} · {rec.sex}, {rec.age} tuổi · Ngày điều trị {rec.treatmentDay}<br />
-        Chẩn đoán: {rec.diagnoses.map((d) => `${d.icd10} ${d.title}`).join('; ')}<br />
-        Dị ứng: {rec.allergies.join(', ') || 'không ghi nhận'} · Bản phiếu {sheet.version} · Chính thức lúc {sheet.officialAt ? fmtTime(sheet.officialAt) : '—'}</p>
-      <table>
-        <thead><tr><th>#</th><th>Y lệnh</th><th>Liều · đường dùng · cách dùng</th><th>Lý do / nguồn</th><th>BS viết</th><th>BS kiểm định</th></tr></thead>
-        <tbody>
-          {live.map((l, i) => (
-            <tr key={l.id}>
-              <td>{i + 1}</td>
-              <td><b>{lineTitle(l)}</b>{l.edited && ' (đã sửa)'}</td>
-              <td>{l.kind === 'drug' ? [l.dose, l.route, l.frequency, l.duration].filter(Boolean).join(' · ') : KIND_LABEL[l.kind]}</td>
-              <td>{l.reason}{l.sources.length > 0 && <><br /><small>{l.sources.map((s) => sheet.sources[s]?.ref || s).join('; ')}</small></>}</td>
-              {SIGNERS.map((r) => <td key={r}>{l.confirm[r] ? '✓' : ''}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p><small>Soạn nháp bằng luật từ phác đồ trong kho tri thức (không dùng mô hình ngôn ngữ), soát an toàn bằng luật cố định. Người làm chuyên môn quyết định cuối cùng.</small></p>
-      <div className="print-sign">{SIGNERS.map((r) => <div key={r}>{roleShort(r)}<br /><br /><br />(ký, ghi rõ họ tên)</div>)}</div>
-    </div>,
-    document.body,
-  )
-}
-
 function Requests({ sheet, role, cid, act }: { sheet: Sheet; role: RoleKey; cid: string; act: Act }) {
   const open = sheet.requests.filter((r) => r.status === 'open')
   if (!sheet.requests.length) return null
@@ -310,11 +272,12 @@ function Requests({ sheet, role, cid, act }: { sheet: Sheet; role: RoleKey; cid:
 }
 
 export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
-  cid: string; role: RoleKey; sheet: Sheet; rec: CaseRecord; onSheet: (s: Sheet) => void; onToast: (m: string) => void
+  cid: string; role: RoleKey; sheet: Sheet; rec: CaseRecord; onSheet: (s: Sheet) => void; onReload?: () => void; onToast: (m: string) => void
 }) {
   const [err, setErr] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
-  const [printModalOpen, setPrintModalOpen] = useState(false)
+  const [statOpen, setStatOpen] = useState(false)
+  const [statReason, setStatReason] = useState('Sốc nhiễm khuẩn cấp cứu ca đêm / Giờ vàng Hour-1 Bundle')
   const act: Act = async (fn, ok) => {
     try { onSheet(await fn()); setErr(null); if (ok) onToast(ok); return true } catch (e) { setErr(e instanceof Error ? (e instanceof Error ? e.message : String(e)) : 'Lỗi không xác định'); return false }
   }
@@ -325,9 +288,6 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
   const hasIvToPoHardExclusion = rec.diagnoses.some((d) =>
     ['I33', 'G00', 'G01', 'G02', 'G03', 'G04', 'G06', 'M86', 'J86', 'T81.4', 'A41.0', 'A41.9', 'D70'].some((k) => d.icd10.startsWith(k))
   )
-  const [clsModalOpen, setClsModalOpen] = useState(false)
-  const [clsResult, setClsResult] = useState<import('../lib/ward').ClsTriggerResult | null>(null)
-
   const downloadFhir = async () => {
     try {
       const b = await ward.fhir(cid)
@@ -337,56 +297,77 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
       setTimeout(() => URL.revokeObjectURL(url), 1000)
       pingActivity(cid)
       onToast('Đã tải bundle FHIR (MedicationRequest, ServiceRequest, Provenance)')
-    } catch (e) { setErr(e instanceof Error ? (e instanceof Error ? e.message : String(e)) : 'Không xuất được') }
+    } catch (e) { setErr(e instanceof Error ? e.message : String(e) || 'Không xuất được') }
   }
-  // Chỉ dựng phiếu in khi bấm in: trong chat có thể có nhiều thẻ phiếu cùng lúc, không được in trùng.
-  const [printing, setPrinting] = useState(false)
   const [inspectFhir, setInspectFhir] = useState<Record<string, unknown> | null>(null)
   const [loadingFhir, setLoadingFhir] = useState(false)
-  useEffect(() => {
-    if (!printing) return
-    const t = setTimeout(() => { window.print(); setPrinting(false) }, 50)
-    return () => clearTimeout(t)
-  }, [printing])
-  const print = async () => {
-    try { await ward.printed(cid); pingActivity(cid); setPrinting(true) } catch (e) { setErr(e instanceof Error ? (e instanceof Error ? e.message : String(e)) : 'Không in được') }
-  }
 
+  const canWriteOrders = role === 'doctor_order' || role === 'supervisor'
+  const egfrLab = rec.labs.find((l) => l.loinc === '33914-3' || l.name.toLowerCase().includes('egfr'))
+  const creatLab = rec.labs.find((l) => l.loinc === '2160-0' || l.name.toLowerCase().includes('creatinin'))
   const rejectedOpts = sheet.evidenceBundle?.rejected_options || rec.evidenceBundle?.rejected_options
   return (
     <div className="grid gap-3">
+      {/* Thanh tóm tắt Dược & An toàn 1 dòng */}
+      <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-[12.5px] tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>
+            <span className="text-muted">eGFR:</span>{' '}
+            <b className={egfrLab && egfrLab.value < 50 ? 'text-warn' : 'text-ink'}>{egfrLab ? egfrLab.value : '—'}</b>
+          </span>
+          <span>
+            <span className="text-muted">Creat:</span> <b>{creatLab ? creatLab.value : '—'}</b>
+          </span>
+          <span>
+            <span className="text-muted">Cân nặng:</span> <b>{rec.weightKg ? `${rec.weightKg} kg` : '—'}</b>
+          </span>
+          <span className="text-muted">
+            {rec.clinicalBrief?.pk_tail_watch
+              ? `PK: ${rec.clinicalBrief.pk_tail_watch.drug} (${rec.clinicalBrief.pk_tail_watch.target_trough})`
+              : '255/255 QĐ 5948 · BHYT TT 37/2024'}
+          </span>
+        </div>
+        <span className={cn('font-semibold', s.blocked > 0 ? 'text-danger' : s.warnings > 0 ? 'text-warn' : 'text-ok')}>
+          {s.blocked > 0 ? `${s.blocked} dòng chặn · ${s.warnings} cảnh báo` : s.warnings > 0 ? `${s.warnings} cảnh báo thận trọng` : 'Đơn thuốc đạt an toàn'}
+        </span>
+      </section>
       {rejectedOpts && rejectedOpts.length > 0 && <RejectedOptionsCard options={rejectedOpts} />}
-      <section className="rounded-2xl border border-line bg-card p-4 shadow-[var(--shadow-1)]">
+      <section className="rounded-xl border border-line bg-card p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="m-0 font-display text-[18px] font-bold">Phiếu y lệnh</h2>
+          <h2 className="m-0 text-[16px] font-bold text-ink">Phiếu y lệnh</h2>
           <SheetBadge status={sheet.status} />
           {sheet.stat_break_the_glass && (
-            <span className="rounded-full border border-rose-600/40 bg-rose-600/15 px-2.5 py-0.5 text-[12px] font-bold text-rose-600">
-              STAT BREAK-THE-GLASS
+            <span className="rounded-full border border-danger/35 bg-danger-soft px-2.5 py-0.5 text-[11.5px] font-bold text-danger">
+              CẤP CỨU KHẨN (STAT)
             </span>
           )}
           {isOutpatient && (
-            <span className="rounded-full border border-sky-500/40 bg-sky-500/15 px-2.5 py-0.5 text-[12px] font-semibold text-sky-700">
-              NGOẠI TRÚ (TT 52/2017 · 1 Chữ ký BS)
+            <span className="rounded-full border border-sky/35 bg-sky-soft px-2.5 py-0.5 text-[11.5px] font-semibold text-sky-ink">
+              NGOẠI TRÚ (TT 52/2017)
             </span>
           )}
-          <span className="code">bản {sheet.version}</span>
+          <span className="code">v{sheet.version}</span>
           <span className="ml-auto"><Progress done={s.fullyConfirmed} total={s.lines} /></span>
         </div>
         {sheet.pathway ? (
-          <p className="m-0 mt-1 text-[14px] text-ink-2">Soạn từ <b>{sheet.pathway.title}</b> · ngày {sheet.pathway.day}: {sheet.pathway.phase}</p>
+          <p className="m-0 mt-1 text-[13px] text-ink-2">Theo phác đồ <b>{sheet.pathway.title}</b> · ngày {sheet.pathway.day}: {sheet.pathway.phase}</p>
         ) : null}
-        <p className="m-0 mt-1 text-[13px] text-muted">Vai {roleShort(role)}: {ROLE_HINT[role]}</p>
-        {s.blocked > 0 && <p className="m-0 mt-2 flex items-center gap-1.5 text-[13.5px] font-semibold text-danger"><ShieldAlert className="size-4" aria-hidden />{s.blocked} dòng bị luật an toàn chặn: chưa thể chốt y lệnh.</p>}
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button size="sm" variant="default" className="bg-sky-600 hover:bg-sky-700 text-white font-medium" onClick={() => setPrintModalOpen(true)}>
-            <Printer className="size-4 mr-1" /> 8 Biểu Mẫu Y Tế BV
-          </Button>
-          <Button size="sm" variant={official ? 'default' : 'outline'} disabled={!official} onClick={print}><Printer />In nhanh phiếu y lệnh</Button>
-          <Button size="sm" variant="outline" disabled={!official} onClick={downloadFhir}><Download />Tải FHIR (JSON)</Button>
+        {s.blocked > 0 && <p className="m-0 mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-danger"><ShieldAlert className="size-4" aria-hidden />{s.blocked} dòng bị luật an toàn chặn: chưa thể chốt y lệnh.</p>}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {!official && canWriteOrders && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="border-danger/40 text-danger hover:bg-danger-soft font-semibold"
+              onClick={() => setStatOpen((v) => !v)}
+            >
+              <ShieldAlert className="size-3.5" /> Cấp cứu Khẩn (STAT)
+            </Button>
+          )}
+          <Button size="sm" variant="outline" disabled={!official} onClick={downloadFhir}><Download />Tải FHIR</Button>
           <Button
             size="sm"
-            variant="outline"
+            variant="ghost"
             disabled={loadingFhir}
             onClick={async () => {
               setLoadingFhir(true)
@@ -400,73 +381,48 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
               }
             }}
           >
-            <ClipboardList className="size-3.5 mr-1" />
-            {loadingFhir ? 'Đang xuất...' : 'Xem gói FHIR'}
+            <ClipboardList className="size-3.5" />
+            {loadingFhir ? 'Đang xuất…' : 'Xem FHIR'}
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="border-indigo-300 text-indigo-700 hover:bg-indigo-50 font-medium"
-            onClick={() => setClsModalOpen(true)}
-          >
-            <Workflow className="size-3.5 mr-1 text-indigo-600" />
-            Mô phỏng CLS (TurnEngine Tk)
-          </Button>
-          {!official && role === 'doctor_order' && (
-            <Button
-              size="sm"
-              variant="default"
-              className="bg-rose-600 text-white font-semibold hover:bg-rose-700"
-              onClick={async () => {
-                const reason = window.prompt("Nhập lý do cấp cứu kích hoạt STAT Break-the-Glass (Giờ vàng < 300ms):", "Sốc nhiễm khuẩn cấp cứu ca đêm / Giờ vàng Hour-1 Bundle")
-                if (reason && reason.trim()) {
-                  await act(() => ward.statBreakTheGlass(cid, reason.trim()), "Đã kích hoạt STAT Break-the-Glass. Y lệnh chuyển thành CHÍNH THỨC tức thì (< 300ms)")
-                }
-              }}
-            >
-              <ShieldAlert className="size-4" /> Kích hoạt STAT Break-the-Glass
-            </Button>
-          )}
-          {!official && <span className="self-center text-[12.5px] text-muted">{isOutpatient ? 'Đơn ngoại trú: Bác sĩ ký 1 chữ ký để hoàn tất.' : 'Chỉ in, xuất được khi mọi dòng đủ xác nhận bác sĩ, dược sĩ (hoặc STAT).'}</span>}
-        </div>
-      </section>
-
-      {clsResult && (
-        <div role="region" aria-label="Kết quả TurnEngine" className="rounded-2xl border border-indigo-200 bg-indigo-50/80 p-4 text-[13.5px] text-indigo-950 shadow-xs">
-          <div className="flex items-center justify-between font-semibold">
-            <span className="flex items-center gap-1.5 text-indigo-900">
-              <Workflow className="size-4 text-indigo-600" />
-              Sự kiện Cận lâm sàng ({clsResult.event_id}) — Trạng thái: <span className="font-mono text-xs px-2 py-0.5 rounded-full bg-indigo-200/80 text-indigo-900">{clsResult.status}</span>
+          {!official && (
+            <span className="text-[12px] text-muted">
+              {isOutpatient ? 'Đơn ngoại trú: Bác sĩ ký ban hành.' : '2 làn: Bác sĩ ký ban hành ngay · Dược sĩ hậu kiểm ngoại lệ.'}
             </span>
-            <button type="button" onClick={() => setClsResult(null)} className="text-xs text-muted hover:text-ink cursor-pointer">Đóng thẻ</button>
-          </div>
-          {clsResult.diagnosis_diff && (
-            <div className="mt-2 text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
-              <b>Chuyển hướng chẩn đoán ({clsResult.diagnosis_diff.action}):</b> Chuyển chuyên khoa <b>{clsResult.diagnosis_diff.target_department || 'Ngoại khoa'}</b>
-              {clsResult.diagnosis_diff.reason && <p className="text-xs mt-0.5 text-rose-700">{clsResult.diagnosis_diff.reason}</p>}
-            </div>
-          )}
-          {clsResult.order_diffs.length > 0 && (
-            <div className="mt-2 bg-white/70 rounded-xl p-2.5 border border-indigo-100">
-              <b className="text-indigo-900">Đề xuất y lệnh tự động (OrderDiff):</b>
-              <ul className="list-disc pl-4 mt-1 space-y-1">
-                {clsResult.order_diffs.map((o, idx) => (
-                  <li key={idx} className="text-xs">
-                    <span className="font-semibold text-ink">{o.drug}</span> <span className="font-mono px-1 py-0.5 rounded bg-muted/20">[{o.action}]</span>
-                    {o.proposed_change && <span>: {o.proposed_change}</span>}
-                    {o.reason && <p className="text-muted text-[11.5px] mt-0.5">{o.reason}</p>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {clsResult.safety_alerts.length > 0 && (
-            <div className="mt-2 text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs">
-              <b>Cảnh báo an toàn tiền định:</b> {clsResult.safety_alerts.map((a) => a.title || a.message).join('; ')}
-            </div>
           )}
         </div>
-      )}
+
+        {statOpen && !official && canWriteOrders && (
+          <form
+            className="mt-3 grid gap-2 rounded-xl border border-rose-300 bg-rose-50/70 p-3 text-[13px]"
+            onSubmit={async (e) => {
+              e.preventDefault()
+              if (!statReason.trim()) return
+              const ok = await act(
+                () => ward.statBreakTheGlass(cid, statReason.trim(), sheet.version),
+                'Đã kích hoạt Y lệnh Cấp cứu Khẩn (STAT). Y lệnh có hiệu lực ngay.',
+              )
+              if (ok) setStatOpen(false)
+            }}
+          >
+            <label className="grid gap-1 font-medium text-rose-900">
+              Lý do cấp cứu kích hoạt Y lệnh khẩn (STAT):
+              <input
+                className="field bg-white text-ink"
+                value={statReason}
+                onChange={(e) => setStatReason(e.target.value)}
+                required
+                autoFocus
+              />
+            </label>
+            <div className="flex justify-end gap-2">
+              <Button type="button" size="sm" variant="outline" onClick={() => setStatOpen(false)}>Hủy</Button>
+              <Button type="submit" size="sm" className="bg-rose-600 text-white hover:bg-rose-700" disabled={!statReason.trim()}>
+                Xác nhận kích hoạt STAT
+              </Button>
+            </div>
+          </form>
+        )}
+      </section>
 
       {sheet.mode === 'manual' && (
         <div role="status" className="flex items-start gap-2 rounded-2xl border border-warn/30 bg-warn-soft px-4 py-3 text-[14px] text-warn">
@@ -495,68 +451,32 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
       <ol className="m-0 grid list-none gap-3 p-0">
         {lines.map((l) => <LineCard key={`${l.id}-${l.rev}`} l={l} role={role} sources={sheet.sources} act={act} cid={cid} safetyVersion={sheet.safety_version} />)}
       </ol>
-      {!lines.length && <p className="m-0 rounded-2xl border border-dashed border-line-2 px-4 py-6 text-center text-muted">Chưa có dòng y lệnh nào.{role !== 'doctor_order' && ' Chờ bác sĩ viết y lệnh kê.'}</p>}
+      {!lines.length && <p className="m-0 rounded-2xl border border-dashed border-line-2 px-4 py-6 text-center text-muted">Chưa có dòng y lệnh nào.{!canWriteOrders && ' Chờ bác sĩ viết y lệnh kê.'}</p>}
 
-      {role === 'doctor_order' && (adding ? (
+      {canWriteOrders && (adding ? (
         <LineForm initial={{ kind: 'drug', drug: '', dose: '', route: '', frequency: '', duration: '', text: '', reason: '' }} needReason={false}
           submitLabel="Thêm dòng (bác sĩ tự xác nhận)" onCancel={() => setAdding(false)}
           onSubmit={(f) => act(() => ward.addLine(cid, f), 'Đã thêm dòng y lệnh')} />
       ) : (
         <div><Button variant="outline" onClick={() => setAdding(true)}><FilePlus2 />Thêm dòng y lệnh</Button></div>
       ))}
-      {official && printing && <PrintSheet sheet={sheet} rec={rec} />}
-      {printModalOpen && <PrintTemplatesModal onClose={() => setPrintModalOpen(false)} rec={rec} sheet={sheet} />}
-      {clsModalOpen && (
-        <ClsSimulationModal
-          open={clsModalOpen}
-          onClose={() => setClsModalOpen(false)}
-          cid={cid}
-          onSuccess={async (res) => {
-            setClsResult(res)
-            const latestSheet = await ward.orders(cid)
-            onSheet(latestSheet)
-          }}
-          onToast={onToast}
-        />
-      )}
-
       {inspectFhir && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl border border-line bg-card p-5 shadow-2xl animate-in fade-in-50">
+          <div className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-xl border border-line bg-card p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
               <div>
-                <h3 className="m-0 font-display text-[16px] font-bold text-ink">Gói dữ liệu liên thông HL7 FHIR R4</h3>
+                <h3 className="m-0 text-[16px] font-bold text-ink">Gói dữ liệu liên thông HL7 FHIR R4</h3>
                 <p className="note m-0 mt-0.5">Chuẩn dữ liệu trao đổi y lệnh và xét nghiệm với hệ thống HIS.</p>
               </div>
-              <button type="button" onClick={() => setInspectFhir(null)} className="ghost p-1">
+              <button type="button" onClick={() => setInspectFhir(null)} className="ghost p-1" aria-label="Đóng">
                 ✕
               </button>
             </div>
-
-            <div className="mt-3 flex-1 overflow-y-auto space-y-3 pr-1 text-[13px]">
-              <div className="rounded-xl border border-line bg-paper p-3">
-                <b className="text-ink">1. HL7 FHIR R4 Bundle Collection:</b>
-                <pre className="mt-2 p-2 bg-card rounded border border-line overflow-x-auto text-[11.5px] font-mono text-ink-2 max-h-56">
-                  {JSON.stringify(inspectFhir, null, 2)}
-                </pre>
-              </div>
-
-              <div className="rounded-xl border border-[var(--mint-soft)] bg-[var(--mint-soft)]/20 p-3">
-                <b className="text-[var(--mint-ink)] flex items-center gap-1.5">
-                  <Workflow className="size-4" /> 2. Kiểm tra an toàn thời gian thực khi chọn y lệnh:
-                </b>
-                <p className="note m-0 mt-1 text-ink-2">
-                  Khi bác sĩ kê đơn trên HIS Vinmec, hook <code>carepulse-order-select</code> được gọi tự động.
-                  Hệ thống kiểm tra tiền định bằng <code>DeterministicSafetyGrid</code> và phản hồi dưới 100ms.
-                </p>
-                <div className="mt-2 text-[12px] font-mono bg-card p-2 rounded border border-line">
-                  Endpoint: <code>POST /api/v1/safety/cds-services/carepulse-order-select</code><br />
-                  Indicator: <span className="text-[var(--mint-ink)] font-bold">Passed (Zero Safety Violations)</span><br />
-                  Prefetch Status: <span className="text-muted">Patient / ActiveMedications / eGFR mapped</span>
-                </div>
-              </div>
+            <div className="mt-3 flex-1 overflow-y-auto">
+              <pre className="p-3 bg-paper rounded-lg border border-line overflow-x-auto text-[11.5px] font-mono text-ink-2">
+                {JSON.stringify(inspectFhir, null, 2)}
+              </pre>
             </div>
-
             <div className="mt-3 pt-2 border-t border-line flex justify-end">
               <Button size="sm" onClick={() => setInspectFhir(null)}>Đóng</Button>
             </div>

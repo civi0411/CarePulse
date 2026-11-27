@@ -1,7 +1,7 @@
 // Bộ 8 Biểu Mẫu Bản In / PDF Chuẩn Pháp Lý (CarePulse v4.1 Canonical).
 // Đã tách từng biểu mẫu sang `frontend/src/ward/print/` + hỗ trợ `print:hidden` khi in.
 import { FileText, Printer, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '../components/ui/button'
 import type { CaseRecord, NursingTaskItem, Sheet } from '../lib/ward'
@@ -18,7 +18,7 @@ import {
   NursingCareSheet09Template,
   SbarHandoverTemplate,
 } from './print/CareAndDischargeTemplates'
-import { pseudoSha256, safe, TEMPLATES, type TemplateId } from './print/PrintShared'
+import { computeSha256Hex, safe, TEMPLATES, type TemplateId } from './print/PrintShared'
 
 export { safe, TEMPLATES, type TemplateId }
 
@@ -37,10 +37,23 @@ export function PrintTemplatesModal({
 }) {
   const [selected, setSelected] = useState<TemplateId>(initialTemplate)
   const printedAt = useMemo(() => new Date().toLocaleString('vi-VN', { hour12: false }), [])
-  const auditHash = useMemo(
-    () => pseudoSha256(`${rec.id}:${sheet.version}:${sheet.officialAt || ''}:${sheet.lines.length}`),
-    [rec.id, sheet.version, sheet.officialAt, sheet.lines.length]
-  )
+  const serverHash = sheet.audit_sha256 || rec.audit_sha256 || ''
+  const [offlineHash, setOfflineHash] = useState('')
+
+  useEffect(() => {
+    if (serverHash) return
+    let alive = true
+    const seed = JSON.stringify({
+      id: rec.id,
+      version: sheet.version,
+      officialAt: sheet.officialAt || '',
+      lines: sheet.lines.map((l) => ({ id: l.id, drug: l.drug, dose: l.dose, route: l.route, overridden: !!l.overridden })),
+    })
+    computeSha256Hex(seed).then((h) => { if (alive) setOfflineHash(h) })
+    return () => { alive = false }
+  }, [serverHash, rec.id, sheet.version, sheet.officialAt, sheet.lines])
+
+  const auditHash = serverHash || offlineHash || '[___]'
 
   const props = { rec, sheet, printedAt, auditHash }
 

@@ -1,496 +1,592 @@
-// Tab Tổng quan: Bố cục tinh gọn "3 giây nắm ca bệnh" + AI Hỗ trợ xuất ra trực tiếp (không cần chat).
-import { Activity, ArrowDown, ArrowUp, Check, ChevronDown, Cpu, Pencil, Radio, ShieldAlert, Sparkles, X } from 'lucide-react'
+// Tab 1: Hồ sơ Bệnh nhân (Trái: Sự thật HIS) & Nhận xét của AI (Phải: Gọn 3-4 ý + Hành động 1 chạm).
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bot,
+  CheckCircle2,
+  HeartPulse,
+  MessageSquare,
+  Pencil,
+  ShieldAlert,
+  Stethoscope,
+  TestTube,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../components/ui/button'
-import { getActingRole, ward, type CaseRecord } from '../lib/ward'
+import { CollapsiblePanel, StatusBadge } from '../components/ui/clinical'
 import { cn } from '../lib/utils'
-import { CoverageBar, ErrorNote, FalsificationCard, RejectedOptionsCard, Sources } from './bits'
+import { ward, type CaseRecord, type DoubleFaultAlert } from '../lib/ward'
+import type { WorkTab } from './tabs'
+import { CoverageBar, ErrorNote, FalsificationCard, FeedbackThumb, RejectedOptionsCard, Sources } from './bits'
+import { ClsWorkspace } from './cls/ClsWorkspace'
 
-const num = (v: number) => v.toLocaleString('vi-VN', { maximumFractionDigits: 2 })
-
-function Card({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
-  return (
-    <section className={cn('rounded-2xl border border-line bg-card p-4 shadow-[var(--shadow-1)]', className)}>
-      <h2 className="m-0 mb-2 font-display text-[15.5px] font-bold">{title}</h2>
-      {children}
-    </section>
-  )
+const PANEL_SEVERITY_TONE: Record<string, 'ok' | 'info' | 'warn' | 'danger'> = {
+  NORMAL: 'ok',
+  LOW: 'info',
+  WARNING: 'warn',
+  MODERATE: 'warn',
+  HIGH: 'danger',
+  CRITICAL: 'danger',
 }
 
-function CollapsibleSection({
-  title,
-  badge,
-  defaultOpen = false,
-  children,
+const PANEL_SEVERITY_LABEL: Record<string, string> = {
+  NORMAL: 'Bình thường',
+  LOW: 'Theo dõi',
+  WARNING: 'Cần lưu ý',
+  MODERATE: 'Mức vừa',
+  HIGH: 'Mức cao',
+  CRITICAL: 'Nguy kịch',
+}
+
+export function Overview({
+  rec,
+  onReload,
+  onToast,
+  onOpenTab,
+  onOpenAssistant,
 }: {
-  title: string
-  badge?: string
-  defaultOpen?: boolean
-  children: React.ReactNode
+  rec: CaseRecord
+  onReload?: () => void
+  onToast?: (m: string) => void
+  onOpenTab?: (t: WorkTab) => void
+  onOpenAssistant?: () => void
 }) {
-  return (
-    <details
-      open={defaultOpen}
-      className="group lg:col-span-2 rounded-2xl border border-line bg-card shadow-[var(--shadow-1)] open:pb-4"
-    >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 select-none hover:bg-soft/40 rounded-2xl">
-        <span className="font-display text-[15px] font-bold text-ink">{title}</span>
-        <span className="flex items-center gap-2">
-          {badge && (
-            <span className="rounded-full border border-line bg-soft px-2.5 py-0.5 text-[11.5px] font-medium text-ink-2">
-              {badge}
-            </span>
-          )}
-          <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" />
-        </span>
-      </summary>
-      <div className="px-4 pt-1">{children}</div>
-    </details>
-  )
-}
+  const dx = rec.diagnoses.find((d) => d.primary) ?? rec.diagnoses[0]
+  const sdx = rec.structured_diagnosis
+  const radar = rec.clinical_radar
+  const panels = rec.panel_interpretations ?? []
+  const curb65 = rec.assessment?.curb65
+  const stepDown = rec.assessment?.stepDown
+  const regimens = rec.clinicalBrief?.regimen_options ?? []
+  const pkWatch = rec.clinicalBrief?.pk_tail_watch
 
-export function Overview({ rec, single, onReload, onToast }: { rec: CaseRecord; single?: boolean; onReload?: () => void; onToast?: (m: string) => void }) {
-  const { curb65, stepDown } = rec.assessment
-  const sources = rec.sources
-  const roleKey = getActingRole()
-  const isDoctor = roleKey === 'doctor_order'
-  const directive = rec.clinicalBrief?.role_directives?.[roleKey]
-
-  const primaryDx = rec.diagnoses.find((d) => d.primary) ?? rec.diagnoses[0]
-  const comorbidities = rec.diagnoses.filter((d) => d !== primaryDx)
-
-  const [editingDx, setEditingDx] = useState(false)
-  const [dxIcd10, setDxIcd10] = useState(primaryDx?.icd10 || '')
-  const [dxTitle, setDxTitle] = useState(primaryDx?.title || '')
+  const [editDxOpen, setEditDxOpen] = useState(false)
+  const [dxIcd, setDxIcd] = useState(dx?.icd10 ?? '')
+  const [dxTitle, setDxTitle] = useState(dx?.title ?? '')
   const [dxReason, setDxReason] = useState('')
-  const [dxComorbs, setDxComorbs] = useState(comorbidities.map((c) => `${c.icd10} ${c.title}`).join(', '))
   const [savingDx, setSavingDx] = useState(false)
   const [dxErr, setDxErr] = useState<string | null>(null)
+  const [applyingId, setApplyingId] = useState<string | null>(null)
+  const [orderingEviKey, setOrderingEviKey] = useState<string | null>(null)
+  const [transferOpen, setTransferOpen] = useState(false)
+  const [transferDept, setTransferDept] = useState('')
+  const [transferReason, setTransferReason] = useState('')
+  const [transferring, setTransferring] = useState(false)
 
-  const handleSaveDiagnosis = async (e: React.FormEvent) => {
+  const abnormalPanels = panels.filter((p) => p.severity !== 'NORMAL')
+
+  const firstDf = radar?.double_fault_alerts?.[0]
+  const firstEvi = firstDf?.orthogonal_evi_tests?.[0]
+  const topRegimen = regimens[0]
+  const rdEnabled = Boolean(rec.ward_feature_config?.experimental_rd_enabled)
+
+  const hasUrgentAiAlerts = Boolean(
+    radar?.aki_oliguria_alert?.triggered
+    || Boolean(radar?.transfer_recommendation)
+    || radar?.cross_specialty_consult?.mdt_triggered
+    || (radar?.double_fault_alerts?.length ?? 0) > 0
+    || (radar?.unmasking_alerts?.length ?? 0) > 0
+    || (radar?.stale_by_intervention?.length ?? 0) > 0
+    || (rdEnabled && (
+      (radar?.prescribing_cascades?.length ?? 0) > 0
+      || Boolean(radar?.early_warning)
+      || Boolean(radar?.conformal_gate?.abstain_diagnosis)
+    )),
+  )
+
+  const submitDiagnosis = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!dxIcd10.trim() || !dxTitle.trim() || !dxReason.trim()) return
+    if (!dxIcd.trim() || !dxTitle.trim()) return
     setSavingDx(true)
     setDxErr(null)
     try {
-      const comorbList = dxComorbs.split(',').map((s) => s.trim()).filter(Boolean)
-      await ward.updateDiagnosis(rec.id, dxIcd10.trim(), dxTitle.trim(), dxReason.trim(), comorbList)
-      onToast?.('Đã cập nhật chẩn đoán. AI đã tự động tái lập phác đồ y lệnh và kế hoạch điều dưỡng.')
-      setEditingDx(false)
+      await ward.updateDiagnosis(rec.id, dxIcd.trim(), dxTitle.trim(), dxReason.trim() || 'Cập nhật chẩn đoán lâm sàng')
+      setEditDxOpen(false)
+      onToast?.('Đã cập nhật chẩn đoán chính và đồng bộ y lệnh.')
       onReload?.()
-    } catch (err: unknown) {
-      setDxErr((err instanceof Error ? err.message : String(err)) || 'Lỗi khi cập nhật chẩn đoán')
+    } catch (e2) {
+      setDxErr(e2 instanceof Error ? e2.message : 'Không cập nhật được chẩn đoán')
     } finally {
       setSavingDx(false)
     }
   }
 
-  const isDegraded = rec.evidenceBundle?.retrieval_mode === 'DEGRADED' || rec.evidenceBundle?.coverage_status?.safety_fail_closed
-  const rejectedCount = rec.evidenceBundle?.rejected_options?.length ?? 0
-  const hasSafetyAlert = rejectedCount > 0 || Boolean(rec.evidenceBundle?.coverage_status?.safety_fail_closed)
-  const regimenCount = rec.clinicalBrief?.regimen_options?.length ?? 0
+  const applyRegimen = async (optionId: string) => {
+    setApplyingId(optionId)
+    try {
+      const res = await ward.applyRegimen(rec.id, optionId)
+      onToast?.(`Đã áp dụng phác đồ (${res.lines.length} dòng) vào Phiếu y lệnh nháp.`)
+      onReload?.()
+      onOpenTab?.('orders')
+    } catch (e) {
+      onToast?.(e instanceof Error ? e.message : 'Không áp dụng được phác đồ')
+    } finally {
+      setApplyingId(null)
+    }
+  }
+
+  const orderOrthogonalEvi = async (df: DoubleFaultAlert) => {
+    const first = df.orthogonal_evi_tests?.[0]
+    if (!first) return
+    const key = `${df.drug_name}-${first.loinc}`
+    setOrderingEviKey(key)
+    try {
+      await ward.addLine(rec.id, {
+        kind: 'lab',
+        drug: '',
+        dose: '',
+        route: '',
+        frequency: '',
+        duration: '',
+        text: `Xét nghiệm kiểm chứng: ${first.test_name} (${first.loinc}) — ${first.reason}`,
+        reason: first.reason,
+      })
+      onToast?.(`Đã thêm chỉ định ${first.test_name} vào Phiếu y lệnh nháp.`)
+      onReload?.()
+    } catch (e) {
+      onToast?.(e instanceof Error ? e.message : 'Không thêm được chỉ định CLS')
+    } finally {
+      setOrderingEviKey(null)
+    }
+  }
 
   return (
-    <div className={cn('grid gap-3', single ? 'grid-cols-1 [&>*]:!col-span-1' : 'lg:grid-cols-2')}>
-      {isDegraded && (
-        <div role="alert" className="lg:col-span-2 flex items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-[13px] text-amber-950">
-          <ShieldAlert className="size-4 shrink-0 text-amber-600" />
-          <span>
-            <b>Chế độ an toàn chuẩn:</b> Một số dữ liệu xét nghiệm/dị ứng chưa đầy đủ hoặc tri thức nâng cao gián đoạn — cần Bác sĩ & Dược sĩ đối kiểm trước khi ký.
-          </span>
-        </div>
-      )}
-
-      {/* 1. AI HỖ TRỢ CA BỆNH (Tóm tắt việc ưu tiên & cảnh báo theo đúng vai trò, không cần mở chat) */}
-      {directive && (
-        <section className="lg:col-span-2 rounded-2xl border border-primary/25 bg-primary/[0.03] p-4 shadow-[var(--shadow-1)]">
-          <div className="mb-2 flex flex-wrap items-center gap-2 text-[12px]">
-            <span className="inline-flex items-center gap-1.5 font-display text-[15px] font-bold text-ink">
-              <Sparkles className="size-4 text-primary" />
-              AI Hỗ trợ Ca bệnh · {directive.role_title_vi}
-            </span>
-            {rec.clinicalBrief && (
-              <span className={cn('rounded-full px-2.5 py-0.5 font-semibold', rec.clinicalBrief.is_inpatient ? 'bg-[var(--sky-soft)] text-[var(--sky-ink)]' : 'bg-[var(--mint-soft)] text-[var(--mint-ink)]')}>
-                {rec.clinicalBrief.care_mode_label}
-              </span>
-            )}
-            <span className="code ml-auto">{directive.primary_gate}</span>
-          </div>
-          <p className="m-0 mb-2.5 text-[13.5px] font-medium text-ink">{directive.headline_vi}</p>
-          <div className="grid gap-2.5 sm:grid-cols-2 text-[13px]">
-            <div className="rounded-xl border border-line bg-card p-3">
-              <b className="text-ink">Việc ưu tiên trên ca này:</b>
-              <ul className="m-0 mt-1 pl-4 text-ink-2 space-y-0.5">
-                {directive.priority_tasks.map((t) => <li key={t}>{t}</li>)}
-              </ul>
+    <div className="grid gap-4">
+      {/* BỐ CỤC 2 CỘT CHÍNH: TRÁI = HỒ SƠ BỆNH NHÂN (HIS) | PHẢI = AI NHẬN XÉT & ĐỀ XUẤT */}
+      <div className="grid gap-4 lg:grid-cols-12 items-start">
+        {/* CỘT TRÁI (7/12): SỰ THẬT BỆNH ÁN TỪ HIS */}
+        <div className="lg:col-span-7 grid gap-4">
+          {/* 1. Chẩn đoán, Bệnh sử & Thuốc ngoại viện */}
+          <section className="rounded-xl border border-line bg-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-line">
+              <h2 className="m-0 flex items-center gap-2 text-[15px] font-bold text-ink">
+                <Stethoscope className="size-4 text-sky" /> Chẩn đoán & Bệnh sử
+              </h2>
+              <Button size="sm" variant="outline" onClick={() => setEditDxOpen(true)}>
+                <Pencil className="size-3.5" /> Sửa chẩn đoán
+              </Button>
             </div>
-            <div className="rounded-xl border border-warn/30 bg-warn-soft/35 p-3">
-              <b className="text-ink">Cảnh báo an toàn:</b>
-              <ul className="m-0 mt-1 pl-4 text-ink-2 space-y-0.5">
-                {directive.safety_watch_items.map((w) => <li key={w}>{w}</li>)}
-              </ul>
-            </div>
-          </div>
-        </section>
-      )}
 
-      {/* 2. CHẨN ĐOÁN LÂM SÀNG */}
-      <Card title="Chẩn đoán & Bệnh kèm theo" className="lg:col-span-2">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-bold">
-              {primaryDx?.icd10 || 'Chưa mã hóa'}
-            </span>
-            <span className="text-[15px] font-bold text-ink">{primaryDx?.title || 'Chưa ghi nhận'}</span>
-          </div>
-          {isDoctor && (
-            <Button size="sm" variant="outline" className="border-primary/40 text-primary hover:bg-primary/5" onClick={() => {
-              setDxIcd10(primaryDx?.icd10 || '')
-              setDxTitle(primaryDx?.title || '')
-              setDxReason('')
-              setDxComorbs(comorbidities.map((c) => `${c.icd10} ${c.title}`).join(', '))
-              setDxErr(null)
-              setEditingDx(true)
-            }}>
-              <Pencil className="size-3.5 mr-1" /> Chỉnh sửa Chẩn đoán
-            </Button>
-          )}
-        </div>
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12.5px]">
-          <span className="text-muted mr-1">Bệnh kèm theo:</span>
-          {comorbidities.length > 0 ? comorbidities.map((c, idx) => (
-            <span key={idx} className="rounded-lg bg-soft px-2 py-0.5 text-ink border border-line">
-              <b className="font-mono text-muted mr-1">{c.icd10}</b>{c.title}
-            </span>
-          )) : (
-            <span className="text-muted italic">Không ghi nhận</span>
-          )}
-        </div>
-      </Card>
-
-      {/* 3. LÝ DO VÀO VIỆN & SINH HIỆU */}
-      <Card title="Lý do vào viện & Thuốc đang dùng">
-        <p className="m-0 text-[14px] font-medium">{rec.chiefComplaint}</p>
-        <p className="note mt-1 mb-0">{rec.history}</p>
-        <div className="h-sm">Thuốc đang dùng</div>
-        <ul className="m-0 pl-5 text-[13.5px]">{rec.homeMeds.length ? rec.homeMeds.map((m) => <li key={m}>{m}</li>) : <li className="text-muted">Không ghi nhận</li>}</ul>
-        <div className="h-sm">Thang điểm điều dưỡng</div>
-        <p className="m-0 text-[13.5px]">Braden {rec.nursing.braden ?? '—'} · Morse {rec.nursing.morse ?? '—'}</p>
-      </Card>
-
-      <Card title="Sinh hiệu">
-        <table className="w-full text-[13.5px]">
-          <thead><tr className="text-left text-[12px] text-muted"><th className="pb-1 font-medium">Chỉ số</th><th className="pb-1 font-medium">Kết quả</th><th className="pb-1 font-medium">Ngưỡng ổn định</th></tr></thead>
-          <tbody>
-            {rec.vitals.map((v) => (
-              <tr key={v.key} className="border-t border-line">
-                <td className="py-1.5">{v.label}</td>
-                <td className={cn('py-1.5 font-semibold', v.flag === 'abnormal' && 'text-danger')}>
-                  {num(v.value)} <span className="font-normal text-muted">{v.unit}</span>
-                  {v.flag === 'abnormal' && <span className="ml-1.5 rounded bg-danger-soft px-1 text-[11px] font-bold">Ngoài ngưỡng</span>}
-                </td>
-                <td className="py-1.5 text-muted">{v.ref} {v.unit}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <Sources ids={[rec.vitalsSource]} all={sources} />
-      </Card>
-
-      {/* 4. XÉT NGHIỆM */}
-      <Card title="Xét nghiệm" className="lg:col-span-2">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-[13.5px]">
-            <thead><tr className="text-left text-[12px] text-muted"><th className="pb-1 font-medium">Xét nghiệm</th><th className="pb-1 font-medium">Kết quả</th><th className="pb-1 font-medium">Tham chiếu</th><th className="pb-1 font-medium">Lần trước</th></tr></thead>
-            <tbody>
-              {rec.labs.map((l) => (
-                <tr key={l.loinc} className="border-t border-line align-top">
-                  <td className="py-1.5">{l.name} <span className="code ml-1">{l.loinc}</span></td>
-                  <td className={cn('py-1.5 font-semibold', l.flag !== 'normal' && 'text-danger')}>
-                    <span className="inline-flex items-center gap-1">{num(l.value)}
-                      {l.flag === 'high' && <ArrowUp className="size-3.5" aria-label="cao" />}{l.flag === 'low' && <ArrowDown className="size-3.5" aria-label="thấp" />}
-                    </span> <span className="font-normal text-muted">{l.unit}</span>
-                  </td>
-                  <td className="py-1.5 text-muted">{l.min !== null && l.max !== null ? `${num(l.min)}–${num(l.max)}` : '—'} {l.unit}</td>
-                  <td className="py-1.5 text-muted">{l.previous !== null ? `${num(l.previous)} ${l.unit}` : '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-
-      {/* 5. THANG ĐIỂM CHUYÊN MÔN */}
-      {curb65 && (
-        <Card title={`CURB-65 lúc vào viện: ${curb65.score} điểm`}>
-          <ul className="m-0 grid list-none gap-1 p-0 text-[13.5px]">
-            {curb65.items.map((i) => (
-              <li key={i.code} className="flex items-center gap-2">
-                <span className={cn('grid size-5 place-items-center rounded text-[11px] font-bold', i.hit ? 'bg-warn-soft text-warn' : 'bg-soft text-muted')}>{i.code}</span>
-                {i.label}<span className="ml-auto text-[12.5px] text-muted">{i.hit ? '+1' : '0'}</span>
-              </li>
-            ))}
-          </ul>
-          <Sources ids={curb65.sources} all={sources} />
-        </Card>
-      )}
-      {stepDown && (
-        <Card title={`Chuyển kháng sinh sang đường uống: ${stepDown.met ? 'đủ tiêu chuẩn' : 'chưa đủ'}`}>
-          <ul className="m-0 grid list-none gap-1 p-0 text-[13.5px]">
-            {stepDown.items.map((i) => (
-              <li key={i.label} className="flex items-start gap-2">
-                {i.ok ? <Check className="mt-0.5 size-4 shrink-0 text-ok" aria-label="đạt" /> : <X className="mt-0.5 size-4 shrink-0 text-danger" aria-label="chưa đạt" />}{i.label}
-              </li>
-            ))}
-          </ul>
-          <Sources ids={stepDown.sources} all={sources} />
-        </Card>
-      )}
-
-      {/* 6. AI SOẠN SẴN CHUYÊN SÂU (Thu gọn gọn gàng, bấm 1 chạm để xem chi tiết) */}
-      {regimenCount > 0 && (
-        <CollapsibleSection
-          title="✨ Đề xuất Phác đồ Đa Phương Án (AI)"
-          badge={`${regimenCount} phương án`}
-          defaultOpen={isDoctor}
-        >
-          <div className="grid gap-2.5 lg:grid-cols-3 pt-1">
-            {rec.clinicalBrief!.regimen_options!.map((opt) => (
-              <div key={opt.option_id} className="flex flex-col rounded-xl border border-line bg-paper p-3 text-[13px]">
-                <div className="mb-1 flex items-center justify-between gap-1">
-                  <span className="code">{opt.option_id}</span>
-                  <span className="rounded bg-ok-soft px-1.5 py-0.5 text-[11.5px] font-semibold text-ok">
-                    WISCA {Math.round((opt.wisca_coverage_range[0] ?? 0.78) * 100)}–{Math.round((opt.wisca_coverage_range[1] ?? 0.9) * 100)}%
-                  </span>
-                </div>
-                <b className="text-[14px] text-ink">{opt.strategy_label}</b>
-                <p className="m-0 mt-1 text-muted">{opt.clinical_rationale}</p>
-                {opt.why_choose_this.length > 0 && (
-                  <ul className="m-0 mt-1.5 pl-4 text-ink-2">
-                    {opt.why_choose_this.map((w) => <li key={w}>{w}</li>)}
-                  </ul>
+            <div className="mt-3 grid gap-2 text-[13.5px]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded bg-soft px-2 py-0.5 font-mono text-[12px] font-semibold text-ink">
+                  {sdx?.primary_condition.icd10 ?? dx?.icd10}
+                </span>
+                <b className="text-[15px] text-ink">{sdx?.primary_condition.title ?? dx?.title}</b>
+                {sdx?.primary_condition.status_label_vi && (
+                  <StatusBadge tone={sdx.primary_condition.status === 'CONFIRMED' ? 'ok' : 'warn'}>
+                    {sdx.primary_condition.status_label_vi}
+                  </StatusBadge>
                 )}
               </div>
-            ))}
-          </div>
-        </CollapsibleSection>
-      )}
 
-      <CollapsibleSection
-        title="🛡️ Kiểm định An toàn & Phản biện Chẩn đoán (AI)"
-        badge={rejectedCount > 0 ? `${rejectedCount} thuốc bị loại` : 'Độ phủ & bằng chứng'}
-        defaultOpen={hasSafetyAlert}
-      >
-        <div className="space-y-3 pt-1">
-          <CoverageBar bundle={rec.evidenceBundle} />
-          <RejectedOptionsCard options={rec.evidenceBundle?.rejected_options} />
-          <FalsificationCard falsifications={rec.evidenceBundle?.falsifications} />
-        </div>
-      </CollapsibleSection>
-
-      {rec.clinicalBrief && (
-        <CollapsibleSection
-          title="🩺 Chuyên khoa, Dược động học (PKTail) & Giám sát Đầu giường"
-          badge={rec.clinicalBrief.department_hub?.display_name_vi || 'Chi tiết'}
-        >
-          <div className="grid gap-3 pt-1">
-            {rec.clinicalBrief.department_hub && (
-              <div className="rounded-xl border border-line bg-paper p-3 text-[13px]">
-                <b className="text-ink">{rec.clinicalBrief.department_hub.display_name_vi}:</b>{' '}
-                <span className="text-ink-2">{rec.clinicalBrief.department_hub.lead_focus}</span>
-                {rec.clinicalBrief.disease_clusters && rec.clinicalBrief.disease_clusters.length > 0 && (
-                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                    {rec.clinicalBrief.disease_clusters.map((cl) => (
-                      <div key={cl.cluster_id} className="rounded-lg border border-warn/30 bg-warn-soft/40 p-2.5">
-                        <b className="text-ink">{cl.display_name_vi}</b>
-                        <ul className="m-0 mt-1 pl-4 text-ink-2">
-                          {cl.key_safety_traps.map((t) => <li key={t}>{t}</li>)}
-                        </ul>
-                      </div>
-                    ))}
+              <div className="grid gap-1 text-[13px] text-ink-2">
+                {rec.chiefComplaint && (
+                  <div>
+                    <span className="font-medium text-muted">Lý do vào viện:</span> {rec.chiefComplaint}
+                  </div>
+                )}
+                {rec.history && (
+                  <div>
+                    <span className="font-medium text-muted">Bệnh sử:</span> {rec.history}
+                  </div>
+                )}
+                {sdx && sdx.comorbidities_and_vn_epidemiology.comorbidities.length > 0 && (
+                  <div>
+                    <span className="font-medium text-muted">Bệnh nền (khai báo / đa khoa):</span>{' '}
+                    {sdx.comorbidities_and_vn_epidemiology.comorbidities.join(', ')}
+                  </div>
+                )}
+                {rec.homeMeds.length > 0 && (
+                  <div className="rounded-md border border-line/70 bg-paper px-2.5 py-1.5">
+                    <span className="font-medium text-ink">Thuốc khai báo cá nhân / BV ngoài:</span>{' '}
+                    <span>{rec.homeMeds.join(', ')}</span>
+                    <span className="ml-1.5 text-[11.5px] text-sky-ink">(Tự động soát DDI với đơn nội viện)</span>
+                  </div>
+                )}
+                {rec.department && (
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <span className="text-[12px] text-muted">Khoa điều trị nội viện: <b className="text-ink">{rec.department}</b></span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTransferDept(radar?.transfer_recommendation?.target_department || 'Nội Tổng hợp')
+                        setTransferReason(radar?.transfer_recommendation?.rationale || '')
+                        setTransferOpen(true)
+                      }}
+                      className="text-[12px] font-medium text-sky-ink hover:underline cursor-pointer"
+                    >
+                      Chuyển khoa SBAR →
+                    </button>
                   </div>
                 )}
               </div>
-            )}
 
-            {rec.clinicalBrief.pk_tail_watch && (
-              <div className="rounded-xl border border-line bg-paper p-3 text-[13px]">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-1.5">
-                  <span className="flex items-center gap-1.5 font-bold text-ink">
-                    <Activity className="size-4 text-sky-600" aria-hidden />
-                    PKTail · {rec.clinicalBrief.pk_tail_watch.drug}
-                  </span>
-                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11.5px] font-semibold text-emerald-700">
-                    {rec.clinicalBrief.pk_tail_watch.status}
-                  </span>
+              {(curb65 || stepDown || rec.bodySystem || (sdx && sdx.acute_complications.length > 0)) && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  {rec.bodySystem?.primary && (
+                    <StatusBadge tone="info">Hệ chính: {rec.bodySystem.primary.short_vi}</StatusBadge>
+                  )}
+                  {rec.bodySystem?.secondary?.map((sec) => (
+                    <StatusBadge key={sec.id} tone="neutral">Phối hợp: {sec.short_vi}</StatusBadge>
+                  ))}
+                  {curb65 && (
+                    <StatusBadge tone={curb65.score >= 2 ? 'warn' : 'ok'}>
+                      CURB-65: {curb65.score}/5
+                    </StatusBadge>
+                  )}
+                  {stepDown && (
+                    <StatusBadge tone={stepDown.met ? 'ok' : 'neutral'}>
+                      <CheckCircle2 className="size-3" />
+                      Xuống thang KS uống: {stepDown.met ? 'Đạt' : 'Chưa đạt'}
+                    </StatusBadge>
+                  )}
+                  {sdx?.acute_complications.map((c) => (
+                    <StatusBadge key={c} tone="danger">{c}</StatusBadge>
+                  ))}
                 </div>
-                <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                  <div><span className="text-muted block text-[11.5px]">Ngưỡng đáy mục tiêu</span><b>{rec.clinicalBrief.pk_tail_watch.target_trough}</b></div>
-                  <div><span className="text-muted block text-[11.5px]">AUC24/MIC</span><b>{rec.clinicalBrief.pk_tail_watch.auc_mic_target || '—'}</b></div>
-                  <div><span className="text-muted block text-[11.5px]">Lấy mẫu tiếp theo</span><b>{rec.clinicalBrief.pk_tail_watch.next_sample_time || '—'}</b></div>
+              )}
+            </div>
+          </section>
+
+          {/* 2. Sinh hiệu hiện tại */}
+          <section className="rounded-xl border border-line bg-card p-4">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-line">
+              <h2 className="m-0 flex items-center gap-2 text-[15px] font-bold text-ink">
+                <HeartPulse className="size-4 text-sky" /> Sinh hiệu Hiện tại
+              </h2>
+              <Button size="sm" variant="ghost" onClick={() => onOpenTab?.('nursing')}>
+                Nhập tại giường <ArrowRight className="size-3.5" />
+              </Button>
+            </div>
+            <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {rec.vitals.map((v) => (
+                <div
+                  key={v.key}
+                  className={cn(
+                    'rounded-lg border px-2.5 py-2',
+                    v.flag === 'abnormal' ? 'border-danger/45 bg-danger-soft/45' : 'border-line bg-paper',
+                  )}
+                >
+                  <div className="text-[11px] font-medium text-muted">{v.label}</div>
+                  <div className={cn('text-[16px] font-bold tabular-nums', v.flag === 'abnormal' ? 'text-danger' : 'text-ink')}>
+                    {v.value} <span className="text-[11px] font-normal text-muted">{v.unit}</span>
+                  </div>
                 </div>
-                {rec.clinicalBrief.pk_tail_watch.renal_warning && (
-                  <p className="m-0 mt-2 text-[12px] text-amber-700 bg-amber-500/10 rounded-lg px-2.5 py-1 flex items-center gap-1">
-                    <ShieldAlert className="size-3.5 shrink-0" aria-hidden />
-                    {rec.clinicalBrief.pk_tail_watch.renal_warning}
-                  </p>
-                )}
+              ))}
+            </div>
+          </section>
+
+          {/* 3. Cận lâm sàng 5 Block theo Chủ đề */}
+          <ClsWorkspace rec={rec} />
+        </div>
+
+        {/* CỘT PHẢI (5/12): AI NHẬN XÉT & ĐỀ XUẤT (Tách biệt rõ ràng, gọn tối đa 4 ý) */}
+        <aside className="lg:col-span-5 rounded-xl border border-sun bg-sun-soft/35 p-4 grid gap-3" aria-label="Nhận xét và đề xuất của AI">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-sun/60">
+            <div className="flex items-center gap-2">
+              <span className="grid size-7 place-items-center rounded-lg bg-sun-soft border border-sun text-ink">
+                <Bot className="size-4" aria-hidden />
+              </span>
+              <div>
+                <h2 className="m-0 text-[15px] font-bold text-ink">AI Nhận xét Ca này</h2>
+                <p className="m-0 text-[11.5px] text-muted">Tổng hợp từ tri thức chuẩn · BS quyết định cuối</p>
               </div>
+            </div>
+            {topRegimen && (
+              <FeedbackThumb cid={rec.id} targetType="regimen" targetId={topRegimen.option_id} onToast={onToast ?? (() => {})} />
             )}
+          </div>
 
-            {rec.clinicalBrief.bedside_devices && rec.clinicalBrief.bedside_devices.length > 0 && (
-              <div className="grid gap-2 sm:grid-cols-3 text-[12.5px]">
-                {rec.clinicalBrief.bedside_devices.map((dev) => (
-                  <div key={dev.device_id} className={cn('rounded-xl border p-2.5', dev.connection_status === 'ALERT' ? 'border-rose-500/40 bg-rose-500/10' : 'border-line bg-paper')}>
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="flex items-center gap-1 font-semibold text-ink">
-                        {dev.device_type === 'INFUSION_PUMP' ? <Cpu className="size-3.5 text-indigo-600" /> : <Radio className="size-3.5 text-sky-600" />}
-                        {dev.label}
-                      </span>
-                      <span className={cn('rounded-full px-1.5 text-[10.5px] font-bold', dev.connection_status === 'ALERT' ? 'bg-rose-600 text-white' : 'bg-emerald-500/15 text-emerald-700')}>
-                        {dev.connection_status}
-                      </span>
+          {/* 1. Cảnh báo ưu tiên (nếu có) */}
+          {hasUrgentAiAlerts && (
+            <div className="grid gap-2">
+              {radar?.aki_oliguria_alert?.triggered && (
+                <div className="rounded-lg border border-danger/45 bg-card p-2.5 text-[12.5px]">
+                  <div className="flex items-center gap-1.5 font-bold text-danger">
+                    <ShieldAlert className="size-4 shrink-0" />
+                    <span>{radar.aki_oliguria_alert.stage}: Thiểu niệu {radar.aki_oliguria_alert.ml_per_kg_hr} mL/kg/h</span>
+                  </div>
+                  <p className="m-0 mt-1 text-ink-2">{radar.aki_oliguria_alert.message}</p>
+                </div>
+              )}
+
+              {radar?.double_fault_alerts?.map((df, i) => (
+                <div key={`${df.drug_name}-${i}`} className="rounded-lg border border-warn/45 bg-card p-2.5 text-[12.5px]">
+                  <b className="text-warn">Cảnh báo thuốc ↔ CLS: {df.drug_name}</b>
+                  <p className="m-0 mt-0.5 text-ink-2">{df.guard_reason}</p>
+                </div>
+              ))}
+
+              {radar?.unmasking_alerts?.map((u, i) => (
+                <div key={i} className="rounded-lg border border-danger/35 bg-card p-2.5 text-[12.5px]">
+                  <b className="text-danger">Nguy cơ che lấp triệu chứng: {u.masked_condition}</b>
+                  <p className="m-0 mt-0.5 text-ink-2">{u.recommended_action}</p>
+                </div>
+              ))}
+
+              {radar?.stale_by_intervention && radar.stale_by_intervention.length > 0 && (
+                <div className="rounded-lg border border-warn/35 bg-card p-2.5 text-[12.5px] text-ink-2">
+                  <b className="text-warn">Cần làm lại CLS:</b>{' '}
+                  {radar.stale_by_intervention.map((s) => s.name).join(', ')} (đã thay đổi sau dùng thuốc)
+                </div>
+              )}
+
+              {radar?.cross_specialty_consult?.mdt_triggered && (
+                <div className="rounded-lg border border-sky/35 bg-card p-2.5 text-[12.5px] text-ink-2">
+                  <b className="text-sky-ink">Gợi ý hội chẩn:</b>{' '}
+                  {radar.cross_specialty_consult.trade_offs[0]?.reconciled_strategy || radar.cross_specialty_consult.trigger_reasons.join(', ')}
+                </div>
+              )}
+
+              {rdEnabled && radar?.prescribing_cascades?.slice(0, 1).map((ca) => (
+                <div key={ca.cascade_id} className="rounded-lg border border-danger/40 bg-card p-2.5 text-[12.5px]">
+                  <b className="text-danger">Chặn xoắn ốc kê đơn ({ca.culprit_drug}):</b>{' '}
+                  <span className="text-ink-2">{ca.iatrogenic_manifestation}. {ca.root_cause_recommendation}</span>
+                </div>
+              ))}
+
+              {rdEnabled && radar?.early_warning && (
+                <div className="rounded-lg border border-warn/45 bg-card p-2.5 text-[12.5px]">
+                  <b className="text-warn">Cảnh báo sớm diễn tiến [Thử nghiệm Tier C] ({Math.round(radar.early_warning.probability * 100)}%):</b>{' '}
+                  <span className="text-ink-2">
+                    {radar.early_warning.shap_top_features.join(' · ')} — {radar.early_warning.suggested_action}
+                  </span>
+                </div>
+              )}
+
+              {rdEnabled && radar?.conformal_gate?.abstain_diagnosis && (
+                <div className="rounded-lg border border-line bg-card p-2.5 text-[12px] text-ink-2">
+                  <b className="text-ink">Độ bất định chẩn đoán cao [Thử nghiệm]:</b> {radar.conformal_gate.clinician_notice}
+                </div>
+              )}
+
+              {radar?.transfer_recommendation && (
+                <div className="rounded-lg border border-sky/45 bg-card p-2.5 text-[12.5px]">
+                  <b className="text-sky-ink">Đề xuất chuyển khoa ({radar.transfer_recommendation.target_department}):</b>{' '}
+                  <span className="text-ink-2">{radar.transfer_recommendation.rationale}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 2. Diễn giải Panel CLS bất thường */}
+          {abnormalPanels.length > 0 ? (
+            <div className="grid gap-1.5">
+              <div className="text-[12px] font-semibold uppercase tracking-wide text-muted">Điểm nổi bật CLS</div>
+              {abnormalPanels.slice(0, 3).map((p) => (
+                <div key={p.panel_id} className="rounded-lg border border-line bg-card p-2.5 text-[12.5px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <b className="text-ink">{p.panel_name_vi}</b>
+                    <StatusBadge tone={PANEL_SEVERITY_TONE[p.severity] ?? 'warn'}>
+                      {PANEL_SEVERITY_LABEL[p.severity] ?? p.severity}
+                    </StatusBadge>
+                  </div>
+                  {p.clinical_findings.length > 0 && (
+                    <p className="m-0 mt-1 text-ink-2">{p.clinical_findings[0]}</p>
+                  )}
+                  {p.recommended_next_checks.length > 0 && (
+                    <p className="m-0 mt-1 text-[12px] font-medium text-sky-ink">→ {p.recommended_next_checks[0]}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : !hasUrgentAiAlerts ? (
+            <div className="rounded-lg border border-ok/30 bg-card p-3 text-[13px] text-ok font-medium">
+              Chưa phát hiện bất thường nguy cấp từ sinh hiệu và cận lâm sàng hiện có.
+            </div>
+          ) : null}
+
+          {/* 3. Đề xuất Phác đồ đầu tay */}
+          {topRegimen && (
+            <div className="rounded-lg border border-line bg-card p-3 text-[12.5px]">
+              <div className="text-[11.5px] font-semibold uppercase tracking-wide text-muted">Phác đồ AI đề xuất</div>
+              <b className="mt-0.5 block text-[13.5px] text-ink">{topRegimen.strategy_label}</b>
+              <p className="m-0 mt-1 text-ink-2">{topRegimen.clinical_rationale}</p>
+            </div>
+          )}
+
+          {/* 4. Nút hành động 1 chạm */}
+          <div className="flex flex-wrap gap-2 pt-1">
+            {topRegimen && (
+              <Button
+                size="sm"
+                disabled={applyingId === topRegimen.option_id}
+                onClick={() => void applyRegimen(topRegimen.option_id)}
+              >
+                {applyingId === topRegimen.option_id ? 'Đang áp dụng…' : 'Áp dụng vào Y lệnh'}
+              </Button>
+            )}
+            {firstDf && firstEvi && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={orderingEviKey === `${firstDf.drug_name}-${firstEvi.loinc}`}
+                onClick={() => void orderOrthogonalEvi(firstDf)}
+              >
+                <TestTube className="size-3.5" />
+                Đặt {firstEvi.test_name}
+              </Button>
+            )}
+            {onOpenAssistant && (
+              <Button size="sm" variant="outline" onClick={onOpenAssistant} className="bg-card">
+                <MessageSquare className="size-3.5" /> Hỏi tiếp AI
+              </Button>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      {/* TẦNG CHI TIẾT ĐÓNG GỌN MẶC ĐỊNH (Không làm rối màn hình chính) */}
+      {(regimens.length > 1 || sdx) && (
+        <CollapsiblePanel
+          title="Phác đồ thay thế & Chẩn đoán phân biệt"
+          subtitle="Xem thêm các phương án phác đồ và 3 nhóm chẩn đoán phân biệt"
+        >
+          <div className="grid gap-4">
+            {regimens.length > 0 && (
+              <div className="grid gap-2">
+                {regimens.map((reg) => (
+                  <div key={reg.option_id} className="rounded-lg border border-line bg-paper p-3 text-[13px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <b className="text-ink">{reg.strategy_label}</b>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={applyingId === reg.option_id}
+                        onClick={() => void applyRegimen(reg.option_id)}
+                      >
+                        {applyingId === reg.option_id ? 'Đang áp dụng…' : 'Áp dụng phương án này'}
+                      </Button>
                     </div>
-                    <div className={cn('text-[15px] font-bold mt-1', dev.connection_status === 'ALERT' ? 'text-rose-700' : 'text-ink')}>
-                      {dev.current_reading}
-                    </div>
+                    <p className="m-0 mt-1 text-ink-2">{reg.clinical_rationale}</p>
                   </div>
                 ))}
               </div>
             )}
-          </div>
-        </CollapsibleSection>
-      )}
 
-      {rec.clinicalBrief && (
-        <CollapsibleSection
-          title="📋 Bàn giao SBAR, Ca trực Điều dưỡng & Dặn dò 4 buổi (AI soạn)"
-          badge="SBAR · MAR · Ra viện"
-        >
-          <div className="grid gap-3 pt-1 lg:grid-cols-2 text-[13px]">
-            {rec.clinicalBrief.sbar_handover && (
-              <div className="rounded-xl border border-line bg-paper p-3">
-                <b className="text-ink block mb-1.5">Bàn giao Chuyên khoa SBAR</b>
-                <dl className="m-0 grid gap-1">
-                  <div><dt className="font-semibold inline">S: </dt><dd className="inline m-0 text-ink-2">{rec.clinicalBrief.sbar_handover.situation}</dd></div>
-                  <div><dt className="font-semibold inline">B: </dt><dd className="inline m-0 text-ink-2">{rec.clinicalBrief.sbar_handover.background}</dd></div>
-                  <div><dt className="font-semibold inline">A: </dt><dd className="inline m-0 text-ink-2">{rec.clinicalBrief.sbar_handover.assessment}</dd></div>
-                  <div><dt className="font-semibold inline">R: </dt><dd className="inline m-0 text-ink-2">{rec.clinicalBrief.sbar_handover.recommendation}</dd></div>
-                </dl>
-              </div>
-            )}
-
-            {rec.clinicalBrief.nursing_handover_mar && (
-              <div className="rounded-xl border border-line bg-paper p-3">
-                <b className="text-ink block mb-1.5">Bàn giao Ca trực Điều dưỡng</b>
-                <p className="m-0 mb-1"><span className="code">{rec.clinicalBrief.nursing_handover_mar.care_level}</span> · {rec.clinicalBrief.nursing_handover_mar.vital_signs_summary}</p>
-                <ul className="m-0 pl-4 text-ink-2">
-                  {rec.clinicalBrief.nursing_handover_mar.invasive_lines.map((ln, idx) => (
-                    <li key={idx}>{ln.type} ({ln.site}) — {ln.status}</li>
-                  ))}
-                  {rec.clinicalBrief.nursing_handover_mar.special_care_alerts.map((a) => <li key={a}>{a}</li>)}
-                </ul>
-              </div>
-            )}
-
-            {rec.clinicalBrief.caregiver_instructions && (
-              <div className="lg:col-span-2 grid gap-2.5 sm:grid-cols-2 rounded-xl border border-line bg-paper p-3">
-                <div>
-                  <b className="text-ink block mb-1">Dặn dò dùng thuốc 4 buổi</b>
-                  <ul className="m-0 grid list-none gap-1 p-0">
-                    {rec.clinicalBrief.caregiver_instructions.daily_medication_schedule.map((s) => (
-                      <li key={s.time_of_day} className="rounded border border-line bg-card px-2 py-1">
-                        <b>{s.time_of_day}:</b> {s.instructions}
-                      </li>
+            {sdx && (
+              <div className="grid gap-3 md:grid-cols-3 text-[12.5px]">
+                <div className="rounded-lg border border-line bg-paper p-3">
+                  <b className="text-ok">Đã hiệu chỉnh</b>
+                  <ul className="m-0 mt-1.5 pl-4 space-y-1 text-ink-2">
+                    {sdx.differential_board.active_confirmed.map((d) => (
+                      <li key={d.icd10}><b>{d.icd10}</b> {d.title} — {d.basis}</li>
                     ))}
                   </ul>
                 </div>
-                <div className="rounded-xl border border-danger/30 bg-danger-soft/40 p-2.5">
-                  <b className="text-danger">5 Dấu hiệu Cờ Đỏ — Báo ngay nhân viên y tế:</b>
-                  <ul className="m-0 mt-1 pl-4 text-ink">
-                    {rec.clinicalBrief.caregiver_instructions.five_red_flags_go_to_hospital_immediately.map((rf) => (
-                      <li key={rf}>{rf}</li>
+                <div className="rounded-lg border border-line bg-paper p-3">
+                  <b className="text-warn">Cần cân nhắc thêm</b>
+                  <ul className="m-0 mt-1.5 pl-4 space-y-1 text-ink-2">
+                    {sdx.differential_board.consider_further.map((d) => (
+                      <li key={d.icd10}><b>{d.icd10}</b> {d.title} — {d.reason}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-lg border border-danger/30 bg-danger-soft/20 p-3">
+                  <b className="text-danger">Không được bỏ sót</b>
+                  <ul className="m-0 mt-1.5 pl-4 space-y-1 text-ink-2">
+                    {sdx.differential_board.must_not_miss.map((d) => (
+                      <li key={d.icd10}><b>{d.icd10}</b> {d.title} — Loại trừ: {d.rule_out}</li>
                     ))}
                   </ul>
                 </div>
               </div>
             )}
           </div>
-        </CollapsibleSection>
+        </CollapsiblePanel>
       )}
 
-      {editingDx && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-line bg-card p-5 shadow-2xl animate-in fade-in-50">
-            <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
-              <div>
-                <h3 className="m-0 font-display text-[16px] font-bold text-ink flex items-center gap-1.5">
-                  <Pencil className="size-4 text-primary" /> Chỉnh Sửa Chẩn Đoán Lâm Sàng
-                </h3>
-                <p className="note m-0 mt-0.5">Bác sĩ chủ động điều chỉnh chẩn đoán ICD-10 và bệnh nền.</p>
-              </div>
-              <button type="button" onClick={() => setEditingDx(false)} className="ghost p-1">
-                <X className="size-4" />
-              </button>
+      <CollapsiblePanel
+        title="Nguồn căn cứ & Kiểm chứng AI"
+        subtitle="Theo dõi dược động học (PK), độ phủ chứng cứ và tài liệu tham khảo"
+      >
+        <div className="grid gap-3 text-[13px]">
+          {(rec.nursing?.braden != null || rec.nursing?.morse != null) && (
+            <div>
+              <b>Thang điểm điều dưỡng:</b>{' '}
+              {rec.nursing.braden != null ? `Braden ${rec.nursing.braden}` : ''}
+              {rec.nursing.braden != null && rec.nursing.morse != null ? ' · ' : ''}
+              {rec.nursing.morse != null ? `Morse ${rec.nursing.morse}` : ''}
             </div>
+          )}
+          {pkWatch && !Array.isArray(pkWatch) && (
+            <div className="rounded-lg border border-line bg-paper p-2.5">
+              <b>Theo dõi nồng độ thuốc tồn dư:</b>{' '}
+              {pkWatch.drug} · Đích: {pkWatch.target_trough} · Trạng thái: {pkWatch.status}
+            </div>
+          )}
+          <CoverageBar bundle={rec.evidenceBundle} />
+          <RejectedOptionsCard options={rec.evidenceBundle?.rejected_options} />
+          <FalsificationCard falsifications={rec.evidenceBundle?.falsifications} />
+          <Sources ids={Object.keys(rec.sources)} all={rec.sources} />
+        </div>
+      </CollapsiblePanel>
 
-            <form onSubmit={handleSaveDiagnosis} className="mt-3 grid gap-3 text-[13px]">
-              <div className="grid gap-2 sm:grid-cols-3">
-                <div>
-                  <label className="text-[12px] font-medium text-muted block mb-1">Mã ICD-10 chính:</label>
-                  <input
-                    className="field font-mono uppercase text-ink"
-                    value={dxIcd10}
-                    onChange={(e) => setDxIcd10(e.target.value.toUpperCase())}
-                    placeholder="vd: J18.9"
-                    required
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="text-[12px] font-medium text-muted block mb-1">Tên chẩn đoán chính:</label>
-                  <input
-                    className="field text-ink"
-                    value={dxTitle}
-                    onChange={(e) => setDxTitle(e.target.value)}
-                    placeholder="vd: Viêm phổi mắc phải cộng đồng"
-                    required
-                  />
-                </div>
-              </div>
+      {/* Modal Sửa Chẩn đoán Chính */}
+      {editDxOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={(e) => { if (e.target === e.currentTarget && !savingDx) setEditDxOpen(false) }}>
+          <form onSubmit={(e) => void submitDiagnosis(e)} className="w-full max-w-md rounded-xl border border-line bg-card p-5 shadow-2xl grid gap-3">
+            <div className="flex items-center justify-between">
+              <h3 className="m-0 text-[16px] font-bold text-ink">Cập nhật Chẩn đoán Chính</h3>
+              {dxErr && <AlertTriangle className="size-4 text-danger" />}
+            </div>
+            {dxErr && <ErrorNote msg={dxErr} onClose={() => setDxErr(null)} />}
+            <label className="grid gap-1 text-[13px]">
+              <span className="font-medium text-ink">Mã ICD-10</span>
+              <input className="field font-mono" value={dxIcd} onChange={(e) => setDxIcd(e.target.value)} required />
+            </label>
+            <label className="grid gap-1 text-[13px]">
+              <span className="font-medium text-ink">Tên chẩn đoán</span>
+              <input className="field" value={dxTitle} onChange={(e) => setDxTitle(e.target.value)} required />
+            </label>
+            <label className="grid gap-1 text-[13px]">
+              <span className="font-medium text-ink">Lý do cập nhật</span>
+              <input className="field" value={dxReason} onChange={(e) => setDxReason(e.target.value)} placeholder="VD: Kết quả X-quang / Vi sinh xác định..." />
+            </label>
+            <div className="flex justify-end gap-2 pt-1">
+              <Button type="button" variant="outline" size="sm" disabled={savingDx} onClick={() => setEditDxOpen(false)}>Hủy</Button>
+              <Button type="submit" size="sm" disabled={savingDx}>{savingDx ? 'Đang lưu…' : 'Lưu chẩn đoán'}</Button>
+            </div>
+          </form>
+        </div>
+      )}
 
-              <div>
-                <label className="text-[12px] font-medium text-muted block mb-1">Bệnh kèm theo (phân cách bằng dấu phẩy):</label>
-                <input
-                  className="field text-ink"
-                  value={dxComorbs}
-                  onChange={(e) => setDxComorbs(e.target.value)}
-                  placeholder="vd: I10 Tăng huyết áp vô căn, E11 Đái tháo đường"
-                />
-              </div>
-
-              <div>
-                <label className="text-[12px] font-medium text-muted block mb-1">
-                  Lý do điều chỉnh lâm sàng (bắt buộc, lưu vào nhật ký ca):
-                </label>
-                <textarea
-                  className="field min-h-16 text-[13.5px]"
-                  value={dxReason}
-                  onChange={(e) => setDxReason(e.target.value)}
-                  placeholder="vd: Điều chỉnh theo hình ảnh thâm nhiễm thùy dưới trên X-quang và lâm sàng sốt ho có đờm..."
-                  required
-                />
-              </div>
-
-              {dxErr && <ErrorNote msg={dxErr} onClose={() => setDxErr(null)} />}
-
-              <div className="mt-2 flex justify-end gap-2 border-t border-line pt-3">
-                <Button variant="outline" type="button" onClick={() => setEditingDx(false)}>Hủy</Button>
-                <Button type="submit" disabled={savingDx || !dxIcd10.trim() || !dxTitle.trim() || !dxReason.trim()}>
-                  {savingDx ? 'Đang cập nhật & tái lập...' : 'Lưu & Tái Lập Phác Đồ'}
-                </Button>
-              </div>
-            </form>
-          </div>
+      {/* Modal Chuyển khoa Nội bộ SBAR */}
+      {transferOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={(e) => { if (e.target === e.currentTarget && !transferring) setTransferOpen(false) }}>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault()
+              if (!transferDept.trim() || !transferReason.trim()) return
+              setTransferring(true)
+              try {
+                const res = await ward.transfer(rec.id, transferDept.trim(), transferReason.trim())
+                setTransferOpen(false)
+                onToast?.(`Đã chuyển từ ${res.from_department} sang ${res.to_department} kèm phiếu SBAR.`)
+                onReload?.()
+              } catch (err) {
+                onToast?.(err instanceof Error ? err.message : 'Không chuyển khoa được')
+              } finally {
+                setTransferring(false)
+              }
+            }}
+            className="w-full max-w-md rounded-xl border border-line bg-card p-5 shadow-2xl grid gap-3"
+          >
+            <h3 className="m-0 text-[16px] font-bold text-ink">Chuyển khoa Nội bộ (Kèm SBAR & MAR)</h3>
+            <label className="grid gap-1 text-[13px]">
+              <span className="font-medium text-ink">Khoa tiếp nhận trong bệnh viện</span>
+              <input className="field" value={transferDept} onChange={(e) => setTransferDept(e.target.value)} required />
+            </label>
+            <label className="grid gap-1 text-[13px]">
+              <span className="font-medium text-ink">Lý do & tóm tắt bàn giao</span>
+              <input className="field" value={transferReason} onChange={(e) => setTransferReason(e.target.value)} required placeholder="VD: Đa bệnh nền lão khoa qua giai đoạn cấp..." />
+            </label>
+            <div className="flex justify-end gap-2 pt-1">
+              <Button type="button" variant="outline" size="sm" disabled={transferring} onClick={() => setTransferOpen(false)}>Hủy</Button>
+              <Button type="submit" size="sm" disabled={transferring}>{transferring ? 'Đang chuyển…' : 'Xác nhận chuyển khoa'}</Button>
+            </div>
+          </form>
         </div>
       )}
     </div>

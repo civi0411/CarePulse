@@ -1,43 +1,27 @@
 // Thẻ chức năng trong chat khi đang làm việc trên một hồ sơ: tóm tắt · phiếu y lệnh · soát thuốc · kế hoạch · phiếu chăm sóc · chẩn đoán.
-// Trong trang hồ sơ (khung chat nhỏ), thẻ y lệnh / kế hoạch / phiếu / tóm tắt / chẩn đoán chỉ hiện ý chính và mở đúng tab bên trái,
-// nơi thao tác đầy đủ. Kết quả soát thuốc và chẩn đoán hiện ngay trong chat. Ngoài trang hồ sơ thì hiện đầy đủ như trước.
+// Trong ngăn trượt AI (420px), chỉ hiện tóm tắt ý chính và nút mở đúng tab thao tác đầy đủ, không nhúng cả trang bệnh án vào chat.
 import { ArrowUpLeft, Check, FileText, FlaskConical, Stethoscope } from 'lucide-react'
-import { createContext, lazy, Suspense, useContext } from 'react'
+import { createContext, useContext } from 'react'
 import { Button } from '../components/ui/button'
 import type { CaseAnswer as CaseAnswerT } from '../lib/api'
 import type { RoleKey } from '../lib/roles'
-import { FindingRow, ErrorNote } from './bits'
+import { FindingRow } from './bits'
 import type { WorkTab } from './tabs'
-import { useCase } from './live'
-import { NoteSheet } from './NoteSheet'
-import { Overview } from './Overview'
 
-const Orders = lazy(() => import('./Orders').then((m) => ({ default: m.Orders })))
-const NursingPlan = lazy(() => import('./NursingPlan').then((m) => ({ default: m.NursingPlan })))
-
-export const RoleCtx = createContext<RoleKey>('nurse')
-// Trang hồ sơ cung cấp openTab: thẻ trong chat mở tab tương ứng thay vì vẽ lại cả phiếu trong khung chat hẹp
+export const RoleCtx = createContext<RoleKey>('supervisor')
 export const WorkspaceCtx = createContext<{ openTab?: (t: WorkTab) => void }>({})
 
 const VIEW_TAB: Partial<Record<CaseAnswerT['view'], { tab: WorkTab; label: string }>> = {
   orders: { tab: 'orders', label: 'Mở phiếu y lệnh' },
   plan: { tab: 'nursing', label: 'Mở kế hoạch điều dưỡng' },
-  note: { tab: 'nursing', label: 'Mở phiếu chăm sóc (Mẫu 09)' },
+  note: { tab: 'nursing', label: 'Mở phiếu TT 32/2023 (Mẫu 37/BV2–38/BV2)' },
   summary: { tab: 'overview', label: 'Xem hồ sơ' },
   diagnosis: { tab: 'overview', label: 'Xem hồ sơ & Chẩn đoán' },
   paraclinical: { tab: 'overview', label: 'Xem hồ sơ & Cận lâm sàng' },
 }
 const modOf = (v: CaseAnswerT['view']) => (v === 'summary' || v === 'diagnosis' || v === 'paraclinical' ? 1 : v === 'plan' || v === 'note' ? 2 : 3)
 
-function Live({ cid, children }: { cid: string; children: (x: ReturnType<typeof useCase> & { rec: NonNullable<ReturnType<typeof useCase>['rec']>; sheet: NonNullable<ReturnType<typeof useCase>['sheet']> }) => React.ReactNode }) {
-  const live = useCase(cid, useContext(RoleCtx))
-  if (live.err) return <ErrorNote msg={live.err} onClose={() => {}} />
-  if (!live.rec || !live.sheet) return <p className="note m-0">Đang tải hồ sơ ca…</p>
-  return <Suspense fallback={<p className="note m-0">Đang tải…</p>}>{children({ ...live, rec: live.rec, sheet: live.sheet })}</Suspense>
-}
-
-export function CaseAnswer({ a, onAsk, onToast }: { a: CaseAnswerT; onAsk: (q: string) => void; onToast: (m: string) => void }) {
-  const role = useContext(RoleCtx)
+export function CaseAnswer({ a, onAsk }: { a: CaseAnswerT; onAsk: (q: string) => void; onToast?: (m: string) => void }) {
   const { openTab } = useContext(WorkspaceCtx)
   const c = a.case
   const mod = modOf(a.view)
@@ -49,16 +33,11 @@ export function CaseAnswer({ a, onAsk, onToast }: { a: CaseAnswerT; onAsk: (q: s
       <p className="m-0 mb-2 font-medium">{a.headline}</p>
 
       {jump && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
           <Button size="sm" onClick={() => openTab!(jump.tab)}><ArrowUpLeft />{jump.label}</Button>
           <span className="text-[12.5px] text-muted">Mở để xem và thao tác đầy đủ.</span>
         </div>
       )}
-
-      {!openTab && a.view === 'summary' && <Live cid={a.caseId}>{({ rec }) => <Overview rec={rec} />}</Live>}
-      {!openTab && a.view === 'orders' && <Live cid={a.caseId}>{({ rec, sheet, update }) => <Orders cid={a.caseId} role={role} sheet={sheet} rec={rec} onSheet={update} onToast={onToast} />}</Live>}
-      {!openTab && a.view === 'plan' && <Live cid={a.caseId}>{({ sheet, reload }) => <NursingPlan cid={a.caseId} role={role} version={sheet.version} onToast={onToast} onChanged={reload} />}</Live>}
-      {!openTab && a.view === 'note' && a.note && <NoteSheet note={a.note} onToast={onToast} />}
       {a.view === 'diagnosis' && (
         <div className="grid gap-2 text-[13.5px]">
           {a.disposition && (
@@ -74,9 +53,6 @@ export function CaseAnswer({ a, onAsk, onToast }: { a: CaseAnswerT; onAsk: (q: s
             <div className="rounded-lg border border-border p-2.5">
               <span className="font-semibold text-primary">Chẩn đoán chính: </span>
               <b>{a.primary_diagnosis.icd10}</b> - {a.primary_diagnosis.name_vi}
-              {a.primary_diagnosis.probability != null && (
-                <span className="ml-1 text-[12px] text-muted">({Math.round(a.primary_diagnosis.probability * 100)}% khớp)</span>
-              )}
             </div>
           )}
           {!!a.differential_diagnoses?.length && (
@@ -86,9 +62,6 @@ export function CaseAnswer({ a, onAsk, onToast }: { a: CaseAnswerT; onAsk: (q: s
                 {a.differential_diagnoses.map((dd, idx) => (
                   <li key={idx}>
                     <b>{dd.icd10}</b>: {dd.condition_name_vi || dd.icd10}
-                    {(dd.matching_score ?? dd.score) != null && (
-                      <span className="ml-1 text-muted">({Math.round(((dd.matching_score ?? dd.score) || 0) * 100)}%)</span>
-                    )}
                   </li>
                 ))}
               </ul>

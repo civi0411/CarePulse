@@ -1,15 +1,13 @@
 import { ActionBarPrimitive, ComposerPrimitive, MessagePrimitive, ThreadPrimitive } from '@assistant-ui/react'
-import { ArrowDown, ArrowRight, Copy, RotateCcw, ShieldCheck, Square } from 'lucide-react'
-import { createContext, lazy, Suspense, useContext, useEffect, useState } from 'react'
-import { Duck, Pulse } from '../components/Decor'
+import { ArrowDown, ArrowRight, Copy, RotateCcw, ShieldCheck, Square, Stethoscope } from 'lucide-react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { Pulse } from '../components/Decor'
 import { Button } from '../components/ui/button'
 import type { Role } from '../lib/roles'
 import { cn } from '../lib/utils'
 import { RenderAnswer } from './renderers'
 import type { DrawerTarget } from './SourceDrawer'
 import type { BotMsg, Step } from './useAssistantRuntime'
-
-const SafetyCheck = lazy(() => import('./SafetyCheck').then((m) => ({ default: m.SafetyCheck })))
 
 type Ctx = { ask: (q: string, task?: string) => void; onOpen: (t: DrawerTarget) => void; onToast: (m: string) => void; fill?: (q: string) => void }
 export const ChatCtx = createContext<Ctx>({ ask: () => {}, onOpen: () => {}, onToast: () => {} })
@@ -67,7 +65,7 @@ function AssistantMessage({ m, compact }: { m: BotMsg; compact?: boolean }) {
   const { ask, onOpen, onToast } = useContext(ChatCtx)
   return (
     <MessagePrimitive.Root className={cn('flex gap-3', compact ? 'py-1.5' : 'py-2 sm:pr-6')} data-mod={m.answer?.module ?? (m.pharm ? 3 : undefined)}>
-      {!compact && <span className="ava" aria-hidden><Duck size={26} /></span>}
+      {!compact && <span className="ava" aria-hidden><Stethoscope className="size-4 text-ok" /></span>}
       <div className="min-w-0 flex-1">
         <Steps steps={m.steps} running={m.running && !m.answer && !m.pharm} />
         {m.error ? (
@@ -145,8 +143,7 @@ export function Thread({ empty, role, context, compact }: { empty: boolean; role
     <ThreadPrimitive.Root className="flex min-h-0 flex-1 flex-col">
       {/* Không tự cuộn xuống đáy khi mới mở: màn chào trên điện thoại cao hơn màn hình, phải thấy phần đầu trước */}
       <ThreadPrimitive.Viewport autoScroll={!empty} scrollToBottomOnInitialize={false} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-        {role.tools.safety && !compact && <Suspense fallback={null}><SafetyCheck /></Suspense>}
-        <ThreadPrimitive.Empty>{(compact || !role.tools.safety) && <Empty role={role} compact={compact} />}</ThreadPrimitive.Empty>
+        <ThreadPrimitive.Empty><Empty role={role} compact={compact} /></ThreadPrimitive.Empty>
         <div className={cn('mx-auto w-full', compact ? 'max-w-[760px] px-4 pt-4 pb-1' : 'max-w-[820px] px-4 pt-4 pb-2')}>
           <ThreadPrimitive.Messages>
             {({ message }) => {

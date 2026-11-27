@@ -1,2 +1,2 @@
-// Các mục hồ sơ mở ở khung bên phải của trang người bệnh
+// Các mục hồ sơ cố định dùng chung cho mọi vai trò (1 nội dung chung hiển thị thống nhất)
 export type WorkTab = 'overview' | 'orders' | 'nursing' | 'history' | 'plan' | 'note'

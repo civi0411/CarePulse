@@ -2,24 +2,22 @@
 from fastapi import APIRouter, HTTPException
 
 from backend.app.presentation.api_v1.routers.workflow_router import ApproveGateRequest
+from core.agents.clinical_facades import encounter_facade
 from core.agents.orchestrator import orchestrator
 from core.agents.turn_engine import CLSEvent
-from core.infrastructure.repositories import encounter_repository
-from core.infrastructure.fhir.mapper import fhir_mapper
-from core.infrastructure.fhir.validator import validate_fhir_resource
 
-router = APIRouter(prefix="/api/v1/encounters", tags=["encounters"])
+router = APIRouter(prefix="/api/v1/encounters", tags=["6. Ca bệnh EMR & Cổng Kiểm soát Con người"])
 
 
 @router.get("")
 def list_encounters(limit: int = 50, patient_id: str | None = None, encounter_type: str | None = None):
     """Liệt kê danh sách các đợt khám/điều trị (hỗ trợ lọc theo bệnh nhân và hình thức Nội trú / Ngoại trú)."""
     if patient_id:
-        encs = encounter_repository.get_by_patient_id(patient_id)
+        encs = encounter_facade.get_by_patient_id(patient_id)
+        if encounter_type:
+            encs = [e for e in encs if e.encounter_type == encounter_type.lower()]
     else:
-        encs = encounter_repository.list_encounters(limit=limit)
-    if encounter_type:
-        encs = [e for e in encs if e.encounter_type == encounter_type.lower()]
+        encs = encounter_facade.list_encounters(limit=limit, encounter_type=encounter_type)
     return {
         "total": len(encs),
         "encounters": [e.model_dump() for e in encs]
@@ -29,7 +27,7 @@ def list_encounters(limit: int = 50, patient_id: str | None = None, encounter_ty
 @router.get("/patient/{patient_id}")
 def get_patient_encounters(patient_id: str):
     """Truy xuất toàn bộ lịch sử các đợt khám của bệnh nhân (Longitudinal Tracking)."""
-    encs = encounter_repository.get_by_patient_id(patient_id)
+    encs = encounter_facade.get_by_patient_id(patient_id)
     return {
         "patient_id": patient_id,
         "total": len(encs),
@@ -40,7 +38,7 @@ def get_patient_encounters(patient_id: str):
 @router.get("/{encounter_id}")
 def get_encounter(encounter_id: str):
     """Truy xuất chi tiết hồ sơ bệnh án theo encounter_id."""
-    enc = encounter_repository.get_by_id(encounter_id)
+    enc = encounter_facade.get_by_id(encounter_id)
     if not enc:
         raise HTTPException(status_code=404, detail=f"Không tìm thấy hồ sơ đợt khám: {encounter_id}")
     return enc.model_dump()
@@ -82,7 +80,7 @@ def approve_encounter_gate(encounter_id: str, gate_id: str, req: ApproveGateRequ
 @router.get("/{encounter_id}/clinical-brief")
 def get_encounter_clinical_brief(encounter_id: str):
     """Tổng hợp hồ sơ trí tuệ lâm sàng: Specialty Hub, Cụm bệnh CKM/Lão khoa, 2-3 Phương án thuốc, SBAR, MAR Handover & Dặn dò thân nhân."""
-    enc = encounter_repository.get_by_id(encounter_id)
+    enc = encounter_facade.get_by_id(encounter_id)
     if not enc:
         raise HTTPException(status_code=404, detail=f"Không tìm thấy hồ sơ đợt khám: {encounter_id}")
     return orchestrator.build_clinical_brief(enc)
@@ -91,7 +89,7 @@ def get_encounter_clinical_brief(encounter_id: str):
 @router.post("/{encounter_id}/cls-trigger")
 def trigger_cls_event(encounter_id: str, event: CLSEvent):
     """Kích hoạt ClinicalTurnEngine khi có kết quả cận lâm sàng mới (T_0 -> T_1 -> T_k), trả về DiagnosisDiff & OrderDiff."""
-    enc = encounter_repository.get_by_id(encounter_id)
+    enc = encounter_facade.get_by_id(encounter_id)
     if not enc:
         raise HTTPException(status_code=404, detail=f"Không tìm thấy hồ sơ đợt khám: {encounter_id}")
     result = orchestrator.process_cls_event(enc, event)
@@ -101,11 +99,9 @@ def trigger_cls_event(encounter_id: str, event: CLSEvent):
 @router.post("/ingest-fhir")
 def ingest_fhir_bundle(bundle: dict):
     """Nạp một gói tin HL7 FHIR R4 Bundle (từ HIS mirror hoặc hệ thống Vinmec) vào CarePulse."""
-    errors = validate_fhir_resource(bundle)
+    enc, errors = encounter_facade.ingest_fhir(bundle)
     if errors:
         raise HTTPException(status_code=422, detail={"message": "FHIR Bundle không hợp lệ", "errors": errors})
-    enc = fhir_mapper.fhir_bundle_to_encounter(bundle)
-    encounter_repository.save(enc)
     return {
         "status": "ingested",
         "encounter_id": enc.encounter_id,
@@ -116,8 +112,8 @@ def ingest_fhir_bundle(bundle: dict):
 @router.get("/{encounter_id}/export-fhir")
 def export_encounter_to_fhir(encounter_id: str):
     """Xuất hồ sơ đợt khám thành HL7 FHIR R4 Bundle chuẩn."""
-    enc = encounter_repository.get_by_id(encounter_id)
+    enc = encounter_facade.get_by_id(encounter_id)
     if not enc:
         raise HTTPException(status_code=404, detail=f"Không tìm thấy hồ sơ đợt khám: {encounter_id}")
-    return fhir_mapper.encounter_to_fhir_bundle(enc)
+    return encounter_facade.export_fhir(enc)
 

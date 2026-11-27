@@ -10,19 +10,16 @@ Ngoai chinh sach hoac chua chon nha cung cap -> gateway khong kha dung, dich vu 
 from __future__ import annotations
 
 import logging
-import time
 from dataclasses import dataclass
 from typing import Any
 
-import httpx
-
 from core.infrastructure.governance.prompt_guard import prompt_guard, PromptInjectionDetectedError
+from core.infrastructure.llm import client as shared_llm_client
 from core.infrastructure.llm import policy
 from core.infrastructure.llm.gateway import LLMGateway
 
 logger = logging.getLogger("NursingLLMGateway")
 SUPPORTED_PROTOCOL = "openai_compatible"
-UNAVAILABLE = frozenset({404, 410, 429, 500, 502, 503, 504})   # loi gan voi model -> chuyen model du phong
 
 
 @dataclass
@@ -133,78 +130,28 @@ class NursingLLMGateway(LLMGateway):
                 error="Chua cau hinh API key cho NursingLLMGateway.",
             )
 
-        messages: list[dict[str, str]] = []
-        if clean_system:
-            messages.append({"role": "system", "content": clean_system})
-        messages.append({"role": "user", "content": clean_prompt})
-
-        payload: dict[str, Any] = {
-            "model": self.config.model,
-            "messages": messages,
-            "temperature": self.config.temperature if temperature is None else temperature,
-            "top_p": self.config.top_p,
-            "max_tokens": self.config.max_output_tokens if max_output_tokens is None else max_output_tokens,
-        }
-        if json_mode:
-            payload["response_format"] = {"type": "json_object"}
-        if self.config.disable_reasoning:
-            payload["reasoning"] = {"enabled": False}
-
-        headers = {
-            "Authorization": f"Bearer {self.config.api_key}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://carepulse.local/nursing",
-            "X-Title": "CarePulse Nursing CP03",
-        }
-        url = f"{self.config.base_url}/chat/completions"
-
-        last_err = ""
-        for model in (self.config.model, *self.config.fallback_models):
-            payload["model"] = model
-            last_status = None
-            for attempt in range(self.config.max_retries + 1):
-                try:
-                    with httpx.Client(timeout=self.config.timeout_s) as client:
-                        resp = client.post(url, headers=headers, json=payload)
-
-                    if resp.status_code == 400 and ("reasoning" in payload or "response_format" in payload):
-                        # Mot so model bat buoc reasoning hoac khong ho tro response_format
-                        payload.pop("reasoning", None)
-                        payload.pop("response_format", None)
-                        continue
-
-                    last_status = resp.status_code
-                    if resp.status_code in (404, 410):
-                        break   # model da bi go: retry vo ich, sang model du phong ngay
-                    if resp.status_code in (429, 502, 503, 504) and attempt < self.config.max_retries:
-                        time.sleep(min(2.0 * (attempt + 1), 6.0))
-                        continue
-
-                    resp.raise_for_status()
-                    data = resp.json()
-                    choice = (data.get("choices") or [{}])[0]
-                    msg = choice.get("message") or {}
-                    content = (msg.get("content") or "").strip()
-                    return NursingLLMResponse(
-                        content=content,
-                        model=data.get("model") or model,
-                        usage=data.get("usage") or {},
-                        degraded=not bool(content),
-                        error="" if content else "Model tra ve noi dung rong.",
-                    )
-                except Exception as exc:
-                    last_err = str(exc)
-                    logger.warning("NursingLLMGateway lan thu %d that bai: %s", attempt + 1, exc)
-                    if attempt < self.config.max_retries:
-                        time.sleep(1.5 * (attempt + 1))
-            if last_status not in UNAVAILABLE:
-                break   # loi khong do model (khoa, mang, yeu cau sai): model khac cung se loi
-            logger.warning("NursingLLMGateway: model %s khong kha dung (%s), thu model du phong", model, last_status)
-
+        content, used_model, usage, err = shared_llm_client.call_httpx_openai_compatible(
+            base_url=self.config.base_url,
+            api_key=self.config.api_key,
+            models=(self.config.model, *self.config.fallback_models),
+            system=clean_system,
+            prompt=clean_prompt,
+            temperature=self.config.temperature if temperature is None else temperature,
+            top_p=self.config.top_p,
+            max_output_tokens=self.config.max_output_tokens if max_output_tokens is None else max_output_tokens,
+            timeout_s=self.config.timeout_s,
+            max_retries=self.config.max_retries,
+            disable_reasoning=self.config.disable_reasoning,
+            json_mode=json_mode,
+            extra_headers={
+                "HTTP-Referer": "https://carepulse.local/nursing",
+                "X-Title": "CarePulse Nursing CP03",
+            },
+        )
         return NursingLLMResponse(
-            content="",
-            model=self.config.model,
-            usage={},
-            degraded=True,
-            error=last_err,
+            content=content,
+            model=used_model,
+            usage=usage,
+            degraded=not bool(content),
+            error="" if content else (err or "Model tra ve noi dung rong."),
         )

@@ -112,22 +112,31 @@ def build_evidence_bundle(c: dict, s: Optional[dict] = None) -> dict:
         ),
     ]
 
+    r_mode = "REAL_HYBRID"
+    try:
+        from core.domain.ports import resolve_port
+        vstore = resolve_port("vector_store")
+        r_mode = getattr(vstore, "last_retrieval_mode", None) or getattr(vstore, "retrieval_mode", "REAL_HYBRID")
+    except Exception as exc:
+        logger.debug("vector_store retrieval mode check failed: %s", exc)
+        r_mode = "DEGRADED"
+
     return EvidenceBundle(
         coverage_status=coverage_status,
         rejected_options=rejected_options,
         falsifications=falsifications,
         facts=facts,
+        retrieval_mode=r_mode,
     ).model_dump()
 
 
 def build_clinical_brief(c: dict) -> dict:
     """Tổng hợp hồ sơ trí tuệ lâm sàng cho bệnh phòng."""
-    from core.agents.orchestrator import orchestrator
     from core.domain.encounter import ClinicalDiagnosis, Encounter
-    from core.infrastructure.repositories import encounter_repository
+    from core.domain.ports import get_clinical_brief_builder, resolve_port
 
     enc_id = c.get("encounterId") or c.get("id", "ca-01")
-    enc = encounter_repository.get_by_id(enc_id)
+    enc = resolve_port("encounter_repository").get_by_id(enc_id)
     if not enc:
         dx_list = c.get("diagnoses") or []
         p_dx = next((d for d in dx_list if d.get("primary")), dx_list[0] if dx_list else {"icd10": "J18.9", "dataTitle": "Viêm phổi"})
@@ -160,5 +169,8 @@ def build_clinical_brief(c: dict) -> dict:
             enc = enc.model_copy(update={"pk_tail_watch": c.get("pkTailWatch")})
         if not enc.bedside_devices and c.get("bedsideDevices"):
             enc = enc.model_copy(update={"bedside_devices": list(c.get("bedsideDevices") or [])})
-    return orchestrator.build_clinical_brief(enc)
+    brief_builder = get_clinical_brief_builder()
+    if brief_builder is None:
+        raise RuntimeError("ClinicalBriefBuilder chưa được đăng ký trong Domain Ports.")
+    return brief_builder(enc)
 

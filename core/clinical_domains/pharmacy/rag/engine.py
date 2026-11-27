@@ -10,19 +10,18 @@ from dataclasses import dataclass, field
 
 from ..common import env
 from . import bhyt, config, contraindicated, renal, store
-from .embedder import BgeM3Embedder, Embedder, FakeEmbedder
 
 
 @dataclass
 class Engine:
-    embedder: Embedder
+    embedder: store.Embedder
     reranker: object | None
     client: object
     collection: str
     renal_table: dict | None
     bhyt_table: dict | None = None
-    contra_table: dict | None = None   # QĐ 5948, tương tác chống chỉ định
-    lock: threading.Lock = field(default_factory=threading.Lock)   # model GPU dùng chung, xử lý lần lượt
+    contra_table: dict | None = None
+    lock: threading.Lock = field(default_factory=threading.Lock)
 
 
 _engine: Engine | None = None
@@ -34,19 +33,16 @@ def get_engine() -> Engine:
     with _init_lock:
         if _engine is None:
             fake = env.get("RAG_FAKE") == "1"
-            if fake:
-                embedder, reranker, client = FakeEmbedder(), None, store.get_client()
-            else:
-                try:
-                    from .retrieve import Reranker
-                    embedder, reranker = BgeM3Embedder(config.EMBEDDING_MODEL), Reranker()
-                    client = store.get_client()
-                except ModuleNotFoundError:
-                    # Máy trạm dev không cài FlagEmbedding (GPU): tự động dùng GoldJsonlClient (3.126 chunks)
-                    embedder, reranker, client = FakeEmbedder(), None, store.GoldJsonlClient()
-            _engine = Engine(embedder, reranker, client,
-                             config.COLLECTION + ("_fake" if fake else ""), renal.load(), bhyt.load(),
-                             contraindicated.load())
+            client = store.get_client() if fake else store.GoldJsonlClient()
+            _engine = Engine(
+                store.FakeEmbedder(),
+                None,
+                client,
+                config.COLLECTION + ("_fake" if fake else ""),
+                renal.load(),
+                bhyt.load(),
+                contraindicated.load(),
+            )
         return _engine
 
 

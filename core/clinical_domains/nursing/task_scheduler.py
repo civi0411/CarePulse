@@ -52,6 +52,54 @@ class NursingTaskScheduler:
         warns = self.nurse_checker.check_order({"thuoc": drug_name})
         return any(w.get("nhom") == "thuoc_nguy_co_cao" for w in warns)
 
+    @staticmethod
+    def _extract_patient_age_days(source: Any) -> tuple[Optional[int], Optional[int]]:
+        if isinstance(source, dict):
+            return source.get("age"), source.get("ageDays") or source.get("age_days")
+        meta = getattr(source, "metadata", None) or {}
+        return getattr(source, "age", None), meta.get("age_days")
+
+    @staticmethod
+    def _build_ysite_and_culture_flags(
+        drug_name: str,
+        route: str,
+        all_med_and_lab_texts: list[str],
+        age_years: Optional[int],
+        age_days: Optional[int],
+    ) -> tuple[Optional[dict[str, Any]], Optional[str], Optional[str]]:
+        """Trả (ysite_alert, neonate_lock_reason, soft_blood_culture_reminder) cho thuốc IV."""
+        d_low = (drug_name or "").lower()
+        r_up = (route or "").upper()
+        joined = " | ".join(t.lower() for t in all_med_and_lab_texts if t)
+
+        ysite_alert: Optional[dict[str, Any]] = None
+        neonate_lock: Optional[str] = None
+        if "ceftriaxone" in d_low and "IV" in r_up:
+            has_calcium = any(k in joined for k in ("calcium", "canxi", "calci", "ringer"))
+            is_neonate = (age_days is not None and age_days <= 28) or (age_years is not None and age_years == 0)
+            if is_neonate:
+                neonate_lock = "CHẶN CỨNG SƠ SINH (≤28 ngày): Cấm truyền Ceftriaxone cùng/nối tiếp dịch chứa Canxi (nguy cơ kết tủa tử vong)."
+                ysite_alert = {
+                    "rule": "CEFTRIAXONE_CALCIUM_NEONATE",
+                    "severity": "HARD_BLOCK_NEONATE",
+                    "message": neonate_lock,
+                }
+            elif has_calcium:
+                ysite_alert = {
+                    "rule": "CEFTRIAXONE_CALCIUM_ADULT",
+                    "severity": "FLUSH_NACL_ADULT",
+                    "message": "Tương kỵ Y-Site Ceftriaxone–Canxi: KHÔNG pha chung hoặc truyền cùng chạc Y; tráng kỹ đường truyền bằng NaCl 0.9% giữa 2 lần truyền.",
+                }
+
+        soft_culture: Optional[str] = None
+        abx_iv = ("ceftriaxone", "meropenem", "imipenem", "vancomycin", "levofloxacin", "piperacillin", "cefepime", "amikacin")
+        if "IV" in r_up and any(ab in d_low for ab in abx_iv):
+            has_blood_culture = any(k in joined for k in ("cấy máu", "cay mau", "blood culture"))
+            if has_blood_culture:
+                soft_culture = "Nhắc mềm (< 45 phút giờ vàng): Ưu tiên lấy mẫu cấy máu 2 vị trí trước khi truyền kháng sinh liều đầu (không khóa nút nếu cần truyền khẩn)."
+
+        return ysite_alert, neonate_lock, soft_culture
+
     def parse_frequency_to_times(self, freq: str, route: str, drug_name: str) -> List[str]:
         """Chuyển đổi tần suất y lệnh thành các mốc thời gian thực hiện chuẩn trong ngày."""
         f_clean = (freq or "").lower()
@@ -244,6 +292,12 @@ class NursingTaskScheduler:
                         "frequency": ro.get("frequency") or ro.get("cach_dung") or "",
                     })
 
+        age_years, age_days = self._extract_patient_age_days(source)
+        context_texts = [o["name"] for o in med_orders]
+        if sheet:
+            context_texts.extend(str(ln.get("text") or ln.get("drug") or "") for ln in sheet.get("lines", []) if not ln.get("removed"))
+            context_texts.extend(str(m) for m in (source.get("homeMeds", []) if isinstance(source, dict) else getattr(source, "active_medications", [])))
+
         for o in med_orders:
             name = o["name"]
             if not name:
@@ -255,6 +309,9 @@ class NursingTaskScheduler:
 
             high_alert = self.is_high_alert(name)
             times = self.parse_frequency_to_times(freq, route, name)
+            ysite_alert, neonate_lock, soft_culture = self._build_ysite_and_culture_flags(
+                name, route, context_texts, age_years, age_days
+            )
 
             for t in times:
                 action_text = "Tiêm truyền tĩnh mạch" if "IV" in route else ("Tiêm dưới da" if "SC" in route else "Phát thuốc uống")
@@ -277,7 +334,9 @@ class NursingTaskScheduler:
                         scheduled_time=t,
                         status="PENDING",
                         requires_double_check=high_alert,
-                        lock_reason=lock_reason_med,
+                        lock_reason=neonate_lock or lock_reason_med,
+                        ysite_alert=ysite_alert,
+                        soft_blood_culture_reminder=soft_culture,
                         regulatory_citations=(
                             ["TT-31-2021-BYT", "JCI-IPSG-1", "JCI-IPSG-3", "QD-5631-BYT"]
                             if high_alert
@@ -384,6 +443,9 @@ class NursingTaskScheduler:
                 # Không có order_id rõ ràng -> giữ lại
                 immutable_kept.append(pt)
 
+        age_years, age_days = self._extract_patient_age_days(source)
+        reconcile_texts = [str(ln.get("drug") or ln.get("text") or "") for ln in active_lines]
+
         # 5. Sinh task cho các dòng y lệnh thuốc mới hoặc liều mới
         task_counter = len(immutable_kept) + len(cancelled_list) + 1
         for ln in active_lines:
@@ -395,6 +457,9 @@ class NursingTaskScheduler:
             route = (ln.get("route") or "PO").upper()
             freq = ln.get("frequency") or ""
             high_alert = self.is_high_alert(drug_name)
+            ysite_alert, neonate_lock, soft_culture = self._build_ysite_and_culture_flags(
+                drug_name, route, reconcile_texts, age_years, age_days
+            )
 
             # Kiểm tra xem đã có task nào (PENDING, COMPLETED, HELD) cho order_id này chưa
             matched_tasks = [
@@ -434,7 +499,9 @@ class NursingTaskScheduler:
                         scheduled_time=t_sched,
                         status="PENDING",
                         requires_double_check=high_alert,
-                        lock_reason=lock_reason_med,
+                        lock_reason=neonate_lock or lock_reason_med,
+                        ysite_alert=ysite_alert,
+                        soft_blood_culture_reminder=soft_culture,
                         diff_badge=badge,
                         regulatory_citations=(
                             ["TT-31-2021-BYT", "JCI-IPSG-1", "JCI-IPSG-3", "QD-5631-BYT"]

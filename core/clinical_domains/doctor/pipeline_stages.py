@@ -550,12 +550,19 @@ def evaluate_falsification(
         k_low = k.lower()
         if is_finding_explained_by_comorbidities(k, comorbs):
             continue
+        val_raw = v.get("value") if isinstance(v, dict) else (v.value if hasattr(v, "value") else v)
+        unit_raw = str(v.get("unit", "") if isinstance(v, dict) else getattr(v, "unit", "")).lower()
         try:
-            val_num = float(v)
-            if k_low in ("troponin", "trop_i", "trop_t") and val_num > 0.04 and not candidate_icd.startswith("I21"):
-                unexplained_findings.append(f"Troponin tăng cao {v} ng/mL (chưa giải thích bởi {candidate_name})")
-            elif k_low in ("d_dimer", "ddimer") and val_num > 500 and not candidate_icd.startswith("I26"):
-                unexplained_findings.append(f"D-Dimer tăng cao {v} ng/mL (nguy cơ thuyên tắc mạch)")
+            val_num = float(val_raw)
+            if k_low in ("hs_troponin", "hs_trop", "troponin_hs") or ("troponin" in k_low and "ng/l" in unit_raw):
+                if val_num > 52.0 and not candidate_icd.startswith("I21"):
+                    unexplained_findings.append(f"hs-Troponin tăng cao {val_num} ng/L (chưa giải thích bởi {candidate_name})")
+            elif k_low in ("troponin", "trop_i", "trop_t") and val_num > 0.04 and not candidate_icd.startswith("I21"):
+                unexplained_findings.append(f"Troponin tăng cao {val_num} ng/mL (chưa giải thích bởi {candidate_name})")
+            elif k_low in ("d_dimer", "ddimer"):
+                thresh_dd = 0.5 if ("mg/l" in unit_raw or "ug/ml" in unit_raw or val_num < 10.0 and "ng/ml" not in unit_raw) else 500.0
+                if val_num > thresh_dd and not candidate_icd.startswith("I26"):
+                    unexplained_findings.append(f"D-Dimer tăng cao {val_num} (nguy cơ thuyên tắc mạch)")
         except (ValueError, TypeError):
             pass
 

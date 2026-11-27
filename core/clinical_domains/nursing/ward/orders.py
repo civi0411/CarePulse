@@ -30,13 +30,14 @@ ROLE_LABEL = {"doctor_order": "Bác sĩ · viết y lệnh", "doctor_drug": "Dư
 def resolve_order_mode(sheet: dict) -> str:
     """Xác định chế độ vận hành y lệnh kết hợp cờ Kill Switch an toàn."""
     try:
-        from core.infrastructure.governance.kill_switch import kill_switch
-        raw_mode = sheet.get("operating_mode") or os.environ.get("CAREPULSE_ORDER_MODE", "dual_sign")
-        if raw_mode == "two_lane" and not kill_switch.is_enabled("enable_two_lane_orders"):
+        from core.domain.ports import resolve_port
+        raw_mode = sheet.get("operating_mode") or os.environ.get("CAREPULSE_ORDER_MODE", "two_lane")
+        if raw_mode == "two_lane" and not resolve_port("kill_switch").is_enabled("enable_two_lane_orders"):
             return "dual_sign"
         return raw_mode
-    except Exception:
-        return sheet.get("operating_mode") or os.environ.get("CAREPULSE_ORDER_MODE", "dual_sign")
+    except Exception as exc:
+        logging.getLogger(__name__).warning("KillSwitch check failed in resolve_order_mode (fail-closed -> dual_sign): %s", exc)
+        return sheet.get("operating_mode") or "dual_sign"
 OVERRIDE_REASON_CODES = (
     "BENEFIT_OUTWEIGHS_RISK",
     "NO_ALTERNATIVE_AVAILABLE",
@@ -602,8 +603,8 @@ def confirm(sheet: dict, line_id: str, who: Union[Principal, str], value: bool =
     who = _coerce_principal(who)
     _need(who.role, *SIGNERS)  # điều dưỡng không ký duyệt y lệnh
     ln = _get(sheet, line_id)
-    if value and ln["safety"]["status"] == "blocked":
-        raise OrderError("Dòng bị chặn bởi luật an toàn: bác sĩ phải sửa hoặc bỏ dòng, không xác nhận được")
+    if value and ln["safety"]["status"] == "blocked" and not ln.get("overridden"):
+        raise OrderError("Dòng bị chặn bởi luật an toàn: bác sĩ phải sửa, bỏ dòng hoặc ghi đè có kiểm soát trước khi xác nhận")
     if value:
         _record_confirmation(ln, who)
     else:
@@ -621,7 +622,7 @@ def comment(sheet: dict, line_id: str, who: Union[Principal, str], text: str) ->
     ln = _get(sheet, line_id)
     if not text.strip():
         raise OrderError("Góp ý trống")
-    if ln["safety"]["status"] == "blocked":
+    if ln["safety"]["status"] == "blocked" and not ln.get("overridden"):
         raise OrderError("Dòng bị chặn: góp ý không thay cho việc bác sĩ sửa dòng")
     if who.role in SIGNERS:
         _record_confirmation(ln, who)  # góp ý của dược sĩ đồng thời là xác nhận; góp ý của điều dưỡng chỉ là ghi chú thực hiện

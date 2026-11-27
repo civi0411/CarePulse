@@ -6,8 +6,7 @@ tương kỵ đường truyền IV và dị ứng chuỗi nhánh R1 cho Determin
 nguy cơ cao / LASA cho điều dưỡng.
 """
 from core.clinical_domains.nursing.assistant.textnorm import fold
-from core.domain.ports import get_drug_safety_checker
-from core.infrastructure.kg.drug_normalizer import drug_normalizer
+from core.domain.ports import get_drug_safety_checker, resolve_port
 
 from . import knowledge as kb
 
@@ -28,7 +27,7 @@ def mentions(text: str, drug: str) -> bool:
         return False
     if f" {k}" in f" {fold(text)}":
         return True
-    norm = drug_normalizer.normalize(text)
+    norm = resolve_port("drug_normalizer").normalize(text)
     if (norm.get("is_mapped") or norm.get("is_brand_mapped")) and norm.get("generic_name"):
         if f" {k}" in f" {fold(norm['generic_name'])}":
             return True
@@ -37,7 +36,7 @@ def mentions(text: str, drug: str) -> bool:
 
 def _canonical_drug_name(name: str) -> str:
     """Chuẩn hóa biệt dược / cách viết tiếng Việt sang hoạt chất quốc tế trước khi gọi safety_grid."""
-    norm = drug_normalizer.normalize(name)
+    norm = resolve_port("drug_normalizer").normalize(name)
     if (norm.get("is_mapped") or norm.get("is_brand_mapped")) and norm.get("generic_name"):
         return str(norm["generic_name"])
     return name

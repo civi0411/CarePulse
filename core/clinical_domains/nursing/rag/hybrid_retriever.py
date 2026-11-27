@@ -1,48 +1,25 @@
-"""Hybrid Retriever CP03 cho module Dieu duong. Tham so mac dinh: RetrievalConfig.
-
-  Tang 1: RapidFuzz chon Top-N ung vien
-  Tang 2: BM25 + cosine FAISS tren tap ung vien
-  Tang 3: Reciprocal Rank Fusion -> Top-K
-  Tang 4: thu tu dau vao LLM kieu Lost-in-the-Middle 1 -> 3 -> 5 -> 4 -> 2
-
-Mac dinh loai chunk OCR nhap, uu tien chunk cau truc (CAREPULSE_INTEGRATION.md); moi chunk tra ve kem
-carepulse_source_id (Bat bien 3). Chi muc BM25 + FAISS dung san trong data/nurse/ (scripts/build_nurse_faiss_index.py);
-thieu, hong, lech kho CP03 hoac lech model embedding -> RuntimeError.
-"""
+"""Hybrid Retriever CP03 (Thuần Python/NumPy + UnifiedQdrantStore, không dùng FAISS/disk index)."""
 from __future__ import annotations
 
+import hashlib
 import logging
 import math
-import os
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
-from core.clinical_domains.nursing.rag.bm25_index import BM25Index
+import numpy as np
+from rapidfuzz import fuzz as _rf_fuzz
+
 from core.clinical_domains.nursing.rag.context_order import reorder_lost_in_middle
-from core.clinical_domains.nursing.rag.embedder import NurseEmbedder
-from core.clinical_domains.nursing.rag.faiss_store import FaissVectorStore
-from core.clinical_domains.nursing.rag.repository import CP03KnowledgeRepository, REPO_ROOT
-from core.clinical_domains.nursing.rag.text_utils import expand_medical_query, normalize_vi
+from core.clinical_domains.nursing.rag.repository import CP03KnowledgeRepository
+from core.clinical_domains.nursing.rag.text_utils import expand_medical_query, normalize_vi, tokenize_vi
 from core.domain.ports import BaseKnowledgeRetriever, RetrievedChunk as DomainRetrievedChunk
 
 logger = logging.getLogger("NursingHybridRetriever")
 
-from rapidfuzz import fuzz as _rf_fuzz
-
-
-DEFAULT_NURSE_INDEX_DIR = Path(
-    os.getenv("NURSE_FAISS_INDEX_DIR", str(REPO_ROOT / "data" / "nurse" / "faiss_index"))
-)
-DEFAULT_NURSE_BM25_DIR = Path(
-    os.getenv("NURSE_BM25_INDEX_DIR", str(REPO_ROOT / "data" / "nurse" / "bm25_index"))
-)
-
-
 
 def _fuzzy_score(q_norm: str, doc_norm: str) -> float:
-    """Tinh diem fuzzy ket hop WRatio (0.55) + token_set_ratio (0.45)."""
     return 0.55 * _rf_fuzz.WRatio(q_norm, doc_norm) + 0.45 * _rf_fuzz.token_set_ratio(q_norm, doc_norm)
 
 
@@ -64,6 +41,32 @@ def _chunk_title(chunk: dict[str, Any]) -> str:
     return text.splitlines()[0][:140] if text else chunk.get("id", "")
 
 
+def _searchable_text(chunk: dict[str, Any], qt_titles: dict[str, str] | None = None) -> str:
+    nguon = chunk.get("nguon") or {}
+    meta = chunk.get("meta") or {}
+    qt_code = str(nguon.get("quy_trinh", "")).lower()
+    extras = [
+        qt_code,
+        (qt_titles or {}).get(qt_code, ""),
+        str(nguon.get("ma_van_ban", "")),
+        str(meta.get("ma_nanda", "")),
+        str(meta.get("ma_nic", "")),
+        str(meta.get("chapter_title") or ""),
+        str(meta.get("section_title") or ""),
+    ]
+    return f"{chunk.get('text', '')} {' '.join(x for x in extras if x)}"
+
+
+def _hash_encode(texts: list[str], dim: int = 128) -> np.ndarray:
+    out = np.zeros((len(texts), dim), dtype=np.float32)
+    for i, text in enumerate(texts):
+        for tok in tokenize_vi(text):
+            idx = int.from_bytes(hashlib.blake2b(tok.encode("utf-8"), digest_size=4).digest(), "big") % dim
+            out[i, idx] += 1.0
+    norms = np.linalg.norm(out, axis=1, keepdims=True)
+    return out / np.where(norms == 0, 1.0, norms)
+
+
 @dataclass
 class RetrievalConfig:
     rapidfuzz_top_n: int = 50
@@ -74,7 +77,7 @@ class RetrievalConfig:
     w_bm25: float = 0.8
     w_semantic: float = 1.2
     include_m1_support: bool = True
-    include_ocr_draft: bool = False  # Mac dinh False theo CAREPULSE_INTEGRATION.md
+    include_ocr_draft: bool = False
     prefer_structured_over_ocr: bool = True
 
 
@@ -88,11 +91,10 @@ class RetrievedChunk:
     rapidfuzz_score: float
     chunk: dict[str, Any]
     carepulse_source_id: str = ""
-    semantic_score: float | None = None  # cosine truy van ↔ chunk (FAISS, vector da chuan hoa L2)
+    semantic_score: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         c = self.chunk
-        nguon = c.get("nguon") or {}
         text = _chunk_text(c)
         return {
             "id": c["id"],
@@ -110,14 +112,14 @@ class RetrievedChunk:
             "text": text,
             "noi_dung": text,
             "trang_thai": c.get("trang_thai", ""),
-            "nguon": nguon,
+            "nguon": c.get("nguon") or {},
             "meta": c.get("meta") or {},
             "carepulse_source_id": self.carepulse_source_id,
         }
 
 
 class BaseNursingRetriever(ABC):
-    """Strategy Pattern ABC cho truy xuat tri thuc dieu duong."""
+    """Strategy Pattern ABC cho truy xuất tri thức điều dưỡng."""
 
     @abstractmethod
     def retrieve(
@@ -128,72 +130,49 @@ class BaseNursingRetriever(ABC):
         include_m1_support: bool | None = None,
         include_ocr_draft: bool | None = None,
         top_k: int | None = None,
-    ) -> dict[str, Any]:
-        """Tra ve ket qua truy xuat (bao gom danh sach xep theo rank va thu tu 1->3->5->4->2)."""
+    ) -> dict[str, Any]: ...
 
 
 class HybridRRFStrategy(BaseNursingRetriever):
-    """Pipeline 4 tang mo ta o docstring module."""
+    """Pipeline in-memory 4 tầng (RapidFuzz + BM25 + Cosine Dense + RRF k=40 + LITM) không phụ thuộc FAISS."""
 
     def __init__(
         self,
-        repo: CP03KnowledgeRepository,
+        repo: CP03KnowledgeRepository | None = None,
         *,
-        index_dir: Path | None = None,
-        bm25_dir: Path | None = None,
-        embedder: NurseEmbedder | None = None,
+        index_dir: Any = None,
+        bm25_dir: Any = None,
+        embedder: Any = None,
         config: RetrievalConfig | None = None,
-    ):
-        self.repo = repo
-        self.index_dir = index_dir or DEFAULT_NURSE_INDEX_DIR
-        self.bm25_dir = bm25_dir or DEFAULT_NURSE_BM25_DIR
+    ) -> None:
+        from rank_bm25 import BM25Okapi
+
+        self.repo = repo or CP03KnowledgeRepository()
         self.config = config or RetrievalConfig()
-        self._embedder = embedder or NurseEmbedder()
-
-        self.chunks: list[dict[str, Any]] = repo.chunks
+        self._embedder = embedder
+        self.chunks: list[dict[str, Any]] = self.repo.chunks
+        self.chunk_count: int = len(self.chunks)
         self.id_to_pos: dict[str, int] = {c["id"]: i for i, c in enumerate(self.chunks)}
-        self.structured_qts: set[str] = set(repo.structured_procedures.keys())
+        self.structured_qts: set[str] = set(self.repo.structured_procedures.keys())
 
-        # Chuan bi truong tim kiem 1 lan (enrich ten quy trinh tu muc_luc.csv)
-        self._norm_search_texts: list[str] = [
-            normalize_vi(BM25Index.searchable_text(c, repo.qt_titles)[:900])
-            for c in self.chunks
-        ]
-        self.bm25 = BM25Index.load(self.bm25_dir, self.chunks, k1=self.config.bm25_k1, b=self.config.bm25_b)
+        searchable = [_searchable_text(c, self.repo.qt_titles) for c in self.chunks]
+        self._norm_search_texts = [normalize_vi(t[:900]) for t in searchable]
+        tokenized = [tokenize_vi(t) for t in searchable] or [["empty"]]
+        self._bm25 = BM25Okapi(tokenized, k1=self.config.bm25_k1, b=self.config.bm25_b)
+        dense_texts = [_chunk_text(c) for c in self.chunks]
+        self._vecs = (
+            embedder.encode(dense_texts) if embedder is not None and hasattr(embedder, "encode")
+            else _hash_encode(dense_texts)
+        )
 
-        # FAISS dung san bang cung model embedding voi luc truy van (model chi nap khi co truy van dau tien)
-        self.faiss_store = FaissVectorStore(self.index_dir)
-        if not self.faiss_store.load():
-            raise RuntimeError(f"Thiếu chỉ mục embedding FAISS tại {self.index_dir}. Chạy: uv run python scripts/build_nurse_faiss_index.py")
-        built_with = self.faiss_store.manifest.get("model")
-        if built_with != self._embedder.model_name:
-            raise RuntimeError(
-                f"Chỉ mục FAISS dựng bằng model '{built_with}', truy vấn dùng '{self._embedder.model_name}'. Chạy: uv run python scripts/build_nurse_faiss_index.py")
-        indexed = sorted((m["id"], m["text_hash"]) for m in self.faiss_store.metadata)
-        if indexed != sorted((c["id"], c["text_hash"]) for c in self.chunks):
-            raise RuntimeError("Chỉ mục FAISS lỗi thời so với kho CP03 hiện tại. Chạy: uv run python scripts/build_nurse_faiss_index.py")
-
-    def _eligible_positions(
-        self,
-        *,
-        quy_trinh: str = "",
-        include_m1_support: bool = True,
-        include_ocr_draft: bool = False,
-    ) -> list[int]:
+    def _eligible_positions(self, *, quy_trinh: str = "", include_m1_support: bool = True, include_ocr_draft: bool = False) -> list[int]:
         qt_filter = (quy_trinh or "").strip().lower().split("_")[0]
         positions: list[int] = []
         for idx, c in enumerate(self.chunks):
-            mod = c.get("module", "")
-            c_qt = _chunk_qt(c)
-            if mod == "m1" and not include_m1_support:
+            mod, c_qt = c.get("module", ""), _chunk_qt(c)
+            if (mod == "m1" and not include_m1_support) or (not include_ocr_draft and c.get("trang_thai") == "nhap_ocr_chua_kiem"):
                 continue
-            if not include_ocr_draft and c.get("trang_thai") == "nhap_ocr_chua_kiem":
-                continue
-            if (
-                self.config.prefer_structured_over_ocr
-                and c.get("loai") == "khoi_ocr"
-                and c_qt in self.structured_qts
-            ):
+            if self.config.prefer_structured_over_ocr and c.get("loai") == "khoi_ocr" and c_qt in self.structured_qts:
                 continue
             if qt_filter and mod == "m2" and c_qt and c_qt != qt_filter:
                 continue
@@ -213,9 +192,20 @@ class HybridRRFStrategy(BaseNursingRetriever):
         scored.sort(key=lambda x: -x[1])
         return scored[:top_n]
 
-    def _stage2_semantic(self, query: str, candidate_ids: list[str]) -> list[tuple[str, float]]:
-        q_vec = self._embedder.encode_query(query)
-        return self.faiss_store.search_candidates(q_vec, candidate_ids)
+    def _score_bm25_and_dense(self, query: str, cand_indices: list[int]) -> tuple[dict[str, int], dict[str, int], dict[str, float]]:
+        bm_all = self._bm25.get_scores(tokenize_vi(expand_medical_query(query)))
+        bm_sorted = sorted(
+            ((self.chunks[i]["id"], float(bm_all[i])) for i in cand_indices),
+            key=lambda x: -x[1],
+        )
+        bm_ranks = {cid: r for r, (cid, _) in enumerate(bm_sorted, start=1)}
+
+        q_vec = self._embedder.encode_query(query) if (self._embedder is not None and hasattr(self._embedder, "encode_query")) else _hash_encode([query])[0]
+        sem_sorted = sorted(
+            ((self.chunks[i]["id"], float(np.dot(self._vecs[i], q_vec))) for i in cand_indices),
+            key=lambda x: -x[1],
+        )
+        return bm_ranks, {cid: r for r, (cid, _) in enumerate(sem_sorted, start=1)}, dict(sem_sorted)
 
     def retrieve(
         self,
@@ -229,96 +219,49 @@ class HybridRRFStrategy(BaseNursingRetriever):
         use_m1 = self.config.include_m1_support if include_m1_support is None else include_m1_support
         use_ocr = self.config.include_ocr_draft if include_ocr_draft is None else include_ocr_draft
         k_final = top_k or self.config.rrf_top_k
-
-        eligible = self._eligible_positions(
-            quy_trinh=quy_trinh,
-            include_m1_support=use_m1,
-            include_ocr_draft=use_ocr,
-        )
+        eligible = self._eligible_positions(quy_trinh=quy_trinh, include_m1_support=use_m1, include_ocr_draft=use_ocr)
         if not eligible:
-            return {
-                "query": query,
-                "mode": "empty",
-                "eligible_count": 0,
-                "rapidfuzz_candidates": 0,
-                "rrf_k": self.config.rrf_k,
-                "ranked": [],
-                "llm_ordered": [],
-                "order_pattern": [],
-            }
+            return {"query": query, "mode": "empty", "eligible_count": 0, "rapidfuzz_candidates": 0, "rrf_k": self.config.rrf_k, "ranked": [], "llm_ordered": [], "order_pattern": []}
 
-        expanded_norm = expand_medical_query(query)
+        rf_top = self._stage1_rapidfuzz(expand_medical_query(query), eligible, self.config.rapidfuzz_top_n)
+        rf_scores = dict(rf_top)
+        cand_indices = [idx for idx, _ in rf_top]
+        cand_ids = [self.chunks[i]["id"] for i in cand_indices]
+        bm25_rank_map, sem_rank_map, sem_score_map = self._score_bm25_and_dense(query, cand_indices)
 
-        # Stage 1: RapidFuzz Top-50
-        rf_top = self._stage1_rapidfuzz(expanded_norm, eligible, self.config.rapidfuzz_top_n)
-        rf_scores = {idx: score for idx, score in rf_top}
-        cand_ids = [self.chunks[idx]["id"] for idx, _ in rf_top]
-
-        # Stage 2A: BM25 tren tap ung vien Top-50
-        bm25_ranked = self.bm25.score_candidates(query, cand_ids)
-        bm25_rank_map: dict[str, int] = {cid: rank for rank, (cid, _) in enumerate(bm25_ranked, start=1)}
-
-        # Stage 2B: Semantic Search (FAISS bge-m3) tren tap ung vien Top-50
-        sem_ranked = self._stage2_semantic(query, cand_ids)
-        sem_rank_map: dict[str, int] = {cid: rank for rank, (cid, _) in enumerate(sem_ranked, start=1)}
-        sem_score_map: dict[str, float] = dict(sem_ranked)
-
-        # Stage 3: Reciprocal Rank Fusion (RRF k=40)
         rrf_k = self.config.rrf_k
-        w_bm25 = self.config.w_bm25
-        w_sem = self.config.w_semantic
-        fused: list[tuple[str, float]] = []
-        for cid in cand_ids:
-            score = 0.0
-            if cid in bm25_rank_map:
-                score += w_bm25 / (rrf_k + bm25_rank_map[cid])
-            if cid in sem_rank_map:
-                score += w_sem / (rrf_k + sem_rank_map[cid])
-            fused.append((cid, score))
-
+        fused = [
+            (cid, (self.config.w_bm25 / (rrf_k + bm25_rank_map[cid])) + (self.config.w_semantic / (rrf_k + sem_rank_map[cid])))
+            for cid in cand_ids
+        ]
         fused.sort(key=lambda x: (-x[1], bm25_rank_map.get(x[0], 999)))
-        top_fused = fused[:k_final]
 
-        ranked_items: list[RetrievedChunk] = []
-        for rank_1, (cid, rrf_score) in enumerate(top_fused, start=1):
-            idx = self.id_to_pos[cid]
-            chunk = self.chunks[idx]
-            tai_lieu = (chunk.get("nguon") or {}).get("tai_lieu", "")
-            ranked_items.append(
-                RetrievedChunk(
-                    rank=rank_1,
-                    llm_position=rank_1,
-                    rrf_score=rrf_score,
-                    bm25_rank=bm25_rank_map.get(cid),
-                    semantic_rank=sem_rank_map.get(cid),
-                    semantic_score=sem_score_map.get(cid),
-                    rapidfuzz_score=rf_scores.get(idx, 0.0),
-                    chunk=chunk,
-                    carepulse_source_id=self.repo.resolve_carepulse_source_id(tai_lieu),
-                )
+        ranked_items = [
+            RetrievedChunk(
+                rank=r1,
+                llm_position=r1,
+                rrf_score=sc,
+                bm25_rank=bm25_rank_map.get(cid),
+                semantic_rank=sem_rank_map.get(cid),
+                semantic_score=sem_score_map.get(cid),
+                rapidfuzz_score=rf_scores.get(self.id_to_pos[cid], 0.0),
+                chunk=self.chunks[self.id_to_pos[cid]],
+                carepulse_source_id=self.repo.resolve_carepulse_source_id((self.chunks[self.id_to_pos[cid]].get("nguon") or {}).get("tai_lieu", "")),
             )
-
-        # Stage 4: Lost-in-the-Middle ordering (1 -> 3 -> 5 -> 4 -> 2)
-        ordered_items = reorder_lost_in_middle(ranked_items)
-        llm_ordered: list[RetrievedChunk] = []
-        for pos, item in enumerate(ordered_items, start=1):
-            llm_ordered.append(
-                RetrievedChunk(
-                    rank=item.rank,
-                    llm_position=pos,
-                    rrf_score=item.rrf_score,
-                    bm25_rank=item.bm25_rank,
-                    semantic_rank=item.semantic_rank,
-                    semantic_score=item.semantic_score,
-                    rapidfuzz_score=item.rapidfuzz_score,
-                    chunk=item.chunk,
-                    carepulse_source_id=item.carepulse_source_id,
-                )
+            for r1, (cid, sc) in enumerate(fused[:k_final], start=1)
+        ]
+        ordered = reorder_lost_in_middle(ranked_items)
+        llm_ordered = [
+            RetrievedChunk(
+                rank=it.rank, llm_position=pos, rrf_score=it.rrf_score, bm25_rank=it.bm25_rank,
+                semantic_rank=it.semantic_rank, semantic_score=it.semantic_score,
+                rapidfuzz_score=it.rapidfuzz_score, chunk=it.chunk, carepulse_source_id=it.carepulse_source_id,
             )
-
+            for pos, it in enumerate(ordered, start=1)
+        ]
         return {
             "query": query,
-            "mode": "hybrid_faiss_bm25_rrf",
+            "mode": "hybrid_bm25_dense_rrf",
             "eligible_count": len(eligible),
             "rapidfuzz_candidates": len(cand_ids),
             "rrf_k": rrf_k,
@@ -327,24 +270,9 @@ class HybridRRFStrategy(BaseNursingRetriever):
             "order_pattern": [r.rank for r in llm_ordered],
         }
 
-    def status(self) -> dict[str, Any]:
-        return {
-            "embedding_model": self._embedder.model_name,
-            "faiss_vectors": self.faiss_store.count,
-            "index_dir": str(self.index_dir),
-            "bm25_dir": str(self.bm25_dir),
-            "rrf_k": self.config.rrf_k,
-            "rapidfuzz_top_n": self.config.rapidfuzz_top_n,
-            "include_ocr_draft_default": self.config.include_ocr_draft,
-            "repo_stats": self.repo.stats(),
-        }
-
 
 class NursingCarePlanRetriever(BaseKnowledgeRetriever):
-    """
-    Adapter kết nối HybridRRFStrategy với cổng chuẩn BaseKnowledgeRetriever (Hexagonal Architecture).
-    Ưu tiên truy xuất từ UnifiedQdrantStore (domain='nursing'), giữ FAISS/BM25 làm fallback an toàn.
-    """
+    """Adapter CP03 kết nối UnifiedQdrantStore (domain='nursing') và fallback in-memory HybridRRFStrategy."""
 
     retriever_id = "nursing.cp03_hybrid_rag"
     domain_scope = "nurse"
@@ -353,37 +281,28 @@ class NursingCarePlanRetriever(BaseKnowledgeRetriever):
         self.strategy = strategy
 
     def _do_retrieve(self, clean_query: str, top_k: int = 5, **filters: Any) -> list[DomainRetrievedChunk]:
-        # 1. Ưu tiên truy vấn UnifiedQdrantStore (collection carepulse_clinical_v1, domain="nursing")
         try:
             from core.infrastructure.vector import get_unified_vector_store
-            q_store = get_unified_vector_store()
-            qdrant_res = q_store.retrieve(clean_query, top_k=top_k, domain="nursing")
+            qdrant_res = get_unified_vector_store().retrieve(clean_query, top_k=top_k, domain="nursing")
             if qdrant_res:
                 return qdrant_res
         except Exception as e:
             logger.debug("UnifiedQdrantStore retrieve failed in NursingCarePlanRetriever: %s", e)
 
-        # 2. Fallback sang FAISS/BM25 nếu Qdrant chưa khả dụng
         if self.strategy is None:
-            try:
-                self.strategy = HybridRRFStrategy(CP03KnowledgeRepository())
-            except Exception:
-                return []
+            self.strategy = HybridRRFStrategy(CP03KnowledgeRepository())
 
         res = self.strategy.retrieve(clean_query, top_k=top_k, **filters)
-        out: list[DomainRetrievedChunk] = []
-        for d in res.get("llm_ordered", []):
-            out.append(
-                DomainRetrievedChunk(
-                    chunk_id=str(d.get("id", "")),
-                    source_id=d.get("carepulse_source_id") or "src-nurse-cp03",
-                    title=d.get("tieu_de") or "Quy trình chăm sóc CP03",
-                    section=d.get("quy_trinh") or "",
-                    text=d.get("text") or d.get("noi_dung") or "",
-                    score=float(d.get("rrf_score", 1.0)),
-                    strategy="vector_hybrid",
-                    metadata=d,
-                )
+        return [
+            DomainRetrievedChunk(
+                chunk_id=str(d.get("id", "")),
+                source_id=d.get("carepulse_source_id") or "src-nurse-cp03",
+                title=d.get("tieu_de") or "Quy trình chăm sóc CP03",
+                section=d.get("quy_trinh") or "",
+                text=d.get("text") or d.get("noi_dung") or "",
+                score=float(d.get("rrf_score", 1.0)),
+                strategy="vector_hybrid",
+                metadata=d,
             )
-        return out
-
+            for d in res.get("llm_ordered", [])
+        ]

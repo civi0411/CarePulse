@@ -36,10 +36,25 @@ class BISAPStrategy(IScoringStrategy):
         breakdown = []
 
         # B - BUN > 25 mg/dL (8.9 mmol/L)
-        bun = labs.get("bun") or labs.get("blood_urea_nitrogen") or labs.get("ure")
-        if bun is not None and float(bun) > 8.9:
-            score += 1
-            breakdown.append({"item": f"BUN tăng cao ({bun} > 8.9 mmol/L)", "points": 1})
+        bun_raw = labs.get("ure") if labs.get("ure") is not None else labs.get("urea")
+        is_mg_dl = False
+        if bun_raw is None:
+            bun_raw = labs.get("bun") if labs.get("bun") is not None else labs.get("blood_urea_nitrogen")
+            unit_hint = str(labs.get("bun_unit") or ctx.get("bun_unit") or "").lower()
+            if isinstance(bun_raw, dict):
+                unit_hint = str(bun_raw.get("unit") or unit_hint).lower()
+                bun_raw = bun_raw.get("value")
+            if "mg" in unit_hint:
+                is_mg_dl = True
+        elif isinstance(bun_raw, dict):
+            unit_hint = str(bun_raw.get("unit") or "").lower()
+            is_mg_dl = "mg" in unit_hint
+            bun_raw = bun_raw.get("value")
+        if bun_raw is not None:
+            bun_mmol = (float(bun_raw) / 2.8) if is_mg_dl else float(bun_raw)
+            if bun_mmol > 8.9:
+                score += 1
+                breakdown.append({"item": f"BUN tăng cao ({bun_mmol:.1f} > 8.9 mmol/L)", "points": 1})
 
         # I - Impaired mental status (GCS < 15)
         gcs = vitals.get("gcs") or ctx.get("gcs")
@@ -120,27 +135,47 @@ class GlasgowBlatchfordStrategy(IScoringStrategy):
         breakdown = []
 
         # 1. Urea / BUN (mmol/L)
-        ure = labs.get("ure") or labs.get("urea") or labs.get("bun")
-        if ure is not None:
-            ure = float(ure)
+        ure_raw = labs.get("ure") if labs.get("ure") is not None else labs.get("urea")
+        is_mg_dl = False
+        if ure_raw is None:
+            ure_raw = labs.get("bun")
+            unit_hint = str(labs.get("bun_unit") or ctx.get("bun_unit") or "").lower()
+            if isinstance(ure_raw, dict):
+                unit_hint = str(ure_raw.get("unit") or unit_hint).lower()
+                ure_raw = ure_raw.get("value")
+            if "mg" in unit_hint:
+                is_mg_dl = True
+        elif isinstance(ure_raw, dict):
+            is_mg_dl = "mg" in str(ure_raw.get("unit") or "").lower()
+            ure_raw = ure_raw.get("value")
+        if ure_raw is not None:
+            ure = (float(ure_raw) / 2.8) if is_mg_dl else float(ure_raw)
             if ure >= 25.0:
                 score += 6
-                breakdown.append({"item": f"Ure máu rất cao ({ure} >= 25 mmol/L)", "points": 6})
+                breakdown.append({"item": f"Ure máu rất cao ({ure:.1f} >= 25 mmol/L)", "points": 6})
             elif ure >= 10.0:
                 score += 4
-                breakdown.append({"item": f"Ure máu cao ({ure} >= 10 mmol/L)", "points": 4})
+                breakdown.append({"item": f"Ure máu cao ({ure:.1f} >= 10 mmol/L)", "points": 4})
             elif ure >= 8.0:
                 score += 3
-                breakdown.append({"item": f"Ure máu tăng ({ure} >= 8 mmol/L)", "points": 3})
+                breakdown.append({"item": f"Ure máu tăng ({ure:.1f} >= 8 mmol/L)", "points": 3})
             elif ure >= 6.5:
                 score += 2
-                breakdown.append({"item": f"Ure máu tăng nhẹ ({ure} >= 6.5 mmol/L)", "points": 2})
+                breakdown.append({"item": f"Ure máu tăng nhẹ ({ure:.1f} >= 6.5 mmol/L)", "points": 2})
 
-        # 2. Hemoglobin (g/L)
-        hb = labs.get("hb") or labs.get("hemoglobin")
+        # 2. Hemoglobin (g/L; tự quy đổi nếu nhập theo g/dL < 30)
+        hb_raw = labs.get("hb") if labs.get("hb") is not None else labs.get("hemoglobin")
+        if isinstance(hb_raw, dict):
+            hb_val = hb_raw.get("value")
+            hb_unit = str(hb_raw.get("unit") or "").lower()
+        else:
+            hb_val = hb_raw
+            hb_unit = str(labs.get("hb_unit") or ctx.get("hb_unit") or "").lower()
         is_male = ctx.get("is_male", True)
-        if hb is not None:
-            hb = float(hb)
+        if hb_val is not None:
+            hb = float(hb_val)
+            if "g/dl" in hb_unit or (hb < 30.0 and "g/l" not in hb_unit):
+                hb = hb * 10.0
             if is_male:
                 if hb < 100:
                     score += 6

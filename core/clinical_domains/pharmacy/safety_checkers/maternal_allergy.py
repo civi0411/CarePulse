@@ -3,7 +3,15 @@ Deterministic Maternal (Pregnancy/Lactation) & R1-Side-Chain Allergy Checkers.
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Optional, Tuple
+
+
+def _drug_token_in(needle: str, haystack: str) -> bool:
+    n = (needle or "").strip().lower()
+    if not n:
+        return False
+    return re.search(rf"(?<!\w){re.escape(n)}(?!\w)", haystack) is not None
 
 _PREGNANCY_ABSOLUTE_BLOCKS: Dict[str, str] = {
     "warfarin": "Nguy cơ dị tật thai nhi, xuất huyết nội sọ bào thai (Hội chứng Warfarin bào thai).",
@@ -35,14 +43,14 @@ def check_pregnancy_and_lactation_safety(
 
     if is_pregnant:
         for b_drug, b_msg in _PREGNANCY_ABSOLUTE_BLOCKS.items():
-            if b_drug in proposed_clean:
+            if _drug_token_in(b_drug, proposed_clean):
                 blocks.append({
                     "type": "PREGNANCY_CONTRAINDICATION_HARD_BLOCK",
                     "drug": proposed_drug,
                     "source_id": "SRC_BYT_OBSTETRICS_SAFETY",
                     "message": f"Chống chỉ định tuyệt đối trong thai kỳ: {b_msg}",
                 })
-        if (trimester == 3 or trimester is None) and any(ns in proposed_clean for ns in _PREG_NSAIDS):
+        if (trimester == 3 or trimester is None) and any(_drug_token_in(ns, proposed_clean) for ns in _PREG_NSAIDS):
             blocks.append({
                 "type": "PREGNANCY_NSAID_THIRD_TRIMESTER_BLOCK",
                 "drug": proposed_drug,
@@ -52,7 +60,7 @@ def check_pregnancy_and_lactation_safety(
 
     if is_lactating:
         matched_lact = next(
-            (lact_info for lact_drug, lact_info in lactmed_rules.items() if lact_drug in proposed_clean or proposed_clean in lact_drug),
+            (lact_info for lact_drug, lact_info in lactmed_rules.items() if _drug_token_in(lact_drug, proposed_clean) or _drug_token_in(proposed_clean, lact_drug.lower())),
             None,
         )
         if matched_lact:

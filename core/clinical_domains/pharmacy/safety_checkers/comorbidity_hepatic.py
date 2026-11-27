@@ -112,6 +112,17 @@ def check_comorbidity_contraindications(
     return {"blocks": blocks, "warnings": warnings, "safe": len(blocks) == 0}
 
 
+def _to_float(val: Any) -> Optional[float]:
+    if isinstance(val, dict):
+        val = val.get("value")
+    elif hasattr(val, "value"):
+        val = val.value
+    try:
+        return float(val) if val is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
 def _detect_hepatic_impairment(
     comorbidities: Optional[List[str]],
     labs: Optional[Dict[str, float]],
@@ -122,9 +133,9 @@ def _detect_hepatic_impairment(
             if any(k in c_clean for k in _HEPATIC_COMORBIDITY_KEYWORDS):
                 return f"Bệnh nền gan: {c}"
     if labs:
-        ast = labs.get("ast") or labs.get("got")
-        alt = labs.get("alt") or labs.get("gpt")
-        bili = labs.get("bilirubin") or labs.get("total_bilirubin")
+        ast = _to_float(labs.get("ast") if labs.get("ast") is not None else labs.get("got"))
+        alt = _to_float(labs.get("alt") if labs.get("alt") is not None else labs.get("gpt"))
+        bili = _to_float(labs.get("bilirubin") if labs.get("bilirubin") is not None else labs.get("total_bilirubin"))
         if (ast is not None and ast > 120.0) or (alt is not None and alt > 120.0):
             val_str = f"AST={ast}" if ast is not None else f"ALT={alt}"
             return f"Men gan tăng cao > 3 lần ULN ({val_str} U/L)"
@@ -143,12 +154,14 @@ def _estimate_paracetamol_daily_g(proposed_drug: str, dose_str: str, daily_dose_
         return (float(m_mg.group(1)) / 1000.0) * float(m_mg.group(2))
     if m_single := re.search(r"(?:liều ngày|tổng liều|daily|tổng)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(?:g|gam|gram)", txt_to_parse):
         return float(m_single.group(1))
-    if any(x in txt_to_parse for x in ("1g x 3", "1000mg x 3", "1g x 4", "1000mg x 4", "3g", "4g", "3000mg", "4000mg")):
+    if re.search(r"\b(?:1g\s*x\s*4|1000\s*mg\s*x\s*4|4\s*g|4000\s*mg)\b", txt_to_parse):
+        return 4.0
+    if re.search(r"\b(?:1g\s*x\s*3|1000\s*mg\s*x\s*3|3\s*g|3000\s*mg)\b", txt_to_parse):
         return 3.0
-    if any(x in txt_to_parse for x in ("500mg x 4", "2g", "2000mg", "1g x 2")):
-        return 2.0
-    if any(x in txt_to_parse for x in ("500mg x 5", "500mg x 6", "2.5g")):
+    if re.search(r"\b(?:500\s*mg\s*x\s*5|500\s*mg\s*x\s*6|2\.5\s*g|2500\s*mg)\b", txt_to_parse):
         return 2.5
+    if re.search(r"\b(?:500\s*mg\s*x\s*4|2\s*g|2000\s*mg|1g\s*x\s*2)\b", txt_to_parse):
+        return 2.0
     return None
 
 

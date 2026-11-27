@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 
 from . import config, drugs, store
-from .embedder import Embedder
+from .store import Embedder
 
 
 def detect_drugs(query: str) -> list[str]:

@@ -30,7 +30,7 @@ from core.clinical_domains.doctor.nlp import (
     NLPResult,
     clinical_nlp_extractor,
 )
-from core.clinical_domains.doctor.scoring import (
+from core.clinical_domains.scoring import (
     calculate_curb65,
     calculate_egfr_ckd_epi,
     calculate_psi,

@@ -2,9 +2,9 @@
 
 Tuan thu nguyen tac KHONG HARDCODE:
 - Tu dien viet tat & dong nghia y khoa duoc nap hoan toan dong tu:
-  + knowledge/shared_standards/ (icd10_catalogue.yaml, icd10.json)
-  + knowledge/nurse/ (protocols/nanda_nic_edges.json, cp03_database/.../muc_luc.csv, order_verification/tieu_chi.csv)
-  + datasets/benchmarks/ (symptoms_and_diagnoses/)
+  + knowledge/shared_standards/ (medical_acronyms.yaml, icd10_catalogue.yaml)
+  + knowledge/nurse/ (protocols/nanda_nic_edges.json, cp03_database/.../muc_luc.csv)
+  + knowledge/pharmacist/order_audit_criteria.csv
 - Khong chua bat ky tu khoa hay cum tu co dinh nao trong ma nguon.
 """
 from __future__ import annotations
@@ -64,8 +64,8 @@ def load_clinical_dictionary(knowledge_root_str: str = "") -> dict[str, str]:
     1. knowledge/shared_standards/medical_acronyms.yaml (tu dien viet tat y khoa chuan)
     2. knowledge/shared_standards/icd10_catalogue.yaml (ma ICD-10 va thang diem lam sang)
     3. knowledge/nurse/protocols/nanda_nic_edges.json
-    4. knowledge/nurse/cp03_database/m2_ke_hoach_cham_soc/02_cau_truc/nanda_nic_noc/muc_luc.csv
-    5. data/benchmarks/external_datasets/... / ddxplus_conditions.json (neu co)
+    4. knowledge/nurse/care_plans/nanda_nic_noc/muc_luc.csv (hoac cp03_database)
+    5. knowledge/pharmacist/order_audit_criteria.csv
     """
     base = Path(knowledge_root_str) if knowledge_root_str else DEFAULT_KNOWLEDGE_ROOT
     if not base.is_absolute():

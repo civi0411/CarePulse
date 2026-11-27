@@ -28,12 +28,14 @@ def _case(p: dict, e: dict) -> dict:
         "id": e["ward_case_id"], "encounterId": e["encounter_id"], "patientId": p["patient_id"],
         "label": (p.get("full_name") or "").strip() or initials(p.get("full_name", "")), "room": e.get("room") or "", "bed": e.get("bed") or "",
         "sex": SEX.get(p.get("gender"), p.get("gender") or ""), "age": (year - int(p["dob_year"])) if year and p.get("dob_year") else None,
+        "ageDays": e.get("age_days"), "weightKg": e.get("weight_kg") or p.get("weight_kg"),
         "treatmentDay": int(e.get("treatment_day") or 1), "admittedAt": e.get("admitted_at"), "dischargedAt": e.get("discharged_at"),
         "department": e.get("department") or "",
         "chiefComplaint": e.get("chief_complaint") or "", "history": e.get("history") or "",
         "diagnoses": [{"icd10": d["icd10"], "primary": bool(d.get("is_primary")), "dataTitle": d.get("title", "")} for d in e.get("diagnoses", [])],
         "vitals": dict(e.get("vitals") or {}),
         "labs": {code: float(v["value"]) for code, v in (e.get("labs") or {}).items() if isinstance(v, dict) and v.get("value") is not None},
+        "previousLabs": dict(e.get("previous_labs") or {}),
         "labMeta": {code: {"name": v.get("name", code), "unit": v.get("unit", "")} for code, v in (e.get("labs") or {}).items() if isinstance(v, dict)},
         "confused": bool(e.get("confused")),
         "allergies": list(p.get("known_allergies") or []),
@@ -42,6 +44,9 @@ def _case(p: dict, e: dict) -> dict:
         "orders": list(e.get("orders") or []),
         "pkTailWatch": e.get("pk_tail_watch"),
         "bedsideDevices": list(e.get("bedside_devices") or []),
+        "diagnosticReports": list(e.get("diagnostic_reports") or []),
+        "microbiologyAst": list(e.get("microbiology_ast") or []),
+        "serviceRequests": list(e.get("service_requests") or []),
     }
 
 

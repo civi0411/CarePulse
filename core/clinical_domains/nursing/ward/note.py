@@ -11,12 +11,12 @@ from .orders import active
 
 VN_TZ = timezone(timedelta(hours=7))  # Windows không kèm tzdata: dùng múi giờ cố định UTC+7
 FORM = {
-    "title": "PHIẾU CHĂM SÓC",
-    "code": "MS: 09/BV-01",
+    "title": "PHIẾU THEO DÕI VÀ CHĂM SÓC",
+    "code": "TT 32/2023/TT-BYT (Mẫu 37/BV2 – 38/BV2 · MS: 09/BV-01)",
     "circular_32_form": "Mẫu 37/BV2 (Cấp 1) / Mẫu 38/BV2 (Cấp 2)",
-    "circular": "Thông tư 32/2023/TT-BYT & Thông tư 31/2021/TT-BYT",
-    "writer": "Y tá (điều dưỡng) ghi",
-    "template": "evals/datasets/nursing_fake_care_notes.md",
+    "circular": "Thông tư 32/2023/TT-BYT",
+    "writer": "Điều dưỡng ghi",
+    "template": "data/nurse/templates/phieu_09bv01_template.md",
 }
 
 

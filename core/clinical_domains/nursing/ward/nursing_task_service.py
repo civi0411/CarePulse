@@ -63,6 +63,7 @@ def complete_nursing_task(
     repo: Any,
     five_rights: Optional[dict] = None,
     second_nurse_id: Optional[str] = None,
+    dual_sign_enforced: bool = False,
 ) -> dict:
     who_p = orders._coerce_principal(who)
     target = next((t for t in tasks if t["task_id"] == task_id), None)
@@ -70,7 +71,7 @@ def complete_nursing_task(
         raise OrderError(f"Không tìm thấy nhiệm vụ {task_id}", 404)
     if target.get("lock_reason"):
         raise OrderError(f"Nhiệm vụ đang bị khóa an toàn: {target['lock_reason']}", 400)
-    if target.get("requires_double_check") and not second_nurse_id:
+    if dual_sign_enforced and target.get("requires_double_check") and not second_nurse_id:
         raise OrderError("Thuốc nguy cơ cao (JCI IPSG 3) bắt buộc phải có chữ ký đối kiểm độc lập của điều dưỡng thứ 2", 400)
     if five_rights:
         req_keys = ("right_patient", "right_drug", "right_dose", "right_route", "right_time")

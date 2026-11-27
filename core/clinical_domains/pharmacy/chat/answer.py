@@ -12,7 +12,9 @@ from __future__ import annotations
 import re
 
 from core.infrastructure.governance.pii_redactor import pii_redactor
+from core.infrastructure.governance.prompt_guard import PromptInjectionDetectedError, prompt_guard
 from core.infrastructure.llm.client import generate_text
+from core.infrastructure.llm.gateway import llm_gateway
 
 from ..rag import config
 
@@ -149,10 +151,14 @@ def generate(question: str, hits: list[dict], order_text: str = "",
     if not hits and not facts:
         return {"answer": NOT_FOUND, "sources": [], "ok": True, "unverified": []}
 
+    user_ctx = f"Y lệnh:\n{order_text.strip()}\n\nCâu hỏi: {question}" if order_text.strip() else f"Câu hỏi: {question}"
+    if not prompt_guard.inspect(user_ctx).is_safe:
+        return {"answer": NOT_FOUND, "sources": [], "ok": False, "unverified": [], "reason": "prompt_injection"}
+
     user = f"Nguồn:\n{format_sources(hits, facts)}\n\n"
     if order_text.strip():
-        user += f"Y lệnh (đã che định danh):\n{redact(order_text).text}\n\n"
-    user += f"Câu hỏi: {redact(question).text}"
+        user += f"Y lệnh (đã che định danh):\n{llm_gateway._airlock_scrub(order_text)}\n\n"
+    user += f"Câu hỏi: {llm_gateway._airlock_scrub(question)}"
 
     result = generate_text(SYSTEM, user)
     if result.stop != "refusal" and _FOREIGN.search(result.text):

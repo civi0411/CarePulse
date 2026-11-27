@@ -7,9 +7,9 @@ from pydantic import BaseModel
 from core.agents.context import ClinicalContext
 from core.agents.orchestrator import orchestrator
 from core.agents.registry import agent_registry
-from core.contracts import GATE_MAPPING, GATE_ORDER
+from core.domain.gates import GATE_MAPPING, GATE_ORDER
 
-router = APIRouter(prefix="/api/v1", tags=["workflow"])
+router = APIRouter(prefix="/api/v1", tags=["6. Ca bệnh EMR & Cổng Kiểm soát Con người"])
 
 
 class ApproveGateRequest(BaseModel):

@@ -6,15 +6,26 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, HTTPException
+from typing import Literal, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from core.infrastructure.governance.pii_redactor import pii_redactor
+from backend.app.presentation.api_v1.auth import current_principal
+from core.agents.clinical_facades import OrderError, pharmacist_facade
+from core.domain.ports import Principal
 
-router = APIRouter(prefix="/api/v1/pharmacist/chat", tags=["pharmacist-chat"])
+router = APIRouter(prefix="/api/v1/pharmacist/chat", tags=["4. Trợ lý AI Đa vai trò (Làn 2)"])
+exceptions_router = APIRouter(prefix="/api/v1/pharmacist", tags=["2. An toàn Thuốc & Hậu kiểm Dược"])
 log = logging.getLogger("pharmacist.chat")
+
+
+class ExceptionReviewIn(BaseModel):
+    action: Literal["confirm_safe", "recommend_adjustment"] = "confirm_safe"
+    note: str = Field(default="", max_length=500)
+    recommended_dose: str = Field(default="", max_length=200)
 
 
 class AskIn(BaseModel):
@@ -22,52 +33,22 @@ class AskIn(BaseModel):
     order: str = Field(default="", max_length=8000, description="Y lệnh dán vào (không bắt buộc)")
 
 
-def _degraded(e: Exception) -> dict:
-    log.error("pharmacist chat degraded: %s", e.__class__.__name__)
-    return {
-        "status": "degraded",
-        "reason": e.__class__.__name__,
-        "detail": "Kho tri thức dược chưa sẵn sàng (thiếu thư viện, dữ liệu hoặc Qdrant). "
-                  "Dược sĩ tự thẩm định theo tài liệu gốc."
-    }
-
-
-def _engine():
-    from core.clinical_domains.pharmacy.rag.engine import get_engine
-    return get_engine()
-
-
 @router.get("/status")
 def status() -> dict:
     """Kiểm tra trạng thái LLM và kho tri thức dược."""
-    try:
-        from core.infrastructure.llm import client as llm
-        eng = _engine()
-        chunks = eng.client.count(eng.collection).count
-    except Exception as e:
-        return {**_degraded(e), "llm": False, "chunks": 0}
-    cfg = llm.config() if llm.ready() else None
-    return {
-        "status": "ok",
-        "llm": cfg is not None,
-        "llm_provider": cfg.provider if cfg else None,
-        "llm_model": cfg.model if cfg else None,
-        "collection": eng.collection,
-        "chunks": chunks,
-    }
+    return pharmacist_facade.status()
 
 
 @router.post("/ask")
 async def ask(body: AskIn) -> dict:
-    question = pii_redactor.redact_text(body.question)
-    order = pii_redactor.redact_text(body.order)
+    question = pharmacist_facade.redact_text(body.question)
+    order = pharmacist_facade.redact_text(body.order)
     try:
-        from core.clinical_domains.pharmacy.chat import assistant
-        await run_in_threadpool(_engine)
+        await run_in_threadpool(pharmacist_facade.ensure_engine)
     except Exception as e:
-        raise HTTPException(status_code=503, detail=_degraded(e)) from None
+        raise HTTPException(status_code=503, detail=pharmacist_facade.degraded_payload(e)) from None
     try:
-        return await run_in_threadpool(assistant.ask, question, order)
+        return await run_in_threadpool(pharmacist_facade.ask, question, order)
     except Exception as e:
         code = getattr(getattr(e, "response", None), "status_code", None)
         log.error("pharmacist chat ask failed: %s %s", e.__class__.__name__, code or "")
@@ -80,9 +61,36 @@ async def ask(body: AskIn) -> dict:
 @router.get("/docs/{name}")
 def document(name: str) -> FileResponse:
     """PDF gốc lưu cục bộ (chỉ tệp trong config.LOCAL_PDFS), mở trực tiếp trong trình duyệt để link #page=N tới đúng trang."""
-    from core.clinical_domains.pharmacy.rag import config
-    path = config.local_pdf(name)
+    path = pharmacist_facade.local_pdf(name)
     if path is None:
         raise HTTPException(status_code=404, detail="Không có tài liệu này.")
     return FileResponse(path, media_type="application/pdf",
                         headers={"Content-Disposition": f'inline; filename="{name}"'})
+
+
+@exceptions_router.get("/exceptions")
+def list_exceptions(status: Optional[Literal["PENDING_REVIEW", "REVIEWED"]] = None) -> dict:
+    """Trả danh sách hàng đợi ngoại lệ bất đồng bộ cho Dược sĩ lâm sàng (STAT, Override, QĐ 5631)."""
+    return pharmacist_facade.list_exceptions(status=status)
+
+
+@exceptions_router.post("/exceptions/{ticket_id}/review")
+def review_exception(
+    ticket_id: str,
+    body: ExceptionReviewIn,
+    who: Principal = Depends(current_principal),
+) -> dict:
+    """Dược sĩ xác nhận đã hậu kiểm hoặc gửi khuyến nghị chỉnh liều 1 chạm về hàng đợi Bác sĩ."""
+    if who.role not in ("doctor_drug", "supervisor", "admin"):
+        raise HTTPException(status_code=403, detail="Chỉ Dược sĩ lâm sàng hoặc Quản trị viên mới được duyệt phiếu ngoại lệ.")
+    try:
+        reviewed = pharmacist_facade.review_exception(
+            ticket_id=ticket_id,
+            who=who,
+            action=body.action,
+            note=body.note,
+            recommended_dose=body.recommended_dose,
+        )
+        return {"ok": True, "ticket": reviewed}
+    except OrderError as e:
+        raise HTTPException(status_code=e.status, detail=str(e)) from e

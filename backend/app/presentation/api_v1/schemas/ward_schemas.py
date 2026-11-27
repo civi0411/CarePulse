@@ -119,3 +119,37 @@ class KillSwitchUpdateBody(BaseModel):
     enabled: bool
     reason: str = Field(default="", max_length=500)
 
+
+class ApplyRegimenBody(BaseModel):
+    option_id: str = Field(min_length=1, max_length=64)
+
+
+class ConfirmAllSafeBody(BaseModel):
+    dwell_time_ms: int = Field(default=0, ge=0, le=3_600_000, description="Thời gian bác sĩ/dược sĩ đã xem trước khi bấm ký nhanh (ms)")
+    expected_version: Optional[int] = None
+    expected_safety_version: Optional[int] = None
+
+
+class BedsideVitalsBody(BaseModel):
+    temp: Optional[float] = Field(default=None, ge=30.0, le=45.0)
+    hr: Optional[int] = Field(default=None, ge=20, le=260)
+    sbp: Optional[int] = Field(default=None, ge=40, le=300)
+    dbp: Optional[int] = Field(default=None, ge=20, le=200)
+    rr: Optional[int] = Field(default=None, ge=4, le=80)
+    spo2: Optional[int] = Field(default=None, ge=40, le=100)
+    urine_output_ml_hr: Optional[float] = Field(default=None, ge=0.0, le=5000.0)
+    weight_kg: Optional[float] = Field(default=None, ge=0.5, le=300.0)
+
+
+class ClinicianFeedbackBody(BaseModel):
+    target_type: Literal["regimen", "diagnosis", "step_down", "care_note", "panel"] = "regimen"
+    target_id: str = Field(min_length=1, max_length=80)
+    rating: Literal["up", "down"]
+    note: str = Field(default="", max_length=300)
+
+
+class TransferDepartmentBody(BaseModel):
+    to_department: str = Field(min_length=1, max_length=120, description="Khoa tiếp nhận trong cùng bệnh viện")
+    reason: str = Field(min_length=2, max_length=400, description="Lý do chuyển khoa nội bộ")
+
+

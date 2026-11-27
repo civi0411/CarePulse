@@ -4,11 +4,10 @@ from typing import Any, Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from core.clinical_domains.nursing.care_plan_kb import care_plan_kb
-from core.clinical_domains.nursing.rag import get_nursing_care_service
+from core.agents.clinical_facades import care_plan_facade
 from core.domain.encounter import DeidentifiedClinicalContext
 
-router = APIRouter(prefix="/api/v1/care-plans", tags=["care-plans"])
+router = APIRouter(prefix="/api/v1/care-plans", tags=["3. Điều dưỡng & Kế hoạch Chăm sóc"])
 
 
 class DraftCareNoteRequest(BaseModel):
@@ -29,13 +28,13 @@ class DraftCareNoteRequest(BaseModel):
 @router.get("")
 def list_care_plans():
     """Liệt kê 21 quy trình chăm sóc điều dưỡng chuẩn hóa từ cơ sở dữ liệu CP03."""
-    return {"procedures": care_plan_kb.list_procedures()}
+    return {"procedures": care_plan_facade.list_procedures()}
 
 
 @router.get("/search")
 def search_care_plans(q: str, limit: int = 5):
     """Tìm kiếm đoạn quy trình liên quan theo từ khóa (có trích dẫn nguồn sách)."""
-    chunks = care_plan_kb.search_chunks(query=q, limit=limit)
+    chunks = care_plan_facade.search_chunks(query=q, limit=limit)
     return {"query": q, "total": len(chunks), "chunks": chunks}
 
 
@@ -48,7 +47,7 @@ def hybrid_search_care_plans(
     include_ocr_draft: bool = False,
 ):
     """Truy xuất Hybrid CP03 (RapidFuzz50 -> BM25 + FAISS bge-m3 -> RRF40 -> 1->3->5->4->2)."""
-    return care_plan_kb.hybrid_search(
+    return care_plan_facade.hybrid_search(
         query=q,
         quy_trinh=quy_trinh,
         limit=limit,
@@ -60,13 +59,13 @@ def hybrid_search_care_plans(
 @router.get("/retrieval-status")
 def get_retrieval_status():
     """Kiểm tra trạng thái chỉ mục FAISS/BM25 và LLM Gateway của module Điều dưỡng."""
-    return get_nursing_care_service().status()
+    return care_plan_facade.retrieval_status()
 
 
 @router.post("/draft-note")
 def draft_care_note(req: DraftCareNoteRequest):
     """Soạn nháp Phiếu chăm sóc MS: 09/BV-01 hoặc Kế hoạch chăm sóc (CP03 Hybrid RAG + Airlock PII)."""
-    return get_nursing_care_service().draft_care_note(
+    return care_plan_facade.draft_care_note(
         user_query=req.user_query,
         mode=req.mode,
         current_note=req.current_note,
@@ -85,7 +84,7 @@ def draft_care_note(req: DraftCareNoteRequest):
 @router.get("/{qt_id}")
 def get_care_plan(qt_id: str):
     """Truy xuất cây phân cấp NANDA-NIC-NOC đầy đủ của một quy trình."""
-    plan = care_plan_kb.load_procedure(qt_id)
+    plan = care_plan_facade.load_procedure(qt_id)
     if not plan:
         raise HTTPException(status_code=404, detail=f"Quy trình {qt_id} không tồn tại hoặc chưa số hóa.")
     return plan

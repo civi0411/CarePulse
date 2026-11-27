@@ -4,40 +4,29 @@ Mọi route cần token Bearer đã ký. Danh tính và vai người thao tác l
 không lấy từ body/query; core kiểm quyền theo vai và tách bạch ba người xác nhận trên từng dòng.
 """
 from typing import Any, Dict, Literal, Optional
-import time
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from backend.app.presentation.api_v1.auth import current_principal
-from core.clinical_domains.nursing.ward.orders import OrderError
-from core.clinical_domains.nursing.ward.service import ward
+from core.agents.clinical_facades import OrderError, create_idempotency_store, system_facade, ward
+from core.agents.ward_coordinator import ward_coordinator
 from core.domain.ports import Principal
 
-router = APIRouter(prefix="/api/v1/ward", tags=["ward"], dependencies=[Depends(current_principal)])
+router = APIRouter(prefix="/api/v1/ward", tags=["1. Bệnh phòng & Y lệnh (Làn 1)"], dependencies=[Depends(current_principal)])
 Role = Literal["doctor_order", "doctor_drug", "nurse", "doctor", "pharmacist"]
 NO_STORE = {"Cache-Control": "no-store"}
 
-_IDEMPOTENCY_CACHE: dict[str, tuple[float, Any]] = {}
-_IDEMPOTENCY_TTL_SECONDS = 300.0
+_IDEMPOTENCY_STORE = create_idempotency_store(ttl_seconds=300.0)
 
 
 def _check_idempotency(key: Optional[str]) -> Optional[Any]:
-    if not key:
-        return None
-    now = time.time()
-    expired = [k for k, (ts, _) in _IDEMPOTENCY_CACHE.items() if now - ts > _IDEMPOTENCY_TTL_SECONDS]
-    for k in expired:
-        _IDEMPOTENCY_CACHE.pop(k, None)
-    if key in _IDEMPOTENCY_CACHE:
-        return _IDEMPOTENCY_CACHE[key][1]
-    return None
+    return _IDEMPOTENCY_STORE.get(key)
 
 
 def _store_idempotency(key: Optional[str], data: Any) -> None:
-    if key:
-        _IDEMPOTENCY_CACHE[key] = (time.time(), data)
+    _IDEMPOTENCY_STORE.set(key, data)
 
 
 def _check_version(sheet: dict, expected_version: Optional[int], expected_safety_version: Optional[int] = None) -> None:
@@ -63,9 +52,13 @@ def _check_version(sheet: dict, expected_version: Optional[int], expected_safety
 
 from backend.app.presentation.api_v1.schemas.ward_schemas import (
     AddBody,
+    ApplyRegimenBody,
+    BedsideVitalsBody,
     CLSEventBody,
     ClassifyBody,
+    ClinicianFeedbackBody,
     CompleteTaskBody,
+    ConfirmAllSafeBody,
     ConfirmBody,
     EditBody,
     FiveRightsBody,
@@ -78,6 +71,7 @@ from backend.app.presentation.api_v1.schemas.ward_schemas import (
     ResolveBody,
     StatBreakBody,
     TextBody,
+    TransferDepartmentBody,
     UpdateDiagnosisBody,
 )
 def _run(fn, *args, **kw):
@@ -123,7 +117,11 @@ def patients():
 
 @router.get("/patients/{cid}")
 def patient(cid: str):
-    return _run(ward.record, cid)
+    def run():
+        actual_cid = ward._resolve_cid(cid)
+        rec = ward.record(actual_cid)
+        return ward_coordinator.enrich_case_record(ward.case(actual_cid), rec, ward.sheets[actual_cid])
+    return _run(run)
 
 
 @router.post("/patients/{cid}/viewed")
@@ -144,12 +142,8 @@ def activity(cid: str, limit: int = 200):
 @router.get("/patients/{cid}/note")
 def care_note_draft(cid: str):
     """Nháp phiếu chăm sóc 09/BV-01 từ hồ sơ, y lệnh chính thức và kế hoạch đã lưu (chỉ đọc, không ghi phiếu)."""
-    from core.clinical_domains.nursing.ward.chat import CaseTools
-
-    def run():
-        a = CaseTools(ward, cid).answer("note")
-        return {"note": a["note"], "headline": a["headline"]}
-    return _run(run)
+    from core.agents.clinical_facades import nurse_assistant_facade
+    return _run(nurse_assistant_facade.draft_ward_note, cid)
 
 
 @router.get("/patients/{cid}/orders")
@@ -164,15 +158,33 @@ def add_line(
     who: Principal = Depends(current_principal),
     idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
 ):
+    def _add_and_precheck():
+        sheet = ward.act(cid, "add", who, fields=body.line.model_dump())
+        if body.line.kind in ("lab", "other") and sheet.get("lines"):
+            last_ln = sheet["lines"][-1]
+            pre = ward_coordinator.evaluate_order_prerequisites(ward, cid, sheet, last_ln)
+            prereqs = pre.get("prerequisites") or []
+            if prereqs:
+                findings = last_ln.setdefault("safety", {}).setdefault("findings", [])
+                for pr in prereqs:
+                    findings.append({
+                        "level": "block" if "BLOCK" in str(pr.get("status", "")) else "warning",
+                        "kind": "cls_prerequisite",
+                        "severity": "MAJOR",
+                        "title": f"Tiền điều kiện CLS: {pr.get('test_name', 'Chỉ định')}",
+                        "text": pr.get("message", ""),
+                        "action": "Kiểm tra & hoàn tất điều kiện trước khi thực hiện CLS",
+                        "sources": [pr.get("source_id", "src-vn-duoc-thu-2022")],
+                    })
+                if last_ln["safety"].get("status") == "ok":
+                    last_ln["safety"]["status"] = "warning"
+        return sheet
+
     return _run_with_lock(
         cid,
         body.expected_version,
         idempotency_key,
-        ward.act,
-        cid,
-        "add",
-        who,
-        fields=body.line.model_dump(),
+        _add_and_precheck,
         expected_safety_version=body.expected_safety_version,
     )
 
@@ -300,10 +312,10 @@ def export_fhir(cid: str, who: Principal = Depends(current_principal)):
 
 @router.post("/patients/{cid}/orders/export/print")
 def mark_printed(cid: str, who: Principal = Depends(current_principal)):
-    """Ghi nhật ký lượt in phiếu (phiếu do trình duyệt dựng và in)."""
+    """Ghi nhật ký lượt in phiếu và trả về mã kiểm toán SHA-256 thật."""
     def run():
-        ward.mark_printed(cid, who)
-        return {"ok": True}
+        audit_sha = ward.mark_printed(cid, who)
+        return {"ok": True, "audit_sha256": audit_sha}
     return _run(run)
 
 
@@ -354,6 +366,7 @@ def complete_task(
 ):
     """Ký xác nhận hoàn tất nhiệm vụ điều dưỡng và bảng kiểm 5 Đúng (hỗ trợ Idempotency-Key và Optimistic Locking)."""
     five_rights_dict = body.five_rights.model_dump() if body.five_rights else None
+    dual_enforced = ward_coordinator.build_ward_feature_config()["high_alert_dual_sign_enforced"]
     return _run_with_lock(
         cid,
         body.expected_version,
@@ -364,7 +377,68 @@ def complete_task(
         who,
         five_rights_dict,
         body.second_nurse_id,
+        dual_enforced,
         expected_safety_version=body.expected_safety_version,
+    )
+
+
+@router.post("/patients/{cid}/orders/apply-regimen")
+def apply_regimen_option(
+    cid: str,
+    body: ApplyRegimenBody,
+    who: Principal = Depends(current_principal),
+):
+    """Áp dụng 1 chạm một phương án phác đồ đã chọn vào Phiếu y lệnh nháp."""
+    return _run(ward_coordinator.apply_regimen_option, ward, cid, body.option_id, who)
+
+
+@router.post("/patients/{cid}/orders/confirm-all-safe", deprecated=True, include_in_schema=False)
+def confirm_all_safe(
+    cid: str,
+    body: ConfirmAllSafeBody,
+    who: Principal = Depends(current_principal),
+    idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
+):
+    """Xác nhận hàng loạt CHỈ cho dòng sạch hoàn toàn (0 cảnh báo, không High-Alert), ghi dwell_time_ms."""
+    return _run_with_lock(
+        cid,
+        body.expected_version,
+        idempotency_key,
+        ward_coordinator.confirm_all_safe,
+        ward,
+        cid,
+        who,
+        body.dwell_time_ms,
+        expected_safety_version=body.expected_safety_version,
+    )
+
+
+@router.post("/patients/{cid}/vitals")
+def record_bedside_vitals(
+    cid: str,
+    body: BedsideVitalsBody,
+    who: Principal = Depends(current_principal),
+):
+    """Điều dưỡng nhập nhanh Sinh hiệu / Nước tiểu Foley tại giường -> tự kích hoạt KDIGO AKI khi < 0.5 mL/kg/h."""
+    return _run(ward_coordinator.record_bedside_vitals, ward, cid, body.model_dump(exclude_none=True), who)
+
+
+@router.post("/patients/{cid}/feedback")
+def record_clinician_feedback(
+    cid: str,
+    body: ClinicianFeedbackBody,
+    who: Principal = Depends(current_principal),
+):
+    """Ghi nhận đánh giá 👍/👎 của nhân viên y tế vào ThinAIStore."""
+    return _run(
+        ward_coordinator.record_clinician_feedback,
+        ward,
+        cid,
+        target_type=body.target_type,
+        target_id=body.target_id,
+        rating=body.rating,
+        note=body.note,
+        who=who,
     )
 
 
@@ -400,8 +474,7 @@ def hold_task(
     idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
 ):
     """Điều dưỡng hoãn liều tại giường (HITL 3 - DoseHeld) & tự động phản hồi ngược lên Bác sĩ."""
-    from core.infrastructure.governance.kill_switch import kill_switch
-    if not kill_switch.is_enabled("enable_mar_soft_hold"):
+    if not system_facade.is_feature_enabled("enable_mar_soft_hold"):
         raise HTTPException(status_code=403, detail="Tính năng hoãn cữ MAR đang tạm thời bị khóa bởi Kill Switch quản trị.")
 
     return _run_with_lock(
@@ -419,35 +492,10 @@ def hold_task(
 
 @router.post("/patients/{cid}/cls-event")
 def post_cls_event(cid: str, body: CLSEventBody, who: Principal = Depends(current_principal)):
-    """
-    Tiếp nhận sự kiện Cận lâm sàng Tk (TurnEngine):
-    - Đánh giá phân cấp thẩm quyền Tier A (LIS/RIS) hoặc Tier C (AI Model).
-    - Thực thi ClinicalTurnEngine.process_cls_event() kích hoạt phanh an toàn hoặc chuyển hướng ngoại khoa.
-    - Đồng bộ ngược Encounter + Orders sang WardService và patients.db.
-    """
-    import uuid
-    from core.agents.turn_engine import ClinicalTurnEngine, CLSEvent
-
-    actual_cid = ward.cases.get(cid, {}).get("encounterId") or cid
-    repo = ward._repo
-    enc = repo.get_by_id(actual_cid)
-    if not enc:
-        from core.domain.encounter import Encounter, ClinicalDiagnosis
-        case_rec = ward.record(cid)
-        enc = Encounter(
-            encounter_id=actual_cid,
-            patient_id=actual_cid,
-            patient_name=case_rec.get("name", "Bệnh nhân"),
-            age=case_rec.get("age", 60),
-            primary_diagnosis=ClinicalDiagnosis(
-                icd10=case_rec.get("primaryIcd10", "J18.9"),
-                title=case_rec.get("primaryDiagnosis", "Viêm phổi"),
-            ),
-        )
-
-    evt = CLSEvent(
-        event_id=f"EVT-{cid[:8]}-{uuid.uuid4().hex[:6]}",
-        encounter_id=actual_cid,
+    """Tiếp nhận sự kiện Cận lâm sàng Tk và ủy quyền xử lý sang WardService."""
+    return _run(
+        ward.process_cls_event,
+        cid,
         tier=body.tier,
         modality=body.modality,
         code=body.code,
@@ -458,83 +506,31 @@ def post_cls_event(cid: str, body: CLSEventBody, who: Principal = Depends(curren
         data_payload=body.data_payload,
         status=body.status,
         supersedes_fact_id=body.supersedes_fact_id,
+        who=who,
     )
-
-    engine = ClinicalTurnEngine(thin_ai_store=ward._ai_store)
-    result = engine.process_cls_event(enc, evt)
-
-    # Đồng bộ các đề xuất thay đổi y lệnh (nếu có) vào ward sheet
-    if result.status in ("SUCCESS_COMMITTED", "PENDING_CLINICIAN_CONFIRM"):
-        for o in result.order_diffs:
-            try:
-                ward.act(
-                    cid,
-                    "add",
-                    who,
-                    fields={
-                        "kind": "drug",
-                        "drug": getattr(o, "drug_name", getattr(o, "drug", "")),
-                        "dose": "",
-                        "route": "",
-                        "frequency": "",
-                        "duration": "",
-                        "text": "",
-                        "reason": f"Đề xuất từ CLS {body.name}: {o.reason}",
-                    },
-                )
-            except (OSError, RuntimeError, ValueError) as exc:
-                logger.warning("ThinAIStore write skipped during CLS event: %s", exc)
-
-        # Áp dụng các chỉ thị Soft-Hold tự động trên MAR của Điều dưỡng
-        for m_diff in getattr(result, "nursing_mar_diffs", []):
-            if m_diff.instruction_type == "AUTO_HOLD_DOSE" and m_diff.drug_name:
-                for t in ward.tasks.get(cid, []):
-                    if (
-                        t.get("status") in ("pending", "in_progress")
-                        and m_diff.drug_name.lower() in (t.get("label") or "").lower()
-                    ):
-                        t["status"] = "held"
-                        t["note"] = f"SOFT-HOLD CLS: {m_diff.reason}"
-
-        ward.cases.setdefault(cid, {}).setdefault("events", []).append({
-            "type": "cls_event_processed",
-            "tier": body.tier,
-            "status": result.status,
-            "code": body.code,
-            "name": body.name,
-            "processed_at": result.processed_at,
-        })
-
-    return JSONResponse(result.model_dump(), headers=NO_STORE)
 
 
 @router.post("/patients/{cid}/discharge")
 def discharge_patient(cid: str, who: Principal = Depends(current_principal)):
-    """
-    Xuất viện ca bệnh:
-    - Đánh dấu xuất viện trên WardService.
-    - Kích hoạt thời hạn lưu trữ TTL 48h trên ThinAIStore (set_encounter_discharged).
-    """
-    from datetime import datetime, timezone
-    actual_cid = ward.cases.get(cid, {}).get("encounterId") or cid
-    now_iso = datetime.now(timezone.utc).isoformat()
-    if cid in ward.cases:
-        ward.cases[cid]["dischargedAt"] = now_iso
+    """Xuất viện ca bệnh và kích hoạt thời hạn lưu trữ TTL 48h trên ThinAIStore."""
+    return _run(ward.discharge_patient, cid)
 
-    ttl_count = 0
-    if ward._ai_store:
-        try:
-            ttl_count = ward._ai_store.set_encounter_discharged(actual_cid, ttl_hours=48)
-        except (OSError, RuntimeError, ValueError) as exc:
-            logger.warning("ThinAIStore TTL update skipped on discharge: %s", exc)
 
-    return JSONResponse({
-        "ok": True,
-        "encounter_id": actual_cid,
-        "discharged_at": now_iso,
-        "proposals_ttl_activated": ttl_count,
-        "ttl_hours": 48,
-    }, headers=NO_STORE)
+@router.post("/patients/{cid}/transfer")
+def transfer_department(
+    cid: str,
+    body: TransferDepartmentBody,
+    who: Principal = Depends(current_principal),
+):
+    """Chuyển khoa nội bộ trong bệnh viện kèm SBAR & bàn giao MAR."""
+    return _run(
+        ward_coordinator.transfer_department,
+        ward,
+        cid,
+        to_department=body.to_department,
+        reason=body.reason,
+        who=who,
+    )
 
 
 @router.post("/reset")
@@ -547,11 +543,7 @@ def reset():
 @router.get("/governance/kill-switches")
 def get_kill_switches(who: Principal = Depends(current_principal)):
     """Tra cứu trạng thái toàn bộ công tắc ngắt an toàn và nhật ký kiểm toán."""
-    from core.infrastructure.governance.kill_switch import kill_switch
-    return JSONResponse({
-        "switches": kill_switch.get_all_switches(),
-        "audit_trail": kill_switch.get_audit_trail(),
-    }, headers=NO_STORE)
+    return JSONResponse(system_facade.get_kill_switches(), headers=NO_STORE)
 
 
 @router.post("/governance/kill-switches/{feature_name}")
@@ -561,9 +553,10 @@ def update_kill_switch(
     who: Principal = Depends(current_principal),
 ):
     """Cập nhật trạng thái một công tắc ngắt an toàn (chỉ Bác sĩ / Admin có thẩm quyền)."""
-    from core.infrastructure.governance.kill_switch import kill_switch
+    if who.role not in ("doctor_order", "supervisor", "admin"):
+        raise HTTPException(status_code=403, detail="Chỉ Bác sĩ điều trị / Quản trị viên mới được phép thay đổi Kill Switch.")
     try:
-        changed = kill_switch.set_switch(
+        changed = system_facade.set_kill_switch(
             feature_name=feature_name,
             enabled=body.enabled,
             updated_by=f"{who.role}:{who.user_id}",

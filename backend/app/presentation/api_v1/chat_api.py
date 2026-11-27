@@ -17,21 +17,24 @@ from backend.app.presentation.api_v1.routers.nurse_router import (
     chat as nurse_chat_handler,
 )
 from core.agents.chat_orchestrator import unified_chat_orchestrator
-from core.domain.ports import Principal
+from core.domain.ports import ClinicalRole, Principal
 
-router = APIRouter(prefix="/api/v1", tags=["unified-chat"])
+router = APIRouter(prefix="/api/v1", tags=["4. Trợ lý AI Đa vai trò (Làn 2)"])
 global_task_router = unified_chat_orchestrator.task_router
 
 
 class UnifiedChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000, description="Nội dung câu hỏi hoặc yêu cầu lâm sàng")
-    role: Literal["nurse", "doctor", "pharmacist"] = Field(default="nurse", description="Vai trò người dùng")
+    role: Literal["nurse", "doctor", "pharmacist", "doctor_order", "doctor_drug", "supervisor"] = Field(
+        default="supervisor", description="Vai trò người dùng"
+    )
     threadId: Optional[str] = Field(default=None, max_length=64)
     order: Optional[str] = Field(default="", max_length=8000, description="Y lệnh đính kèm nếu có")
-    encounter_id: Optional[str] = Field(default="enc-V2611-0042-01")
-    patient_id: Optional[str] = Field(default="V2611-0042")
+    encounter_id: Optional[str] = Field(default=None)
+    patient_id: Optional[str] = Field(default=None)
     case_id: Optional[str] = Field(default=None, max_length=64, description="Bí danh của encounter_id / case_id")
     task: Optional[str] = Field(default=None, max_length=64, description="Mã chức năng người dùng chọn khi làm rõ")
+    include_rag: bool = Field(default=False, description="Bao gồm kết quả RAG Dược chi tiết khi hỏi kiến thức chung")
     stream: bool = Field(default=True, description="Trả về luồng SSE hay JSON một lần")
 
 
@@ -41,12 +44,26 @@ def unified_chat(req: UnifiedChatRequest, who: Principal | None = Depends(option
     Endpoint chatbox hợp nhất cho toàn bệnh viện (Bác sĩ, Dược sĩ, Điều dưỡng).
     Ủy quyền toàn bộ logic lâm sàng sang UnifiedChatOrchestrator / nurse_chat_handler.
     """
-    blocked = unified_chat_orchestrator.check_prompt_safety(req.message, req.role)
+    if req.role == "supervisor":
+        lower_msg = req.message.lower()
+        pharm_kw = ("tương tác", "ddi", "egfr", "clcr", "chỉnh liều", "bhyt", "5948", "dị ứng chéo", "y-site", "y site", "thuốc")
+        nurse_kw = ("quy trình", "sop", "nanda", "chăm sóc", "mẫu 37", "37/bv2", "tiêm", "truyền", "cách ly", "rửa tay", "foley")
+        if any(k in lower_msg for k in nurse_kw) and not any(k in lower_msg for k in ("tương tác", "ddi", "egfr", "chẩn đoán", "curb")):
+            canonical = "nurse"
+        elif any(k in lower_msg for k in pharm_kw):
+            canonical = "pharmacist"
+        else:
+            canonical = "doctor"
+    else:
+        parsed = ClinicalRole.parse(req.role)
+        canonical = "nurse" if parsed == ClinicalRole.NURSE else ("pharmacist" if parsed == ClinicalRole.PHARMACIST else "doctor")
+
+    blocked = unified_chat_orchestrator.check_prompt_safety(req.message, canonical)
     if blocked:
         status_code, payload = blocked
         return JSONResponse(status_code=status_code, content=payload)
 
-    if req.role == "nurse":
+    if canonical == "nurse":
         nurse_req = NurseChatRequest(
             message=req.message,
             threadId=req.threadId,
@@ -58,12 +75,13 @@ def unified_chat(req: UnifiedChatRequest, who: Principal | None = Depends(option
     try:
         status_code, payload = unified_chat_orchestrator.handle_clinical_turn(
             message=req.message,
-            role=req.role,
+            role=canonical,
             order=req.order or "",
             encounter_id=req.encounter_id,
             patient_id=req.patient_id,
             case_id=req.case_id,
             task=req.task,
+            include_rag=req.include_rag,
         )
         return JSONResponse(status_code=status_code, content=payload)
     except ValueError as e:

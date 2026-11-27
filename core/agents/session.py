@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from core.agents.context import ClinicalContext
 from core.agents.turn_engine import CLSEvent, CLSTriggerResult, ClinicalTurnEngine
 from core.clinical_domains.doctor.department_hub import DepartmentHubService
-from core.clinical_domains.doctor.scoring import calculate_curb65
+from core.clinical_domains.scoring import calculate_curb65
 from core.clinical_domains.pharmacy.safety_grid import DeterministicSafetyGrid
 from core.domain.encounter import Encounter
 from core.domain.ports import ClinicalRole
@@ -174,7 +174,7 @@ class ClinicalPharmacistStrategy(ClinicianRoleStrategy):
 
 
 class BedsideNurseStrategy(ClinicianRoleStrategy):
-    """Chiến lược OOP cho Điều dưỡng Bệnh phòng (5 Đúng, MAR 24h, Tương kỵ Y-site, Nurse Requests, Mẫu 09/BV)."""
+    """Chiến lược OOP cho Điều dưỡng Bệnh phòng (5 Đúng, MAR 24h, Tương kỵ Y-site, Mẫu 37/BV2 – 38/BV2 TT 32/2023)."""
 
     @property
     def role_key(self) -> CanonicalRole:
@@ -194,11 +194,11 @@ class BedsideNurseStrategy(ClinicianRoleStrategy):
         allergy_txt = ", ".join(encounter.allergies) if encounter.allergies else "Không ghi nhận"
         if encounter.is_inpatient:
             tasks = [
-                f"1. [Kiểm tra 5 Đúng & Dị ứng ({allergy_txt})]: Soát đường truyền, tốc độ truyền, tương kỵ Y-site và xác nhận cột Điều dưỡng (GATE_4).",
+                f"1. [Kiểm tra 5 Đúng & Dị ứng ({allergy_txt})]: Soát đường truyền, tốc độ truyền và cảnh báo tương kỵ Y-site theo tuổi.",
                 "2. [Kế hoạch NANDA-I · NIC · NOC & Đề nghị Chỉ định]: Lập kế hoạch chăm sóc; các mục cần y lệnh sẽ tự động đẩy thành Đề nghị gửi Bác sĩ.",
-                "3. [Phiếu Chăm sóc Mẫu 09/BV-01 & Bàn giao MAR 24h]: Ghi diễn biến theo giờ, bàn giao kim luồn/dịch truyền và hướng dẫn thân nhân 5 Cờ Đỏ.",
+                "3. [Phiếu Theo dõi & Chăm sóc TT 32/2023 (Mẫu 37/BV2 – 38/BV2) & Bàn giao MAR 24h]: Ghi diễn biến theo giờ, sinh hiệu/nước tiểu Foley và hướng dẫn thân nhân 5 Cờ Đỏ.",
             ]
-            headline = f"Trọng tâm Điều dưỡng Nội trú ({encounter.ward_id or 'Buồng bệnh'} · {encounter.bed_number or 'Giường'}): Soát thực hiện tiêm truyền MAR 24h, lập kế hoạch NANDA và ghi Mẫu 09/BV-01."
+            headline = f"Trọng tâm Điều dưỡng Nội trú ({encounter.ward_id or 'Buồng bệnh'} · {encounter.bed_number or 'Giường'}): Soát thực hiện tiêm truyền MAR 24h, lập kế hoạch NANDA và ghi Mẫu 37/BV2–38/BV2."
         else:
             tasks = [
                 "1. [Đón tiếp Ngoại trú]: Đo sinh hiệu ban đầu và xác nhận tiền sử dị ứng thuốc.",
@@ -213,11 +213,11 @@ class BedsideNurseStrategy(ClinicianRoleStrategy):
         return RoleFocusedDirective(
             role=self.role_key,
             role_title_vi=self.role_title_vi,
-            primary_gate="GATE_4 (Cột Điều dưỡng) -> MAR 24h -> Mẫu 09/BV-01",
+            primary_gate="GATE_4 -> MAR 24h -> Mẫu 37/BV2–38/BV2 (TT 32/2023)",
             headline_vi=headline,
             priority_tasks=tasks,
             safety_watch_items=watch or ["Theo dõi sinh hiệu thường quy theo phân cấp chăm sóc."],
-            permitted_mutations=["confirm_nurse", "comment_order_line", "submit_nurse_request", "save_nursing_care_plan", "draft_care_note_09bv"],
+            permitted_mutations=["confirm_nurse", "comment_order_line", "submit_nurse_request", "save_nursing_care_plan", "draft_care_note_37bv2"],
         )
 
 
@@ -237,6 +237,16 @@ def get_role_strategy(role: str) -> ClinicianRoleStrategy:
 # Unified OOP Clinical Product Session (Xương sống Sản phẩm Duy nhất)
 # -------------------------------------------------------------------------
 
+_DEFAULT_HUB_SERVICE: Optional[DepartmentHubService] = None
+
+
+def _get_shared_hub_service() -> DepartmentHubService:
+    global _DEFAULT_HUB_SERVICE
+    if _DEFAULT_HUB_SERVICE is None:
+        _DEFAULT_HUB_SERVICE = DepartmentHubService()
+    return _DEFAULT_HUB_SERVICE
+
+
 class ClinicalProductSession:
     """
     Đối tượng Phiên Lâm Sàng Hợp Nhất (Unified OOP Product Backbone).
@@ -251,9 +261,12 @@ class ClinicalProductSession:
         safety_grid: Optional[DeterministicSafetyGrid] = None,
         turn_engine: Optional[ClinicalTurnEngine] = None,
     ) -> None:
+        from core.domain.ports import get_drug_safety_checker
+
         self.encounter = encounter
-        self.hub_service = hub_service or DepartmentHubService()
-        self.safety_grid = safety_grid or DeterministicSafetyGrid()
+        self.hub_service = hub_service or _get_shared_hub_service()
+        resolved_grid = safety_grid or get_drug_safety_checker()
+        self.safety_grid = resolved_grid if isinstance(resolved_grid, DeterministicSafetyGrid) else DeterministicSafetyGrid()
         self.turn_engine = turn_engine or ClinicalTurnEngine(safety_grid=self.safety_grid)
 
     @staticmethod
@@ -279,21 +292,32 @@ class ClinicalProductSession:
         from datetime import datetime
         from core.domain.gates import PharmacistPostAuditTicket
 
+        from core.domain.paraclinical import LOINCCanonicalResolver
         enc = self.encounter
         orders = proposed_orders if proposed_orders is not None else [
-            {"drug_name": getattr(o, "drug_name", ""), "dose": getattr(o, "dose", ""), "route": getattr(o, "route", "")}
+            {
+                "drug_name": getattr(o, "item_name", None) or getattr(o, "drug_name", ""),
+                "dose": getattr(o, "dose", ""),
+                "route": getattr(o, "route", ""),
+            }
             for o in getattr(enc, "orders", [])
         ]
         active_meds = list(enc.active_medications or [])
-        labs = getattr(enc, "lab_results", {}) or {}
-        egfr = labs.get("egfr") or labs.get("eGFR") or getattr(enc, "renal_egfr", 60.0)
+        all_labs: Dict[str, Any] = dict(getattr(enc, "labs", {}) or {})
+        all_labs.update(getattr(enc, "lab_results", {}) or {})
+        egfr = LOINCCanonicalResolver.get_value(all_labs, "egfr")
+        if egfr is None:
+            egfr = getattr(enc, "renal_egfr", None)
+        meta = getattr(enc, "metadata", None) or {}
+        is_pregnant = bool(getattr(enc, "is_pregnant", False) or (meta.get("pregnancy", False) if isinstance(meta, dict) else False))
+        is_lactating = bool(getattr(enc, "is_lactating", False) or (meta.get("lactating", False) if isinstance(meta, dict) else False))
 
         hard_blocks: List[Dict[str, Any]] = []
         warnings: List[Dict[str, Any]] = []
 
         # 1. Quét Lưới An toàn Tiền định DeterministicSafetyGrid
         for o in orders:
-            drug = o.get("drug_name") or o.get("thuoc") or ""
+            drug = o.get("drug_name") or o.get("item_name") or o.get("thuoc") or ""
             if not drug:
                 continue
             res = self.safety_grid.check_drug_safety(
@@ -301,8 +325,8 @@ class ClinicalProductSession:
                 active_meds=active_meds,
                 egfr=float(egfr) if egfr is not None else None,
                 comorbidities=getattr(enc, "comorbidities", []),
-                is_pregnant=enc.metadata.get("pregnancy", False) if hasattr(enc, "metadata") and enc.metadata else False,
-                is_lactating=enc.metadata.get("lactating", False) if hasattr(enc, "metadata") and enc.metadata else False,
+                is_pregnant=is_pregnant,
+                is_lactating=is_lactating,
             )
             hard_blocks.extend(res.get("hard_blocks", []))
             warnings.extend(res.get("warnings", []))
@@ -373,7 +397,7 @@ class ClinicalProductSession:
                 step_number=4,
                 step_code="STEP_4_EXECUTION_HANDOVER",
                 title_vi=(
-                    "Bước 4 · Thực thi MAR 24h, Phiếu 09/BV, Bàn giao SBAR & Xuất viện"
+                    "Bước 4 · Thực thi MAR 24h, Mẫu 37/BV2–38/BV2 (TT 32/2023), Bàn giao SBAR & Xuất viện"
                     if enc.is_inpatient
                     else "Bước 4 · Xuất Đơn Ngoại trú (TT 52) & Dặn dò Thân nhân về nhà"
                 ),
@@ -381,7 +405,7 @@ class ClinicalProductSession:
                 owner_roles=["nurse", "doctor_order"],
                 status="ready",
                 summary_vi=(
-                    "Điều dưỡng thực hiện MAR 24h, ghi Mẫu 09/BV-01; Bác sĩ & Điều dưỡng bàn giao SBAR/MAR hoặc duyệt xuất viện."
+                    "Điều dưỡng thực hiện MAR 24h, ghi Phiếu theo dõi & chăm sóc Mẫu 37/BV2–38/BV2; Bác sĩ & Điều dưỡng bàn giao SBAR hoặc duyệt xuất viện."
                     if enc.is_inpatient
                     else "In đơn thuốc ngoại trú, hướng dẫn lịch uống 4 buổi và 5 Dấu hiệu Cờ Đỏ cho người bệnh/gia đình."
                 ),
@@ -453,6 +477,23 @@ class ClinicalProductSession:
             ).model_dump()
             for role_key, strategy in _ROLE_STRATEGIES.items()
         }
+        grounded_summary = self.build_grounded_clinical_explanation(
+            evidence_bundle={
+                "encounterId": enc.encounter_id,
+                "vitals": enc.vitals,
+                "labs": enc.lab_results,
+                "fact_catalog": {
+                    "FACT-DX": f"Chẩn đoán chính {diag_code} ({diag_title or diag_code})",
+                    "FACT-AGE": f"Tuổi {enc.age}, giới {enc.gender}",
+                },
+                "falsification": {
+                    "items": [
+                        {"kind": "SAFETY_BLOCK", "description": b, "status": "blocked"}
+                        for b in safety_summary.get("hard_blocks", [])
+                    ]
+                },
+            }
+        )
 
         return {
             "encounter_id": enc.encounter_id,
@@ -465,6 +506,7 @@ class ClinicalProductSession:
             ),
             "product_flow_steps": [s.model_dump() for s in self.build_product_flow_steps()],
             "role_directives": role_directives,
+            "grounded_summary": grounded_summary,
             "department_hub": hub.model_dump() if hub else None,
             "disease_clusters": clusters,
             "transfer_trigger": transfer_trigger,
@@ -475,5 +517,70 @@ class ClinicalProductSession:
             # Đọc trực tiếp từ tầng dữ liệu (Encounter / HIS / FHIR DeviceMetric), tuyệt đối không bịa số liệu trong code
             "pk_tail_watch": enc.pk_tail_watch,
             "bedside_devices": list(enc.bedside_devices or []),
+        }
+
+    def build_grounded_clinical_explanation(
+        self,
+        evidence_bundle: Optional[Dict[str, Any]] = None,
+        llm_draft: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Sinh tóm tắt giải trình lâm sàng gắn chặt ClaimPlan + Verifier V0–V4 (fallback code 100%)."""
+        from core.agents.claim_plan import claim_plan_builder
+
+        enc = self.encounter
+        bundle = evidence_bundle or {
+            "encounterId": enc.encounter_id,
+            "vitals": dict(enc.vitals or {}),
+            "labs": dict(enc.lab_results or {}),
+            "fact_catalog": {
+                "FACT-DX": (
+                    f"Chẩn đoán: {enc.primary_diagnosis.icd10} ({enc.primary_diagnosis.title})"
+                    if enc.primary_diagnosis
+                    else "Chẩn đoán: đang theo dõi"
+                ),
+            },
+        }
+        plan = claim_plan_builder.build_from_evidence_bundle(
+            bundle=bundle,
+            encounter_id=enc.encounter_id,
+            patient_name=enc.patient_name,
+        )
+
+        ordered_facts = sorted(plan.fact_catalog.items(), key=lambda kv: kv[0])
+
+        def _deterministic_summary() -> str:
+            if not ordered_facts:
+                return "Chưa đủ dữ kiện lâm sàng đã xác thực trong hồ sơ."
+            return " | ".join(f"[{fid}] {val}" for fid, val in ordered_facts)
+
+        if not llm_draft:
+            report = claim_plan_builder.synthesize_and_verify(
+                plan=plan,
+                fallback_fn=_deterministic_summary,
+                query="Giải trình lâm sàng ca bệnh",
+            )
+            llm_used = bool(report.passed and not report.used_fallback)
+            return {
+                "text": report.final_text,
+                "llm_used": llm_used,
+                "used_fallback": report.used_fallback,
+                "verification_passed": report.passed,
+                "claims": [fid for fid, _ in ordered_facts],
+                "claim_plan": plan.model_dump(),
+            }
+
+        report = claim_plan_builder.assemble_and_verify(
+            llm_draft=llm_draft,
+            claim_plan=plan,
+            fallback_fn=_deterministic_summary,
+        )
+        llm_used = bool(report.passed and not report.used_fallback)
+        return {
+            "text": report.final_text,
+            "llm_used": llm_used,
+            "used_fallback": report.used_fallback,
+            "verification_passed": report.passed,
+            "claims": [fid for fid, _ in ordered_facts],
+            "claim_plan": plan.model_dump(),
         }
 

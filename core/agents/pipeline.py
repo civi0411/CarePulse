@@ -15,7 +15,7 @@ import yaml
 
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult, ClinicalContext
-from core.infrastructure.events.schema import Actor, DomainEvent
+from core.domain.events import Actor, DomainEvent
 from core.infrastructure.events.store import event_store
 from core.infrastructure.governance.pii_redactor import pii_redactor
 from core.infrastructure.safety.pre_execution import pre_execution_check

@@ -9,21 +9,21 @@ from typing import Any
 
 from core.agents.base import BaseClinicalAgent, ClinicalAgent
 from core.agents.context import AgentResult, ClinicalContext
-from core.agents.implementations import (
+from core.agents.clinical import (
+    CareNoteDrafterAgent,
     DeltaMonitoringAgent,
     DiagnosticAgent,
     DischargeAgent,
+    NurseAssistantAgent,
     NursingPlannerAgent,
     OrderBuilderAgent,
+    PharmacistConsultantAgent,
 )
-from core.agents.clinical.care_note_drafter import CareNoteDrafterAgent
 from core.agents.turn_engine import CLSEvent, CLSTriggerResult, ClinicalTurnEngine
-from core.agents.wrappers import NurseAssistantAgent, PharmacistConsultantAgent
 from core.clinical_domains.doctor.department_hub import DepartmentHubService
-from core.contracts import GATE_MAPPING, GATE_ORDER, GateStatus
 from core.domain.encounter import Encounter
-from core.infrastructure.events.schema import Actor, DomainEvent, Provenance
-from core.infrastructure.fsm.gates import GATES
+from core.domain.events import Actor, DomainEvent, Provenance
+from core.domain.gates import GATE_MAPPING, GATE_ORDER, GATES, GateStatus
 from core.infrastructure.fsm.reset_policy import apply_edit_reset_policy
 from core.infrastructure.safety.post_commit import audit_and_monitor
 
@@ -264,6 +264,18 @@ class ClinicalOrchestrator:
         """Ủy quyền xử lý sự kiện cận lâm sàng (T_0 -> T_1 -> T_k) qua ClinicalTurnEngine thống nhất."""
         return self.turn_engine.process_cls_event(encounter=encounter, event=event)
 
+    def process_cls_event_payload(
+        self,
+        encounter: Encounter,
+        payload: dict[str, Any],
+        thin_ai_store: Any = None,
+    ) -> CLSTriggerResult:
+        """Tạo CLSEvent từ payload chuẩn hóa và thực thi qua ClinicalTurnEngine."""
+        if thin_ai_store is not None and self.turn_engine.thin_ai_store is None:
+            self.turn_engine.thin_ai_store = thin_ai_store
+        evt = CLSEvent(**payload)
+        return self.turn_engine.process_cls_event(encounter=encounter, event=evt)
+
     def evaluate_cls_order_prerequisites(
         self,
         encounter: Encounter,
@@ -289,3 +301,7 @@ class ClinicalOrchestrator:
 
 # Singleton instance phục vụ toàn bộ ứng dụng
 orchestrator = ClinicalOrchestrator()
+
+from core.domain.ports import register_clinical_brief_builder, register_cls_processor  # noqa: E402
+register_clinical_brief_builder(orchestrator.build_clinical_brief)
+register_cls_processor(orchestrator.process_cls_event_payload)

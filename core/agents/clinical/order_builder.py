@@ -178,35 +178,68 @@ def _extract_lab_float(lab_results: Dict[str, Any], key: str) -> float | None:
     return None
 
 
-def _load_tier_b_broad_suggestions(diag_code: str) -> List[Dict[str, Any]]:
-    """
-    Tier B (Broad Knowledge Suggestion):
-    Khi mã bệnh nằm ngoài 13 Gold Cards, tra cứu clinical_recommendations.yaml.
-    Chỉ dùng khuyến cáo có căn cứ lâm sàng chuẩn hoá.
-    """
-    root = Path(__file__).resolve().parents[3]
-    suggestions: List[Dict[str, Any]] = []
+_TIER_B_RECS_CACHE: Optional[List[Dict[str, Any]]] = None
 
-    rec_file = root / "knowledge" / "shared_standards" / "clinical_recommendations.yaml"
+
+def _get_tier_b_recommendations() -> List[Dict[str, Any]]:
+    global _TIER_B_RECS_CACHE
+    if _TIER_B_RECS_CACHE is not None:
+        return _TIER_B_RECS_CACHE
+    rec_file = Path(__file__).resolve().parents[3] / "knowledge" / "shared_standards" / "clinical_recommendations.yaml"
     if rec_file.exists():
         try:
             data = yaml.safe_load(rec_file.read_text(encoding="utf-8")) or {}
-            for rec in data.get("recommendations", []):
-                if (rec.get("condition_icd10") or "").upper() == diag_code:
-                    r_obj = rec.get("recommendation", {})
-                    suggestions.append({
-                        "thuoc": r_obj.get("drug", ""),
-                        "lieu": r_obj.get("dose_guidance", "VERIFY_DOSE_BY_PHYSICIAN"),
-                        "duong_dung": r_obj.get("route", ""),
-                        "tan_suat": "",
-                        "ly_do": f"[TIER_B_STRUCTURED_REC] {rec.get('exact_quote', '')}",
-                        "tier": "TIER_B_BROAD",
-                        "confidence_label": "BROAD_SUGGESTION / REQUIRE_PHYSICIAN_VERIFY",
-                    })
+            _TIER_B_RECS_CACHE = list(data.get("recommendations", []))
+            return _TIER_B_RECS_CACHE
         except Exception as e:
-            logger.debug("Failed loading tier B suggestions for %s: %s", diag_code, e)
+            logger.debug("Failed loading clinical_recommendations.yaml: %s", e)
+    _TIER_B_RECS_CACHE = []
+    return _TIER_B_RECS_CACHE
 
+
+def _load_tier_b_broad_suggestions(diag_code: str) -> List[Dict[str, Any]]:
+    """
+    Tier B (Broad Knowledge Suggestion):
+    Khi mã bệnh nằm ngoài 13 Gold Cards, tra cứu clinical_recommendations.yaml (cached).
+    Chỉ dùng khuyến cáo có căn cứ lâm sàng chuẩn hoá.
+    """
+    suggestions: List[Dict[str, Any]] = []
+    for rec in _get_tier_b_recommendations():
+        if (rec.get("condition_icd10") or "").upper() == diag_code:
+            r_obj = rec.get("recommendation", {})
+            suggestions.append({
+                "thuoc": r_obj.get("drug", ""),
+                "lieu": r_obj.get("dose_guidance", "VERIFY_DOSE_BY_PHYSICIAN"),
+                "duong_dung": r_obj.get("route", ""),
+                "tan_suat": "",
+                "ly_do": f"[TIER_B_STRUCTURED_REC] {rec.get('exact_quote', '')}",
+                "tier": "TIER_B_BROAD",
+                "confidence_label": "BROAD_SUGGESTION / REQUIRE_PHYSICIAN_VERIFY",
+            })
     return suggestions
+
+
+from functools import lru_cache
+
+
+@lru_cache(maxsize=64)
+def _retrieve_order_evidence_cached(diag_code: str, diag_title: str) -> tuple[list[dict], dict | None]:
+    try:
+        from core.domain.ports import resolve_port
+        chunks, trace = resolve_port("vector_store").retrieve_with_filter_engine(
+            query=f"phác đồ điều trị {diag_code} {diag_title}".strip(),
+            role="doctor",
+            task="prescribe",
+            runtime_overrides={"icd10": diag_code, "limit": 3},
+        )
+        evidence = [
+            {"chunk_id": c.get("chunk_id"), "source_id": c.get("source_id"), "title": c.get("title"), "score": c.get("score")}
+            for c in chunks[:3]
+        ]
+        return evidence, trace.model_dump()
+    except (ImportError, OSError, RuntimeError, ValueError) as exc:
+        logger.debug("OrderBuilder vector retrieval skipped: %s", exc)
+        return [], None
 
 
 class OrderBuilderAgent(BaseClinicalAgent):
@@ -402,10 +435,13 @@ class OrderBuilderAgent(BaseClinicalAgent):
             })
 
         # 3. Kiểm tra kéo dài khoảng QTc nếu có chỉ số ECG
-        ecg = getattr(context, "ecg_findings", None) or {}
+        meta = getattr(context, "metadata", None) or {}
+        ecg = getattr(context, "ecg_findings", None) or (meta.get("ecg_findings") if isinstance(meta, dict) else {}) or {}
         qtc_val = None
         if isinstance(ecg, dict):
             qtc_val = ecg.get("qtc_ms") or ecg.get("qtc")
+        if qtc_val is None and isinstance(getattr(context, "lab_results", None), dict):
+            qtc_val = context.lab_results.get("qtc_ms") or context.lab_results.get("qtc")
         if qtc_val is not None and float(qtc_val) >= 500:
             for ro_cand in ("Levofloxacin", "Moxifloxacin", "Azithromycin", "Clarithromycin"):
                 if any(ro_cand.lower() in (o.get("thuoc") or "").lower() for o in orders):
@@ -423,27 +459,18 @@ class OrderBuilderAgent(BaseClinicalAgent):
         status = "blocked" if hard_blocks else ("warning" if warnings else "ok")
 
         # Xác định source_id nguồn chuẩn theo mặt bệnh qua KG động
-        from core.infrastructure.kg.service import kg_service
+        from core.domain.ports import resolve_port
+        kg_service = resolve_port("kg_service")
         primary_source_id = "src-moh-general"
         if card:
             primary_source_id = card.get("guideline_source_id") or card.get("source_id") or ("src-byt-inpatient-pathways-2026" if card.get("is_order_set") else kg_service.get_guideline_source_for_icd(diag_code))
         elif diag_code:
             primary_source_id = kg_service.get_guideline_source_for_icd(diag_code)
 
-        retrieved_evidence: list[dict] = []
-        retrieval_trace: dict | None = None
-        try:
-            from core.infrastructure.vector.qdrant_store import get_unified_vector_store
-            chunks, trace = get_unified_vector_store().retrieve_with_filter_engine(
-                query=f"phác đồ điều trị {diag_code} {context.diagnosis_title or ''}".strip(),
-                role="doctor",
-                task="prescribe",
-                runtime_overrides={"icd10": diag_code, "limit": 3},
-            )
-            retrieved_evidence = [{"chunk_id": c.get("chunk_id"), "source_id": c.get("source_id"), "title": c.get("title"), "score": c.get("score")} for c in chunks[:3]]
-            retrieval_trace = trace.model_dump()
-        except (ImportError, OSError, RuntimeError, ValueError) as exc:
-            logger.debug("OrderBuilder vector retrieval skipped: %s", exc)
+        retrieved_evidence, retrieval_trace = _retrieve_order_evidence_cached(
+            diag_code,
+            str(context.diagnosis_title or ""),
+        )
 
         source_ids = [primary_source_id, "src-by-tt23-2011"]
         if any("warfarin" in (o.get("thuoc") or "").lower() for o in orders) or any("warfarin" in m.lower() for m in context.active_medications):

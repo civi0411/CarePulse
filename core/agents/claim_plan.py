@@ -3,14 +3,15 @@ ClaimPlan Builder & Unified Single LLM Gateway Verifier (CarePulse v4.1 Canonica
 Hiện thực cơ chế Grounding LLM thông qua ClaimPlan:
 1. EvidenceBundle -> ClaimPlan (trích xuất FactCatalog, critical_safety_facts, disallowed PHI).
 2. Template placeholders {{FACT-xxx}} được thế trực tiếp bằng giá trị tiền định đã kiểm chứng.
-3. Chặn đứng Hallucination & rò rỉ PHI bằng MultiStagePostLLMVerifier (V0 - V4) Fail-Closed.
+3. Chặn đứng Hallucination & rò rỉ PHI bằng MultiStagePostLLMVerifier (V0 - V7) Fail-Closed.
 """
 from __future__ import annotations
 
 import re
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Union
 from pydantic import BaseModel, Field
 
+from core.domain.evidence import EvidenceBundle
 from core.infrastructure.llm.verifier import MultiStagePostLLMVerifier, VerificationReport, post_llm_verifier
 
 
@@ -45,11 +46,12 @@ class ClaimPlanBuilder:
 
     def build_from_evidence_bundle(
         self,
-        bundle: Dict[str, Any],
+        bundle: Union[EvidenceBundle, Dict[str, Any]],
         encounter_id: str = "",
         patient_name: str = "",
     ) -> ClaimPlan:
-        """Trích xuất dữ kiện từ EvidenceBundle (CoverageBar 3 đèn, Fact Catalog, Falsification)."""
+        """Trích xuất dữ kiện từ EvidenceBundle (hỗ trợ cả Pydantic EvidenceBundle lẫn dict legacy)."""
+        bundle_dict: Dict[str, Any] = bundle.model_dump() if isinstance(bundle, EvidenceBundle) else dict(bundle or {})
         items: List[ClaimItem] = []
         fact_catalog: Dict[str, str] = {}
         critical_safety_facts: Dict[str, List[str]] = {}
@@ -58,13 +60,45 @@ class ClaimPlanBuilder:
         if patient_name and len(patient_name.strip()) >= 3:
             disallowed_names.append(patient_name.strip())
 
-        raw_catalog = bundle.get("factCatalog") or bundle.get("fact_catalog") or {}
+        raw_catalog = bundle_dict.get("factCatalog") or bundle_dict.get("fact_catalog") or {}
         if isinstance(raw_catalog, dict):
             for fid, text in raw_catalog.items():
                 fact_catalog[str(fid)] = str(text)
 
+        # Hỗ trợ cấu trúc chuẩn EvidenceBundle.facts (List[FactItem])
+        for fact in bundle_dict.get("facts") or []:
+            fid = str(fact.get("fact_id") or "")
+            claim = str(fact.get("claim") or "")
+            if fid and claim:
+                fact_catalog[fid] = claim
+                items.append(ClaimItem(placeholder=fid, fact_id=fid, canonical_value=claim))
+
+        # Hỗ trợ EvidenceBundle.excluded (cạnh chống chỉ định/loại trừ từ KG hoặc SafetyGrid)
+        for idx, ex in enumerate(bundle_dict.get("excluded") or [], 1):
+            fid = str(ex.get("fact_id") or f"FACT-EXCL-{idx:02d}")
+            claim = str(ex.get("claim") or "")
+            if fid and claim:
+                fact_catalog[fid] = claim
+                critical_safety_facts[fid] = ["chống chỉ định", "loại trừ"]
+                items.append(ClaimItem(placeholder=fid, fact_id=fid, canonical_value=claim, is_safety_critical=True))
+
+        # Hỗ trợ EvidenceBundle.rejected_options (phủ định tất định)
+        for idx, rej in enumerate(bundle_dict.get("rejected_options") or [], 1):
+            fid = f"FACT-REJ-{idx:02d}"
+            desc = f"Loại trừ {rej.get('candidate_name', '')}: {rej.get('reason', '')}"
+            fact_catalog[fid] = desc
+            critical_safety_facts[fid] = ["loại trừ", str(rej.get("candidate_name", "")).lower()]
+            items.append(ClaimItem(placeholder=fid, fact_id=fid, canonical_value=desc, is_safety_critical=True))
+
+        # Hỗ trợ EvidenceBundle.falsifications (Pro/Con + unexplained_findings cho Orphan Hunter)
+        for idx, fals in enumerate(bundle_dict.get("falsifications") or [], 1):
+            icd = fals.get("candidate_icd", f"DX{idx}")
+            for u_idx, uf in enumerate(fals.get("unexplained_findings") or [], 1):
+                fid = f"FACT-ORPHAN-{icd}-{u_idx}"
+                fact_catalog[fid] = f"Bất thường chưa giải thích ({icd}): {uf}"
+
         # Trích xuất các dữ kiện sinh hiệu & cận lâm sàng
-        vitals = bundle.get("vitals") or {}
+        vitals = bundle_dict.get("vitals") or {}
         if isinstance(vitals, dict):
             for k, v in vitals.items():
                 fid = f"FACT-VITAL-{str(k).upper()}"
@@ -72,7 +106,7 @@ class ClaimPlanBuilder:
                 fact_catalog[fid] = content
                 items.append(ClaimItem(placeholder=fid, fact_id=fid, canonical_value=content))
 
-        labs = bundle.get("labs") or {}
+        labs = bundle_dict.get("labs") or {}
         if isinstance(labs, dict):
             for k, v in labs.items():
                 fid = f"FACT-LAB-{str(k).upper()}"
@@ -80,8 +114,8 @@ class ClaimPlanBuilder:
                 fact_catalog[fid] = content
                 items.append(ClaimItem(placeholder=fid, fact_id=fid, canonical_value=content))
 
-        # Trích xuất các cảnh báo an toàn từ Falsification hoặc Findings
-        falsification = bundle.get("falsification") or {}
+        # Trích xuất các cảnh báo an toàn từ Falsification hoặc Findings legacy
+        falsification = bundle_dict.get("falsification") or {}
         if isinstance(falsification, dict):
             for item in falsification.get("items", []):
                 fid = f"FACT-SAFE-{item.get('kind', 'ALERT')[:10].upper()}"
@@ -93,7 +127,7 @@ class ClaimPlanBuilder:
                         items.append(ClaimItem(placeholder=fid, fact_id=fid, canonical_value=desc, is_safety_critical=True))
 
         return ClaimPlan(
-            encounter_id=str(encounter_id or bundle.get("encounterId", "")),
+            encounter_id=str(encounter_id or bundle_dict.get("encounterId", "")),
             patient_name=patient_name,
             items=items,
             fact_catalog=fact_catalog,
@@ -126,9 +160,9 @@ class ClaimPlanBuilder:
         claim_plan: ClaimPlan,
         fallback_fn: Optional[Callable[[], str]] = None,
     ) -> VerificationReport:
-        """Lắp ráp văn bản và chuyển qua 5 tầng kiểm định MultiStagePostLLMVerifier (V0 - V4)."""
-        from core.infrastructure.governance.kill_switch import kill_switch
-        if not kill_switch.is_enabled("enable_llm_lane2"):
+        """Lắp ráp văn bản và chuyển qua 8 tầng kiểm định MultiStagePostLLMVerifier (V0 - V7)."""
+        from core.domain.ports import resolve_port
+        if not resolve_port("kill_switch").is_enabled("enable_llm_lane2"):
             # Làn 2 bị ngắt: trực tiếp sử dụng deterministic fallback Làn 1
             text = fallback_fn() if fallback_fn else self.assemble(llm_draft, claim_plan)
             return VerificationReport(
@@ -145,6 +179,57 @@ class ClaimPlanBuilder:
             critical_safety_facts=claim_plan.critical_safety_facts,
             disallowed_phi_names=claim_plan.disallowed_phi_names,
             deterministic_fallback_fn=fallback_fn,
+        )
+
+    @staticmethod
+    def build_synthesis_prompt(plan: ClaimPlan, query: str = "") -> tuple[str, str]:
+        """Tạo cặp (system_prompt, user_prompt) ép LLM nối đúng [FACT-xxx] không bịa số/thuốc."""
+        facts_block = "\n".join(f"[{fid}] {val}" for fid, val in sorted(plan.fact_catalog.items()))
+        system_prompt = (
+            "Bạn là trợ lý tổng hợp chứng cứ lâm sàng CarePulse. "
+            "CHỈ được phép kết nối các sự kiện nằm trong FactCatalog dưới đây bằng trích dẫn [FACT-ID] chính xác. "
+            "TUYỆT ĐỐI KHÔNG tự thêm tên thuốc, liều lượng, hoặc số xét nghiệm ngoài FactCatalog."
+        )
+        user_prompt = f"TRUY VẤN: {query or 'Tổng hợp chứng cứ lâm sàng'}\n\nFACT CATALOG (ZERO-PHI):\n{facts_block}"
+        return system_prompt, user_prompt
+
+    def synthesize_and_verify(
+        self,
+        plan: ClaimPlan,
+        fallback_fn: Callable[[], str],
+        *,
+        query: str = "",
+        llm_draft: str = "",
+    ) -> VerificationReport:
+        """Gọi LLMGateway thật khi Làn 2 bật & có API key, sau đó qua Verifier V0–V8 (offline fallback <1ms)."""
+        if llm_draft:
+            return self.assemble_and_verify(llm_draft=llm_draft, claim_plan=plan, fallback_fn=fallback_fn)
+
+        from core.infrastructure.governance.kill_switch import kill_switch
+        from core.infrastructure.llm.gateway import llm_gateway
+
+        if kill_switch.is_enabled("enable_llm_lane2") and llm_gateway.is_available() and plan.fact_catalog:
+            try:
+                sys_p, usr_p = self.build_synthesis_prompt(plan, query=query)
+                generated = llm_gateway.generate(prompt=usr_p, system_prompt=sys_p)
+                if (
+                    generated
+                    and generated.strip()
+                    and not generated.strip().startswith("[Safe Mode Fallback]")
+                ):
+                    return self.assemble_and_verify(
+                        llm_draft=generated,
+                        claim_plan=plan,
+                        fallback_fn=fallback_fn,
+                    )
+            except Exception as exc:
+                logger.warning("ClaimPlan Làn 2 synthesize fallback do lỗi gateway: %s", exc)
+
+        return VerificationReport(
+            passed=True,
+            used_fallback=True,
+            final_text=fallback_fn(),
+            thinking_trace="[LANE1_DETERMINISTIC_SYNTHESIS] Sử dụng tổng hợp tiền định Làn 1 (offline/Safe Mode).",
         )
 
 

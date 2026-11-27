@@ -15,7 +15,7 @@ from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import AgentResult, ClinicalContext
 from core.agents.pipeline import default_pipeline
 from core.agents.registry import AgentSpec
-from core.clinical_domains.pharmacy.safety_grid import safety_grid
+from core.domain.ports import DrugSafetyChecker, get_drug_safety_checker
 
 logger = logging.getLogger("BaseClinicalAgent")
 
@@ -39,12 +39,12 @@ class BaseClinicalAgent(ClinicalAgent):
     Ủy quyền chu trình tiền kiểm, hậu kiểm và audit log cho AgentPipeline.
     """
 
-    def __init__(self, spec: AgentSpec):
+    def __init__(self, spec: AgentSpec, safety_grid: Optional[DrugSafetyChecker] = None):
         self.spec = spec
         self.agent_id = spec.agent_id
         self.display_name = spec.display_name
         self.risk_tier = spec.risk_tier
-        self.safety_grid = safety_grid
+        self.safety_grid = safety_grid or get_drug_safety_checker()
 
     @abstractmethod
     def execute(self, context: ClinicalContext) -> AgentResult:

@@ -257,7 +257,8 @@ class NursingPlannerAgent(BaseClinicalAgent):
         hourly_schedule.sort(key=lambda x: time_rank.get(x["time"], 9999))
 
         # Phân cấp chăm sóc theo Thông tư 31/2021 & TT 32/2023 (Mẫu 37/BV2 vs 38/BV2)
-        from core.infrastructure.kg.service import kg_service
+        from core.domain.ports import resolve_port
+        kg_service = resolve_port("kg_service")
         kg_pathway = kg_service.get_nursing_pathway(diag_code) if diag_code else {}
         if not qt_id and kg_pathway.get("procedure_id"):
             qt_id = kg_pathway["procedure_id"]
@@ -274,8 +275,8 @@ class NursingPlannerAgent(BaseClinicalAgent):
 
         retrieved_evidence: list[dict] = []
         try:
-            from core.infrastructure.vector.qdrant_store import get_unified_vector_store
-            chunks, _ = get_unified_vector_store().retrieve_with_filter_engine(
+            from core.domain.ports import resolve_port
+            chunks, _ = resolve_port("vector_store").retrieve_with_filter_engine(
                 query=f"chăm sóc điều dưỡng {diag_code} {diag_title} {selected_nanda_diag}".strip(),
                 role="nurse",
                 task="care_plan",

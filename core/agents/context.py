@@ -31,6 +31,7 @@ class ClinicalContext(BaseModel):
     treatment_day: int = 1
     proposed_orders: list[dict[str, Any]] = Field(default_factory=list)
     previous_labs: dict[str, Any] = Field(default_factory=dict) # Cho DeltaMonitoringAgent
+    ecg_findings: dict[str, Any] = Field(default_factory=dict)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 class AgentResult(BaseModel):

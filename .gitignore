@@ -46,7 +46,7 @@ CLAUDE.local.md
 # 5. Trụ cột 4 — Bộ dữ liệu ngoại vi & Benchmarks dung lượng lớn (>10MB)
 datasets/*
 !datasets/README.md
-data/benchmarks
+data/benchmarks/
 data/external_datasets/
 knowledge/external_datasets/
 
@@ -56,26 +56,38 @@ models/*
 !models/*.yaml
 !models/*.json
 
-# 7. Trụ cột 1 — Cơ sở dữ liệu vận hành, Bronze/Gold & Vector Store
+# 7. Trụ cột 1 & 3 — Cơ sở dữ liệu vận hành, Bronze/Gold/Templates, Compiled KB & Vector Store
+data/*
+!data/README.md
+!data/patients/
 data/patients/*
 !data/patients/schema.sql
 !data/patients/seeds/
 data/patients/seeds/*
 !data/patients/seeds/clinical_cases.json
 
+!data/pharmacist/
 data/pharmacist/*
 !data/pharmacist/formulary_schema.sql
 !data/pharmacist/gold/
 !data/pharmacist/lookup/
 !data/pharmacist/lookup/*
 
+!data/doctor/
 data/doctor/*
 !data/doctor/gold/
 
+!data/nurse/
 data/nurse/*
 !data/nurse/gold/
-data/vector_store/
+!data/nurse/templates/
+!data/nurse/templates/*
 
+!data/compiled_kb/
+data/compiled_kb/*
+!data/compiled_kb/qd5948_drug_map.json
+
+!data/ai_state/
 data/ai_state/*
 !data/ai_state/thin_ai_state.sql
 

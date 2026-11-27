@@ -1,0 +1,60 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: T60.0
+condition_name_vi: Ngộ độc cấp Phospho hữu cơ / Thuốc trừ sâu
+condition_name_en: Toxic effect of organophosphate insecticides
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-vomiting
+  - symp-miosis
+  - symp-dyspnea
+  physical_signs: []
+lab_patterns:
+- loinc: 2744-1
+  direction: ABNORMAL
+  threshold_value: 7.3
+  unit: pH
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Ngộ độc cấp Phospho hữu
+    cơ / Thuốc trừ sâu
+disposition_criteria:
+  outpatient:
+    conditions: Tuyệt đối không ngoại trú
+  inpatient_ward:
+    conditions: Theo dõi sát hội chứng trung gian tối thiểu 48-72h
+  icu_admission:
+    criteria:
+    - Suy hô hấp tăng tiết đờm dãi / co giật / nhịp chậm nặng
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-T600
+    name: Men Cholinesterase máu + Khí máu + ECG theo dõi QTc
+    loinc: 2744-1
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Ngộ độc cấp Phospho hữu cơ
+      / Thuốc trừ sâu
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: atropine
+      dose: 2mg
+      route: IV
+      frequency: Tiêm TM nhắc lại mỗi 5 phút đến khi đạt dấu thấm Atropin
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Suy hô hấp tăng tiết đờm dãi / co giật / nhịp chậm nặng
+evidence:
+- source_id: src-byt-hoi-suc-2015
+  title: Hướng dẫn chẩn đoán và điều trị Ngộ độc cấp Phospho hữu cơ / Thuốc trừ sâu
+  quote: Theo dõi sát hội chứng trung gian tối thiểu 48-72h

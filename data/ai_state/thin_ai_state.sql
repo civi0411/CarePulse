@@ -75,3 +75,13 @@ CREATE TABLE IF NOT EXISTS ai_feedback_metrics (
     recorded_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+    idempotency_key TEXT PRIMARY KEY,
+    payload_json TEXT NOT NULL,
+    created_at REAL NOT NULL,
+    expires_at REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_idempotency_exp ON idempotency_keys (expires_at);
+
+

@@ -1,0 +1,60 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: N18.5
+condition_name_vi: Bệnh thận mạn giai đoạn 5 (Suy thận giai đoạn cuối)
+condition_name_en: Chronic kidney disease, stage 5
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-oliguria
+  - symp-edema
+  physical_signs: []
+lab_patterns:
+- loinc: 2160-0
+  direction: ABNORMAL
+  threshold_value: 450.0
+  unit: umol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Bệnh thận mạn giai đoạn
+    5 (Suy thận giai đoạn cuối)
+disposition_criteria:
+  outpatient:
+    conditions: Bệnh nhân chạy thận nhân tạo định kỳ ổn định
+  inpatient_ward:
+    conditions: Nhập viện chuẩn bị lọc máu / điều chỉnh điện giải
+  icu_admission:
+    criteria:
+    - Quá tải dịch phù phổi / K+ >= 6.5 / toan nặng / viêm màng ngoài tim
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-N185
+    name: Kali máu STAT, Khí máu, Creatinine, Siêu âm tim
+    loinc: 2823-3
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Bệnh thận mạn giai đoạn 5 (Suy
+      thận giai đoạn cuối)
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: calcium-gluconate
+      dose: 1g
+      route: IV
+      frequency: Khi có biến đổi ECG do tăng Kali máu
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Quá tải dịch phù phổi / K+ >= 6.5 / toan nặng / viêm màng ngoài tim
+evidence:
+- source_id: src-kdigo-ckd-2024
+  title: Hướng dẫn chẩn đoán và điều trị Bệnh thận mạn giai đoạn 5 (Suy thận giai
+    đoạn cuối)
+  quote: Nhập viện chuẩn bị lọc máu / điều chỉnh điện giải

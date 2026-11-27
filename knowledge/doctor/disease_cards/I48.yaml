@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: I48
+condition_name_vi: Rung nhĩ và Cuồng nhĩ
+condition_name_en: Atrial fibrillation and flutter
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-palpitations
+  - symp-dyspnea
+  physical_signs: []
+lab_patterns:
+- loinc: 6301-6
+  direction: ABNORMAL
+  threshold_value: 3.5
+  unit: INR
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Rung nhĩ và Cuồng nhĩ
+disposition_criteria:
+  outpatient:
+    conditions: Rung nhĩ đáp ứng thất ổn định (< 110 l/p)
+  inpatient_ward:
+    conditions: Rung nhĩ nhanh mới phát hiện / suy tim kèm theo
+  icu_admission:
+    criteria:
+    - Rung nhĩ đáp ứng thất rất nhanh kèm tụt HA / phù phổi
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-I48
+    name: Tính CHA2DS2-VASc, HAS-BLED, TSH, Điện giải đồ
+    loinc: 2160-0
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Rung nhĩ và Cuồng nhĩ
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: bisoprolol
+      dose: 2.5mg
+      route: PO
+      frequency: Mỗi 24 giờ kiểm soát tần số thất
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Rung nhĩ đáp ứng thất rất nhanh kèm tụt HA / phù phổi
+evidence:
+- source_id: src-vnha-arrhythmia
+  title: Hướng dẫn chẩn đoán và điều trị Rung nhĩ và Cuồng nhĩ
+  quote: Rung nhĩ nhanh mới phát hiện / suy tim kèm theo

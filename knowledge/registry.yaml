@@ -1,22 +1,24 @@
 version: "3.0.0"
 description: "CarePulse Role-Based Clinical Domain Knowledge Registry"
-last_updated: "2026-11-21"
+last_updated: "2026-11-27"
 
-# PHÂN TẦNG TRI THỨC LÂM SÀNG THEO CHUYÊN MÔN BỆNH VIỆN:
-# Trụ cột 1: KG (Tri thức Y khoa Chuẩn hóa & Đồ thị Suy luận - knowledge/ < 2.0 MB, 0 tệp trùng lặp MD5)
-#   1. shared_standards : Danh mục chuẩn hóa dùng chung (LOINC, ICD-10, Nguồn tài liệu sources.yaml, Thuốc, An toàn)
+# PHÂN TẦNG TRI THỨC LÂM SÀNG THEO 4 TRỤ CỘT KIẾN TRÚC:
+# Trụ cột 2 — KG (Tri thức Y khoa Chuẩn hóa & Đồ thị Suy luận — knowledge/ < 2.0 MB, 0 tệp trùng lặp MD5):
+#   1. shared_standards : Danh mục chuẩn hóa dùng chung (LOINC, ICD-10, sources.yaml, Thuốc, Tương tác thuốc-XN, 21 chương WHO ICD-10 guardrails)
 #   2. specialty_packs  : 7 Trung tâm Chuyên khoa (Internal Medicine, Surgery, Geriatrics, Cardiology, ICU, Pediatrics, OBGYN)
-#   3. doctor           : Tri thức chẩn đoán & theo dõi cận lâm sàng của Bác sĩ (IDSA/ATS, BYT, Condition-Lab, PrimeKG)
-#   4. pharmacist       : Lưới an toàn Dược lâm sàng Deterministic (DDI, eGFR, Dị ứng chéo, High-Alert, LASA, TT 23/2011, Y-Site)
-#   5. nurse            : Tri thức Thực hành & Chăm sóc Bệnh phòng của Điều dưỡng (MS: 09/BV-01, Quy trình KSNK/VIP, NANDA-NIC-NOC)
-#   6. hospital_tenants : Cấu hình danh mục dược bệnh viện và bản đồ kháng sinh đồ vi sinh WISCA
-# Trụ cột 2: DATA (Cơ sở Dữ liệu Vận hành, Dược viện & Tài nguyên Runtime - data/ [gitignored])
-#   - data/patients/    : EMR Relational DB, vitals, labs, orders, care_notes, MAR
-#   - data/ai_state/    : thin_ai_state.db (Append-only EventStore + DerivedTimeline + AI Audit)
+#   3. doctor           : Tri thức chẩn đoán, Bayesian LR, 30 Syndrome Archetypes & theo dõi cận lâm sàng của Bác sĩ
+#   4. pharmacist       : Lưới an toàn Dược lâm sàng Deterministic (DDI, eGFR, Dị ứng chéo, High-Alert, LASA, TT 23/2011, AMS QĐ 5631)
+#   5. nurse            : Tri thức Thực hành & Chăm sóc Bệnh phòng của Điều dưỡng (MS: 09/BV-01, Quy trình KSNK/VIP, NANDA-NIC-NOC, CP03)
+#   6. hospital_tenants : Cấu hình overlay riêng từng bệnh viện (mapping_rules.yaml, formulary_mapping.yaml, wisca_antibiogram.yaml)
+# Trụ cột 1 & 3 — DATA & AI ARTIFACTS (data/ — xem data/README.md):
+#   - data/patients/    : EMR Sandbox cục bộ (clinical_cases.json, patients.db, ward_state.db)
+#   - data/ai_state/    : thin_ai_state.db (Append-only EventStore + Zero-PHI Audit + Proposals TTL + Idempotency)
+#   - data/compiled_kb/ : Từ điển biên dịch tất định (qd5948_drug_map.json SHA-256, icd10_who.json)
 #   - data/vector_store/: 1 Qdrant Local duy nhất (lọc metadata domain: doctor | pharmacy | nurse)
-#   - data/pharmacist/  : Hospital formulary, DDInter interactions, TT 20/2022, QĐ 5948
-#   - data/nurse/       : gold/ (chunks_*.jsonl chuyển từ knowledge/), bronze/
-#   - data/benchmarks/  : Research datasets ngoại tuyến (DDXPlus, WHO ICD-10 full)
+#   - data/pharmacist/  : Hospital formulary.db, lookup/ (DDInter, TT 20/2022, QĐ 5948), gold/, bronze/
+#   - data/nurse/       : gold/ (chunks_*.jsonl), templates/ (Safe Mode MS 09/BV-01), bronze/
+#   - data/doctor/      : gold/ (chunks.jsonl)
+# Trụ cột 4 — DATASETS & EVALS (datasets/ & evals/ — ngoại tuyến, cấm core/ đọc trực tiếp lúc runtime)
 
 domains:
   shared_standards:
@@ -38,7 +40,11 @@ domains:
       - cls_triggers.yaml
       - imaging_findings.yaml
       - medical_acronyms.yaml
-      - syndrome_archetypes.yaml
+      - drug_lab_interferences.yaml
+      - loinc_decay_and_mar_invalidation.yaml
+      - retrieval_filter_profiles.yaml
+      - syndrome_cluster_taxonomy.yaml
+      - syndrome_archetypes.yaml  # 21 WHO ICD-10 chapter guardrails (Tier C fallback)
 
   specialty_packs:
     name: "Departmental Specialty Hub Packs"
@@ -68,7 +74,8 @@ domains:
       - clinical_evidences.json
       - clinical_order_sets.yaml
       - symptom_lexicon.yaml
-      - syndrome_archetypes.yaml
+      - bayesian_lr_catalogue.yaml
+      - syndrome_archetypes.yaml  # 30 core clinical syndrome archetypes across 10 specialties
 
   pharmacist:
     name: "Clinical Pharmacist Medication Safety Grid"
@@ -83,6 +90,7 @@ domains:
       - high_alert_medications.csv
       - lasa_medications.csv
       - order_audit_criteria.csv
+      - antimicrobial_stewardship.yaml
 
   nurse:
     name: "Nursing Bedside Care & Protocol Knowledge"
@@ -99,11 +107,15 @@ domains:
   hospital_tenants:
     name: "Hospital Tenant Specific Configurations"
     path: "knowledge/hospital_tenants"
-    scope: "Formulary mapping and local WISCA antibiogram per tenant hospital"
+    scope: "Per-hospital HIS mapping rules, local formulary mapping, and WISCA antibiogram overlays"
     runtime_tier: "CORE_KNOWLEDGE_GRAPH"
+    subdirectories:
+      - default_demo_hospital/
+      - vinmec_central_park/
     files:
       - formulary_mapping.yaml
       - wisca_antibiogram.yaml
+      - mapping_rules.yaml
 
 standards:
   fhir_version: "R4"

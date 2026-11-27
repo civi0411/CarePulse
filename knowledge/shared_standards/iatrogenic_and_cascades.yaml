@@ -1,0 +1,104 @@
+schema_version: "1.0"
+description: "Quy tắc Double-Fault, Unmasking sinh lý và Prescribing Cascades nội trú chạy ở Làn 1"
+double_fault_rules:
+  - id: DF_FUROSEMIDE_RENAL_HYPOKALEMIA
+    drugs: ["furosemide", "torsemide", "bumetanide"]
+    lab_keys: ["k", "creatinine", "urea"]
+    risk_title: "Lợi tiểu quai mất bù gây hạ Kali máu nặng hoặc tổn thương thận cấp"
+    source_id: "src-kdigo-aki-2012"
+
+  - id: DF_VANCOMYCIN_NEPHROTOXICITY
+    drugs: ["vancomycin", "gentamicin", "amikacin"]
+    lab_keys: ["creatinine", "urea"]
+    risk_title: "Độc tính thận do Vancomycin / Aminoglycoside (cần TDM nồng độ đáy & tính eGFR)"
+    source_id: "S-BYT-5631-2020"
+
+  - id: DF_HEPARIN_HIT_THROMBOCYTOPENIA
+    drugs: ["heparin", "enoxaparin"]
+    lab_keys: ["platelet", "plt"]
+    risk_title: "Nghi ngờ giảm tiểu cầu do Heparin (HIT) — tính ngay thang điểm 4Ts"
+    source_id: "src-pharmacist-safety-grid"
+
+  - id: DF_ANTI_TB_OR_MTX_DILI
+    drugs: ["isoniazid", "rifampicin", "pyrazinamide", "methotrexate", "paracetamol"]
+    lab_keys: ["alt", "ast", "bilirubin"]
+    risk_title: "Tổn thương gan do thuốc (DILI) — kiểm tra tiêu chuẩn Hy's Law (ALT > 3x + Bilirubin > 2x)"
+    source_id: "src-vn-duoc-thu-2022"
+
+  - id: DF_ALLOPURINOL_SCAR_SKIN
+    drugs: ["allopurinol", "carbamazepine", "phenytoin", "lamotrigine"]
+    lab_keys: ["eosinophils", "alt"]
+    risk_title: "Nguy cơ phản ứng dị ứng thuốc nặng (SJS/TEN/DRESS — SCAR), kiểm tra HLA-B*5801/1502"
+    source_id: "S-BYT-5948-2021"
+
+unmasking_rules:
+  - id: UNMASK_STEROID_INFECTION
+    drugs: ["methylprednisolone", "prednisolone", "dexamethasone", "hydrocortisone"]
+    condition: "steroid_wbc_masking"
+    title: "Corticoid che lấp sốt và làm tăng bạch cầu giả tạo"
+    explanation: "Bệnh nhân đang dùng Corticoid: sốt có thể bị ẩn và bạch cầu tăng không đặc hiệu; ưu tiên theo dõi Procalcitonin/CRP/cấy bệnh phẩm."
+    source_id: "src-clinical-kg"
+
+  - id: UNMASK_BB_SHOCK_HYPOGLYCEMIA
+    drugs: ["propranolol", "bisoprolol", "metoprolol", "carvedilol"]
+    condition: "beta_blocker_shock_masking"
+    title: "Chẹn beta che lấp nhịp tim nhanh phản ứng"
+    explanation: "Chẹn beta có thể che lấp nhịp tim nhanh khi sốc giảm thể tích, xuất huyết tiêu hóa hoặc hạ đường huyết; theo dõi sát huyết áp và lactate."
+    source_id: "src-vn-cardio-2022"
+
+  - id: UNMASK_SGLT2I_EUGLYCEMIC_DKA
+    drugs: ["dapagliflozin", "empagliflozin", "canagliflozin"]
+    condition: "sglt2i_euglycemic_dka"
+    title: "Nguy cơ nhiễm toan ceton đường huyết bình thường (Euglycemic DKA) do SGLT2i"
+    explanation: "SGLT2i + pH < 7.30 hoặc HCO3- < 18 hoặc Anion Gap cao dù Glucose < 13.9 mmol/L vẫn có thể là Euglycemic DKA."
+    source_id: "SRC_ADA_DKA_2023"
+
+cascade_rules:
+  - id: CASCADE_CCB_DIURETIC
+    culprit_drugs: ["amlodipine", "nifedipine", "felodipine"]
+    reaction_symptoms: ["phù mắt cá", "phù chi dưới", "edema"]
+    reaction_drugs: ["furosemide", "spironolactone", "hydrochlorothiazide"]
+    severity: HIGH
+    recommendation: "Phù ngoại vi do chẹn kênh Canxi giãn tiểu động mạch — không đáp ứng tốt với lợi tiểu; cân nhắc giảm liều CCB hoặc phối hợp ACEi/ARB."
+    source_id: "src-vn-cardio-2022"
+
+  - id: CASCADE_ACEI_COUGH
+    culprit_drugs: ["enalapril", "lisinopril", "perindopril", "captopril", "ramipril"]
+    reaction_symptoms: ["ho khan", "cough"]
+    reaction_drugs: ["codeine", "dextromethorphan", "acetylcysteine", "terpin"]
+    severity: MODERATE
+    recommendation: "Ho khan do tích tụ Bradykinin bởi ACEi — không trị bằng thuốc giảm ho; cân nhắc chuyển sang nhóm ARB."
+    source_id: "SRC_BYT_ESC_HEART_FAILURE_2022"
+
+  - id: CASCADE_NSAID_HYPERTENSION
+    culprit_drugs: ["ibuprofen", "diclofenac", "celecoxib", "meloxicam", "ketorolac", "naproxen"]
+    reaction_symptoms: ["tăng huyết áp", "hypertension", "giữ muối nước"]
+    reaction_drugs: ["amlodipine", "losartan", "valsartan", "nifedipine", "captopril"]
+    severity: HIGH
+    recommendation: "Tăng huyết áp và giữ nước thứ phát do NSAIDs — xem xét ngưng NSAIDs hoặc chuyển Paracetamol/giảm đau an toàn trước khi nâng thuốc huyết áp."
+    source_id: "src-pharmacist-safety-grid"
+
+  - id: CASCADE_DOPAMINE_ANTAGONIST_EPS
+    culprit_drugs: ["metoclopramide", "haloperidol", "chlorpromazine", "risperidone"]
+    reaction_symptoms: ["run", "cứng cơ", "ngoại tháp", "tremor"]
+    reaction_drugs: ["trihexyphenidyl", "biperiden", "levodopa"]
+    severity: HIGH
+    recommendation: "Hội chứng ngoại tháp do thuốc đối kháng Dopamine — ngưng thuốc thủ phạm hoặc thay Domperidone/Ondansetron thay vì kê thêm thuốc chống Parkinson."
+    source_id: "src-vn-duoc-thu-2022"
+
+  - id: CASCADE_PPI_ABX_CDIFF
+    culprit_drugs: ["ceftriaxone", "ciprofloxacin", "clindamycin", "levofloxacin", "omeprazole", "pantoprazole", "esomeprazole"]
+    reaction_symptoms: ["tiêu chảy", "diarrhea", "phân lỏng"]
+    reaction_drugs: ["loperamide", "diphenoxylate", "smecta"]
+    severity: CRITICAL
+    recommendation: "CẢNH BÁO: Tiêu chảy sau kháng sinh/PPI có thể là viêm đại tràng C. difficile — TUYỆT ĐỐI tránh tự ý dùng Loperamide trước khi loại trừ C. diff (toxin A/B)."
+    source_id: "S-BYT-5631-2020"
+
+  - id: CASCADE_ANTICHOLINERGIC_DELIRIUM
+    culprit_drugs: ["diphenhydramine", "chlorpheniramine", "amitriptyline", "hyoscine", "atropine", "oxybutynin"]
+    reaction_symptoms: ["lú lẫn", "sảng", "bí tiểu", "delirium"]
+    reaction_drugs: ["haloperidol", "quetiapine", "olanzapine", "tamsulosin"]
+    severity: HIGH
+    recommendation: "Sảng cấp hoặc bí tiểu do gánh nặng kháng Cholinergic (ACB) ở người cao tuổi — ngưng thuốc ACB trước khi thêm thuốc an thần hoặc thông tiểu."
+    source_id: "src-vn-duoc-thu-2022"
+

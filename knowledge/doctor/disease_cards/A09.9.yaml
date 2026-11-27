@@ -1,0 +1,59 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: A09.9
+condition_name_vi: Viêm dạ dày ruột cấp / Tiêu chảy nhiễm khuẩn
+condition_name_en: Gastroenteritis and colitis of unspecified origin
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-diarrhea
+  - symp-abdominal-pain
+  physical_signs: []
+lab_patterns:
+- loinc: 2951-2
+  direction: ABNORMAL
+  threshold_value: 130.0
+  unit: mmol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Viêm dạ dày ruột cấp
+    / Tiêu chảy nhiễm khuẩn
+disposition_criteria:
+  outpatient:
+    conditions: Không mất nước nặng, uống bù ORS được
+  inpatient_ward:
+    conditions: Mất nước nặng / suy thận cấp trước thận / nghi C. diff
+  icu_admission:
+    criteria:
+    - Sốc giảm thể tích / toan chuyển hóa nặng
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-A099
+    name: Điện giải đồ, Creatinine, Xét nghiệm phân / C. diff nếu sau KS
+    loinc: 2160-0
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Viêm dạ dày ruột cấp / Tiêu
+      chảy nhiễm khuẩn
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: sodium-chloride-0.9
+      dose: 500ml
+      route: IV
+      frequency: Truyền nhanh khi có mất nước nặng
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Sốc giảm thể tích / toan chuyển hóa nặng
+evidence:
+- source_id: S-BYT-5631-2020
+  title: Hướng dẫn chẩn đoán và điều trị Viêm dạ dày ruột cấp / Tiêu chảy nhiễm khuẩn
+  quote: Mất nước nặng / suy thận cấp trước thận / nghi C. diff

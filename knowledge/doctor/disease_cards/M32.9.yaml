@@ -1,0 +1,59 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: M32.9
+condition_name_vi: Lupus ban đỏ hệ thống (SLE)
+condition_name_en: Systemic lupus erythematosus
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-rash
+  - symp-joint-pain
+  - symp-fever
+  physical_signs: []
+lab_patterns:
+- loinc: 2160-0
+  direction: ABNORMAL
+  threshold_value: 130.0
+  unit: umol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Lupus ban đỏ hệ thống
+    (SLE)
+disposition_criteria:
+  outpatient:
+    conditions: SLE ổn định ngoại trú
+  inpatient_ward:
+    conditions: Đợt bùng phát viêm thận Lupus / giảm 3 dòng máu
+  icu_admission:
+    criteria:
+    - Viêm thận Lupus cấp / xuất huyết phế nang / Lupus thần kinh
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-M329
+    name: Creatinine, Tổng phân tích nước tiểu trụ hồng cầu, C3/C4, Anti-dsDNA
+    loinc: 2160-0
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Lupus ban đỏ hệ thống (SLE)
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: hydroxychloroquine
+      dose: 200mg
+      route: PO
+      frequency: Mỗi ngày (tầm soát võng mạc & G6PD)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Viêm thận Lupus cấp / xuất huyết phế nang / Lupus thần kinh
+evidence:
+- source_id: src-clinical-kg
+  title: Hướng dẫn chẩn đoán và điều trị Lupus ban đỏ hệ thống (SLE)
+  quote: Đợt bùng phát viêm thận Lupus / giảm 3 dòng máu

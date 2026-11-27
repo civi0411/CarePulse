@@ -1,0 +1,68 @@
+schema_version: '1.0.0'
+version: '1.0.0'
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: T78.0
+condition_name_vi: Phản vệ / Sốc phản vệ (TT 51/2017/TT-BYT)
+condition_name_en: Anaphylactic shock
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - J45
+supporting_findings:
+  symptoms:
+  - sign-hypotension
+  - symp-dyspnea
+  - symp-urticaria
+  physical_signs: []
+lab_patterns:
+- loinc: 6690-2
+  direction: ABNORMAL
+  threshold_value: 12.0
+  unit: G/L
+  clinical_significance: Theo dõi phản vệ độ II-IV và đáp ứng cấp cứu TT 51/2017/TT-BYT
+disposition_criteria:
+  outpatient:
+    conditions: Tuyệt đối không ngoại trú trước 24h theo dõi phản vệ 2 pha
+  inpatient_ward:
+    conditions: Theo dõi ít nhất 24h sau tiêm Adrenaline phòng pha 2
+  icu_admission:
+    criteria:
+    - 'Phản vệ độ III-IV: Tiêm bắp Adrenaline 0.5mg NGAY LẬP TỨC'
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-T780
+    name: Ngưng ngay dị nguyên + Theo dõi SpO2/HA liên tục + ECG 12 chuyển đạo
+    loinc: 2744-1
+    priority: STAT
+    rationale: Xử trí tối khẩn cấp theo Thông tư 51/2017/TT-BYT
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: epinephrine
+      dose: 0.5mg
+      route: IM
+      frequency: Tiêm bắp mặt trước ngoài đùi NGAY LẬP TỨC, nhắc lại mỗi 3-5 phút
+    - drug_generic: sodium-chloride-0.9
+      dose: 500ml
+      route: IV
+      frequency: Truyền nhanh tĩnh mạch bù thể tích tuần hoàn nếu tụt huyết áp
+    - drug_generic: methylprednisolone
+      dose: 40mg
+      route: IV
+      frequency: Tiêm tĩnh mạch hỗ trợ phòng phản vệ pha 2 (sau khi đã tiêm Adrenaline)
+nursing_monitoring_orders:
+  nanda_code: '00029'
+  nanda_label: Giảm cung lượng tim (Nguy cơ sốc phản vệ)
+  positioning: Nằm đầu thấp (Trendelenburg) hoặc tư thế hồi sức nghiêng an toàn nếu nôn
+  vitals_schedule: Theo dõi mạch, huyết áp, SpO2 mỗi 5-15 phút trong giờ đầu; tiếp tục theo dõi ít nhất 24 giờ
+  red_flags_alert:
+  - 'Phản vệ độ III-IV: Tụt huyết áp tái phát hoặc co thắt thanh quản cần Adrenaline nhắc lại'
+evidence:
+- source_id: src-byt-hoi-suc-2015
+  title: Hướng dẫn chẩn đoán và xử trí Phản vệ (Thông tư 51/2017/TT-BYT)
+  quote: Adrenaline (Epinephrine) là thuốc thiết yếu hàng đầu cứu sống người bệnh phản vệ, tiêm bắp ngay lập tức.

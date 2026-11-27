@@ -1,0 +1,60 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: E05.0
+condition_name_vi: Cường giáp (Basedow) / Nguy cơ Cơn bão giáp
+condition_name_en: Thyrotoxicosis with diffuse goitre
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-palpitations
+  - symp-weight-loss
+  - symp-fever
+  physical_signs: []
+lab_patterns:
+- loinc: 3016-3
+  direction: ABNORMAL
+  threshold_value: 0.05
+  unit: mIU/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Cường giáp (Basedow)
+    / Nguy cơ Cơn bão giáp
+disposition_criteria:
+  outpatient:
+    conditions: Cường giáp ổn định ngoại trú
+  inpatient_ward:
+    conditions: Cường giáp mất bù nhịp nhanh / rung nhĩ
+  icu_admission:
+    criteria:
+    - 'Cơn bão giáp (Burch-Wartofsky >= 45): sốt cao, mê sảng, suy tim'
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-E050
+    name: TSH, FT4, ECG, Siêu âm tuyến giáp
+    loinc: 3016-3
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Cường giáp (Basedow) / Nguy
+      cơ Cơn bão giáp
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: propranolol
+      dose: 40mg
+      route: PO
+      frequency: Mỗi 6 giờ kiểm soát giao cảm (tránh nếu hen phế quản)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - 'Cơn bão giáp (Burch-Wartofsky >= 45): sốt cao, mê sảng, suy tim'
+evidence:
+- source_id: src-clinical-kg
+  title: Hướng dẫn chẩn đoán và điều trị Cường giáp (Basedow) / Nguy cơ Cơn bão giáp
+  quote: Cường giáp mất bù nhịp nhanh / rung nhĩ

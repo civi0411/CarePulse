@@ -1,0 +1,58 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: I20.0
+condition_name_vi: Đau thắt ngực không ổn định
+condition_name_en: Unstable angina
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-chest-pain
+  - symp-dyspnea
+  physical_signs: []
+lab_patterns:
+- loinc: 49563-0
+  direction: ABNORMAL
+  threshold_value: 14.0
+  unit: ng/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Đau thắt ngực không ổn
+    định
+disposition_criteria:
+  outpatient:
+    conditions: Không ngoại trú
+  inpatient_ward:
+    conditions: Nhập viện theo dõi tim mạch & Troponin 0h/1h-3h
+  icu_admission:
+    criteria:
+    - Đau ngực kháng trị / biến đổi ST động học / rối loạn nhịp
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-I200
+    name: ECG 12 chuyển đạo + Troponin hs động học
+    loinc: 49563-0
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Đau thắt ngực không ổn định
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: aspirin
+      dose: 300mg
+      route: PO
+      frequency: Liều nạp nhai ngay (sau đó 81mg/ngày)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Đau ngực kháng trị / biến đổi ST động học / rối loạn nhịp
+evidence:
+- source_id: src-vnha-acs
+  title: Hướng dẫn chẩn đoán và điều trị Đau thắt ngực không ổn định
+  quote: Nhập viện theo dõi tim mạch & Troponin 0h/1h-3h

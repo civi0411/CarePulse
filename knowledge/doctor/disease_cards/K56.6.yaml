@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: K56.6
+condition_name_vi: Tắc ruột cơ học
+condition_name_en: Intestinal obstruction
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-abdominal-pain
+  - symp-vomiting
+  physical_signs: []
+lab_patterns:
+- loinc: 2823-3
+  direction: ABNORMAL
+  threshold_value: 3.0
+  unit: mmol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Tắc ruột cơ học
+disposition_criteria:
+  outpatient:
+    conditions: Tuyệt đối không ngoại trú
+  inpatient_ward:
+    conditions: Đặt sonde dạ dày giảm áp, nhịn ăn, theo dõi ngoại khoa
+  icu_admission:
+    criteria:
+    - Tắc ruột thắt nghẹt / toan lactate / thủng ruột
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-K566
+    name: CT bụng cản quang + Điện giải đồ + Lactate
+    loinc: 2524-7
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Tắc ruột cơ học
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: sodium-chloride-0.9
+      dose: 1000ml
+      route: IV
+      frequency: Bù nước điện giải tích cực trước phẫu thuật
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Tắc ruột thắt nghẹt / toan lactate / thủng ruột
+evidence:
+- source_id: src-vn-byt-ngoai-khoa
+  title: Hướng dẫn chẩn đoán và điều trị Tắc ruột cơ học
+  quote: Đặt sonde dạ dày giảm áp, nhịn ăn, theo dõi ngoại khoa

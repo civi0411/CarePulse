@@ -1,0 +1,59 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: I47.1
+condition_name_vi: Nhịp nhanh kịch phát trên thất (SVT)
+condition_name_en: Supraventricular tachycardia
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-palpitations
+  - symp-dizziness
+  physical_signs: []
+lab_patterns:
+- loinc: 2823-3
+  direction: ABNORMAL
+  threshold_value: 5.5
+  unit: mmol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Nhịp nhanh kịch phát
+    trên thất (SVT)
+disposition_criteria:
+  outpatient:
+    conditions: Chuyển nhịp ổn định hoàn toàn ở cấp cứu
+  inpatient_ward:
+    conditions: SVT tái phát / có bệnh tim cấu trúc
+  icu_admission:
+    criteria:
+    - SVT kèm tụt huyết áp / đau ngực / ngất
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-I471
+    name: ECG 12 chuyển đạo & Điện giải đồ (K+, Mg2+)
+    loinc: 2823-3
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Nhịp nhanh kịch phát trên thất
+      (SVT)
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: adenosine
+      dose: 6mg
+      route: IV
+      frequency: Tiêm tĩnh mạch nhanh bolus kèm đuổi NaCl 0.9%
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - SVT kèm tụt huyết áp / đau ngực / ngất
+evidence:
+- source_id: src-vnha-arrhythmia
+  title: Hướng dẫn chẩn đoán và điều trị Nhịp nhanh kịch phát trên thất (SVT)
+  quote: SVT tái phát / có bệnh tim cấu trúc

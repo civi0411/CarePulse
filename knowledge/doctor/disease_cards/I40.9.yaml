@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: I40.9
+condition_name_vi: Viêm cơ tim cấp
+condition_name_en: Acute myocarditis
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-chest-pain
+  - symp-dyspnea
+  physical_signs: []
+lab_patterns:
+- loinc: 49563-0
+  direction: ABNORMAL
+  threshold_value: 50.0
+  unit: ng/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Viêm cơ tim cấp
+disposition_criteria:
+  outpatient:
+    conditions: Không ngoại trú
+  inpatient_ward:
+    conditions: Theo dõi nhịp tim liên tục, nghỉ ngơi tuyệt đối
+  icu_admission:
+    criteria:
+    - Viêm cơ tim tối cấp / sốc tim / block AV cao độ
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-I409
+    name: hs-Troponin, NT-proBNP, Siêu âm tim
+    loinc: 49563-0
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Viêm cơ tim cấp
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: furosemide
+      dose: 20mg
+      route: IV
+      frequency: Nếu có sung huyết phổi
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Viêm cơ tim tối cấp / sốc tim / block AV cao độ
+evidence:
+- source_id: src-vn-cardio-2022
+  title: Hướng dẫn chẩn đoán và điều trị Viêm cơ tim cấp
+  quote: Theo dõi nhịp tim liên tục, nghỉ ngơi tuyệt đối

@@ -1,0 +1,58 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: I10
+condition_name_vi: Tăng huyết áp nguyên phát
+condition_name_en: Essential hypertension
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-headache
+  - symp-dizziness
+  physical_signs: []
+lab_patterns:
+- loinc: 2160-0
+  direction: ABNORMAL
+  threshold_value: 120.0
+  unit: umol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Tăng huyết áp nguyên
+    phát
+disposition_criteria:
+  outpatient:
+    conditions: THA độ 1-2 không tổn thương cơ quan đích cấp
+  inpatient_ward:
+    conditions: Cơn THA khẩn trương chưa tổn thương cơ quan đích
+  icu_admission:
+    criteria:
+    - THA cấp cứu (tổn thương não/tim/thận/bóc tách ĐMC)
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-I10
+    name: Creatinine, Điện giải đồ, Tổng phân tích nước tiểu, ECG
+    loinc: 2160-0
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Tăng huyết áp nguyên phát
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: amlodipine
+      dose: 5mg
+      route: PO
+      frequency: Mỗi ngày 1 lần
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - THA cấp cứu (tổn thương não/tim/thận/bóc tách ĐMC)
+evidence:
+- source_id: src-vn-cardio-2022
+  title: Hướng dẫn chẩn đoán và điều trị Tăng huyết áp nguyên phát
+  quote: Cơn THA khẩn trương chưa tổn thương cơ quan đích

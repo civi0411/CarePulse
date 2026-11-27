@@ -1,0 +1,54 @@
+schema_version: "1.0"
+description: "Cổng bắt buộc loại trừ bệnh lý thực thể nguy kịch trước khi kết luận rối loạn chức năng/tâm căn"
+red_flag_gates:
+  - id: GATE_PANIC_VS_CARDIOPULMONARY
+    suspected_functional_labels: ["rối loạn lo âu", "hoảng loạn", "panic", "stress", "f41"]
+    presenting_clusters: ["đau ngực", "khó thở", "hồi hộp", "vã mồ hôi", "chest_pain", "dyspnea"]
+    mandatory_exclusions:
+      - "Hội chứng vành cấp (ACS/STEMI/NSTEMI): cần ECG 12 chuyển đạo + Troponin hs động học 0h/1h-3h"
+      - "Thuyên tắc phổi (PE): đánh giá điểm Wells + D-dimer hiệu chỉnh tuổi / CTPA"
+      - "Phình tách động mạch chủ / Tràn khí màng phổi áp lực"
+    required_tests: ["ecg", "troponin", "spo2", "d_dimer"]
+    severity: CRITICAL
+    source_id: "src-vnha-acs"
+
+  - id: GATE_IBS_DYSPEPSIA_VS_GI_ORGANIC
+    suspected_functional_labels: ["hội chứng ruột kích thích", "ibs", "khó tiêu chức năng", "viêm dạ dày nhẹ", "k58"]
+    presenting_clusters: ["đau bụng", "tiêu chảy", "nôn ra máu", "sụt cân", "phân đen", "abdominal_pain"]
+    mandatory_exclusions:
+      - "Xuất huyết tiêu hóa (Forrest Ia-IIb) hoặc Thủng tạng rỗng (liềm hơi dưới hoành)"
+      - "Thiếu máu không rõ nguyên nhân, sụt cân, đại tiện phân máu ở người >= 45 tuổi (tầm soát K đại tràng/dạ dày)"
+      - "Thiếu máu cục bộ mạc treo hoặc Viêm tụy cấp"
+    required_tests: ["hemoglobin", "endoscopy", "lactate", "lipase"]
+    severity: CRITICAL
+    source_id: "src-vn-byt-ngoai-khoa"
+
+  - id: GATE_VERTIGO_VS_POSTERIOR_STROKE
+    suspected_functional_labels: ["rối loạn tiền đình", "bppv", "chóng mặt lành tính", "h81"]
+    presenting_clusters: ["chóng mặt", "thất điều", "nhìn đôi", "nói khó", "vertigo", "ataxia"]
+    mandatory_exclusions:
+      - "Đột quỵ tuần hoàn sau (tiểu não / thân não): kiểm tra HINTS exam + NIHSS + dấu thần kinh khu trú"
+      - "Không chỉ dựa vào CT sọ thường giai đoạn sớm để loại trừ nhồi máu hố sau; cân nhắc MRI khuếch tán (DWI)"
+    required_tests: ["nihss", "hints_exam", "mri_brain"]
+    severity: CRITICAL
+    source_id: "src-byt-hoi-suc-2015"
+
+  - id: GATE_DELIRIUM_VS_ORGANIC_6
+    suspected_functional_labels: ["sa sút trí tuệ", "trầm cảm", "rối loạn giấc ngủ", "rối loạn tâm thần", "f03", "f32"]
+    presenting_clusters: ["lú lẫn", "kích động", "thay đổi tri giác", "ngủ gà", "delirium", "confusion"]
+    mandatory_exclusions:
+      - "6 nguyên nhân thực thể cấp tính: Thiếu oxy (SpO2), Hạ đường huyết, Nhiễm khuẩn/Sepsis, Suy thận/Hạ Natri, Bệnh não gan (NH3), Ngộ độc thuốc/Cai rượu"
+    required_tests: ["spo2", "glucose", "na", "creatinine", "nh3", "cam_icu"]
+    severity: CRITICAL
+    source_id: "src-byt-hoi-suc-2015"
+
+  - id: GATE_SYNCOPE_VS_ARRHYTHMIA
+    suspected_functional_labels: ["ngất phế vị", "hạ huyết áp tư thế", "suy nhược", "r55"]
+    presenting_clusters: ["ngất", "xỉu", "syncope", "presyncope"]
+    mandatory_exclusions:
+      - "Block nhĩ thất cao độ / Nhịp nhanh thất / Kéo dài QTc (>= 500ms)"
+      - "Hẹp van động mạch chủ khít hoặc Thuyên tắc phổi lớn"
+    required_tests: ["ecg", "qtc_ms", "troponin", "echo"]
+    severity: CRITICAL
+    source_id: "src-vnha-arrhythmia"
+

@@ -1,0 +1,58 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: K25.0
+condition_name_vi: Loét dạ dày cấp xuất huyết
+condition_name_en: Acute gastric ulcer with hemorrhage
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-hematemesis
+  - symp-melena
+  physical_signs: []
+lab_patterns:
+- loinc: 718-7
+  direction: ABNORMAL
+  threshold_value: 90.0
+  unit: g/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Loét dạ dày cấp xuất
+    huyết
+disposition_criteria:
+  outpatient:
+    conditions: Glasgow-Blatchford = 0 (không chảy máu hoạt động)
+  inpatient_ward:
+    conditions: Cần nội soi cầm máu trong 24h & truyền PPI
+  icu_admission:
+    criteria:
+    - Sốc mất máu / Forrest Ia-Ib / tụt Hb cấp
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-K250
+    name: Nội soi dạ dày tá tràng + Nhóm máu + Công thức máu
+    loinc: 718-7
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Loét dạ dày cấp xuất huyết
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: omeprazole
+      dose: 80mg
+      route: IV
+      frequency: Bolus 80mg rồi duy trì 8mg/giờ trong 72h
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Sốc mất máu / Forrest Ia-Ib / tụt Hb cấp
+evidence:
+- source_id: src-byt-hoi-suc-2015
+  title: Hướng dẫn chẩn đoán và điều trị Loét dạ dày cấp xuất huyết
+  quote: Cần nội soi cầm máu trong 24h & truyền PPI

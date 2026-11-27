@@ -1,0 +1,58 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: I71.0
+condition_name_vi: Phình tách động mạch chủ cấp
+condition_name_en: Dissection of aorta
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-chest-pain
+  - symp-back-pain
+  physical_signs: []
+lab_patterns:
+- loinc: 48065-7
+  direction: ABNORMAL
+  threshold_value: 0.5
+  unit: mg/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Phình tách động mạch
+    chủ cấp
+disposition_criteria:
+  outpatient:
+    conditions: Tuyệt đối không ngoại trú
+  inpatient_ward:
+    conditions: Không áp dụng — cấp cứu tối khẩn
+  icu_admission:
+    criteria:
+    - Nhập ICU / Phẫu thuật Tim mạch khẩn cấp ngay
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-I710
+    name: CT Angiography động mạch chủ ngực-bụng khẩn
+    loinc: 48065-7
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Phình tách động mạch chủ cấp
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: nicardipine
+      dose: 5mg/giờ
+      route: IV
+      frequency: Truyền tĩnh mạch hạ HA mục tiêu SBP 100-120 mmHg
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Nhập ICU / Phẫu thuật Tim mạch khẩn cấp ngay
+evidence:
+- source_id: src-vnha-acs
+  title: Hướng dẫn chẩn đoán và điều trị Phình tách động mạch chủ cấp
+  quote: Không áp dụng — cấp cứu tối khẩn

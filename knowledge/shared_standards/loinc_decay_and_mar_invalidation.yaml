@@ -1,0 +1,79 @@
+schema_version: "1.0.0"
+provenance:
+  source_id: "src-clinical-kg"
+  name: "LOINC Physiological Half-Life & MAR Intervention Invalidation Parameters"
+
+# w_i(delta_t, E_MAR) = exp(-lambda * delta_t) * prod(gamma_drug_loinc)
+# Khi w_i < stale_threshold -> danh dau STALE_BY_INTERVENTION trong DerivedTimeline
+stale_threshold: 0.35
+
+loinc_decay_rules:
+  - loinc: "2823-3"
+    aliases: ["k", "kali", "potassium"]
+    name_vi: "Kali máu (K+)"
+    half_life_hours: 6.0
+    modifying_mar_drugs:
+      insulin: 0.10
+      furosemide: 0.10
+      salbutamol: 0.15
+      calcium-gluconate: 0.25
+      calcium-chloride: 0.25
+      kayexalate: 0.15
+
+  - loinc: "2345-7"
+    aliases: ["glucose", "duong_huyet", "2339-0"]
+    name_vi: "Glucose máu"
+    half_life_hours: 2.0
+    modifying_mar_drugs:
+      insulin: 0.10
+      dextrose: 0.10
+      methylprednisolone: 0.40
+
+  - loinc: "2524-7"
+    aliases: ["lactate", "acid_lactic"]
+    name_vi: "Lactate máu"
+    half_life_hours: 4.0
+    modifying_mar_drugs:
+      ringer-lactate: 0.25
+      normal-saline: 0.25
+      noradrenaline: 0.20
+
+  - loinc: "2744-1"
+    aliases: ["ph", "abg", "khi_mau"]
+    name_vi: "pH / Khí máu động mạch"
+    half_life_hours: 4.0
+    modifying_mar_drugs:
+      sodium-bicarbonate: 0.15
+
+  - loinc: "6301-6"
+    aliases: ["inr", "pt_inr"]
+    name_vi: "INR đông máu"
+    half_life_hours: 24.0
+    modifying_mar_drugs:
+      warfarin: 0.40
+      vitamin-k: 0.15
+      ffp: 0.10
+
+  - loinc: "2160-0"
+    aliases: ["creatinine", "creat", "33914-3", "egfr"]
+    name_vi: "Creatinine / eGFR"
+    half_life_hours: 24.0
+    modifying_mar_drugs:
+      furosemide: 0.50
+
+  - loinc: "1988-5"
+    aliases: ["crp"]
+    name_vi: "C-reactive protein (CRP)"
+    half_life_hours: 48.0
+    modifying_mar_drugs:
+      ceftriaxone: 0.75
+      meropenem: 0.75
+
+  - loinc: "33959-8"
+    aliases: ["pct", "procalcitonin"]
+    name_vi: "Procalcitonin (PCT)"
+    half_life_hours: 48.0
+    modifying_mar_drugs:
+      ceftriaxone: 0.70
+      meropenem: 0.70
+

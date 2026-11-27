@@ -1,0 +1,59 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: D69.3
+condition_name_vi: Xuất huyết giảm tiểu cầu miễn dịch (ITP)
+condition_name_en: Immune thrombocytopenic purpura
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-petechiae
+  - symp-bleeding
+  physical_signs: []
+lab_patterns:
+- loinc: 777-3
+  direction: ABNORMAL
+  threshold_value: 30.0
+  unit: G/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Xuất huyết giảm tiểu
+    cầu miễn dịch (ITP)
+disposition_criteria:
+  outpatient:
+    conditions: Tiểu cầu >= 30 G/L không xuất huyết
+  inpatient_ward:
+    conditions: Tiểu cầu < 30 G/L hoặc chảy máu niêm mạc
+  icu_admission:
+    criteria:
+    - Xuất huyết não / xuất huyết tiêu hóa nặng với tiểu cầu < 20 G/L
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-D693
+    name: Phết máu ngoại biên loại trừ giả giảm tiểu cầu & DIC
+    loinc: 777-3
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Xuất huyết giảm tiểu cầu miễn
+      dịch (ITP)
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: methylprednisolone
+      dose: 1g
+      route: IV
+      frequency: Mỗi ngày x 3 ngày (cân nhắc IVIG nếu chảy máu nặng)
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Xuất huyết não / xuất huyết tiêu hóa nặng với tiểu cầu < 20 G/L
+evidence:
+- source_id: src-clinical-kg
+  title: Hướng dẫn chẩn đoán và điều trị Xuất huyết giảm tiểu cầu miễn dịch (ITP)
+  quote: Tiểu cầu < 30 G/L hoặc chảy máu niêm mạc

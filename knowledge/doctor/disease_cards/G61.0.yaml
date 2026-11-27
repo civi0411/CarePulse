@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: G61.0
+condition_name_vi: Hội chứng Guillain-Barré
+condition_name_en: Guillain-Barre syndrome
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-weakness
+  - symp-paresthesia
+  physical_signs: []
+lab_patterns:
+- loinc: 2951-2
+  direction: ABNORMAL
+  threshold_value: 130.0
+  unit: mmol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Hội chứng Guillain-Barré
+disposition_criteria:
+  outpatient:
+    conditions: Tuyệt đối không ngoại trú
+  inpatient_ward:
+    conditions: Nhập Thần kinh theo dõi dung tích sống (VC) mỗi 4h
+  icu_admission:
+    criteria:
+    - Suy hô hấp cơ hoành (VC < 20 ml/kg) / rối loạn thần kinh thực vật
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-G610
+    name: Chọc DNT (phân ly đạm-tế bào) + EMG + Đo chức năng hô hấp tại giường
+    loinc: 2951-2
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Hội chứng Guillain-Barré
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: sodium-chloride-0.9
+      dose: 500ml
+      route: IV
+      frequency: Duy trì ổn định huyết động + hội chẩn IVIG/Thay huyết tương
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Suy hô hấp cơ hoành (VC < 20 ml/kg) / rối loạn thần kinh thực vật
+evidence:
+- source_id: src-clinical-kg
+  title: Hướng dẫn chẩn đoán và điều trị Hội chứng Guillain-Barré
+  quote: Nhập Thần kinh theo dõi dung tích sống (VC) mỗi 4h

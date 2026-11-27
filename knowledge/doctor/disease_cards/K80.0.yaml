@@ -1,0 +1,57 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: K80.0
+condition_name_vi: Viêm túi mật cấp do sỏi
+condition_name_en: Acute cholecystitis with gallbladder stone
+must_not_miss: false
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-abdominal-pain
+  - symp-fever
+  physical_signs: []
+lab_patterns:
+- loinc: 6690-2
+  direction: ABNORMAL
+  threshold_value: 12.0
+  unit: G/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Viêm túi mật cấp do sỏi
+disposition_criteria:
+  outpatient:
+    conditions: Không ngoại trú khi đang viêm cấp
+  inpatient_ward:
+    conditions: Nhập viện kháng sinh + hội chẩn cắt túi mật nội soi
+  icu_admission:
+    criteria:
+    - Viêm túi mật hoại tử / thủng / sốc nhiễm khuẩn
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-K800
+    name: Siêu âm gan mật + CRP + Bilirubin + Men gan
+    loinc: 1975-2
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Viêm túi mật cấp do sỏi
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: ceftriaxone
+      dose: 2g
+      route: IV
+      frequency: Mỗi 24 giờ phối hợp Metronidazole
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Viêm túi mật hoại tử / thủng / sốc nhiễm khuẩn
+evidence:
+- source_id: src-vn-byt-ngoai-khoa
+  title: Hướng dẫn chẩn đoán và điều trị Viêm túi mật cấp do sỏi
+  quote: Nhập viện kháng sinh + hội chẩn cắt túi mật nội soi

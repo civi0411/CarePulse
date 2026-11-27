@@ -1,0 +1,59 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: R57.2
+condition_name_vi: Sốc nhiễm khuẩn (Septic Shock)
+condition_name_en: Septic shock
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - sign-hypotension
+  - symp-fever
+  - symp-confusion
+  physical_signs: []
+lab_patterns:
+- loinc: 2524-7
+  direction: ABNORMAL
+  threshold_value: 4.0
+  unit: mmol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Sốc nhiễm khuẩn (Septic
+    Shock)
+disposition_criteria:
+  outpatient:
+    conditions: Tuyệt đối không ngoại trú
+  inpatient_ward:
+    conditions: Không áp dụng
+  icu_admission:
+    criteria:
+    - '100% Hồi sức tích cực ICU: Hour-1 Bundle + Noradrenaline'
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-R572
+    name: Lactate STAT + Cấy máu 2 bộ + Khí máu + Procalcitonin
+    loinc: 2524-7
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Sốc nhiễm khuẩn (Septic Shock)
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: norepinephrine
+      dose: 0.1mcg/kg/phút
+      route: IV
+      frequency: Truyền liên tục duy trì MAP >= 65 mmHg
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - '100% Hồi sức tích cực ICU: Hour-1 Bundle + Noradrenaline'
+evidence:
+- source_id: SRC_SSC_2021
+  title: Hướng dẫn chẩn đoán và điều trị Sốc nhiễm khuẩn (Septic Shock)
+  quote: Không áp dụng

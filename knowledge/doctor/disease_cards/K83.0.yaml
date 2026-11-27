@@ -1,0 +1,60 @@
+schema_version: 1.0.0
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HUMAN_REVIEWED
+condition_icd10: K83.0
+condition_name_vi: Viêm đường mật cấp (Tam chứng Charcot)
+condition_name_en: Cholangitis
+must_not_miss: true
+population:
+  age_min: 0
+  sex: ALL
+  high_risk_comorbidities:
+  - I50
+  - N18
+  - E11
+supporting_findings:
+  symptoms:
+  - symp-fever
+  - symp-jaundice
+  - symp-abdominal-pain
+  physical_signs: []
+lab_patterns:
+- loinc: 1975-2
+  direction: ABNORMAL
+  threshold_value: 35.0
+  unit: umol/L
+  clinical_significance: Chỉ điểm cận lâm sàng trọng yếu của Viêm đường mật cấp (Tam
+    chứng Charcot)
+disposition_criteria:
+  outpatient:
+    conditions: Tuyệt đối không ngoại trú
+  inpatient_ward:
+    conditions: Kháng sinh phổ rộng đường mật + hội chẩn giải áp ERCP
+  icu_admission:
+    criteria:
+    - Ngũ chứng Reynolds (Charcot + Tụt HA + Rối loạn tri giác)
+prerequisite_workup:
+  stat_immediate:
+  - order_code: ORD-K830
+    name: Cấy máu + Bilirubin + ALP/GGT + Siêu âm / MRCP
+    loinc: 600-7
+    priority: STAT
+    rationale: Chẩn đoán xác định và phân tầng nguy cơ Viêm đường mật cấp (Tam chứng
+      Charcot)
+candidate_orders:
+  standard_initial:
+    line: 1st
+    regimen:
+    - drug_generic: piperacillin-tazobactam
+      dose: 4.5g
+      route: IV
+      frequency: Mỗi 6 giờ trước ERCP giải áp
+nursing_monitoring_orders:
+  vitals_schedule: Theo dõi sinh hiệu mỗi 2-4 giờ (mỗi 15-30 phút nếu có cờ đỏ)
+  red_flags_alert:
+  - Ngũ chứng Reynolds (Charcot + Tụt HA + Rối loạn tri giác)
+evidence:
+- source_id: src-vn-byt-ngoai-khoa
+  title: Hướng dẫn chẩn đoán và điều trị Viêm đường mật cấp (Tam chứng Charcot)
+  quote: Kháng sinh phổ rộng đường mật + hội chẩn giải áp ERCP

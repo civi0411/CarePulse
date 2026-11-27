@@ -191,6 +191,16 @@ class ClinicalDiagnosis(BaseModel):
     source_id: Optional[str] = Field(default=None, description="Trích dẫn guideline trong knowledge/")
 
 
+class StructuredDiagnosis(BaseModel):
+    """Chẩn đoán 4 thành phần chuẩn lâm sàng (0% xác suất thô chưa hiệu chuẩn)."""
+    primary_condition: Dict[str, Any] = Field(default_factory=dict)
+    severity_and_staging: str = ""
+    acute_complications: List[str] = Field(default_factory=list)
+    comorbidities_and_vn_epidemiology: Dict[str, Any] = Field(default_factory=dict)
+    differential_board: Dict[str, List[Dict[str, Any]]] = Field(default_factory=dict)
+    hide_uncalibrated_probability: bool = True
+
+
 # Type alias cho tính tương thích hợp đồng
 Diagnosis = ClinicalDiagnosis
 DiagnosisEntry = ClinicalDiagnosis
@@ -285,6 +295,14 @@ class NursingTask(BaseModel):
     regulatory_citations: List[str] = Field(
         default_factory=list,
         description="Quy chuẩn pháp quy & an toàn người bệnh (vd: TT-31-2021-BYT, JCI-IPSG-1, JCI-IPSG-3, QD-5631-BYT)",
+    )
+    ysite_alert: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description="Cảnh báo tương kỵ Y-Site phân tầng theo tuổi (Chặn cứng sơ sinh <=28 ngày vs Nhắc xả dây NaCl 0.9% người lớn)",
+    )
+    soft_blood_culture_reminder: Optional[str] = Field(
+        default=None,
+        description="Nhắc mềm lấy mẫu cấy máu trước kháng sinh (< 45 phút, không khóa nút tiêm)",
     )
 
 

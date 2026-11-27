@@ -72,14 +72,30 @@ class DrugSafetyChecker(ABC):
     @abstractmethod
     def check_drug_safety(
         self,
-        drug_name: str,
-        patient_egfr: Optional[float] = None,
-        concurrent_drugs: Optional[List[str]] = None,
-        allergies: Optional[List[str]] = None,
+        proposed_drug: str,
+        active_meds: List[str],
+        egfr: float | None = None,
+        comorbidities: Optional[List[str]] = None,
         is_pregnant: bool = False,
         is_lactating: bool = False,
-    ) -> Any:
+        trimester: Optional[int] = None,
+        age_days: Optional[int] = None,
+        max_non_critical_alerts: Optional[int] = None,
+        labs: Optional[Dict[str, float]] = None,
+        dose_str: str = "",
+        daily_dose_g: Optional[float] = None,
+    ) -> Dict[str, Any]:
         """Kiểm tra an toàn dùng thuốc đối với chức năng thận, tương tác DDI và tiền sử dị ứng."""
+        pass
+
+    @abstractmethod
+    def check_allergy(
+        self,
+        drug: str,
+        allergies: List[str],
+        allergy_details: Optional[List[Dict[str, Any]]] = None,
+    ) -> Dict[str, Any]:
+        """Kiểm tra dị ứng chéo và phản ứng nặng trên da (SCAR)."""
         pass
 
 
@@ -106,6 +122,52 @@ def get_drug_safety_checker() -> Any:
 
 
 _DEFAULT_DIAGNOSTIC_PIPELINE: Optional[Any] = None
+_DEFAULT_CLINICAL_BRIEF_BUILDER: Optional[Any] = None
+
+
+def register_clinical_brief_builder(builder: Any) -> None:
+    """Đăng ký hàm/service dựng ClinicalBrief (tránh clinical_domains import ngược agents)."""
+    global _DEFAULT_CLINICAL_BRIEF_BUILDER
+    _DEFAULT_CLINICAL_BRIEF_BUILDER = builder
+
+
+def get_clinical_brief_builder() -> Any:
+    """Lấy builder dựng ClinicalBrief đã đăng ký từ tầng điều phối."""
+    global _DEFAULT_CLINICAL_BRIEF_BUILDER
+    if _DEFAULT_CLINICAL_BRIEF_BUILDER is None:
+        try:
+            import importlib
+            mod = importlib.import_module("core.agents.orchestrator")
+            orch = getattr(mod, "orchestrator", None)
+            if orch and hasattr(orch, "build_clinical_brief"):
+                _DEFAULT_CLINICAL_BRIEF_BUILDER = orch.build_clinical_brief
+        except Exception as e:
+            logger.debug("Lazy load of clinical brief builder failed: %s", e)
+    return _DEFAULT_CLINICAL_BRIEF_BUILDER
+
+
+_DEFAULT_CLS_PROCESSOR: Optional[Any] = None
+
+
+def register_cls_processor(processor: Any) -> None:
+    """Đăng ký bộ xử lý sự kiện CLS (tránh presentation/clinical_domains import ngược agents)."""
+    global _DEFAULT_CLS_PROCESSOR
+    _DEFAULT_CLS_PROCESSOR = processor
+
+
+def get_cls_processor() -> Any:
+    """Lấy bộ xử lý sự kiện CLS đã đăng ký từ tầng điều phối."""
+    global _DEFAULT_CLS_PROCESSOR
+    if _DEFAULT_CLS_PROCESSOR is None:
+        try:
+            import importlib
+            mod = importlib.import_module("core.agents.orchestrator")
+            orch = getattr(mod, "orchestrator", None)
+            if orch and hasattr(orch, "process_cls_event_payload"):
+                _DEFAULT_CLS_PROCESSOR = orch.process_cls_event_payload
+        except Exception as e:
+            logger.debug("Lazy load of CLS processor failed: %s", e)
+    return _DEFAULT_CLS_PROCESSOR
 
 
 def register_diagnostic_pipeline(pipeline: Any) -> None:
@@ -163,6 +225,8 @@ class RetrievedChunk:
     text: str
     score: float = 1.0
     strategy: RetrievalStrategy = "vector_hybrid"
+    channel: Literal["KG", "TEXT"] = "TEXT"
+    is_excluded: bool = False
     url: str = ""
     page: Optional[int] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
@@ -238,7 +302,7 @@ class BaseKnowledgeRetriever(ABC):
 class CompositeHybridRetriever(BaseKnowledgeRetriever):
     """
     Composite Pattern: Hợp nhất đa nhánh truy xuất (GraphRAG + Vector/Sparse RAG + Tabular + SOP)
-    dưới cùng một giao diện `BaseKnowledgeRetriever`.
+    dưới cùng một giao diện `BaseKnowledgeRetriever` và xuất chuẩn `EvidenceBundle`.
     """
 
     retriever_id = "hybrid.composite_retriever"
@@ -246,13 +310,227 @@ class CompositeHybridRetriever(BaseKnowledgeRetriever):
 
     def __init__(self, retrievers: Optional[List[BaseKnowledgeRetriever]] = None):
         self.retrievers: List[BaseKnowledgeRetriever] = list(retrievers or [])
+        self.last_retrieval_mode: Literal["REAL_HYBRID", "DEGRADED"] = "REAL_HYBRID"
+
+    def _chunk_channel(self, chunk: RetrievedChunk, retriever: BaseKnowledgeRetriever) -> Literal["KG", "TEXT"]:
+        if chunk.channel in ("KG", "TEXT"):
+            if chunk.channel == "KG" or chunk.strategy == "graph" or "kg" in getattr(retriever, "retriever_id", "").lower():
+                return "KG"
+        return "KG" if chunk.strategy == "graph" else "TEXT"
+
+    def _detect_retriever_mode(self, retriever: BaseKnowledgeRetriever) -> Optional[Literal["REAL_HYBRID", "DEGRADED"]]:
+        r_id = getattr(retriever, "retriever_id", "")
+        if "vector" not in r_id and not hasattr(retriever, "retrieval_mode"):
+            return None
+        mode = getattr(retriever, "last_retrieval_mode", None) or getattr(retriever, "retrieval_mode", None)
+        if mode == "DEGRADED":
+            return "DEGRADED"
+        if mode == "REAL_HYBRID":
+            return "REAL_HYBRID"
+        return None
+
+    @staticmethod
+    def _extract_excluded_drugs(kg_chunks: List[RetrievedChunk], filters: Dict[str, Any]) -> set[str]:
+        excluded: set[str] = {str(x).strip().lower() for x in (filters.get("excluded_drugs") or []) if x}
+        for c in kg_chunks:
+            meta = c.metadata or {}
+            if c.is_excluded or meta.get("is_excluded"):
+                for key in ("drug", "excluded_drug", "target", "source"):
+                    val = str(meta.get(key) or "").strip().lower()
+                    if val and len(val) >= 3 and ":" not in val:
+                        excluded.add(val)
+                for dm in meta.get("drugs_mentioned") or []:
+                    if dm:
+                        excluded.add(str(dm).strip().lower())
+        return excluded
+
+    @staticmethod
+    def _filter_contradicted_text_chunks(
+        text_chunks: List[RetrievedChunk],
+        excluded_drugs: set[str],
+    ) -> List[RetrievedChunk]:
+        """Lọc bỏ hoặc đánh dấu loại trừ các đoạn văn Qdrant khuyên dùng thuốc đã bị KG/SafetyGrid cấm."""
+        if not excluded_drugs:
+            return text_chunks
+        filtered: List[RetrievedChunk] = []
+        for c in text_chunks:
+            meta = c.metadata or {}
+            sec_type = str(meta.get("section_type") or meta.get("doc_type") or "").lower()
+            is_warning_doc = any(k in sec_type for k in ("contra", "warn", "ddi", "inter", "chống chỉ định"))
+            if is_warning_doc:
+                filtered.append(c)
+                continue
+            chunk_drugs = {str(meta.get("drug") or "").strip().lower()} | {
+                str(x).strip().lower() for x in (meta.get("drugs_mentioned") or []) if x
+            }
+            chunk_drugs.discard("")
+            txt_low = c.text.lower()
+            hit_excluded = any(ex in chunk_drugs or re.search(rf"\b{re.escape(ex)}\b", txt_low) for ex in excluded_drugs)
+            if hit_excluded:
+                # Không cho phép lọt vào kênh khuyên dùng tích cực; loại bỏ để chống mâu thuẫn KG <-> VectorDB
+                continue
+            filtered.append(c)
+        return filtered
 
     def _do_retrieve(self, clean_query: str, top_k: int = 5, **filters: Any) -> List[RetrievedChunk]:
+        kg_chunks: List[RetrievedChunk] = []
+        text_chunks: List[RetrievedChunk] = []
+        degraded = False
+
+        # Bước 1: KG chạy trước để rút thực thể & danh sách thuốc bị loại trừ cứng
+        kg_retrievers = [r for r in self.retrievers if "kg" in getattr(r, "retriever_id", "").lower()]
+        vec_retrievers = [r for r in self.retrievers if r not in kg_retrievers]
+
+        for r in kg_retrievers:
+            sub_k = int(filters.get("kg_max_edges", 25))
+            try:
+                hits = r.retrieve(clean_query, top_k=max(top_k, sub_k), **filters)
+            except Exception as exc:
+                logger.warning("KG retriever failed in GraphGuidedHybridRetriever: %s", exc)
+                continue
+            for c in hits:
+                c.channel = "KG"
+                kg_chunks.append(c)
+
+        excluded_drugs = self._extract_excluded_drugs(kg_chunks, filters)
+        vec_filters = {**filters, "excluded_drugs": sorted(excluded_drugs)} if excluded_drugs else dict(filters)
+
+        # Bước 2: VectorDB chạy với ngữ cảnh đã gắn từ KG và bị lọc chống mâu thuẫn
+        for r in vec_retrievers:
+            try:
+                hits = r.retrieve(clean_query, top_k=top_k, **vec_filters)
+            except Exception as exc:
+                logger.warning("Vector/Text retriever failed in GraphGuidedHybridRetriever: %s", exc)
+                if "vector" in getattr(r, "retriever_id", "") or hasattr(r, "retrieval_mode"):
+                    degraded = True
+                continue
+            detected = self._detect_retriever_mode(r)
+            if detected == "DEGRADED":
+                degraded = True
+            for c in hits:
+                ch = self._chunk_channel(c, r)
+                c.channel = ch
+                if ch == "KG":
+                    kg_chunks.append(c)
+                else:
+                    text_chunks.append(c)
+
+        text_chunks = self._filter_contradicted_text_chunks(text_chunks, excluded_drugs)
+        self.last_retrieval_mode = "DEGRADED" if degraded else "REAL_HYBRID"
+        kg_chunks.sort(key=lambda c: c.score, reverse=True)
+        text_chunks.sort(key=lambda c: c.score, reverse=True)
+
+        # Cân bằng hai kênh KG và TEXT để một kênh không nuốt mất kênh còn lại khi cắt top_k
         merged: List[RetrievedChunk] = []
-        for r in self.retrievers:
-            merged.extend(r.retrieve(clean_query, top_k=top_k, **filters))
-        merged.sort(key=lambda c: c.score, reverse=True)
+        if kg_chunks and text_chunks:
+            half_k = max(1, top_k // 2)
+            merged.extend(kg_chunks[: max(half_k, top_k - len(text_chunks[:half_k]))])
+            merged.extend(text_chunks[: max(1, top_k - len(merged))])
+            # Nếu vẫn còn chỗ, lấp thêm phần còn dư theo điểm số
+            seen_ids = {c.chunk_id for c in merged}
+            leftovers = [c for c in (kg_chunks + text_chunks) if c.chunk_id not in seen_ids]
+            leftovers.sort(key=lambda c: c.score, reverse=True)
+            merged.extend(leftovers[: max(0, top_k - len(merged))])
+        else:
+            merged = (kg_chunks + text_chunks)
+            merged.sort(key=lambda c: c.score, reverse=True)
         return merged
+
+    def retrieve_evidence_bundle(
+        self,
+        query: str,
+        *,
+        top_k: int = 8,
+        kg_max_edges: int = 25,
+        **filters: Any,
+    ) -> "EvidenceBundle":
+        """
+        Truy xuất hợp nhất đa kênh và đóng gói trực tiếp thành một `EvidenceBundle` duy nhất:
+        - `facts`: các `EvidenceItem` từ `channel="KG"` và `channel="TEXT"` có `source_id` thật.
+        - `excluded`: các cạnh chống chỉ định/loại trừ từ KG (`is_excluded=True`).
+        - `retrieval_mode`: bảo toàn cờ `DEGRADED` thật từ `UnifiedQdrantStore` (không che giấu).
+        """
+        from core.domain.evidence import EvidenceBundle, EvidenceItem, RejectedOption
+
+        clean_query = normalize_clinical_query(query)
+        combined_k = max(top_k, kg_max_edges + top_k)
+        chunks = self.retrieve(
+            clean_query or query,
+            top_k=combined_k,
+            kg_max_edges=kg_max_edges,
+            **filters,
+        )
+
+        # Đảm bảo cả hai kênh KG và TEXT đều hiện diện trong giới hạn top_k / kg_max_edges
+        has_kg = any(c.channel == "KG" for c in chunks)
+        has_text = any(c.channel == "TEXT" for c in chunks)
+        if not (has_kg and has_text):
+            for r in self.retrievers:
+                r_id = getattr(r, "retriever_id", "")
+                if not has_text and ("vector" in r_id or hasattr(r, "retrieval_mode")):
+                    try:
+                        excluded_drugs = self._extract_excluded_drugs(chunks, filters)
+                        extra = self._filter_contradicted_text_chunks(
+                            r.retrieve(clean_query or query, top_k=top_k, **filters),
+                            excluded_drugs,
+                        )
+                        for c in extra:
+                            c.channel = "TEXT"
+                            if all(ex.chunk_id != c.chunk_id for ex in chunks):
+                                chunks.append(c)
+                        if self._detect_retriever_mode(r) == "DEGRADED":
+                            self.last_retrieval_mode = "DEGRADED"
+                    except Exception:
+                        self.last_retrieval_mode = "DEGRADED"
+
+        facts: List[EvidenceItem] = []
+        excluded: List[EvidenceItem] = []
+        rejected: List[RejectedOption] = []
+        seen_fids: set[str] = set()
+
+        for idx, c in enumerate(chunks, 1):
+            prefix = "FACT-KG" if c.channel == "KG" else "FACT-TXT"
+            raw_fid = f"{prefix}-{idx:02d}"
+            while raw_fid in seen_fids:
+                idx += 1
+                raw_fid = f"{prefix}-{idx:02d}"
+            seen_fids.add(raw_fid)
+
+            is_excl = bool(c.is_excluded or (c.metadata or {}).get("is_excluded"))
+            item = EvidenceItem(
+                fact_id=raw_fid,
+                claim=c.text,
+                channel=c.channel,
+                authority_tier="TIER_A",
+                status="excluded" if is_excl else "confirmed",
+                source_id=c.source_id,
+                source_ref=c.section or c.title,
+            )
+            if is_excl:
+                excluded.append(item)
+                meta = c.metadata or {}
+                cand_name = str(meta.get("drug") or meta.get("target") or c.section or c.title)
+                rejected.append(
+                    RejectedOption(
+                        candidate_name=cand_name,
+                        candidate_type="drug",
+                        reason=c.text,
+                        contraindication_code=str(meta.get("relation") or "CONTRAINDICATION_RULE"),
+                        source_id=c.source_id,
+                    )
+                )
+            else:
+                facts.append(item)
+
+        return EvidenceBundle(
+            facts=facts,
+            excluded=excluded,
+            rejected_options=rejected,
+            retrieval_mode=self.last_retrieval_mode,
+        )
+
+
+GraphGuidedHybridRetriever = CompositeHybridRetriever
 
 
 class EncounterRepository(ABC):
@@ -302,3 +580,66 @@ class IdentityVerifier(ABC):
     @abstractmethod
     def verify(self, token: str) -> Principal:
         """Trả Principal của token hợp lệ."""
+
+
+# =========================================================================
+# Hexagonal Port Registry (Dependency Inversion cho Agents & Clinical Domains)
+# =========================================================================
+
+_PORT_PROVIDERS: Dict[str, Any] = {}
+
+_DEFAULT_PORT_SPECS: Dict[str, tuple[str, str, bool]] = {
+    "kg_service": ("core.infrastructure.kg.service", "kg_service", False),
+    "drug_normalizer": ("core.infrastructure.kg.drug_normalizer", "drug_normalizer", False),
+    "vector_store": ("core.infrastructure.vector.qdrant_store", "get_unified_vector_store", True),
+    "composite_retriever": ("core.infrastructure.rag", "get_composite_hybrid_retriever", True),
+    "pii_redactor": ("core.infrastructure.governance.pii_redactor", "pii_redactor", False),
+    "prompt_guard": ("core.infrastructure.governance.prompt_guard", "prompt_guard", False),
+    "kill_switch": ("core.infrastructure.governance.kill_switch", "kill_switch", False),
+    "event_store": ("core.infrastructure.events.store", "event_store", False),
+    "encounter_repository": ("core.infrastructure.repositories", "encounter_repository", False),
+    "llm_verifier": ("core.infrastructure.llm.verifier", "post_llm_verifier", False),
+    "identity_verifier": ("core.infrastructure.governance.identity", "HmacTokenVerifier", False),
+    "fhir_mapper": ("core.infrastructure.fhir.mapper", "fhir_mapper", False),
+    "fhir_validator": ("core.infrastructure.fhir.validator", "validate_fhir_resource", False),
+}
+
+
+class IHISReadPort(ABC):
+    """Port Đọc-Chỉ-Đọc từ HIS/LIS/PACS chuẩn hóa cho Sidecar Clinical Overlay."""
+
+    @abstractmethod
+    def fetch_encounter_aggregate(self, encounter_id: str) -> Optional[Encounter]:
+        """Nạp Aggregate Encounter chuẩn từ nguồn HIS/Sandbox."""
+
+    @abstractmethod
+    def fetch_lab_results(self, encounter_id: str) -> List[Dict[str, Any]]:
+        """Truy xuất danh sách xét nghiệm LIS đã xác thực."""
+
+    @abstractmethod
+    def fetch_imaging_orders(self, encounter_id: str) -> List[Dict[str, Any]]:
+        """Truy xuất báo cáo CĐHA/Thăm dò chức năng PACS."""
+
+    @abstractmethod
+    def list_encounter_ids(self) -> List[str]:
+        """Liệt kê mã đợt khám đang khả dụng."""
+
+
+def register_port(name: str, provider: Any) -> None:
+    """Đăng ký nhà cung cấp (adapter hoặc factory callable) cho một Driven Port."""
+    _PORT_PROVIDERS[name] = provider
+
+
+def resolve_port(name: str) -> Any:
+    """Phân giải Driven Port theo tên, ưu tiên provider đã đăng ký bởi Infrastructure."""
+    if name in _PORT_PROVIDERS:
+        prov = _PORT_PROVIDERS[name]
+        return prov() if callable(prov) else prov
+    spec = _DEFAULT_PORT_SPECS.get(name)
+    if spec is None:
+        raise KeyError(f"Unknown Hexagonal port: {name}")
+    mod_path, attr_name, is_factory = spec
+    import importlib
+    mod = importlib.import_module(mod_path)
+    obj = getattr(mod, attr_name)
+    return obj() if is_factory else obj

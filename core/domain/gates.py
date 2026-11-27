@@ -11,14 +11,27 @@ from __future__ import annotations
 
 from enum import Enum
 import logging
-from pathlib import Path
-from typing import Dict, List, Optional
-import yaml
-from pydantic import BaseModel
+from typing import Any, Dict, List, Literal, Optional
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
-from core.contracts import GATE_MAPPING, GATE_ORDER, GateStatus
+GATE_MAPPING: Dict[str, str] = {
+    "GATE_3": "diagnosis_accept",
+    "GATE_4": "treatment_approval",
+    "GATE_6": "morning_round",
+    "GATE_5": "discharge_sign",
+}
+
+GATE_ORDER: List[str] = ["GATE_3", "GATE_4", "GATE_6", "GATE_5"]
+
+
+class GateStatus(BaseModel):
+    gate_id: Literal["GATE_3", "GATE_4", "GATE_6", "GATE_5"]
+    status: Literal["PENDING", "APPROVED", "REJECTED", "RESET"]
+    approved_by: List[str] = Field(default_factory=list)
+    timestamp: str | None = None
+    override_reason: str | None = None
 
 
 class BreakTheGlassReason(str, Enum):
@@ -65,20 +78,16 @@ class PharmacistPostAuditTicket(BaseModel):
     notes: Optional[str] = None
 
 
-def _load_gate_configs() -> Dict[str, GateConfig]:
-    """Tải cấu hình Human Gates từ config/gates.yaml."""
-    config_file = Path(__file__).resolve().parents[2] / "config" / "gates.yaml"
-    if config_file.exists():
-        try:
-            with open(config_file, "r", encoding="utf-8") as f:
-                data = yaml.safe_load(f) or {}
-                return {gid: GateConfig(**cfg) for gid, cfg in data.get("gates", {}).items()}
-        except Exception as e:
-            logger.debug("Failed loading gate configs: %s", e)
-    return {}
+def configure_gates(raw_gates: Dict[str, Any]) -> None:
+    """Nạp cấu hình Human Gates từ tầng Infrastructure (tránh Domain tự đọc I/O)."""
+    if not isinstance(raw_gates, dict):
+        return
+    for gid, cfg in raw_gates.items():
+        if isinstance(cfg, dict):
+            GATES[gid] = GateConfig(**cfg)
 
 
-GATES: Dict[str, GateConfig] = _load_gate_configs() or {
+GATES: Dict[str, GateConfig] = {
     "GATE_3": GateConfig(
         name="diagnosis_accept",
         approvers=["attending_physician"],
@@ -121,4 +130,4 @@ GATES: Dict[str, GateConfig] = _load_gate_configs() or {
     )
 }
 
-__all__ = ["GateStatus", "GateConfig", "PharmacistPostAuditTicket", "GATE_ORDER", "GATE_MAPPING", "GATES"]
+__all__ = ["GateStatus", "GateConfig", "PharmacistPostAuditTicket", "GATE_ORDER", "GATE_MAPPING", "GATES", "configure_gates"]

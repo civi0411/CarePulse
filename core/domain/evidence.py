@@ -83,18 +83,25 @@ class HypothesisFalsification(BaseModel):
 
 
 class FactItem(BaseModel):
-    """Một mẩu dữ kiện lâm sàng đã được kiểm chứng (Fact Chip)."""
+    """Một mẩu dữ kiện lâm sàng đã được kiểm chứng (EvidenceItem / Fact Chip)."""
     fact_id: str = Field(description="Mã định danh duy nhất của Fact, e.g. FACT-PHARM-01")
     claim: str = Field(description="Nội dung khẳng định lâm sàng rút ra từ tài liệu hoặc dữ kiện")
+    channel: Literal["KG", "TEXT", "RULE"] = Field(
+        default="RULE",
+        description="Kênh xuất xứ dữ kiện trong EvidenceBundle: KG (Đồ thị), TEXT (RAG văn bản), RULE (Luật tất định)",
+    )
     authority_tier: Literal["TIER_A", "TIER_B", "TIER_C"] = Field(
         default="TIER_A", description="Phân cấp thẩm quyền y khoa (A: Dược thư/Bộ Y tế/Gold, B: Thử nghiệm/Nghiên cứu, C: Kinh nghiệm)"
     )
     valid_time: Optional[str] = Field(default=None, description="Thời điểm dữ kiện có hiệu lực")
-    status: Literal["confirmed", "provisional", "refuted"] = Field(
-        default="confirmed", description="Trạng thái xác thực của dữ kiện"
+    status: Literal["confirmed", "provisional", "refuted", "excluded"] = Field(
+        default="confirmed", description="Trạng thái xác thực hoặc loại trừ của dữ kiện"
     )
     source_id: str = Field(default="S-BYT-2147-2026", description="Mã nguồn chuẩn trong sources.yaml")
     source_ref: Optional[str] = Field(default=None, description="Trích đoạn tham chiếu hoặc điều khoản cụ thể")
+
+
+EvidenceItem = FactItem
 
 
 class EvidenceBundle(BaseModel):
@@ -103,6 +110,10 @@ class EvidenceBundle(BaseModel):
     """
     coverage_status: CoverageStatus = Field(default_factory=CoverageStatus)
     rejected_options: List[RejectedOption] = Field(default_factory=list)
+    excluded: List[FactItem] = Field(
+        default_factory=list,
+        description="Các cạnh chống chỉ định/tương kỵ/loại trừ rút từ KG hoặc SafetyGrid",
+    )
     falsifications: List[HypothesisFalsification] = Field(default_factory=list)
     facts: List[FactItem] = Field(default_factory=list)
     retrieval_mode: Literal["REAL_HYBRID", "DEGRADED"] = Field(

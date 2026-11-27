@@ -152,12 +152,12 @@ def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
 
 @functools.lru_cache(maxsize=1)
 def _load_sample_phieu_data(knowledge_root_str: str = "") -> dict[str, Any]:
-    """Nap ban ghi mau tu knowledge/nurse/care_plans/mau_phieu_cham_soc_gia.json de dung cho Safe Mode."""
+    """Nap ban ghi mau tu data/nurse/templates/phieu_09bv01_sample.json de dung cho Safe Mode."""
     base = Path(knowledge_root_str) if knowledge_root_str else DEFAULT_KNOWLEDGE_ROOT
     if not base.is_absolute():
         base = (REPO_ROOT / base).resolve()
 
-    sample_path = REPO_ROOT / "evals" / "datasets" / "nursing_fake_care_notes.json"
+    sample_path = REPO_ROOT / "data" / "nurse" / "templates" / "phieu_09bv01_sample.json"
     if not sample_path.is_file():
         sample_path = base / "nurse" / "care_plans" / "mau_phieu_cham_soc_gia.json"
     if sample_path.is_file():
@@ -182,6 +182,10 @@ class NursingCareService:
         retrieval_config: RetrievalConfig | None = None,
     ):
         self.repo = repo or CP03KnowledgeRepository()
+        self._explicit_retriever = retriever
+        self._index_dir = index_dir
+        self._retrieval_config = retrieval_config
+        self._prefer_unified_qdrant = retriever is None and index_dir is None
         self.retriever: BaseNursingRetriever = retriever or HybridRRFStrategy(
             self.repo,
             index_dir=index_dir,
@@ -199,7 +203,40 @@ class NursingCareService:
         include_m1_support: bool = True,
         include_ocr_draft: bool = False,
     ) -> dict[str, Any]:
-        """Truy xuat Hybrid (RapidFuzz50 -> BM25+FAISS -> RRF40 -> Top5 -> Lost-in-the-Middle)."""
+        """Ưu tiên UnifiedQdrantStore (domain='nursing'); fallback HybridRRFStrategy khi cần."""
+        if self._prefer_unified_qdrant:
+            try:
+                from core.clinical_domains.nursing.rag.context_order import reorder_lost_in_middle
+                from core.domain.ports import resolve_port
+
+                q_store = resolve_port("vector_store")
+                hits = q_store.retrieve(query, top_k=top_k, domain="nursing")
+                if hits:
+                    ranked = [
+                        {
+                            "id": h.chunk_id,
+                            "rank": idx,
+                            "text": h.text,
+                            "noi_dung": h.text,
+                            "tieu_de": h.title,
+                            "quy_trinh": quy_trinh or h.section,
+                            "carepulse_source_id": h.source_id,
+                            "rrf_score": h.score,
+                        }
+                        for idx, h in enumerate(hits[:top_k], 1)
+                    ]
+                    llm_ordered = reorder_lost_in_middle(ranked)
+                    return {
+                        "query": query,
+                        "mode": f"unified_qdrant_{q_store.retrieval_mode.lower()}",
+                        "eligible_count": len(ranked),
+                        "ranked": ranked,
+                        "llm_ordered": llm_ordered,
+                        "order_pattern": [r["rank"] for r in llm_ordered],
+                    }
+            except Exception as exc:
+                logger.debug("UnifiedQdrantStore nursing search fallback to local retriever: %s", exc)
+
         return self.retriever.retrieve(
             query,
             quy_trinh=quy_trinh,

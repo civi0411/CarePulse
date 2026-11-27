@@ -56,8 +56,8 @@ class Retriever(BaseKnowledgeRetriever):
     def _do_retrieve(self, clean_query: str, top_k: int = 5, **filters: Any) -> List[RetrievedChunk]:
         # 1. Ưu tiên truy xuất từ UnifiedQdrantStore (collection carepulse_clinical_v1, domain="nursing")
         try:
-            from core.infrastructure.vector import get_unified_vector_store
-            q_store = get_unified_vector_store()
+            from core.domain.ports import resolve_port
+            q_store = resolve_port("vector_store")
             qdrant_res = q_store.retrieve(clean_query, top_k=top_k, domain="nursing")
             if qdrant_res:
                 return qdrant_res

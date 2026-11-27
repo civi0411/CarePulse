@@ -27,8 +27,8 @@ def suggest(text: str, library: list[dict] | tuple[dict, ...] | None = None) -> 
     except Exception as e:
         logger.debug("Local nursing care service unavailable, falling back to UnifiedQdrantStore: %s", e)
         # Fallback to UnifiedQdrantStore when local FAISS/BM25 files are not present on disk
-        from core.infrastructure.vector.qdrant_store import get_unified_vector_store
-        q_hits = get_unified_vector_store().search_chunks(text, domain="nursing", doc_type="nanda_care_plan", limit=RETRIEVE_TOP_K)
+        from core.domain.ports import resolve_port
+        q_hits = resolve_port("vector_store").search_chunks(text, domain="nursing", doc_type="nanda_care_plan", limit=RETRIEVE_TOP_K)
         for rank, h in enumerate(q_hits, 1):
             ranked.append({
                 "id": str(h.get("chunk_id") or h.get("id") or ""),

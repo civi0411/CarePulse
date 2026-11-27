@@ -212,7 +212,8 @@ class CarePlanKnowledgeBase:
                             results.append(chunk)
                             if len(results) >= limit:
                                 return results
-                    except Exception:
+                    except Exception as exc:
+                        logger.warning("Skipping malformed CP03 line: %s", exc)
                         continue
         return results
 

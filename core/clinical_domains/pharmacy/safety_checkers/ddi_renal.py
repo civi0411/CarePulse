@@ -4,9 +4,18 @@ Deterministic DDI, Renal eGFR, and IV Y-Site Compatibility Checkers.
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("DeterministicSafetyGrid")
+
+
+def _drug_in_text(drug: str, text: str) -> bool:
+    """So khớp tên hoạt chất theo ranh giới từ để tránh khớp nhầm chuỗi con."""
+    d = (drug or "").strip().lower()
+    if not d:
+        return False
+    return re.search(rf"(?<!\w){re.escape(d)}(?!\w)", text) is not None
 
 
 def check_ddi(
@@ -29,9 +38,9 @@ def check_ddi(
         d_b = rule.get("drug_b", "").lower()
         d_c = third.lower()
         if (
-            any(d_a in x for x in all_meds_clean)
-            and any(d_b in x for x in all_meds_clean)
-            and any(d_c in x for x in all_meds_clean)
+            any(_drug_in_text(d_a, x) for x in all_meds_clean)
+            and any(_drug_in_text(d_b, x) for x in all_meds_clean)
+            and any(_drug_in_text(d_c, x) for x in all_meds_clean)
         ) and rule.get("severity", "CRITICAL") == "CRITICAL":
             hard_blocks.append({
                 "type": "DDI_TRIPLE_WHAMMY_CRITICAL",
@@ -48,8 +57,8 @@ def check_ddi(
             (
                 r for r in ddi_rules
                 if not r.get("third_drug") and (
-                    (r.get("drug_a", "").lower() in proposed_clean and r.get("drug_b", "").lower() in med_clean)
-                    or (r.get("drug_b", "").lower() in proposed_clean and r.get("drug_a", "").lower() in med_clean)
+                    (_drug_in_text(r.get("drug_a", ""), proposed_clean) and _drug_in_text(r.get("drug_b", ""), med_clean))
+                    or (_drug_in_text(r.get("drug_b", ""), proposed_clean) and _drug_in_text(r.get("drug_a", ""), med_clean))
                 )
             ),
             None,
@@ -120,7 +129,14 @@ def _check_qd5948_and_ddinter(
                     })
                     break
     except Exception as e:
-        logger.debug("DDInter lookup failed: %s", e)
+        logger.warning("QĐ 5948 / DDInter lookup failed for (%s, %s): %s", proposed_drug, med, e)
+        warnings.append({
+            "type": "DDI_LOOKUP_UNAVAILABLE",
+            "drug_pair": [proposed_drug, med],
+            "severity": "MAJOR",
+            "mechanism": "Không thể truy cập cơ sở dữ liệu tương tác QĐ 5948 / DDInter.",
+            "management": "Dược sĩ cần tra cứu tương tác thủ công trước khi cấp phát.",
+        })
 
 
 def check_renal(
@@ -207,7 +223,15 @@ def _check_qd2147_renal(proposed_drug: str, egfr: float, warnings: List[Dict[str
                 "recommended_dose": dose_str,
             })
     except Exception as e:
-        logger.debug("QĐ 2147 renal lookup failed: %s", e)
+        logger.warning("QĐ 2147 renal lookup failed for %s (eGFR=%.1f): %s", proposed_drug, egfr, e)
+        warnings.append({
+            "type": "RENAL_LOOKUP_UNAVAILABLE",
+            "drug": proposed_drug,
+            "metric": "eGFR/Clcr",
+            "current_value": egfr,
+            "severity": "MAJOR",
+            "action": "Không truy xuất được bảng chỉnh liều QĐ 2147; cần dược sĩ đối chiếu liều thận thủ công.",
+        })
 
 
 def check_iv_compatibility(

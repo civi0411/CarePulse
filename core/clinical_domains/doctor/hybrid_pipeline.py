@@ -18,7 +18,7 @@ import networkx as nx
 
 from core.domain.encounter import Encounter, ClinicalDiagnosis
 from core.clinical_domains.doctor.nlp import ClinicalNLPResult, clinical_nlp_extractor
-from core.clinical_domains.doctor.scoring import (
+from core.clinical_domains.scoring import (
     calculate_curb65,
     calculate_psi,
     calculate_smart_cop,
@@ -29,7 +29,7 @@ from core.clinical_domains.doctor.disposition import DispositionEngine, Disposit
 from core.clinical_domains.doctor.initial_orders import InitialOrdersBuilder, PrerequisiteOrdersResult
 from core.clinical_domains.doctor.bayesian_ddx import bayesian_ddx_engine, BayesianBeliefState
 from core.domain.ports import FilterContext, get_drug_safety_checker, register_diagnostic_pipeline
-from core.infrastructure.kg.context_assembler import (
+from core.clinical_domains.doctor.verified_context import (
     ContextAssembler,
     context_assembler,
     VerifiedClinicalContext,
@@ -64,6 +64,9 @@ class ClinicalDecisionPackage:
     llm_prompt: str
     gate_required: str = "GATE_3"
 
+_EMPIRICAL_WEIGHTS_CACHE: Optional[Dict[str, Dict[str, float]]] = None
+
+
 class HybridRAGFilterPipeline:
     def __init__(self, knowledge_graph: Optional[nx.MultiDiGraph] = None, safety_grid: Optional[Any] = None):
         self.kg = knowledge_graph
@@ -74,6 +77,9 @@ class HybridRAGFilterPipeline:
 
     def _load_empirical_weights(self) -> Dict[str, Dict[str, float]]:
         """Nạp trọng số xác suất điều kiện P(Symptom | Disease) từ EMR Health KG Benchmark nếu có."""
+        global _EMPIRICAL_WEIGHTS_CACHE
+        if _EMPIRICAL_WEIGHTS_CACHE is not None:
+            return _EMPIRICAL_WEIGHTS_CACHE
         w_path = Path("knowledge/doctor/symptom_empirical_weights.yaml")
         if not w_path.exists():
             w_path = Path(__file__).resolve().parents[3] / "knowledge" / "doctor" / "symptom_empirical_weights.yaml"
@@ -82,10 +88,12 @@ class HybridRAGFilterPipeline:
                 import yaml
                 with open(w_path, encoding="utf-8") as f:
                     data = yaml.safe_load(f) or {}
-                    return data.get("disease_symptom_probabilities", {})
+                    _EMPIRICAL_WEIGHTS_CACHE = data.get("disease_symptom_probabilities", {})
+                    return _EMPIRICAL_WEIGHTS_CACHE
             except Exception as e:
                 logger.debug(f"Optional empirical symptom weights not loaded: {e}")
-        return {}
+        _EMPIRICAL_WEIGHTS_CACHE = {}
+        return _EMPIRICAL_WEIGHTS_CACHE
 
     # =========================================================================
     # F0: PII Redactor & Lab Sanity Bounds Gate

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Literal, Optional, Tuple
 import yaml
 
-from core.clinical_domains.doctor.scoring import (
+from core.clinical_domains.scoring import (
     calculate_curb65,
     calculate_qsofa,
     check_red_flags,
@@ -295,16 +295,18 @@ class DispositionEngine:
         )
 
     def _eval_heart_failure(self, ctx: _EvalContext) -> DispositionDecision:
-        nt_probnp = ctx.labs.get("nt_probnp") or ctx.labs.get("bnp") or 800.0
+        from core.domain.paraclinical import LOINCCanonicalResolver
+        nt_probnp = LOINCCanonicalResolver.get_value(ctx.labs, "nt_probnp", "bnp")
         spo2 = ctx.vitals.get("spo2", 95)
         is_shock_or_pulm_edema = (
             ctx.sbp < 90
             or (spo2 < 90 and any(s in ctx.symptoms for s in ("symp-orthopnea", "symp-pnd")))
-            or nt_probnp >= 5000.0
+            or (nt_probnp is not None and nt_probnp >= 5000.0)
         )
         if is_shock_or_pulm_edema:
+            bnp_txt = f"NT-proBNP {nt_probnp} pg/mL" if nt_probnp is not None else "chưa có NT-proBNP"
             ctx.criteria_met.append(
-                f"Suy tim cấp nguy kịch: Sốc tim (HA {ctx.sbp} mmHg) hoặc Phù phổi cấp huyết động (NT-proBNP {nt_probnp} pg/mL)"
+                f"Suy tim cấp nguy kịch: Sốc tim (HA {ctx.sbp} mmHg) hoặc Phù phổi cấp huyết động ({bnp_txt})"
             )
             return _decision(
                 ctx, "ICU_ADMISSION", "CRITICAL",
@@ -314,10 +316,11 @@ class DispositionEngine:
         if (
             spo2 <= 94
             or any(s in ctx.symptoms for s in ("symp-orthopnea", "symp-pnd", "symp-edema-bilateral"))
-            or nt_probnp >= 300.0
+            or (nt_probnp is not None and nt_probnp >= 300.0)
         ):
+            bnp_txt = f"NT-proBNP {nt_probnp} pg/mL, " if nt_probnp is not None else ""
             ctx.criteria_met.append(
-                f"Suy tim sung huyết mất bù cấp thể Ấm - Ẩm (NT-proBNP {nt_probnp} pg/mL, ứ dịch hai đáy phổi và chi dưới)"
+                f"Suy tim sung huyết mất bù cấp thể Ấm - Ẩm ({bnp_txt}ứ dịch hai đáy phổi và chi dưới)"
             )
             return _decision(
                 ctx, "INPATIENT_WARD", "HIGH",
@@ -331,11 +334,12 @@ class DispositionEngine:
         )
 
     def _eval_copd_exacerbation(self, ctx: _EvalContext) -> DispositionDecision:
-        ph_val = ctx.labs.get("ph") or 7.35
-        paco2_val = ctx.labs.get("paco2") or 45.0
+        from core.domain.paraclinical import LOINCCanonicalResolver
+        ph_val = LOINCCanonicalResolver.get_value(ctx.labs, "ph")
+        paco2_val = LOINCCanonicalResolver.get_value(ctx.labs, "paco2")
         spo2 = ctx.vitals.get("spo2", 92)
-        if ph_val < 7.25 or paco2_val > 60.0 or spo2 < 88 or ctx.gcs < 15:
-            ctx.criteria_met.append(f"Toan hô hấp mất bù đợt cấp COPD (pH {ph_val} < 7.25, PaCO2 {paco2_val} mmHg, SpO2 < 88%)")
+        if (ph_val is not None and ph_val < 7.25) or (paco2_val is not None and paco2_val > 60.0) or spo2 < 88 or ctx.gcs < 15:
+            ctx.criteria_met.append(f"Toan hô hấp mất bù đợt cấp COPD (pH {ph_val if ph_val is not None else 'N/A'}, PaCO2 {paco2_val if paco2_val is not None else 'N/A'} mmHg, SpO2 {spo2}%)")
             return _decision(
                 ctx, "ICU_ADMISSION", "CRITICAL",
                 "Đợt cấp COPD đe dọa tính mạng kèm toan hô hấp cấp mất bù và kiệt cơ hô hấp. Bắt buộc nhập Hồi sức tích cực (ICU) thở máy không xâm nhập (BiPAP/NIV) sớm và dùng thuốc giãn phế quản khí dung tích cực.",
@@ -355,15 +359,17 @@ class DispositionEngine:
         )
 
     def _eval_hyperkalemia(self, ctx: _EvalContext) -> DispositionDecision:
-        k_val = ctx.labs.get("potassium") or ctx.labs.get("k") or 5.6
-        if k_val >= 6.0:
+        from core.domain.paraclinical import LOINCCanonicalResolver
+        k_val = LOINCCanonicalResolver.get_value(ctx.labs, "potassium")
+        if k_val is not None and k_val >= 6.0:
             ctx.criteria_met.append(f"Kali máu vọt cao nguy kịch ({k_val} mmol/L >= 6.0 mmol/L)")
             return _decision(
                 ctx, "ICU_ADMISSION", "CRITICAL",
                 "Tăng Kali máu mức độ nặng đe dọa rung thất ngừng tim. Chỉ định nhập Hồi sức cấp cứu, tiêm Canxi bảo vệ tim và truyền Insulin + Glucose khẩn cấp.",
                 "Theo dõi monitor tim liên tục, xét nghiệm lại K+ mỗi 2 giờ",
             )
-        ctx.criteria_met.append(f"Tăng Kali máu nhẹ đến trung bình ({k_val} mmol/L)")
+        k_label = f"{k_val} mmol/L" if k_val is not None else "chưa rõ giá trị định lượng"
+        ctx.criteria_met.append(f"Tăng Kali máu nhẹ đến trung bình ({k_label})")
         return _decision(
             ctx, "INPATIENT_WARD", "HIGH",
             "Tăng Kali máu cần nhập viện nội trú tìm nguyên nhân (suy thận, thuốc), đo ECG loại trừ rối loạn dẫn truyền và dùng thuốc đào thải Kali.",
@@ -371,9 +377,11 @@ class DispositionEngine:
         )
 
     def _eval_aki(self, ctx: _EvalContext) -> DispositionDecision:
-        creat = ctx.labs.get("creatinine") or 150
-        k_val = ctx.labs.get("potassium") or ctx.labs.get("k") or 4.5
-        if creat >= 350 or k_val >= 6.0 or (ctx.vitals.get("urine_output", 50) < 20):
+        from core.domain.paraclinical import LOINCCanonicalResolver
+        creat = LOINCCanonicalResolver.get_value(ctx.labs, "creatinine")
+        k_val = LOINCCanonicalResolver.get_value(ctx.labs, "potassium")
+        urine_out = ctx.vitals.get("urine_output")
+        if (creat is not None and creat >= 350) or (k_val is not None and k_val >= 6.0) or (urine_out is not None and float(urine_out) < 20):
             ctx.criteria_met.append("Tổn thương thận cấp KDIGO giai đoạn 3 / Biến chứng toan máu hoặc tăng Kali nặng")
             return _decision(
                 ctx, "ICU_ADMISSION", "CRITICAL",
@@ -388,8 +396,9 @@ class DispositionEngine:
         )
 
     def _eval_sepsis(self, ctx: _EvalContext) -> DispositionDecision:
-        lactate = ctx.labs.get("lactate") or 2.5
-        if ctx.qsofa["is_positive"] or lactate >= 4.0 or ctx.sbp < 90:
+        from core.domain.paraclinical import LOINCCanonicalResolver
+        lactate = LOINCCanonicalResolver.get_value(ctx.labs, "lactate")
+        if ctx.qsofa["is_positive"] or (lactate is not None and lactate >= 4.0) or ctx.sbp < 90:
             ctx.criteria_met.append("Sốc nhiễm khuẩn hoặc suy đa tạng (qSOFA >= 2 hoặc Lactate >= 4 mmol/L)")
             return _decision(
                 ctx, "ICU_ADMISSION", "CRITICAL",
@@ -404,9 +413,10 @@ class DispositionEngine:
         )
 
     def _eval_dka(self, ctx: _EvalContext) -> DispositionDecision:
-        ph_val = ctx.labs.get("ph") or 7.25
-        if ph_val < 7.24 or ctx.gcs < 15:
-            ctx.criteria_met.append(f"Nhiễm toan ceton mức độ trung bình-nặng (pH {ph_val} < 7.24 hoặc lơ mơ)")
+        from core.domain.paraclinical import LOINCCanonicalResolver
+        ph_val = LOINCCanonicalResolver.get_value(ctx.labs, "ph")
+        if (ph_val is not None and ph_val < 7.24) or ctx.gcs < 15:
+            ctx.criteria_met.append(f"Nhiễm toan ceton mức độ trung bình-nặng (pH {ph_val if ph_val is not None else 'N/A'} hoặc lơ mơ)")
             return _decision(
                 ctx, "ICU_ADMISSION", "CRITICAL",
                 "Nhiễm toan ceton nặng đe dọa phù não và hôn mê. Bắt buộc nhập Hồi sức tích cực bù dịch tích cực và truyền Insulin liên tục.",

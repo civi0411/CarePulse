@@ -6,6 +6,7 @@ Bảng tạm, chưa qua dược sĩ rà. Về sau thay bằng bảng dựng từ
 """
 from __future__ import annotations
 
+import json
 import logging
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,109 +28,74 @@ class Drug:
     atc: str = ""              # mã phân loại ATC chuẩn quốc tế
 
 
-_IV = ("INTRAVENOUS", "INTRAMUSCULAR")
-_PO = ("ORAL",)
-
-_DEFAULT_DRUGS: list[Drug] = [
-    # Kháng sinh, kháng virus
-    Drug("amoxicillin", "Amoxicilin", "amoxicillin", ("Amoxicillin",), ("amoxicilin", "amoxicillin")),
-    Drug("amoxicillin-clavulanate", "Amoxicilin + acid clavulanic", "amoxicillin and clavulanate potassium",
-         ("Amoxicillin", "Clavulanic acid"), ("augmentin",), titles=("Amoxicillin-Clavulanate",)),
-    Drug("ampicillin-sulbactam", "Ampicilin + sulbactam", "ampicillin sodium and sulbactam sodium",
-         ("Ampicillin", "Sulbactam"), ("unasyn",), _IV, ("Ampicillin-Sulbactam", "Ampicillin")),
-    Drug("cefuroxime", "Cefuroxim", "cefuroxime", ("Cefuroxime",), ("cefuroxim", "zinnat", "zinacef")),
-    Drug("cefotaxime", "Cefotaxim", "cefotaxime", ("Cefotaxime",), ("cefotaxim", "claforan"), _IV),
-    Drug("ceftriaxone", "Ceftriaxon", "ceftriaxone", ("Ceftriaxone",), ("ceftriaxon", "rocephin"), _IV),
-    Drug("ceftaroline", "Ceftarolin", "ceftaroline fosamil", ("Ceftaroline fosamil",),
-         ("ceftarolin", "zinforo", "teflaro"), _IV, ("Ceftaroline",)),
-    Drug("cefepime", "Cefepim", "cefepime", ("Cefepime",), ("cefepim", "maxipime"), _IV),
-    Drug("ceftazidime", "Ceftazidim", "ceftazidime", ("Ceftazidime",), ("ceftazidim", "fortum"), _IV),
-    Drug("piperacillin-tazobactam", "Piperacilin + tazobactam", "piperacillin and tazobactam",
-         ("Piperacillin", "Tazobactam"), ("tazocin", "zosyn"), _IV, ("Piperacillin-Tazobactam",)),
-    Drug("meropenem", "Meropenem", "meropenem", ("Meropenem",), ("meronem", "merrem"), _IV),
-    Drug("imipenem-cilastatin", "Imipenem + cilastatin", "imipenem and cilastatin",
-         ("Imipenem", "Cilastatin"), ("tienam", "primaxin"), _IV, ("Imipenem-Cilastatin", "Imipenem")),
-    Drug("ertapenem", "Ertapenem", "ertapenem", ("Ertapenem",), ("invanz",), _IV),
-    Drug("azithromycin", "Azithromycin", "azithromycin", ("Azithromycin",), ("zithromax",)),
-    Drug("clarithromycin", "Clarithromycin", "clarithromycin", ("Clarithromycin",), ("klacid", "biaxin")),
-    Drug("doxycycline", "Doxycyclin", "doxycycline", ("Doxycycline",), ("doxycyclin", "vibramycin"), _PO),
-    Drug("levofloxacin", "Levofloxacin", "levofloxacin", ("Levofloxacin",), ("tavanic", "levaquin"), _PO + _IV),
-    Drug("moxifloxacin", "Moxifloxacin", "moxifloxacin", ("Moxifloxacin",), ("avelox",), _PO + _IV),
-    Drug("ciprofloxacin", "Ciprofloxacin", "ciprofloxacin", ("Ciprofloxacin",), ("ciprobay", "cipro"), _PO + _IV),
-    Drug("vancomycin", "Vancomycin", "vancomycin", ("Vancomycin",), ("vancocin",), _IV),
-    Drug("linezolid", "Linezolid", "linezolid", ("Linezolid",), ("zyvox",)),
-    Drug("gentamicin", "Gentamicin", "gentamicin", ("Gentamicin",), (), _IV),
-    Drug("amikacin", "Amikacin", "amikacin", ("Amikacin",), (), _IV),
-    Drug("clindamycin", "Clindamycin", "clindamycin", ("Clindamycin",), ("dalacin",), _PO + _IV),
-    Drug("metronidazole", "Metronidazol", "metronidazole", ("Metronidazole",), ("metronidazol", "flagyl"), _PO + _IV),
-    Drug("oseltamivir", "Oseltamivir", "oseltamivir", ("Oseltamivir",), ("tamiflu",)),
-    Drug("sulfamethoxazole-trimethoprim", "Sulfamethoxazol + trimethoprim", "sulfamethoxazole and trimethoprim",
-         ("Sulfamethoxazole", "Trimethoprim"), ("cotrimoxazol", "co-trimoxazole", "biseptol", "bactrim"), _PO,
-         ("Trimethoprim-Sulfamethoxazole",)),
-    # Thuốc hay gặp ở khoa Nội
-    Drug("acetaminophen", "Paracetamol", "acetaminophen", ("Acetaminophen",),
-         ("paracetamol", "efferalgan", "panadol", "hapacol", "tylenol"), _PO + _IV),
-    Drug("warfarin", "Warfarin", "warfarin", ("Warfarin",), ("coumadin",)),
-    Drug("heparin", "Heparin", "heparin sodium", ("Heparin",), (), _IV + ("SUBCUTANEOUS",)),
-    Drug("enoxaparin", "Enoxaparin", "enoxaparin", ("Enoxaparin",), ("lovenox",)),
-    Drug("rivaroxaban", "Rivaroxaban", "rivaroxaban", ("Rivaroxaban",), ("xarelto",)),
-    Drug("apixaban", "Apixaban", "apixaban", ("Apixaban",), ("eliquis",)),
-    Drug("aspirin", "Aspirin (acid acetylsalicylic)", "aspirin", ("Acetylsalicylic acid",),
-         ("acid acetylsalicylic", "acetylsalicylic acid", "aspegic"), _PO, ("Aspirin",)),
-    Drug("clopidogrel", "Clopidogrel", "clopidogrel", ("Clopidogrel",), ("plavix",)),
-    Drug("atorvastatin", "Atorvastatin", "atorvastatin", ("Atorvastatin",), ("lipitor",)),
-    Drug("amlodipine", "Amlodipin", "amlodipine besylate", ("Amlodipine",), ("amlodipin", "amlor", "norvasc"), _PO),
-    Drug("losartan", "Losartan", "losartan", ("Losartan",), ("cozaar",)),
-    Drug("bisoprolol", "Bisoprolol", "bisoprolol fumarate", ("Bisoprolol",), ("concor",), _PO),
-    Drug("furosemide", "Furosemid", "furosemide", ("Furosemide",), ("furosemid", "lasix"), _PO + _IV),
-    Drug("spironolactone", "Spironolacton", "spironolactone", ("Spironolactone",), ("spironolacton", "aldactone"), _PO),
-    Drug("digoxin", "Digoxin", "digoxin", ("Digoxin",), ("lanoxin",), _PO),
-    Drug("amiodarone", "Amiodaron", "amiodarone", ("Amiodarone",), ("amiodaron", "cordarone"), _PO),
-    Drug("metformin", "Metformin", "metformin hydrochloride", ("Metformin",), ("glucophage",), _PO),
-    Drug("omeprazole", "Omeprazol", "omeprazole", ("Omeprazole",), ("omeprazol", "losec"), _PO),
-    Drug("esomeprazole", "Esomeprazol", "esomeprazole", ("Esomeprazole",), ("esomeprazol", "nexium"), _PO + _IV),
-    Drug("pantoprazole", "Pantoprazol", "pantoprazole", ("Pantoprazole",), ("pantoprazol", "pantoloc"), _PO + _IV),
-    Drug("methylprednisolone", "Methylprednisolon", "methylprednisolone sodium succinate",
-         ("Methylprednisolone",), ("methylprednisolon", "methyl prednisolon", "solu-medrol", "medrol"),
-         ("INTRAVENOUS",)),
-    Drug("dexamethasone", "Dexamethason", "dexamethasone", ("Dexamethasone",), ("dexamethason",), _IV + _PO),
-    Drug("albuterol", "Salbutamol", "albuterol", ("Salbutamol",), ("salbutamol", "ventolin"),
-         ("RESPIRATORY (INHALATION)",), ("Albuterol",)),
-    Drug("potassium-chloride", "Kali clorid", "potassium chloride", ("Potassium chloride",),
-         ("kali clorid", "kali chlorid", "potassium chloride", "kcl"), _PO + _IV, ("Potassium Chloride",)),
-    Drug("ondansetron", "Ondansetron", "ondansetron", ("Ondansetron",), ("zofran",)),
-    Drug("ibuprofen", "Ibuprofen", "ibuprofen", ("Ibuprofen",), ("brufen", "advil"), _PO),
-]
-
-
 def load_drugs_from_catalogue(catalogue_path: Path | None = None) -> list[Drug]:
-    """Tải danh mục thuốc chuẩn hóa động từ knowledge/shared_standards/drug_catalogue.yaml (SSOT)."""
+    """Tải danh mục thuốc chuẩn hóa động từ drug_catalogue.yaml + qd5948_drug_map.json (SSOT)."""
     import yaml
-    cat_file = catalogue_path or (Path(__file__).resolve().parents[4] / "knowledge" / "shared_standards" / "drug_catalogue.yaml")
+
+    root = Path(__file__).resolve().parents[4]
+    cat_file = catalogue_path or (root / "knowledge" / "shared_standards" / "drug_catalogue.yaml")
+    by_key: dict[str, Drug] = {}
     if cat_file.exists():
         try:
-            with open(cat_file, "r", encoding="utf-8") as f:
-                data = yaml.safe_load(f) or {}
-                loaded: list[Drug] = []
-                for item in data.get("drugs", []):
-                    k = item.get("key", "")
-                    if not k:
-                        continue
-                    vi = item.get("vietnamese_name") or item.get("generic_name", k)
-                    fda = item.get("fda_name") or k
-                    parts = tuple(item.get("ddinter_parts") or [item.get("generic_name", k)])
-                    # Hợp nhất aliases và brand_names thành bộ từ đồng nghĩa nhận diện
-                    aliases_list = list(item.get("aliases", [])) + list(item.get("brand_names", []))
-                    aliases = tuple(dict.fromkeys(aliases_list))
-                    routes = tuple(item.get("routes", ()))
-                    titles = tuple(item.get("titles", ()))
-                    atc = str(item.get("atc_code") or "")
-                    loaded.append(Drug(key=k, vi=vi, fda=fda, parts=parts, aliases=aliases, routes=routes, titles=titles, atc=atc))
-                if loaded:
-                    return loaded
+            data = yaml.safe_load(cat_file.read_text(encoding="utf-8")) or {}
+            for item in data.get("drugs", []):
+                k = str(item.get("key") or "").strip().lower()
+                if not k:
+                    continue
+                vi = item.get("vietnamese_name") or item.get("generic_name", k)
+                fda = item.get("fda_name") or k
+                parts = tuple(item.get("ddinter_parts") or [item.get("generic_name", k)])
+                aliases_list = list(item.get("aliases", [])) + list(item.get("brand_names", []))
+                by_key[k] = Drug(
+                    key=k,
+                    vi=vi,
+                    fda=fda,
+                    parts=parts,
+                    aliases=tuple(dict.fromkeys(aliases_list)),
+                    routes=tuple(item.get("routes", ())),
+                    titles=tuple(item.get("titles", ())),
+                    atc=str(item.get("atc_code") or ""),
+                )
         except Exception as e:
             logger.debug("Failed loading drugs from catalogue: %s", e)
-    return _DEFAULT_DRUGS
+
+    qd_file = root / "data" / "compiled_kb" / "qd5948_drug_map.json"
+    if qd_file.exists():
+        try:
+            existing_aliases: dict[str, str] = {}
+            for dk, dobj in by_key.items():
+                existing_aliases[_fold(dk.replace("-", " "))] = dk
+                existing_aliases[_fold(dobj.vi)] = dk
+                for al in dobj.aliases:
+                    existing_aliases[_fold(al)] = dk
+            cdata = json.loads(qd_file.read_text(encoding="utf-8")) or {}
+            for d in cdata.get("drugs", []):
+                k = str(d.get("key") or "").strip().lower()
+                if not k or k in by_key:
+                    continue
+                gen = d.get("generic_name") or k
+                vi = d.get("vietnamese_name") or gen
+                # Tránh tạo drug trùng lặp nếu tên/alias đã thuộc hoạt chất chuẩn trong drug_catalogue.yaml
+                matched_dk = (
+                    existing_aliases.get(_fold(k.replace("-", " ")))
+                    or existing_aliases.get(_fold(gen))
+                    or existing_aliases.get(_fold(vi))
+                )
+                if matched_dk:
+                    continue
+                aliases = tuple(dict.fromkeys(str(a) for a in ([d.get("raw_qd5948"), *(d.get("aliases") or [])]) if a))
+                by_key[k] = Drug(
+                    key=k,
+                    vi=vi,
+                    fda=gen.lower(),
+                    parts=(gen,),
+                    aliases=aliases,
+                    atc=str(d.get("atc_code") or ""),
+                )
+        except Exception as e:
+            logger.debug("Failed loading qd5948 drugs: %s", e)
+
+    return list(by_key.values())
 
 
 DRUGS: list[Drug] = load_drugs_from_catalogue()

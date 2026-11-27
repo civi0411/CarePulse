@@ -77,10 +77,8 @@ class ClinicalStandardsCatalogue:
         self._load()
 
     def _load(self) -> None:
-        # Nguon danh ba ICD-10 WHO chuan dat tai Tru cot 2: data/benchmarks/ (khong lam phinh knowledge/)
-        json_path = REPO_ROOT / "data" / "benchmarks" / "icd10_codes" / "icd10.json"
-        if not json_path.is_file():
-            json_path = REPO_ROOT / "data" / "benchmarks" / "external_datasets" / "icd10_codes" / "icd10.json"
+        # Từ điển WHO ICD-10 đã biên dịch nằm ở Trụ cột 3 (data/compiled_kb/), tách biệt khỏi Pillar 4 benchmarks
+        json_path = REPO_ROOT / "data" / "compiled_kb" / "icd10_who.json"
         if not json_path.is_file():
             json_path = self.standards_dir / "icd10.json"
         yaml_path = self.standards_dir / "icd10_catalogue.yaml"

@@ -5,18 +5,48 @@ Collection này chỉ chứa tri thức mở. Không bao giờ ghi dữ liệu n
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
+import math
 from pathlib import Path
 import re
 from types import SimpleNamespace
+from typing import Protocol
 
 from qdrant_client import QdrantClient, models
 
 logger = logging.getLogger(__name__)
 
 from . import config
-from .embedder import Embedder
+
+Sparse = tuple[list[int], list[float]]
+
+
+class Embedder(Protocol):
+    dim: int
+
+    def encode(self, texts: list[str]) -> tuple[list[list[float]], list[Sparse]]: ...
+
+
+class FakeEmbedder:
+    """Embedding băm từ cho kiểm thử đơn vị (0 network, 0 GPU)."""
+
+    dim = 64
+
+    def encode(self, texts: list[str]) -> tuple[list[list[float]], list[Sparse]]:
+        dense, sparse = [], []
+        for t in texts:
+            vec = [0.0] * self.dim
+            counts: dict[int, float] = {}
+            for w in re.findall(r"[a-z0-9]+", t.lower()):
+                h = int(hashlib.md5(w.encode()).hexdigest()[:8], 16)
+                vec[h % self.dim] += 1.0
+                counts[h % 100_000] = counts.get(h % 100_000, 0.0) + 1.0
+            norm = math.sqrt(sum(x * x for x in vec)) or 1.0
+            dense.append([x / norm for x in vec])
+            sparse.append((list(counts), list(counts.values())))
+        return dense, sparse
 
 # Các trường payload được lập chỉ mục để lọc. Tạo trước khi nạp dữ liệu.
 INDEXED_FIELDS = ["drug", "drugs_mentioned", "section_type", "doc_type", "source_id", "status", "lang"]
@@ -36,6 +66,13 @@ class GoldJsonlClient:
         ]
 
     def count(self, collection_name: str = "") -> SimpleNamespace:
+        try:
+            from core.domain.ports import resolve_port
+            n = resolve_port("vector_store").count_chunks(domain="pharmacy")
+            if n:
+                return SimpleNamespace(count=n)
+        except Exception as exc:
+            logger.debug("UnifiedQdrantStore count fallback to JSONL: %s", exc)
         return SimpleNamespace(count=len(self._chunks))
 
     def search_chunks(
@@ -46,8 +83,8 @@ class GoldJsonlClient:
         limit: int = config.CANDIDATES,
     ) -> list[dict]:
         try:
-            from core.infrastructure.vector.qdrant_store import get_unified_vector_store
-            hits = get_unified_vector_store().search_chunks(
+            from core.domain.ports import resolve_port
+            hits = resolve_port("vector_store").search_chunks(
                 query=query,
                 domain="pharmacy",
                 drugs=drugs,

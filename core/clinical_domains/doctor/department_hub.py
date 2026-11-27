@@ -308,24 +308,22 @@ class DepartmentHubService:
                 ]
             }
 
-        # 2. Phát hiện sốc nặng cần chuyển ICU
-        lactate_val = encounter.lab_results.get("lactate")
-        if lactate_val is not None:
-            try:
-                if float(lactate_val) >= 4.0 and encounter.department_id != "icu":
-                    return {
-                        "trigger_type": "SEPTIC_SHOCK_ICU_TRANSFER",
-                        "target_department": "icu",
-                        "urgency": "STAT_EMERGENCY",
-                        "rationale": f"Lactate máu tăng cao ({lactate_val} mmol/L >= 4.0) kèm suy tưới máu mô tiến triển. Cần chuyển ICU theo dõi huyết động xâm lấn!",
-                        "mandatory_orders": [
-                            "Duy trì Noradrenaline qua đường truyền trung tâm để đạt MAP >= 65 mmHg",
-                            "Chuẩn bị đặt catheter tĩnh mạch trung tâm (CVC)",
-                            "Định lượng lại Lactate máu sau 2 giờ"
-                        ]
-                    }
-            except (ValueError, TypeError):
-                pass
+        # 2. Phát hiện sốc nặng cần chuyển ICU (hỗ trợ cả mã LOINC 2524-7 và khóa 'lactate')
+        from core.domain.paraclinical import LOINCCanonicalResolver
+
+        lactate_val = LOINCCanonicalResolver.get_value(encounter.lab_results, "lactate")
+        if lactate_val is not None and lactate_val >= 4.0 and encounter.department_id != "icu":
+            return {
+                "trigger_type": "SEPTIC_SHOCK_ICU_TRANSFER",
+                "target_department": "icu",
+                "urgency": "STAT_EMERGENCY",
+                "rationale": f"Lactate máu tăng cao ({lactate_val} mmol/L >= 4.0) kèm suy tưới máu mô tiến triển. Cần chuyển ICU theo dõi huyết động xâm lấn!",
+                "mandatory_orders": [
+                    "Duy trì Noradrenaline qua đường truyền trung tâm để đạt MAP >= 65 mmHg",
+                    "Chuẩn bị đặt catheter tĩnh mạch trung tâm (CVC)",
+                    "Định lượng lại Lactate máu sau 2 giờ"
+                ]
+            }
 
         # 3. Chuyển về Nội Tổng Hợp khi bệnh nhân lão khoa đa bệnh nền đã ổn định cấp khoa chuyên biệt
         is_elderly = encounter.age >= 65
@@ -364,10 +362,13 @@ class DepartmentHubService:
         meds_txt = ", ".join(encounter.active_medications[:5]) if encounter.active_medications else "Chưa có"
 
         # A - Assessment
+        from core.domain.paraclinical import LOINCCanonicalResolver
+
         labs_summary = []
         for k in ["creatinine", "egfr", "wbc", "lactate", "potassium"]:
-            if k in encounter.lab_results:
-                labs_summary.append(f"{k.upper()}: {encounter.lab_results[k]}")
+            val = LOINCCanonicalResolver.get_value(encounter.lab_results, k)
+            if val is not None:
+                labs_summary.append(f"{k.upper()}: {val}")
         labs_txt = ", ".join(labs_summary) if labs_summary else "Xét nghiệm cơ bản trong giới hạn"
 
         return SBARSummary(

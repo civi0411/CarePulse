@@ -7,7 +7,7 @@ import pytest
 from core.domain.encounter import Encounter, ClinicalDiagnosis, VitalSigns
 from core.infrastructure.vector.qdrant_store import UnifiedQdrantStore, get_unified_vector_store
 from core.infrastructure.llm.tools import query_kg_subgraph, search_clinical_evidence, get_snapshot
-from core.infrastructure.kg.context_assembler import ContextAssembler
+from core.infrastructure.governance.ephemeral_projection import EphemeralClinicalProjection
 from core.infrastructure.llm.verifier import MultiStagePostLLMVerifier
 from core.infrastructure.llm.gateway import MockLLMGateway
 
@@ -70,18 +70,16 @@ def test_tool_8_search_clinical_evidence():
 
 def test_ephemeral_clinical_projection_zero_phi(sample_encounter):
     """Kiểm tra EphemeralClinicalProjection khử toàn bộ PHI (tên thật, mã thật)."""
-    assembler = ContextAssembler()
-    ephemeral_ctx = assembler.project_ephemeral(sample_encounter)
+    proj = EphemeralClinicalProjection.project_from(sample_encounter)
+    payload_str = str(proj.model_dump())
 
-    assert ephemeral_ctx.patient_id == "PAT-SESSION-01"
-    assert ephemeral_ctx.encounter_id == "ENC-SESSION-01"
-    assert "Real PHI" not in ephemeral_ctx.patient_summary["name"]
-    assert "Đã khử định danh" in ephemeral_ctx.patient_summary["name"]
-
-    prompt = assembler.build_llm_prompt(ephemeral_ctx)
-    assert "ENC-REAL-9999" not in prompt
-    assert "PAT-REAL-8888" not in prompt
-    assert "Tran Thi Real PHI" not in prompt
+    assert proj.session_patient_id == "PAT-SESSION-01"
+    assert proj.session_encounter_id == "ENC-SESSION-01"
+    assert proj.lab_results.get("egfr") == 35.0
+    assert "ENC-REAL-9999" not in payload_str
+    assert "PAT-REAL-8888" not in payload_str
+    assert "Tran Thi Real PHI" not in payload_str
+    assert "Real PHI" not in payload_str
 
 
 def test_post_llm_verifier_v0_catches_phi_leak():

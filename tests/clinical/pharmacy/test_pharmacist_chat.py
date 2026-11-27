@@ -10,8 +10,8 @@ from backend.app.presentation.main import app
 from core.infrastructure.governance.pii_redactor import pii_redactor
 redact = pii_redactor.redact_clinical_text
 from core.clinical_domains.pharmacy.rag import engine, store
-from core.clinical_domains.pharmacy.rag.embedder import FakeEmbedder
-from core.clinical_domains.pharmacy.rag.ingest import chunking
+from core.clinical_domains.pharmacy.rag.store import FakeEmbedder
+from scripts.pharmacy_ingest import chunking
 from core.clinical_domains.pharmacy.rag.retriever import retrieve, verify_sources
 
 FIXTURE = Path(__file__).parent / "fixtures" / "openfda_testdrug.json"

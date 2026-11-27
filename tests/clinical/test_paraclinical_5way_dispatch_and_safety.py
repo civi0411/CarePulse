@@ -4,7 +4,7 @@ Tests for Phase 3: Paraclinical 5-Way Fan-Out, Pre-Analytical Prerequisites & Mi
 """
 import pytest
 from core.agents.turn_engine import ClinicalTurnEngine, CLSEvent
-from core.clinical_domains.doctor.scoring import calculate_shock_index, check_red_flags
+from core.clinical_domains.scoring import calculate_shock_index, check_red_flags
 from core.clinical_domains.pharmacy.safety_grid import DeterministicSafetyGrid
 from core.domain.encounter import ClinicalDiagnosis, ClinicalOrder, Encounter
 from core.domain.timeline import DerivedTimeline

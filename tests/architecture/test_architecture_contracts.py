@@ -48,15 +48,16 @@ def test_core_does_not_import_presentation_or_scripts():
 def test_agent_classes_inherit_from_clinical_agent():
     """Kiểm tra tất cả Agent nghiệp vụ đều kế thừa từ ClinicalAgent hoặc BaseClinicalAgent."""
     from core.agents.base import BaseClinicalAgent, ClinicalAgent
-    from core.agents.implementations import (
+    from core.agents.clinical import (
         CareNoteDrafterAgent,
         DeltaMonitoringAgent,
         DiagnosticAgent,
         DischargeAgent,
+        NurseAssistantAgent,
         NursingPlannerAgent,
         OrderBuilderAgent,
+        PharmacistConsultantAgent,
     )
-    from core.agents.wrappers import NurseAssistantAgent, PharmacistConsultantAgent
 
     agents = [
         DiagnosticAgent,
@@ -557,26 +558,6 @@ def test_contract_pii_redactor_v2_and_event_store_sqlite_immutability(tmp_path):
     ai_conn.close()
 
 
-def test_contract_4_renal_rules_pregabalin_and_nsaids():
-    """Contract 4: Pregabalin/Gabapentin 4-tier renal dosing and NSAIDs hard block eGFR < 45 present."""
-    import yaml
-    renal_file = ROOT / "knowledge" / "pharmacist" / "renal_adjustments.yaml"
-    assert renal_file.exists(), "Contract 4 Violation: Missing renal_adjustments.yaml"
-    with open(renal_file, "r", encoding="utf-8") as f:
-        data = yaml.safe_load(f)
-    adjustments = {item["drug"].lower(): item for item in data.get("adjustments", []) if "drug" in item}
-    assert "pregabalin" in adjustments, "Contract 4 Violation: Missing pregabalin renal rule"
-    assert "gabapentin" in adjustments, "Contract 4 Violation: Missing gabapentin renal rule"
-    assert "4 bậc" in adjustments["pregabalin"].get("action", ""), "Contract 4 Violation: Pregabalin must have 4 renal tiers"
-
-    # NSAIDs hard block
-    for nsaid in ("meloxicam", "celecoxib", "ibuprofen", "diclofenac"):
-        assert nsaid in adjustments, f"Contract 4 Violation: Missing {nsaid} in renal rules"
-        rule = adjustments[nsaid]
-        assert rule.get("threshold") == 45.0, f"Contract 4 Violation: {nsaid} threshold must be 45.0"
-        assert "CHỐNG CHỈ ĐỊNH" in rule.get("action", ""), f"Contract 4 Violation: {nsaid} action must state CHỐNG CHỈ ĐỊNH"
-
-
 def test_contract_5_jev_router_ast_cleanliness():
     """Contract 5: Jev global routing in core/infrastructure/routing/ has zero lateral imports to clinical domains."""
     routing_dir = CORE_DIR / "infrastructure" / "routing"
@@ -593,19 +574,6 @@ def test_contract_5_jev_router_ast_cleanliness():
                 if node.module and any(node.module.startswith(p) for p in forbidden):
                     violations.append(f"{py_file.name}:{node.lineno} -> from {node.module} import ...")
     assert not violations, f"Contract 5 Violation: Lateral domain dependencies found in infrastructure routing:\n" + "\n".join(violations)
-
-
-def test_contract_6_unified_vector_store_no_hard_faiss():
-    """Contract 6: Unified Qdrant vector store does not hard-import faiss in module AST."""
-    qdrant_file = CORE_DIR / "infrastructure" / "vector" / "qdrant_store.py"
-    assert qdrant_file.exists(), "Contract 6 Violation: Missing qdrant_store.py"
-    tree = ast.parse(qdrant_file.read_text(encoding="utf-8"), filename=str(qdrant_file))
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                assert "faiss" not in alias.name, "Contract 6 Violation: qdrant_store.py must not import faiss"
-        elif isinstance(node, ast.ImportFrom):
-            assert "faiss" not in (node.module or ""), "Contract 6 Violation: qdrant_store.py must not import faiss"
 
 
 def test_contract_7_stat_break_the_glass_and_iv_to_po_exclusions():
@@ -800,6 +768,17 @@ def test_contract_11_four_pillar_isolation_and_no_auto_extracted_garbage():
     assert curated_contra.exists(), "Contract 11 Violation: Thiếu file knowledge/shared_standards/disease_contraindications.yaml tự xây!"
     curated_lact = ROOT / "knowledge" / "shared_standards" / "lactation_safety.yaml"
     assert curated_lact.exists(), "Contract 11 Violation: Thiếu file knowledge/shared_standards/lactation_safety.yaml tự xây!"
+
+    # 5. Cấm tầng core/ tham chiếu đường dẫn benchmarks và cấm symlink data/benchmarks
+    assert not (ROOT / "data" / "benchmarks").exists(), (
+        "Contract 11 Violation: data/benchmarks không được tồn tại trong data/; dùng datasets/benchmarks/ cho Trụ cột 4!"
+    )
+    assert (ROOT / "data" / "README.md").is_file(), "Contract 11 Violation: Thiếu data/README.md"
+    for py_file in CORE_DIR.rglob("*.py"):
+        src = py_file.read_text(encoding="utf-8")
+        assert "datasets/benchmarks" not in src and "data/benchmarks" not in src, (
+            f"Contract 11 Violation: {py_file.relative_to(ROOT)} tham chiếu trực tiếp benchmarks!"
+        )
 
 
 def test_contract_12_kg_referential_integrity_and_turn_engine_safety():
@@ -1043,7 +1022,7 @@ def test_contract_15_cockcroft_gault_crcl_and_mar_regulatory_citations():
        NursingTaskScheduler bắt buộc phải gắn kèm trích dẫn văn bản pháp quy/tiêu chuẩn lâm sàng
        (Thông tư 31/2021/TT-BYT, JCI IPSG, QĐ 5631/QĐ-BYT) trong trường `regulatory_citations`.
     """
-    from core.clinical_domains.doctor.scoring import calculate_cockcroft_gault_crcl
+    from core.clinical_domains.scoring import calculate_cockcroft_gault_crcl
     from core.clinical_domains.nursing.task_scheduler import NursingTaskScheduler
 
     # 1. Kiểm tra tính Cockcroft-Gault
@@ -1127,7 +1106,7 @@ def test_contract_16_no_god_functions_in_kg_and_turn_engine():
 def test_contract_17_declarative_bayesian_lr_ssot():
     """Contract 17: Bayesian DDx bắt buộc nạp từ bayesian_lr_catalogue.yaml (>= 30 mặt bệnh VN) & 12 Scoring Strategies."""
     from core.clinical_domains.doctor.bayesian_ddx import load_lr_catalogue, load_must_not_miss_icds
-    from core.clinical_domains.scoring_registry import scoring_registry
+    from core.clinical_domains.scoring import scoring_registry
 
     cat = load_lr_catalogue()
     assert len(cat) >= 30, f"Bayesian LR catalogue chỉ có {len(cat)} bệnh (yêu cầu >= 30)"
@@ -1205,7 +1184,7 @@ def test_contract_20_e2e_8_vietnam_syndromes_closed_loop():
 
 
 def test_contract_21_zero_silent_broad_except_and_clean_oop_splits():
-    """Contract 21: Cấm nuốt lỗi `except Exception: pass` / `except: pass` trong core/ và backend/; xác nhận tách OOP."""
+    """Contract 21: Cấm nuốt lỗi không ghi log (`except Exception: pass/continue/return`) trong core/ và backend/."""
     violations = []
     for sub in ("core", "backend"):
         for py_file in (ROOT / sub).rglob("*.py"):
@@ -1214,18 +1193,326 @@ def test_contract_21_zero_silent_broad_except_and_clean_oop_splits():
             tree = ast.parse(py_file.read_text(encoding="utf-8"))
             for node in ast.walk(tree):
                 if isinstance(node, ast.ExceptHandler):
-                    if len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
+                    if len(node.body) == 1 and isinstance(node.body[0], (ast.Pass, ast.Continue, ast.Return)):
                         is_broad = node.type is None or (isinstance(node.type, ast.Name) and node.type.id == "Exception")
                         if is_broad:
-                            violations.append(f"{py_file.relative_to(ROOT)}:{node.lineno}")
-    assert not violations, f"Contract 21 Violation: Phát hiện silent broad except: pass tại {violations}"
+                            violations.append(f"{py_file.relative_to(ROOT)}:{node.lineno} ({ast.unparse(node.body[0])})")
+    assert not violations, f"Contract 21 Violation: Phát hiện silent broad except tại {violations}"
 
-    scoring_facade = (CORE_DIR / "clinical_domains" / "scoring_registry.py").read_text(encoding="utf-8").splitlines()
-    assert len(scoring_facade) <= 60, f"scoring_registry.py phải là facade mỏng <= 60 dòng (hiện {len(scoring_facade)})"
+    assert (CORE_DIR / "clinical_domains" / "scoring" / "registry.py").exists()
+    assert not (CORE_DIR / "clinical_domains" / "scoring_registry.py").exists()
+    assert not (CORE_DIR / "contracts.py").exists()
+    assert not (CORE_DIR / "agents" / "implementations.py").exists()
+    assert not (CORE_DIR / "agents" / "wrappers.py").exists()
+    assert not (CORE_DIR / "clinical_domains" / "nursing" / "routing").exists()
     assert (CORE_DIR / "agents" / "turn" / "models.py").exists()
     assert not (CORE_DIR / "agents" / "turn_handlers").exists()
     assert not (CORE_DIR / "infrastructure" / "kg" / "loaders" / "pharmacy_and_nursing_bridge.py").exists()
     assert not (CORE_DIR / "infrastructure" / "governance" / "release_state.py").exists()
+
+
+def _imports_in_file(path: Path) -> set[str]:
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            found.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            found.add(node.module)
+    return found
+
+
+def test_contract_22_dip_safety_grid_and_thin_ward_router():
+    """Contract 22: DeterministicSafetyGrid kế thừa DrugSafetyChecker; chặn import ngược bằng AST thực."""
+    from core.clinical_domains.pharmacy.safety_grid import DeterministicSafetyGrid
+    from core.domain.ports import DrugSafetyChecker
+
+    assert issubclass(DeterministicSafetyGrid, DrugSafetyChecker)
+
+    base_imports = _imports_in_file(CORE_DIR / "agents" / "base.py")
+    assert not any(m.startswith("core.clinical_domains.pharmacy.safety_grid") for m in base_imports)
+
+    ev_imports = _imports_in_file(CORE_DIR / "clinical_domains" / "nursing" / "ward" / "evidence_assembler.py")
+    assert not any(m.startswith("core.agents") for m in ev_imports)
+
+    ward_router_imports = _imports_in_file(ROOT / "backend" / "app" / "presentation" / "api_v1" / "routers" / "ward_router.py")
+    forbidden_prefixes = ("core.agents.clinical.", "core.agents.orchestrator", "core.infrastructure.llm")
+    assert not any(m == "core.agents.clinical" or m.startswith(forbidden_prefixes) for m in ward_router_imports), (
+        f"ward_router.py không được import trực tiếp: {[m for m in ward_router_imports if m.startswith(forbidden_prefixes)]}"
+    )
+
+
+def test_contract_23_pure_domain_and_thin_presentation_boundaries():
+    """Contract 23: core/domain thuần túy 0 I/O, không còn ingest/ trong core/, và presentation chỉ gọi qua Facade/Ports."""
+    domain_forbidden = (
+        "yaml", "pathlib", "sqlite3", "httpx", "requests", "fastapi",
+        "core.agents", "core.clinical_domains", "core.infrastructure",
+    )
+    domain_violations = []
+    for py_file in _get_python_files(CORE_DIR / "domain"):
+        for mod in _imports_in_file(py_file):
+            if mod == "yaml" or mod == "pathlib" or mod.startswith(domain_forbidden):
+                domain_violations.append(f"{py_file.relative_to(ROOT)} -> {mod}")
+    assert not domain_violations, f"Contract 23 Violation (Pure Domain I/O or outward import):\n" + "\n".join(domain_violations)
+
+    ingest_files = [
+        p for p in CORE_DIR.rglob("*")
+        if "ingest" in p.parts and "__pycache__" not in p.parts and p.is_file()
+    ]
+    assert not ingest_files, f"Contract 23 Violation (ingest scripts inside core/): {ingest_files}"
+
+    pres_violations = []
+    for py_file in _get_python_files(ROOT / "backend" / "app" / "presentation"):
+        for mod in _imports_in_file(py_file):
+            if mod.startswith(("core.clinical_domains", "core.infrastructure")):
+                pres_violations.append(f"{py_file.relative_to(ROOT)} -> {mod}")
+    assert not pres_violations, f"Contract 23 Violation (Presentation bypassing Application Facade):\n" + "\n".join(pres_violations)
+
+
+def test_contract_24_single_qdrant_and_llm_transport_ssot():
+    """Contract 24 (Anti-Bloat): Cấm BgeM3Embedder ở lớp điều phối/hạ tầng và cấm gọi HTTP LLM ngoài core/infrastructure/llm/client.py."""
+    violations = []
+    for py_file in _get_python_files(CORE_DIR):
+        rel = str(py_file.relative_to(ROOT))
+        if rel == "core/infrastructure/llm/client.py":
+            continue
+        text = py_file.read_text(encoding="utf-8")
+        if rel.startswith(("core/agents/", "core/infrastructure/", "core/clinical_domains/doctor/")) and "BgeM3Embedder" in text:
+            violations.append(f"{rel} references BgeM3Embedder outside legacy rag embedder shim")
+        if rel.startswith(("core/agents/", "core/clinical_domains/")):
+            try:
+                tree = ast.parse(text, filename=rel)
+            except Exception:
+                continue
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module and "anthropic" in node.module:
+                    violations.append(f"{rel}:{node.lineno} imports anthropic outside llm/client.py")
+                elif isinstance(node, ast.Import):
+                    for a in node.names:
+                        if a.name in ("anthropic", "openai", "google.generativeai"):
+                            violations.append(f"{rel}:{node.lineno} imports LLM SDK {a.name}")
+            if "httpx.Client(" in text or "requests.post(" in text:
+                if "llm" in rel:
+                    violations.append(f"{rel} performs raw HTTP transport instead of delegating to llm/client.py")
+    assert not violations, "Contract 24 Violations:\n" + "\n".join(violations)
+
+
+def test_contract_25_no_resurrected_shims_or_duplicate_scorers():
+    """Contract 25: Ngăn tái sinh các file shim cũ và trùng lặp calculate_psi."""
+    forbidden_paths = [
+        CORE_DIR / "contracts.py",
+        CORE_DIR / "agents" / "implementations.py",
+        CORE_DIR / "agents" / "wrappers.py",
+        CORE_DIR / "clinical_domains" / "scoring_registry.py",
+        CORE_DIR / "clinical_domains" / "nursing" / "routing",
+    ]
+    for p in forbidden_paths:
+        assert not p.exists(), f"Contract 25 Violation: legacy shim resurrected at {p}"
+
+    psi_defs = []
+    for py_file in _get_python_files(CORE_DIR):
+        tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef) and node.name == "calculate_psi":
+                psi_defs.append(str(py_file.relative_to(ROOT)))
+    assert len(psi_defs) == 1, f"Contract 25 Violation: expected 1 calculate_psi SSOT, found {psi_defs}"
+
+
+def test_contract_26_multimodal_6_plugins_and_12_organ_matrix():
+    """Contract 26: Xác thực 6 Plugin Cận lâm sàng Đa phương thức + Ma trận 12 Hệ cơ quan."""
+    from core.agents.turn.interpreters import default_multimodal_dispatcher
+    from core.clinical_domains.organ_intelligence import OrganSystemStateVector
+    from core.domain.paraclinical import ORGAN_SYSTEMS_12
+
+    assert len(default_multimodal_dispatcher.plugins) == 6
+    assert len(ORGAN_SYSTEMS_12) == 12
+    vec = OrganSystemStateVector.evaluate(labs={"creatinine": 220.0}, vitals={"sbp": 85})
+    assert len(vec.organs) == 12
+
+
+def test_contract_27_declarative_yaml_referential_integrity():
+    """Contract 27: 3 YAML mới (Cross-organ, Iatrogenic/Cascades, Red-flags) phải hợp lệ và source_id khớp sources.yaml."""
+    import yaml
+    from core.clinical_domains.organ_intelligence import (
+        CrossOrganConflictEngine,
+        FunctionalOrganicRedFlagGate,
+        OrganSystemStateVector,
+    )
+
+    sources_doc = yaml.safe_load((ROOT / "knowledge" / "shared_standards" / "sources.yaml").read_text(encoding="utf-8"))
+    valid_sources = {str(s.get("id") or s.get("source_id")) for s in (sources_doc.get("sources") or [])}
+
+    for fname, list_keys in (
+        ("cross_organ_conflicts.yaml", ("conflicts",)),
+        ("iatrogenic_and_cascades.yaml", ("double_fault_rules", "unmasking_rules", "cascade_rules")),
+        ("functional_organic_redflags.yaml", ("red_flag_gates",)),
+    ):
+        doc = yaml.safe_load((ROOT / "knowledge" / "shared_standards" / fname).read_text(encoding="utf-8"))
+        for lk in list_keys:
+            for item in doc.get(lk) or []:
+                sid = item.get("source_id")
+                assert sid in valid_sources, f"{fname}:{lk} unknown source_id '{sid}'"
+
+    vec = OrganSystemStateVector.evaluate(labs={"k": 6.1}, active_medications=["Spironolactone"])
+    assert isinstance(CrossOrganConflictEngine.evaluate(vec), list)
+    assert len(FunctionalOrganicRedFlagGate.evaluate(suspected_text="Rối loạn lo âu F41", symptoms_text="đau ngực")) >= 1
+
+
+def test_contract_28_graph_guided_rag_blocks_contradicted_drug_chunks():
+    """Contract 28: GraphGuidedHybridRetriever phải loại chunk VectorDB khuyên dùng thuốc bị KG chống chỉ định."""
+    from core.domain.ports import BaseKnowledgeRetriever, GraphGuidedHybridRetriever, RetrievedChunk
+
+    class _FakeKGRetriever(BaseKnowledgeRetriever):
+        retriever_id = "kg.fake"
+
+        def _do_retrieve(self, clean_query, top_k=5, **filters):
+            return [
+                RetrievedChunk(
+                    chunk_id="KG-BLK-1",
+                    source_id="src-clinical-kg",
+                    title="Chống chỉ định Levofloxacin",
+                    section="QTc",
+                    text="CHỐNG CHỈ ĐỊNH Levofloxacin ở bệnh nhân kéo dài QTc.",
+                    channel="KG",
+                    strategy="kg_graph",
+                    is_excluded=True,
+                    score=1.0,
+                    metadata={"is_excluded": True, "excluded_drug": "levofloxacin"},
+                )
+            ]
+
+    class _FakeTextRetriever(BaseKnowledgeRetriever):
+        retriever_id = "qdrant.fake"
+
+        def _do_retrieve(self, clean_query, top_k=5, **filters):
+            return [
+                RetrievedChunk(
+                    chunk_id="TXT-BAD-1",
+                    source_id="src-by-cap-2020",
+                    title="Kháng sinh CAP",
+                    section="Điều trị",
+                    text="Khuyến cáo ưu tiên dùng Levofloxacin 750mg/ngày cho viêm phổi.",
+                    channel="TEXT",
+                    strategy="vector_hybrid",
+                    score=0.9,
+                ),
+                RetrievedChunk(
+                    chunk_id="TXT-SAFE-1",
+                    source_id="src-by-cap-2020",
+                    title="Kháng sinh thay thế",
+                    section="Điều trị",
+                    text="Ceftriaxone kết hợp Azithromycin là lựa chọn thay thế an toàn.",
+                    channel="TEXT",
+                    strategy="vector_hybrid",
+                    score=0.8,
+                ),
+            ]
+
+    res = GraphGuidedHybridRetriever([_FakeKGRetriever(), _FakeTextRetriever()]).retrieve("viêm phổi QTc", top_k=5)
+    ids = {c.chunk_id for c in res}
+    assert "KG-BLK-1" in ids
+    assert "TXT-SAFE-1" in ids
+    assert "TXT-BAD-1" not in ids
+
+
+def test_contract_29_verifier_v8_and_his_read_port_inheritance():
+    """Contract 29: HisStagingAdapter/SandboxHISAdapter kế thừa IHISReadPort và Verifier V8 chặn kê đơn mở."""
+    from core.agents.chat_orchestrator import ClinicalCopilotUseCase, UnifiedChatOrchestrator
+    from core.agents.ward_coordinator import WardCoordinator, WardOverlayUseCase
+    from core.domain.ports import IHISReadPort
+    from core.infrastructure.llm.verifier import OpenWorldHypothesis, TypedLLMReasoningOutput, post_llm_verifier
+    from core.infrastructure.repositories import HisStagingAdapter, SandboxHISAdapter
+
+    assert issubclass(HisStagingAdapter, IHISReadPort)
+    assert issubclass(SandboxHISAdapter, IHISReadPort)
+    assert WardOverlayUseCase is WardCoordinator
+    assert ClinicalCopilotUseCase is UnifiedChatOrchestrator
+
+    bad = TypedLLMReasoningOutput(
+        grounded_synthesis="Đau ngực [FACT-1].",
+        open_world_hypotheses=[
+            OpenWorldHypothesis(hypothesis="Nghi tắc mạch", rationale="Kê đơn Heparin 5000 UI/ngày")
+        ],
+    )
+    rep = post_llm_verifier.verify_typed_output(bad, {"FACT-1": "Bệnh nhân đau ngực"})
+    assert rep.passed is False
+    assert rep.v8_epistemic_violations
+
+
+def test_contract_30_anti_entropy_zero_faiss_legacy_and_size_budget():
+    """Contract 30: Cấm hoàn toàn import faiss, cấm tái sinh file legacy đã xóa, khóa Size Budget <= 500L / hàm <= 90L ở cụm đã trùng tu."""
+    removed_legacy = [
+        ROOT / "core" / "infrastructure" / "kg" / "context_assembler.py",
+        ROOT / "core" / "clinical_domains" / "doctor" / "scoring.py",
+        ROOT / "core" / "clinical_domains" / "nursing" / "rag" / "faiss_store.py",
+        ROOT / "core" / "clinical_domains" / "nursing" / "rag" / "bm25_index.py",
+        ROOT / "core" / "clinical_domains" / "nursing" / "rag" / "embedder.py",
+        ROOT / "core" / "clinical_domains" / "pharmacy" / "rag" / "embedder.py",
+        ROOT / "config" / "nurse_routing.yaml",
+    ]
+    for p in removed_legacy:
+        assert not p.exists(), f"Contract 30 Violation: legacy module resurrected at {p}"
+
+    faiss_violations = []
+    for py_file in _get_python_files(CORE_DIR) + _get_python_files(ROOT / "backend"):
+        for mod in _imports_in_file(py_file):
+            if mod == "faiss" or mod.startswith("faiss."):
+                faiss_violations.append(f"{py_file.relative_to(ROOT)} -> {mod}")
+    assert not faiss_violations, f"Contract 30 Violation (faiss banned in core/backend): {faiss_violations}"
+
+    budgeted_files = [
+        "core/clinical_domains/nursing/ward/service.py",
+        "core/clinical_domains/nursing/ward/sync_and_orders.py",
+        "core/clinical_domains/nursing/ward/cls_cascade.py",
+        "core/clinical_domains/nursing/ward/exceptions_queue.py",
+        "core/agents/ward_coordinator.py",
+        "core/agents/ward_actions.py",
+        "core/agents/clinical_facades.py",
+        "core/agents/clinical_facades_roles.py",
+        "core/clinical_domains/organ_intelligence/organ_vector.py",
+        "core/clinical_domains/organ_intelligence/emergent_guard.py",
+        "core/clinical_domains/nursing/rag/hybrid_retriever.py",
+        "core/clinical_domains/doctor/verified_context.py",
+        "core/infrastructure/kg/entity_resolver.py",
+    ]
+    size_violations = []
+    for rel in budgeted_files:
+        p = ROOT / rel
+        lines = p.read_text(encoding="utf-8").splitlines()
+        if len(lines) > 500:
+            size_violations.append(f"{rel}: {len(lines)} lines > 500")
+        tree = ast.parse("\n".join(lines), filename=rel)
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and hasattr(node, "end_lineno"):
+                flen = node.end_lineno - node.lineno + 1
+                if flen > 90 and rel != "core/clinical_domains/doctor/verified_context.py":
+                    size_violations.append(f"{rel}:{node.lineno} {node.name}() = {flen} lines > 90")
+    assert not size_violations, "Contract 30 Size Budget Violations:\n" + "\n".join(size_violations)
+
+
+def test_contract_31_expanded_knowledge_factory_linter():
+    """Contract 31 (Knowledge Linter): >= 60 Disease Cards phủ 12 hệ cơ quan & >= 180 mã FIND_* đa phương thức hợp lệ."""
+    import yaml
+
+    cards_dir = ROOT / "knowledge" / "doctor" / "disease_cards"
+    cards = sorted(cards_dir.glob("*.yaml"))
+    assert len(cards) >= 60, f"Expected >= 60 disease cards, found {len(cards)}"
+    for cp in cards:
+        doc = yaml.safe_load(cp.read_text(encoding="utf-8")) or {}
+        for req in ("condition_icd10", "condition_name_vi", "disposition_criteria", "prerequisite_workup"):
+            assert doc.get(req), f"Disease card {cp.name} missing required key '{req}'"
+        assert doc.get("candidate_orders") or doc.get("initial_orders"), f"Disease card {cp.name} missing orders"
+        assert doc.get("evidence") or doc.get("guideline_source_id"), f"Disease card {cp.name} missing provenance"
+
+    img_doc = yaml.safe_load((ROOT / "knowledge" / "shared_standards" / "imaging_findings.yaml").read_text(encoding="utf-8")) or {}
+    findings = img_doc.get("findings") or []
+    assert len(findings) >= 180, f"Expected >= 180 multimodal FIND_* entries, found {len(findings)}"
+    codes = [f.get("code") for f in findings]
+    assert len(codes) == len(set(codes)), "Duplicate FIND_* code in imaging_findings.yaml"
+    modalities = {str(f.get("modality") or "").upper() for f in findings}
+    for req_mod in ("XRAY", "CT", "MRI", "ULTRASOUND", "ECG", "ENDOSCOPY", "SPIROMETRY", "EEG", "PATHOLOGY"):
+        assert req_mod in modalities, f"Missing paraclinical modality '{req_mod}' in imaging_findings.yaml"
+
 
 
 

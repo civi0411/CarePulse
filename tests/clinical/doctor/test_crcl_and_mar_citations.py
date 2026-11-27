@@ -1,7 +1,7 @@
 """
 Unit tests for Cockcroft-Gault CrCl calculation and Nursing Task Regulatory Citations.
 """
-from core.clinical_domains.doctor.scoring import calculate_cockcroft_gault_crcl
+from core.clinical_domains.scoring import calculate_cockcroft_gault_crcl
 from core.clinical_domains.nursing.task_scheduler import NursingTaskScheduler
 from core.domain.encounter import Encounter, ClinicalOrder
 

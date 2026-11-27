@@ -1,6 +1,8 @@
 """Test double dùng chung."""
+import atexit
 import hashlib
 import importlib
+import shutil
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,18 +13,41 @@ import pytest
 # Phải đặt trước mọi import `core.clinical_domains.nursing`: singleton `ward` dựng lúc import và xóa task trong kho mặc định.
 from core.infrastructure.repositories import ward_state_store
 
-ward_state_store._DEFAULT_DB_PATH = Path(tempfile.mkdtemp(prefix="carepulse-test-ward-")) / "ward_state.db"
+_TEST_WARD_DIR = Path(tempfile.mkdtemp(prefix="carepulse-test-ward-"))
+atexit.register(lambda: shutil.rmtree(_TEST_WARD_DIR, ignore_errors=True))
+ward_state_store._DEFAULT_DB_PATH = _TEST_WARD_DIR / "ward_state.db"
 
 import core.clinical_domains.nursing.rag as nursing_rag
 from core.clinical_domains.nursing.assistant import careplan
 from core.clinical_domains.nursing.rag import (
-    BM25Index, CP03KnowledgeRepository, FaissVectorStore, HybridRRFStrategy, NursingCareService, NursingLLMConfig,
+    CP03KnowledgeRepository, HybridRRFStrategy, NursingCareService, NursingLLMConfig,
     NursingLLMGateway, RetrievalConfig,
 )
 from core.clinical_domains.nursing.rag.text_utils import tokenize_vi
+from core.domain.ports import Principal
+from core.infrastructure.governance.identity import SECRET_ENV, HmacTokenVerifier
 from core.infrastructure.routing import (
     ClassifierUnavailable, Prediction, TaskClassifier, TaskRouter, load_routing_config,
 )
+
+TEST_SECRET = "test-secret-" + "x" * 32
+
+
+def make_bearer_headers(role: str = "doctor_order", user_id: str | None = None, secret: str = TEST_SECRET, ttl: int = 600) -> dict[str, str]:
+    who = Principal(user_id=user_id or f"u-{role}", role=role)
+    return {"Authorization": f"Bearer {HmacTokenVerifier(secret.encode()).issue(who, ttl)}"}
+
+
+@pytest.fixture
+def auth_env(monkeypatch):
+    """Đặt secret xác thực HMAC cho riêng từng test mà không làm ô nhiễm os.environ toàn cục lúc import."""
+    monkeypatch.setenv(SECRET_ENV, TEST_SECRET)
+    return TEST_SECRET
+
+
+@pytest.fixture
+def bearer_headers(auth_env):
+    return lambda role="doctor_order", user_id=None: make_bearer_headers(role=role, user_id=user_id, secret=auth_env)
 
 
 # ------------------------------------------------------------------ tầng tích hợp: RAG điều dưỡng kín
@@ -45,15 +70,10 @@ class HashingEmbedder:
 
 
 @pytest.fixture(scope="session")
-def hermetic_nurse_index(tmp_path_factory):
-    """BM25 + FAISS dựng một lần mỗi phiên test vào thư mục tạm, phủ đủ kho CP03 (retriever bắt buộc phủ đủ)."""
+def hermetic_nurse_index():
+    """HybridRRFStrategy in-memory dựng 1 lần mỗi phiên test, không dùng FAISS/BM25 JSON."""
     repo = CP03KnowledgeRepository()
-    root = tmp_path_factory.mktemp("nurse_index")
-    cfg = RetrievalConfig()
-    BM25Index.build(repo.chunks, k1=cfg.bm25_k1, b=cfg.bm25_b, qt_titles=repo.qt_titles).save(root / "bm25_index")
-    embedder = HashingEmbedder()
-    FaissVectorStore(root / "faiss_index").build_or_update(repo.chunks, embedder=embedder, model_name=embedder.model_name)
-    retriever = HybridRRFStrategy(repo, index_dir=root / "faiss_index", bm25_dir=root / "bm25_index", embedder=embedder)
+    retriever = HybridRRFStrategy(repo, embedder=HashingEmbedder())
     return SimpleNamespace(repo=repo, retriever=retriever)
 
 

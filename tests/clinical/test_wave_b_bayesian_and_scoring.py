@@ -24,7 +24,7 @@ from core.clinical_domains.doctor.bayesian_ddx import (
     DEFAULT_LR_CATALOGUE,
     MUST_NOT_MISS_ICDS,
 )
-from core.clinical_domains.scoring_registry import (
+from core.clinical_domains.scoring import (
     scoring_registry,
     NEWS2Strategy,
     HEARTStrategy,

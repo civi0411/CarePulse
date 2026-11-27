@@ -18,7 +18,7 @@ from core.agents.clinical.diagnostic import DiagnosticAgent
 from core.agents.clinical.order_builder import OrderBuilderAgent
 from core.agents.clinical.nursing_planner import NursingPlannerAgent
 from core.clinical_domains.doctor.order_diff import daily_order_diff_engine
-from core.clinical_domains.doctor.scoring import calculate_egfr_ckd_epi
+from core.clinical_domains.scoring import calculate_egfr_ckd_epi
 from core.clinical_domains.doctor.wisca import wisca_engine
 from core.clinical_domains.nursing.ward.safety import check_line
 from core.clinical_domains.pharmacy.safety_grid import safety_grid

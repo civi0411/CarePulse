@@ -80,12 +80,12 @@ def test_out_of_domain_guard_prevents_cardiology_mismatch():
     assert len(in_dom["chan_doan_ung_vien"]) >= 1
 
 
-def test_hybrid_retriever_with_faiss_and_13542_order(hermetic_nurse_index):
+def test_hybrid_retriever_with_qdrant_or_inmemory_and_13542_order(hermetic_nurse_index):
     retriever = hermetic_nurse_index.retriever
-    assert retriever.faiss_store.count == len(hermetic_nurse_index.repo.chunks)
+    assert retriever.chunk_count == len(hermetic_nurse_index.repo.chunks)
     res = retriever.retrieve("kho tho tang tiet dom benh phoi tac nghen man tinh", quy_trinh="qt01")
 
-    assert res["mode"] == "hybrid_faiss_bm25_rrf"
+    assert res["mode"] == "hybrid_bm25_dense_rrf"
     assert res["rrf_k"] == 40
     assert len(res["ranked"]) == 5
     assert res["order_pattern"] == [1, 3, 5, 4, 2]

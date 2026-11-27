@@ -15,9 +15,10 @@ from core.clinical_domains.pharmacy.common import env
 from core.infrastructure.governance.pii_redactor import pii_redactor
 redact = pii_redactor.redact_clinical_text
 from core.clinical_domains.pharmacy.rag import config, drugs, fda_tables, interactions, renal, store
-from core.clinical_domains.pharmacy.rag.embedder import BgeM3Embedder, FakeEmbedder
-from core.clinical_domains.pharmacy.rag.ingest import chunk_docs, chunking
-from core.clinical_domains.pharmacy.rag.ingest.fetch_openfda import pick_label
+from core.clinical_domains.pharmacy.rag.store import FakeEmbedder
+from scripts.pharmacy_ingest.ingest_embedder import BgeM3Embedder
+from scripts.pharmacy_ingest import chunk_docs, chunking
+from scripts.pharmacy_ingest.fetch_openfda import pick_label
 from core.clinical_domains.pharmacy.rag.retrieve import aspects, detect_drugs, retrieve
 
 FIXTURE = Path(__file__).parent / "fixtures" / "openfda_testdrug.json"

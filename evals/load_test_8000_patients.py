@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Dict, List, Tuple
 
 from core.agents.turn_engine import CLSEvent, ClinicalTurnEngine
-from core.clinical_domains.doctor.scoring import calculate_curb65
+from core.clinical_domains.scoring import calculate_curb65
 from core.clinical_domains.pharmacy.safety_grid import DeterministicSafetyGrid
 from core.domain.encounter import ClinicalDiagnosis, Encounter
 

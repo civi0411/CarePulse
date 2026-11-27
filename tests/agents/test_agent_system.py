@@ -5,7 +5,7 @@ Kiểm tra toàn bộ 5 Agents, Guardrails, Human Gates, Reset Policy và Orches
 import pytest
 
 from core.agents.context import ClinicalContext
-from core.agents.implementations import (
+from core.agents.clinical import (
     DeltaMonitoringAgent,
     DiagnosticAgent,
     DischargeAgent,

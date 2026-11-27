@@ -1,26 +1,22 @@
 """
 Integration Tests for Ward API with TurnEngine CLS Events, Idempotency-Key, Optimistic Version Locking, and Discharge TTL.
 """
-import os
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.presentation.main import app
 from core.clinical_domains.nursing.ward.service import ward
 from core.domain.encounter import ClinicalDiagnosis, ClinicalOrder, Encounter
-from core.domain.ports import Principal
 from core.domain.timeline import DerivedTimeline
 from core.clinical_domains.doctor.order_diff import IV_TO_PO_HARD_EXCLUSIONS, DailyOrderDiffEngine
-from core.infrastructure.governance.identity import SECRET_ENV, HmacTokenVerifier
-
-TEST_SECRET = "test-secret-" + "x" * 32
-os.environ[SECRET_ENV] = TEST_SECRET
+from tests.conftest import make_bearer_headers as bearer
 
 client = TestClient(app)
 
 
-def bearer(role="doctor_order", user_id=None):
-    who = Principal(user_id=user_id or f"u-{role}", role=role)
-    return {"Authorization": f"Bearer {HmacTokenVerifier(TEST_SECRET.encode()).issue(who, 600)}"}
+@pytest.fixture(autouse=True)
+def _use_test_auth(auth_env):
+    return auth_env
 
 
 def test_ward_idempotency_key_prevents_duplicate_mutations():

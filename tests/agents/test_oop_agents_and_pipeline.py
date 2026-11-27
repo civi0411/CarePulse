@@ -5,9 +5,8 @@ import pytest
 
 from core.agents.blackboard import EncounterBlackboard
 from core.agents.context import ClinicalContext
-from core.agents.implementations import DiagnosticAgent
+from core.agents.clinical import DiagnosticAgent, NurseAssistantAgent, PharmacistConsultantAgent
 from core.agents.pipeline import default_pipeline
-from core.agents.wrappers import NurseAssistantAgent, PharmacistConsultantAgent
 
 
 @pytest.fixture

@@ -1,6 +1,6 @@
 """Kiểm thử danh mục BHYT kèm link HDSD: chuẩn hoá tên tiếng Việt, tách thuốc phối hợp, chấm mức khớp.
 RxNorm giả lập bằng bảng tra trong bộ nhớ: không gọi mạng."""
-from core.clinical_domains.pharmacy.rag.ingest import bhyt_hdsd as m
+from scripts.pharmacy_ingest import bhyt_hdsd as m
 
 
 class FakeRxNorm:

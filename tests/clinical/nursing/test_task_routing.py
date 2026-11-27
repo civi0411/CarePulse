@@ -1,6 +1,6 @@
 """Định tuyến chatbox điều dưỡng: luật chấp nhận/hỏi lại, adapter Jev, hợp đồng danh mục.
 
-Ngưỡng lấy từ config/nurse_routing.yaml, không viết cứng trong kiểm thử.
+Ngưỡng lấy từ config/routing.yaml, không viết cứng trong kiểm thử.
 """
 import json
 

@@ -12,11 +12,11 @@ from tests.ward_fixture_cases import WARD_CASES
 from core.clinical_domains.nursing.ward.orders import ROLES, SIGNERS, OrderError
 from core.clinical_domains.nursing.ward.service import WardService
 from core.domain.ports import Principal
-from core.infrastructure.governance.identity import SECRET_ENV, HmacTokenVerifier
+from core.infrastructure.governance.identity import SECRET_ENV
+from tests.conftest import TEST_SECRET, make_bearer_headers
 
 ALL = SIGNERS
 AS = {r: Principal(user_id=f"u-{r}", role=r) for r in ROLES}  # mỗi vai một người khác nhau
-TEST_SECRET = "test-secret-" + "x" * 32
 
 
 @pytest.fixture
@@ -105,11 +105,13 @@ def test_no_pathway_goes_safe_mode(w):
     assert "chưa có phác đồ" in s["degradedReason"]
 
 
-# ------------------------------------------------------------------ duyệt hai vai (bác sĩ, dược sĩ)
-def test_official_only_with_doctor_and_pharmacist(w):
-    s = confirm_all(w, "ca-01", roles=("doctor_order",))
+# ------------------------------------------------------------------ duyệt hai vai (dual_sign)
+def test_official_only_with_doctor_and_pharmacist(monkeypatch):
+    monkeypatch.setenv("CAREPULSE_ORDER_MODE", "dual_sign")
+    w2 = WardService()
+    s = confirm_all(w2, "ca-01", roles=("doctor_order",))
     assert s["status"] == "draft"
-    s = confirm_all(w, "ca-01")
+    s = confirm_all(w2, "ca-01")
     assert s["status"] == "official" and s["officialAt"]
     assert all(set(ln["confirm"]) == {"doctor_order", "doctor_drug"} for ln in s["lines"])
 
@@ -124,10 +126,12 @@ def test_nurse_cannot_sign_orders(w):
     assert e.value.status == 403
 
 
-def test_doctor_edit_resets_other_roles(w):
-    confirm_all(w, "ca-01")
-    cef = by_drug(w.sheet("ca-01"), "ceftriaxone")["id"]
-    s = w.act("ca-01", "edit", AS["doctor_order"], cef, changes={"frequency": "1 lần/ngày, truyền 60 phút"}, reason="Truyền chậm hơn")
+def test_doctor_edit_resets_other_roles(monkeypatch):
+    monkeypatch.setenv("CAREPULSE_ORDER_MODE", "dual_sign")
+    w2 = WardService()
+    confirm_all(w2, "ca-01")
+    cef = by_drug(w2.sheet("ca-01"), "ceftriaxone")["id"]
+    s = w2.act("ca-01", "edit", AS["doctor_order"], cef, changes={"frequency": "1 lần/ngày, truyền 60 phút"}, reason="Truyền chậm hơn")
     ln = line(s, cef)
     assert ln["edited"] and ln["rev"] == 2 and ln["history"][-1]["reason"] == "Truyền chậm hơn"
     assert ln["confirm"] == {"doctor_order": AS["doctor_order"].user_id, "doctor_drug": None}
@@ -218,22 +222,24 @@ def test_careplan_locked_until_official(w, hermetic_nurse_rag):
     assert cp["suggestions"]["fromOrders"], "ghi chú thực hiện từ y lệnh (dị ứng chéo, thuốc nguy cơ cao)"
 
 
-def test_order_required_items_become_requests_and_relock(w, hermetic_nurse_rag):
-    confirm_all(w, "ca-01")
-    d = w.careplan("ca-01")["suggestions"]["diagnoses"][0]
+def test_order_required_items_become_requests_and_relock(monkeypatch, hermetic_nurse_rag):
+    monkeypatch.setenv("CAREPULSE_ORDER_MODE", "dual_sign")
+    w2 = WardService(cases=WARD_CASES)
+    confirm_all(w2, "ca-01")
+    d = w2.careplan("ca-01")["suggestions"]["diagnoses"][0]
     plan = {"diagnoses": [{"id": d["id"], "noc": [{"code": n["code"], "target": 4, "time": "24 giờ"} for n in d["noc"]],
                            "nic": [{"code": n["code"], "acts": n["activities"] + ["Cho thở oxy 2 lít/phút"]} for n in d["nic"]]}],
             "custom": ["Hướng dẫn người nhà nhận biết dấu hiệu chảy máu", "Truyền dịch nếu sốt cao"], "reviewed": True}
     with pytest.raises(OrderError):
-        w.save_plan("ca-01", AS["doctor_order"], plan)  # bác sĩ chỉ xem, góp ý
-    r = w.save_plan("ca-01", AS["nurse"], plan)
+        w2.save_plan("ca-01", AS["doctor_order"], plan)  # bác sĩ chỉ xem, góp ý
+    r = w2.save_plan("ca-01", AS["nurse"], plan)
     assert set(r["moved"]) == {"Cho thở oxy 2 lít/phút", "Truyền dịch nếu sốt cao"}
     assert r["plan"]["custom"] == ["Hướng dẫn người nhà nhận biết dấu hiệu chảy máu"]
     acts = [a["text"] for n in r["plan"]["diagnoses"][0]["nic"] for a in n["acts"]]
     assert "Cho thở oxy 2 lít/phút" not in acts  # hoạt động có sẵn trong thư viện thì giữ, hoạt động tự viết cần y lệnh thì chuyển
-    s = w.resolve_request("ca-01", "R1", AS["doctor_order"], True)
+    s = w2.resolve_request("ca-01", "R1", AS["doctor_order"], True)
     assert s["lines"][-1]["origin"] == "nurse_request" and s["status"] == "draft"
-    assert w.careplan("ca-01")["locked"], "y lệnh đổi sau khi chốt → kế hoạch khóa"
+    assert w2.careplan("ca-01")["locked"], "y lệnh đổi sau khi chốt → kế hoạch khóa"
 
 
 def test_unknown_nanda_rejected(w, hermetic_nurse_rag):
@@ -279,12 +285,13 @@ def api(monkeypatch):
 
 
 def bearer(role, user_id=None, secret=TEST_SECRET, ttl=600):
-    who = Principal(user_id=user_id or AS[role].user_id, role=role)
-    return {"Authorization": f"Bearer {HmacTokenVerifier(secret.encode()).issue(who, ttl)}"}
+    return make_bearer_headers(role=role, user_id=user_id or AS[role].user_id, secret=secret, ttl=ttl)
 
 
-def test_api_roundtrip(api):
+def test_api_roundtrip(api, monkeypatch):
+    monkeypatch.setenv("CAREPULSE_ORDER_MODE", "dual_sign")
     c = api
+    c.post("/api/v1/ward/reset", headers=bearer("nurse"))
     ids = [p["id"] for p in c.get("/api/v1/ward/patients", headers=bearer("nurse")).json()]
     assert ids == [case["id"] for case in load_cases()]
     lid = c.get("/api/v1/ward/patients/ca-01/orders", headers=bearer("nurse")).json()["lines"][0]["id"]
@@ -357,7 +364,7 @@ def test_chat_with_case_context_routes_to_ward_tools(api, route_chat):
     assert diag["kind"] == "case" and diag["view"] == "diagnosis" and diag["caseId"] == "ca-01"
     assert "disposition" in diag and "prerequisite_orders" in diag
     note = _chat(c, "Ghi phiếu chăm sóc", "ca-01")
-    assert note["note"]["form"]["code"] == "MS: 09/BV-01" and "THEO DÕI DIỄN BIẾN" in note["text"]
+    assert "09/BV-01" in note["note"]["form"]["code"] and "TT 32/2023" in note["note"]["form"]["code"] and "THEO DÕI DIỄN BIẾN" in note["text"]
     assert "NB dị ứng Penicillin" in note["note"]["rows"][0]["follow"]
     # không gắn ca: vẫn là chatbox tra cứu như cũ
     assert _chat(c, "Rửa tay bao lâu là đủ?")["kind"] == "lookup"

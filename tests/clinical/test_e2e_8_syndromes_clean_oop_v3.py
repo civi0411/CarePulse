@@ -9,7 +9,7 @@ from core.agents.clinical.order_builder import OrderBuilderAgent
 from core.agents.context import ClinicalContext
 from core.agents.turn_engine import CLSEvent, ClinicalTurnEngine
 from core.clinical_domains.doctor.bayesian_ddx import bayesian_ddx_engine
-from core.clinical_domains.scoring_registry import scoring_registry
+from core.clinical_domains.scoring import scoring_registry
 from core.domain.encounter import ClinicalDiagnosis, ClinicalOrder, Encounter
 from core.infrastructure.kg.service import kg_service
 

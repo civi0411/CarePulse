@@ -24,7 +24,7 @@ from core.infrastructure.events.store import EventStore
 from core.infrastructure.governance.pii_redactor import pii_redactor
 from core.infrastructure.governance.prompt_guard import prompt_guard
 from core.infrastructure.governance.sanitize import sanitize_html
-from core.infrastructure.kg.context_assembler import ContextAssembler
+from core.infrastructure.governance.ephemeral_projection import EphemeralClinicalProjection
 from core.infrastructure.llm.verifier import MultiStagePostLLMVerifier
 from core.infrastructure.routing import TaskRouter, load_routing_config
 
@@ -326,12 +326,13 @@ def test_scenario_16_zero_phi_airlock_projection():
         lab_results={"egfr": 35.0},
         primary_diagnosis=ClinicalDiagnosis(icd10="I50.9", title="Suy tim", certainty="CONFIRMED"),
     )
-    assembler = ContextAssembler()
-    projection = assembler.project_ephemeral(enc)
-    assert projection.patient_id == "PAT-SESSION-01"
-    assert projection.encounter_id == "ENC-SESSION-01"
-    assert "Real PHI" not in str(projection.patient_summary)
-    assert "Tran Thi" not in str(projection.patient_summary)
+    projection = EphemeralClinicalProjection.project_from(enc)
+    proj_str = str(projection.model_dump())
+    assert projection.session_patient_id == "PAT-SESSION-01"
+    assert projection.session_encounter_id == "ENC-SESSION-01"
+    assert "Real PHI" not in proj_str
+    assert "Tran Thi" not in proj_str
+    assert "ENC-REAL-9999" not in proj_str
 
 
 # ----------------------------------------------------------------------

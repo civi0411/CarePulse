@@ -1,0 +1,26 @@
+{
+  "mimic_iv_demo_ablation": {
+    "admissions_with_labs": 251,
+    "raw_abnormal_lab_events": 5041,
+    "double_fault_drug_lab_pairs_checked": 184,
+    "double_fault_orthogonally_validated": 0,
+    "double_fault_evi_workup_enforced": 184,
+    "mar_decay_candidate_events": 466,
+    "mar_stale_by_intervention_detected": 66
+  },
+  "ddxplus_conformal": {
+    "ddxplus_calibration_n": 1000,
+    "ddxplus_test_n": 1000,
+    "empirical_coverage": 0.937,
+    "target_coverage": 0.9,
+    "abstention_rate": 0.864,
+    "hierarchical_pooling_rate": 0.365,
+    "lane1_safety_untouched_100pct": true
+  },
+  "claim_plan_20_run_invariance": {
+    "runs": 20,
+    "unique_fact_catalog_hashes": 1,
+    "invariance_100pct": true,
+    "fact_count": 13
+  }
+}

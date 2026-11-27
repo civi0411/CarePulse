@@ -2,7 +2,7 @@
 
 import pytest
 from core.domain.encounter import Encounter, VitalSigns, LabValue
-from core.infrastructure.kg.context_assembler import (
+from core.clinical_domains.doctor.verified_context import (
     ContextAssembler,
     context_assembler,
     VerifiedClinicalContext,

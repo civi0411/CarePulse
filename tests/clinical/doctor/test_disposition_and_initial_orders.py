@@ -293,7 +293,7 @@ def test_hybrid_pipeline_e2e_disposition_and_initial_orders():
 
 def test_obstetric_renal_guard_and_egfr_validation():
     """Kiểm tra hàng rào an toàn sản khoa: eGFR CKD-EPI và Cờ đỏ Creatinine thai kỳ."""
-    from core.clinical_domains.doctor.scoring import calculate_egfr_ckd_epi, check_red_flags
+    from core.clinical_domains.scoring import calculate_egfr_ckd_epi, check_red_flags
 
     # 1. Bệnh nhân nam bình thường
     male_res = calculate_egfr_ckd_epi(creatinine_umol_l=80.0, age=40, is_male=True, is_pregnant=False)

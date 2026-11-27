@@ -115,8 +115,9 @@ def test_ward_state_store_persistence(tmp_path):
     assert any(t["task_id"] == "t-01" and t["status"] == "COMPLETED" for t in reloaded)
 
 
-def test_ward_service_task_lifecycle_and_safety_checks(tmp_path):
+def test_ward_service_task_lifecycle_and_safety_checks(tmp_path, monkeypatch):
     """Verify WardService complete_nursing_task enforces lock state and 5 rights."""
+    monkeypatch.setenv("CAREPULSE_ORDER_MODE", "dual_sign")
     db_file = tmp_path / "ward_test.db"
     store = WardStateStore(db_path=db_file)
     ws = WardService(store=store)

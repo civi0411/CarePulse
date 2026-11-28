@@ -3,7 +3,6 @@ condition_icd10: N20.1
 condition_name_vi: Cơn đau quặn thận / Sỏi niệu quản
 condition_name_en: Ureteral Calculus / Renal Colic
 must_not_miss: false
-guideline_source_id: SRC_BYT_TIETNIEU_2015
 syndrome_cluster: RENAL_GU
 population:
   age_min: 15
@@ -37,19 +36,6 @@ prerequisite_workup:
     name: Tổng phân tích nước tiểu & Creatinine/eGFR
     loinc: 2160-0
     priority: STAT
-initial_orders: &id001
-- item_name: Drotaverine (No-Spa) giảm co thắt
-  atc_code: A03AD02
-  dose: 40-80 mg
-  route: IV
-  frequency: Tiêm tĩnh mạch chậm mỗi 8 giờ khi đau
-  intent: RESCUE
-- item_name: Tamsulosin (tống sỏi niệu quản đoạn dưới <= 10mm)
-  atc_code: G04CA02
-  dose: 0.4 mg
-  route: PO
-  frequency: Uống 1 viên/ngày buổi tối
-  intent: TARGETED
 nursing_monitoring_orders:
   procedure_id: qt19
   nanda_code: '00132'
@@ -68,6 +54,16 @@ evidence:
 - source_id: SRC_BYT_TIETNIEU_2015
   recommendation_grade: A
 candidate_orders:
-  first_line:
-    description: Phác đồ chuẩn từ thẻ bệnh
-    regimens: *id001
+  inpatient_ward_empiric:
+    description: Phác đồ chuẩn hóa từ thẻ bệnh
+    regimen:
+    - drug_generic: Drotaverine (No-Spa) giảm co thắt
+      atc_code: A03AD02
+      dose: 40-80 mg
+      route: IV
+      frequency: Tiêm tĩnh mạch chậm mỗi 8 giờ khi đau
+    - drug_generic: Tamsulosin (tống sỏi niệu quản đoạn dưới <= 10mm)
+      atc_code: G04CA02
+      dose: 0.4 mg
+      route: PO
+      frequency: Uống 1 viên/ngày buổi tối

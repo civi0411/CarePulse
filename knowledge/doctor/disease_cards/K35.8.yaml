@@ -3,7 +3,6 @@ condition_icd10: K35.8
 condition_name_vi: Viêm ruột thừa cấp
 condition_name_en: Acute Appendicitis
 must_not_miss: true
-guideline_source_id: src-vn-byt-ngoai-khoa
 syndrome_cluster: ACUTE_ABDOMEN
 population:
   age_min: 5
@@ -39,17 +38,6 @@ prerequisite_workup:
     name: Tổng phân tích tế bào máu (WBC, %Neu) & beta-hCG (nữ tuổi sinh đẻ)
     loinc: 6690-2
     priority: STAT
-initial_orders: &id001
-- item_name: Nhịn ăn uống hoàn toàn (NPO) chuẩn bị phẫu thuật
-  order_type: nursing
-  route: N/A
-  frequency: Liên tục trước mổ
-- item_name: Cefoxitin (hoặc Ceftriaxone + Metronidazole dự phòng trước mổ)
-  atc_code: J01DD04
-  dose: 1-2 g + 500 mg
-  route: IV
-  frequency: Tiêm tĩnh mạch 30-60 phút trước rạch da
-  intent: PROPHYLAXIS
 nursing_monitoring_orders:
   procedure_id: qt15
   nanda_code: '00132'
@@ -68,6 +56,16 @@ evidence:
 - source_id: src-vn-byt-ngoai-khoa
   recommendation_grade: A
 candidate_orders:
-  first_line:
-    description: Phác đồ chuẩn từ thẻ bệnh
-    regimens: *id001
+  inpatient_ward_empiric:
+    description: Phác đồ chuẩn hóa từ thẻ bệnh
+    regimen:
+    - drug_generic: Nhịn ăn uống hoàn toàn (NPO) chuẩn bị phẫu thuật
+      atc_code: ''
+      dose: ''
+      route: N/A
+      frequency: Liên tục trước mổ
+    - drug_generic: Cefoxitin (hoặc Ceftriaxone + Metronidazole dự phòng trước mổ)
+      atc_code: J01DD04
+      dose: 1-2 g + 500 mg
+      route: IV
+      frequency: Tiêm tĩnh mạch 30-60 phút trước rạch da

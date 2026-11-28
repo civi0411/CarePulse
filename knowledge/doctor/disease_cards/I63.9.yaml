@@ -3,7 +3,6 @@ condition_icd10: I63.9
 condition_name_vi: Đột quỵ nhồi máu não cấp
 condition_name_en: Acute Ischemic Stroke
 must_not_miss: true
-guideline_source_id: SRC_BYT_STROKE_2020
 syndrome_cluster: STROKE_NEURO
 population:
   age_min: 18
@@ -29,19 +28,6 @@ prerequisite_workup:
     name: Glucose mao mạch tại giường (loại trừ hạ đường huyết) & INR/Tiểu cầu
     loinc: 2339-0
     priority: STAT
-initial_orders: &id001
-- item_name: Alteplase (rt-PA) — CHỈ KHI CT KHÔNG XUẤT HUYẾT & TRONG <= 4.5 GIỜ
-  atc_code: B01AD02
-  dose: '0.9 mg/kg (tối đa 90 mg): 10% bolus IV 1 phút, 90% truyền trong 60 phút'
-  route: IV
-  frequency: STAT Code Stroke (Huyết áp < 185/110 mmHg trước truyền)
-  intent: RESCUE
-- item_name: Aspirin (nếu không dùng tiêu sợi huyết hoặc sau 24h kiểm tra CT)
-  atc_code: B01AC06
-  dose: 160-300 mg
-  route: PO
-  frequency: Liều nạp 1 lần, sau đó 81-100 mg/ngày
-  intent: TARGETED
 nursing_monitoring_orders:
   procedure_id: qt06
   nanda_code: '00201'
@@ -61,6 +47,18 @@ evidence:
 - source_id: SRC_BYT_STROKE_2020
   recommendation_grade: A
 candidate_orders:
-  first_line:
-    description: Phác đồ chuẩn từ thẻ bệnh
-    regimens: *id001
+  inpatient_ward_empiric:
+    description: Phác đồ chuẩn hóa từ thẻ bệnh
+    regimen:
+    - drug_generic: Alteplase (rt-PA) — CHỈ KHI CT KHÔNG XUẤT HUYẾT & TRONG <= 4.5
+        GIỜ
+      atc_code: B01AD02
+      dose: '0.9 mg/kg (tối đa 90 mg): 10% bolus IV 1 phút, 90% truyền trong 60 phút'
+      route: IV
+      frequency: STAT Code Stroke (Huyết áp < 185/110 mmHg trước truyền)
+    - drug_generic: Aspirin (nếu không dùng tiêu sợi huyết hoặc sau 24h kiểm tra CT)
+      atc_code: B01AC06
+      dose: 160-300 mg
+      route: PO
+      frequency: Liều nạp 1 lần, sau đó 81-100 mg/ngày
+lab_patterns: []

@@ -3,7 +3,6 @@ condition_icd10: A97.1
 condition_name_vi: Sốt xuất huyết Dengue có dấu hiệu cảnh báo
 condition_name_en: Dengue with Warning Signs
 must_not_miss: true
-guideline_source_id: SRC_BYT_DENGUE_2023
 syndrome_cluster: FEVER_INFECTION
 population:
   age_min: 1
@@ -53,19 +52,6 @@ prerequisite_workup:
     name: Test nhanh Dengue NS1 Ag (N1-N3) / IgM (từ N4)
     loinc: 7891-5
     priority: STAT
-initial_orders: &id001
-- item_name: Natri Clorid 0.9% (hoặc Ringer Lactate)
-  atc_code: B05BB01
-  dose: 5-7 ml/kg/giờ (giờ đầu), giảm dần theo đáp ứng HCT
-  route: IV
-  frequency: Truyền tĩnh mạch theo phác đồ QĐ 2760/QĐ-BYT
-  intent: RESCUE
-- item_name: Paracetamol (nếu sốt >= 38.5°C)
-  atc_code: N02BE01
-  dose: 10-15 mg/kg/lần
-  route: PO
-  frequency: Mỗi 4-6 giờ khi sốt (CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI Aspirin, Ibuprofen, NSAIDs)
-  intent: PROPHYLAXIS
 nursing_monitoring_orders:
   procedure_id: qt01
   nanda_code: '00027'
@@ -85,6 +71,17 @@ evidence:
 - source_id: SRC_BYT_DENGUE_2023
   recommendation_grade: A
 candidate_orders:
-  first_line:
-    description: Phác đồ chuẩn từ thẻ bệnh
-    regimens: *id001
+  inpatient_ward_empiric:
+    description: Phác đồ chuẩn hóa từ thẻ bệnh
+    regimen:
+    - drug_generic: Natri Clorid 0.9% (hoặc Ringer Lactate)
+      atc_code: B05BB01
+      dose: 5-7 ml/kg/giờ (giờ đầu), giảm dần theo đáp ứng HCT
+      route: IV
+      frequency: Truyền tĩnh mạch theo phác đồ QĐ 2760/QĐ-BYT
+    - drug_generic: Paracetamol (nếu sốt >= 38.5°C)
+      atc_code: N02BE01
+      dose: 10-15 mg/kg/lần
+      route: PO
+      frequency: Mỗi 4-6 giờ khi sốt (CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI Aspirin, Ibuprofen,
+        NSAIDs)

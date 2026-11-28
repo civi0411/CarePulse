@@ -8,27 +8,30 @@ from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
-BODY_SYSTEMS: List[Dict[str, str]] = [
+# Một bảng phân loại 12 Hệ cơ quan duy nhất cho toàn bộ CarePulse (UI chuyên khoa + Ma trận sinh lý)
+ORGAN_SYSTEMS_12: List[Dict[str, str]] = [
     {"id": "CARDIOVASCULAR", "label_vi": "Tim mạch – Tuần hoàn", "short_vi": "Tim mạch"},
     {"id": "RESPIRATORY", "label_vi": "Hô hấp – Phổi & Màng phổi", "short_vi": "Hô hấp"},
     {"id": "GASTRO_HEPATIC", "label_vi": "Tiêu hóa – Gan mật", "short_vi": "Tiêu hóa · Gan"},
-    {"id": "RENAL_GU", "label_vi": "Thận – Tiết niệu & Điện giải", "short_vi": "Thận · Tiết niệu"},
-    {"id": "NEUROLOGICAL", "label_vi": "Thần kinh – Não bộ", "short_vi": "Thần kinh"},
+    {"id": "RENAL_ELECTROLYTE", "label_vi": "Thận – Điện giải & Toan kiềm", "short_vi": "Thận · Điện giải"},
+    {"id": "NEURO_PSYCH", "label_vi": "Thần kinh – Tâm thần & Mê sảng", "short_vi": "Thần kinh"},
     {"id": "ENDOCRINE_METABOLIC", "label_vi": "Nội tiết – Chuyển hóa", "short_vi": "Nội tiết"},
-    {"id": "HEMA_IMMUNE_MSK", "label_vi": "Huyết học – Miễn dịch – CXK", "short_vi": "Huyết học · CXK"},
-    {"id": "INFECTION_SYSTEMIC", "label_vi": "Nhiễm trùng toàn thân – Truyền nhiễm", "short_vi": "Truyền nhiễm"},
-    {"id": "OB_NEONATAL", "label_vi": "Sản khoa & Sơ sinh", "short_vi": "Sản · Sơ sinh"},
-    {"id": "OTHER_GENERAL", "label_vi": "Ngoại chấn thương – Ung bướu – Khác", "short_vi": "Khác"},
+    {"id": "HEMATOLOGY_COAG", "label_vi": "Huyết học – Đông máu", "short_vi": "Huyết học"},
+    {"id": "INFECTION_IMMUNE", "label_vi": "Nhiễm khuẩn – Miễn dịch", "short_vi": "Nhiễm khuẩn"},
+    {"id": "MSK_SPINE", "label_vi": "Cơ xương khớp – Cột sống", "short_vi": "Cơ xương khớp"},
+    {"id": "DERM_SCAR", "label_vi": "Da liễu – Dị ứng thuốc nặng (SCAR)", "short_vi": "Da liễu · Dị ứng"},
+    {"id": "OBGYN_PEDIATRIC", "label_vi": "Sản khoa – Nhi & Sơ sinh", "short_vi": "Sản · Nhi"},
+    {"id": "ONCOLOGY_PARANEOPLASTIC", "label_vi": "Ung bướu – Hội chứng cận u", "short_vi": "Ung bướu"},
 ]
 
-_SYSTEM_BY_ID: Dict[str, Dict[str, str]] = {s["id"]: s for s in BODY_SYSTEMS}
+_SYSTEM_BY_ID: Dict[str, Dict[str, str]] = {s["id"]: s for s in ORGAN_SYSTEMS_12}
 
 
 def classify_icd10_body_system(icd10: str) -> Dict[str, str]:
-    """Ánh xạ mã ICD-10 về một trong 9+1 Hệ cơ quan / Bộ phận cơ thể."""
+    """Ánh xạ mã ICD-10 về một trong 12 Hệ cơ quan chuẩn hóa (ORGAN_SYSTEMS_12)."""
     code = str(icd10 or "").strip().upper()
     if not code:
-        return _SYSTEM_BY_ID["OTHER_GENERAL"]
+        return _SYSTEM_BY_ID["INFECTION_IMMUNE"]
     letter = code[0]
     num = 0
     digits = "".join(ch for ch in code[1:3] if ch.isdigit())
@@ -36,25 +39,31 @@ def classify_icd10_body_system(icd10: str) -> Dict[str, str]:
         num = int(digits)
 
     if letter == "I":
-        sys_id = "NEUROLOGICAL" if 60 <= num <= 69 else "CARDIOVASCULAR"
+        sys_id = "NEURO_PSYCH" if 60 <= num <= 69 else "CARDIOVASCULAR"
     elif letter == "J":
         sys_id = "RESPIRATORY"
     elif letter == "K":
         sys_id = "GASTRO_HEPATIC"
     elif letter == "N":
-        sys_id = "RENAL_GU"
-    elif letter == "G":
-        sys_id = "NEUROLOGICAL"
+        sys_id = "RENAL_ELECTROLYTE"
+    elif letter in ("F", "G"):
+        sys_id = "NEURO_PSYCH"
     elif letter == "E":
         sys_id = "ENDOCRINE_METABOLIC"
-    elif letter in ("D", "M"):
-        sys_id = "HEMA_IMMUNE_MSK" if (letter == "M" or num >= 50) else "OTHER_GENERAL"
+    elif letter == "D":
+        sys_id = "ONCOLOGY_PARANEOPLASTIC" if num < 50 else "HEMATOLOGY_COAG"
+    elif letter == "C":
+        sys_id = "ONCOLOGY_PARANEOPLASTIC"
+    elif letter == "M":
+        sys_id = "MSK_SPINE"
+    elif letter == "L" or (letter == "T" and num >= 78):
+        sys_id = "DERM_SCAR"
     elif letter in ("A", "B"):
-        sys_id = "INFECTION_SYSTEMIC"
+        sys_id = "INFECTION_IMMUNE"
     elif letter in ("O", "P"):
-        sys_id = "OB_NEONATAL"
+        sys_id = "OBGYN_PEDIATRIC"
     else:
-        sys_id = "OTHER_GENERAL"
+        sys_id = "INFECTION_IMMUNE"
     return _SYSTEM_BY_ID[sys_id]
 
 
@@ -160,22 +169,6 @@ class ParaclinicalContextPacket(BaseModel):
     reasoning_hints: Dict[str, List[str]] = Field(default_factory=dict)
     quality_status: Literal["GOOD", "SUBOPTIMAL", "ABSTAIN"] = "GOOD"
     recommended_followup_cls: List[str] = Field(default_factory=list)
-
-
-ORGAN_SYSTEMS_12: List[Dict[str, str]] = [
-    {"id": "CARDIOVASCULAR", "label_vi": "Tim mạch – Tuần hoàn"},
-    {"id": "RESPIRATORY", "label_vi": "Hô hấp – Phổi & Màng phổi"},
-    {"id": "GASTRO_HEPATIC", "label_vi": "Tiêu hóa – Gan mật"},
-    {"id": "RENAL_ELECTROLYTE", "label_vi": "Thận – Điện giải & Toan kiềm"},
-    {"id": "NEURO_PSYCH", "label_vi": "Thần kinh – Tâm thần & Mê sảng"},
-    {"id": "ENDOCRINE_METABOLIC", "label_vi": "Nội tiết – Chuyển hóa"},
-    {"id": "HEMATOLOGY_COAG", "label_vi": "Huyết học – Đông máu"},
-    {"id": "INFECTION_IMMUNE", "label_vi": "Nhiễm khuẩn – Miễn dịch"},
-    {"id": "MSK_SPINE", "label_vi": "Cơ xương khớp – Cột sống"},
-    {"id": "DERM_SCAR", "label_vi": "Da liễu – Dị ứng thuốc nặng (SCAR)"},
-    {"id": "OBGYN_PEDIATRIC", "label_vi": "Sản khoa – Nhi & Sơ sinh"},
-    {"id": "ONCOLOGY_PARANEOPLASTIC", "label_vi": "Ung bướu – Hội chứng cận u"},
-]
 
 
 class ParaclinicalInputBundle(BaseModel):

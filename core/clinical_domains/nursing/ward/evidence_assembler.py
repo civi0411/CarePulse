@@ -30,20 +30,25 @@ def build_evidence_bundle(c: dict, s: Optional[dict] = None) -> dict:
     egfr = labs.get("33914-3") or labs.get("egfr")
 
     fail_closed_reasons = []
-    if allergy_status == "unknown" or not allergies:
+    if allergy_status == "unknown" or (allergy_status != "none_confirmed" and not allergies):
         fail_closed_reasons.append("Chưa xác nhận tiền sử dị ứng thuốc (Allergy Status Unknown)")
     if weight is None or float(weight or 0) <= 0:
         fail_closed_reasons.append("Chưa có cân nặng thực tế (Missing Weight kg) để tính liều mg/kg")
     if egfr is None:
         fail_closed_reasons.append("Chưa có eGFR xác thực từ LIS (eGFR unverified)")
 
+    dx_list = c.get("diagnoses") or []
+    primary_icd = str((dx_list[0] if dx_list else {}).get("icd10") or "").upper()
+    is_resp_or_inf = primary_icd.startswith(("J", "A", "B", "R50"))
     pending_labs = []
-    if "1988-5" not in labs and "crp" not in labs:
+    if is_resp_or_inf and "1988-5" not in labs and "crp" not in labs:
         pending_labs.append("Định lượng CRP (chờ kết quả)")
-    if "6690-2" not in labs and "wbc" not in labs:
+    if is_resp_or_inf and "6690-2" not in labs and "wbc" not in labs:
         pending_labs.append("Công thức máu CBC / Bạch cầu (chờ kết quả)")
-    if "cxr" not in labs and not c.get("imaging"):
+    if is_resp_or_inf and "cxr" not in labs and not c.get("imaging"):
         pending_labs.append("X-quang ngực thẳng (chờ đọc kết quả)")
+    if egfr is None and "2160-0" not in labs and "creatinine" not in labs:
+        pending_labs.append("Định lượng Creatinine / eGFR nền (chờ kết quả)")
 
     coverage_status = CoverageStatus(
         pharmacy_gold_covered=True,
@@ -72,7 +77,6 @@ def build_evidence_bundle(c: dict, s: Optional[dict] = None) -> dict:
             except Exception as e:
                 logger.debug("Failed checking drug safety for rejected options: %s", e)
 
-    dx_list = c.get("diagnoses") or []
     falsifications = [
         HypothesisFalsification(
             candidate_icd=d.get("icd10", ""),

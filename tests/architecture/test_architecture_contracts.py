@@ -1499,10 +1499,10 @@ def test_contract_31_expanded_knowledge_factory_linter():
     assert len(cards) >= 60, f"Expected >= 60 disease cards, found {len(cards)}"
     for cp in cards:
         doc = yaml.safe_load(cp.read_text(encoding="utf-8")) or {}
-        for req in ("condition_icd10", "condition_name_vi", "disposition_criteria", "prerequisite_workup"):
-            assert doc.get(req), f"Disease card {cp.name} missing required key '{req}'"
-        assert doc.get("candidate_orders") or doc.get("initial_orders"), f"Disease card {cp.name} missing orders"
-        assert doc.get("evidence") or doc.get("guideline_source_id"), f"Disease card {cp.name} missing provenance"
+        for req in ("schema_version", "version", "effective_from", "confidence_level", "condition_icd10", "condition_name_vi", "disposition_criteria", "prerequisite_workup", "candidate_orders", "evidence"):
+            assert doc.get(req), f"Disease card {cp.name} missing required canonical key '{req}'"
+        assert "lab_patterns" in doc, f"Disease card {cp.name} missing 'lab_patterns'"
+        assert "initial_orders" not in doc, f"Disease card {cp.name} still contains legacy 'initial_orders'"
 
     img_doc = yaml.safe_load((ROOT / "knowledge" / "shared_standards" / "imaging_findings.yaml").read_text(encoding="utf-8")) or {}
     findings = img_doc.get("findings") or []
@@ -1512,6 +1512,31 @@ def test_contract_31_expanded_knowledge_factory_linter():
     modalities = {str(f.get("modality") or "").upper() for f in findings}
     for req_mod in ("XRAY", "CT", "MRI", "ULTRASOUND", "ECG", "ENDOSCOPY", "SPIROMETRY", "EEG", "PATHOLOGY"):
         assert req_mod in modalities, f"Missing paraclinical modality '{req_mod}' in imaging_findings.yaml"
+
+
+def test_contract_32_unified_schema_and_single_organ_taxonomy():
+    """Contract 32: Chỉ duy nhất ORGAN_SYSTEMS_12 (không còn BODY_SYSTEMS) và 100% seed cases chuẩn trường."""
+    import json
+    from core.domain import paraclinical as para
+
+    assert not hasattr(para, "BODY_SYSTEMS"), "Legacy BODY_SYSTEMS must not coexist with ORGAN_SYSTEMS_12"
+    organ_ids = {o["id"] for o in para.ORGAN_SYSTEMS_12}
+    assert len(organ_ids) == 12
+    for icd in ("I50.9", "N18.3", "J18.9", "K74.6", "I63.9", "E11.9", "D64.9", "A41.9", "M17", "T78.0", "O14.9", "C34.9"):
+        assert para.classify_icd10_body_system(icd)["id"] in organ_ids
+
+    seeds = json.loads((ROOT / "data" / "patients" / "seeds" / "clinical_cases.json").read_text(encoding="utf-8"))
+    for pt in seeds.get("patients", []):
+        for enc in pt.get("encounters", []):
+            assert isinstance(enc.get("orders"), list), f"{enc.get('encounter_id')} orders must be list"
+            assert isinstance(enc.get("active_medications"), list), f"{enc.get('encounter_id')} active_medications must be list"
+            assert isinstance(enc.get("vitals"), dict) and enc["vitals"], f"{enc.get('encounter_id')} missing vitals"
+            assert isinstance(enc.get("diagnoses"), list) and enc["diagnoses"], f"{enc.get('encounter_id')} missing diagnoses"
+            labs = enc.get("labs") or {}
+            if isinstance(labs, dict):
+                for loinc, item in labs.items():
+                    if isinstance(item, dict):
+                        assert "flag" in item, f"{enc.get('encounter_id')} lab {loinc} missing 'flag'"
 
 
 

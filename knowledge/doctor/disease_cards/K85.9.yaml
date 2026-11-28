@@ -3,7 +3,6 @@ condition_icd10: K85.9
 condition_name_vi: Viêm tụy cấp
 condition_name_en: Acute Pancreatitis
 must_not_miss: true
-guideline_source_id: SRC_BYT_GI_2015
 syndrome_cluster: ACUTE_ABDOMEN
 population:
   age_min: 18
@@ -33,19 +32,6 @@ prerequisite_workup:
     name: Lipase, Amylase, Triglyceride, Canxi máu, Creatinine, BUN (tính BISAP)
     loinc: 3040-3
     priority: STAT
-initial_orders: &id001
-- item_name: Ringer Lactate bù dịch sớm tích cực
-  atc_code: B05BB01
-  dose: 5-10 ml/kg/giờ trong 12-24h đầu theo dõi áp lực tĩnh mạch trung tâm
-  route: IV
-  frequency: Truyền liên tục
-  intent: RESCUE
-- item_name: Paracetamol (hoặc Tramadol/Morphine nếu đau nặng)
-  atc_code: N02BE01
-  dose: 1 g
-  route: IV
-  frequency: Truyền tĩnh mạch mỗi 6-8 giờ
-  intent: RESCUE
 nursing_monitoring_orders:
   procedure_id: qt13
   nanda_code: '00027'
@@ -63,6 +49,16 @@ evidence:
 - source_id: SRC_BYT_GI_2015
   recommendation_grade: A
 candidate_orders:
-  first_line:
-    description: Phác đồ chuẩn từ thẻ bệnh
-    regimens: *id001
+  inpatient_ward_empiric:
+    description: Phác đồ chuẩn hóa từ thẻ bệnh
+    regimen:
+    - drug_generic: Ringer Lactate bù dịch sớm tích cực
+      atc_code: B05BB01
+      dose: 5-10 ml/kg/giờ trong 12-24h đầu theo dõi áp lực tĩnh mạch trung tâm
+      route: IV
+      frequency: Truyền liên tục
+    - drug_generic: Paracetamol (hoặc Tramadol/Morphine nếu đau nặng)
+      atc_code: N02BE01
+      dose: 1 g
+      route: IV
+      frequency: Truyền tĩnh mạch mỗi 6-8 giờ

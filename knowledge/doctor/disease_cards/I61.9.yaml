@@ -3,7 +3,6 @@ condition_icd10: I61.9
 condition_name_vi: Đột quỵ xuất huyết não cấp
 condition_name_en: Intracerebral Hemorrhage
 must_not_miss: true
-guideline_source_id: SRC_BYT_STROKE_2020
 syndrome_cluster: STROKE_NEURO
 population:
   age_min: 18
@@ -30,14 +29,6 @@ prerequisite_workup:
       có
     loinc: 6301-6
     priority: STAT
-initial_orders: &id001
-- item_name: Nicardipine truyền tĩnh mạch (kiểm soát huyết áp đích HATT ~ 140 mmHg)
-  atc_code: C08CA04
-  dose: Khởi đầu 5 mg/giờ, chỉnh liều mỗi 5-15 phút (tối đa 15 mg/giờ)
-  route: IV
-  frequency: Truyền liên tục (CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI thuốc tiêu sợi huyết & chống
-    đông)
-  intent: RESCUE
 nursing_monitoring_orders:
   procedure_id: qt06
   nanda_code: 00049
@@ -57,6 +48,14 @@ evidence:
 - source_id: SRC_BYT_STROKE_2020
   recommendation_grade: A
 candidate_orders:
-  first_line:
-    description: Phác đồ chuẩn từ thẻ bệnh
-    regimens: *id001
+  inpatient_ward_empiric:
+    description: Phác đồ chuẩn hóa từ thẻ bệnh
+    regimen:
+    - drug_generic: Nicardipine truyền tĩnh mạch (kiểm soát huyết áp đích HATT ~ 140
+        mmHg)
+      atc_code: C08CA04
+      dose: Khởi đầu 5 mg/giờ, chỉnh liều mỗi 5-15 phút (tối đa 15 mg/giờ)
+      route: IV
+      frequency: Truyền liên tục (CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI thuốc tiêu sợi huyết &
+        chống đông)
+lab_patterns: []

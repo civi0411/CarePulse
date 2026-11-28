@@ -3,7 +3,6 @@ condition_icd10: J45.9
 condition_name_vi: Cơn hen phế quản cấp
 condition_name_en: Acute Asthma Exacerbation
 must_not_miss: true
-guideline_source_id: SRC_BYT_ASTHMA_2020
 syndrome_cluster: ACUTE_DYSPNEA
 population:
   age_min: 12
@@ -29,19 +28,6 @@ prerequisite_workup:
     name: SpO2 liên tục & Khí máu động mạch (nếu cơn nặng/nguy kịch)
     loinc: 2744-1
     priority: STAT
-initial_orders: &id001
-- item_name: Salbutamol + Ipratropium khí dung
-  atc_code: R03AL02
-  dose: 2.5-5 mg Salbutamol + 0.5 mg Ipratropium
-  route: INHALATION
-  frequency: Khí dung mỗi 20 phút x 3 lần trong giờ đầu
-  intent: RESCUE
-- item_name: Methylprednisolone (hoặc Prednisolone uống)
-  atc_code: H02AB04
-  dose: 40 mg
-  route: IV
-  frequency: Tiêm tĩnh mạch mỗi 12-24 giờ (3-5 ngày)
-  intent: TARGETED
 nursing_monitoring_orders:
   procedure_id: qt01
   nanda_code: '00032'
@@ -61,6 +47,17 @@ evidence:
 - source_id: SRC_BYT_ASTHMA_2020
   recommendation_grade: A
 candidate_orders:
-  first_line:
-    description: Phác đồ chuẩn từ thẻ bệnh
-    regimens: *id001
+  inpatient_ward_empiric:
+    description: Phác đồ chuẩn hóa từ thẻ bệnh
+    regimen:
+    - drug_generic: Salbutamol + Ipratropium khí dung
+      atc_code: R03AL02
+      dose: 2.5-5 mg Salbutamol + 0.5 mg Ipratropium
+      route: INHALATION
+      frequency: Khí dung mỗi 20 phút x 3 lần trong giờ đầu
+    - drug_generic: Methylprednisolone (hoặc Prednisolone uống)
+      atc_code: H02AB04
+      dose: 40 mg
+      route: IV
+      frequency: Tiêm tĩnh mạch mỗi 12-24 giờ (3-5 ngày)
+lab_patterns: []

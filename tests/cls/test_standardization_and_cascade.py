@@ -65,7 +65,7 @@ def test_prescribing_cascade_interceptor():
 def test_body_systems_cls_blocks_and_transfer():
     bs = resolve_case_body_systems([{"icd10": "I50.9", "primary": True}, {"icd10": "N18.3", "primary": False}])
     assert bs["primary"]["id"] == "CARDIOVASCULAR"
-    assert bs["secondary"][0]["id"] == "RENAL_GU"
+    assert bs["secondary"][0]["id"] == "RENAL_ELECTROLYTE"
 
     ws = WardService()
     rec = ward_coordinator.enrich_case_record(ws.case("ca-010"), ws.record("ca-010"), ws.sheets["ca-010"])

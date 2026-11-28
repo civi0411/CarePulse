@@ -110,10 +110,11 @@ flowchart TD
     - `DischargeAgent`: Soạn thảo Tổng kết bệnh án (Mẫu số 01/BV-BYT) và đơn thuốc xuất viện kèm dặn dò dấu hiệu cảnh báo.
     - `NurseAssistantAgent`: Trợ lý điều dưỡng tra cứu quy trình kỹ thuật SOP (CP03) và chuẩn hóa y lệnh.
     - `PharmacistConsultantAgent`: Trợ lý dược lâm sàng tra cứu quyền lợi BHYT và cơ chế tương tác thuốc.
-    - `CareNoteDrafterAgent`: Soạn thảo Phiếu chăm sóc điều dưỡng (Mẫu số 09/BV-01) qua CP03 Hybrid RAG (BM25 + FAISS + RRF) và Lost-in-the-Middle.
+    - `CareNoteDrafterAgent`: Soạn thảo Phiếu chăm sóc điều dưỡng (Mẫu số 09/BV-01) qua CP03 Hybrid RAG (`UnifiedQdrantStore` Dense ONNX + Sparse BM25 + RRF) và Lost-in-the-Middle.
 - **`core/clinical_domains/` (Quy chuẩn Chuyên môn Lâm sàng):**
-  - `doctor/`: Công cụ tính điểm lâm sàng (`scoring.py`), NLP y khoa nhận diện phủ định NegEx (`nlp.py`), bộ lọc phân biệt chẩn đoán 8 bước (`hybrid_pipeline.py`).
-  - `pharmacy/`: Phanh an toàn thuốc tiền định (`safety_grid.py`), ma trận tương tác DDI (`interactions.py`), bảng chỉnh liều theo chức năng thận eGFR (`renal.py`), quy định thanh toán BHYT Thông tư 20/2022/TT-BYT (`bhyt.py`).
+  - `doctor/`: Phân biệt chẩn đoán 8 bước (`hybrid_pipeline.py`), NLP y khoa NegEx (`nlp.py`), kết hợp phân hệ `scoring/` (CURB-65, PSI, qSOFA, NEWS2...).
+  - `pharmacy/`: Phanh an toàn thuốc tiền định (`safety_grid.py`) và `safety_checkers/` (DDI QĐ 5948/DDInter, chỉnh liều thận eGFR QĐ 2147, dị ứng R1/SCAR, tương kỵ IV Y-site, gan/thai kỳ, BHYT TT 20/2022 cập nhật TT 37/2024).
+  - `organ_intelligence/`: Ma trận 12 hệ cơ quan & 3 lớp rào YAML (tác hại thuốc, xung đột liên cơ quan, cờ đỏ thực thể vs chức năng).
   - `nursing/`: Cơ sở tri thức NANDA-I / NIC / NOC (`care_plan_kb.py`), kiểm tra quy tắc 5 Đúng (`order_checker.py`), trợ lý kỹ thuật điều dưỡng (`assistant/`), quy trình bệnh phòng nội trú (`ward/`).
 - **`core/infrastructure/` (Hạ tầng Kỹ thuật & Cầu nối):**
   - `events/`: Event Store bất biến dạng Append-Only (`SqliteEventStore`, `EventBus`).
@@ -125,7 +126,7 @@ flowchart TD
 
 ### 2.2. Tầng Trình diễn (`backend/app/presentation/`)
 - Xây dựng trên FastAPI. Giữ controller và router mỏng: chỉ tiếp nhận HTTP Request, validate schema và điều phối gọi xuống tầng `core/`.
-- 9 REST Routers:
+- 10 REST Routers (`backend/app/presentation/api_v1/routers/`) + `chat_api.py` (`81` endpoints):
   - `chat_router.py`: Endpoint hội thoại thống nhất `/api/v1/chat` tự động định tuyến theo vai trò (Bác sĩ, Dược sĩ, Điều dưỡng).
   - `encounters_router.py`: Quản lý danh sách ca bệnh và hồ sơ EMR.
   - `workflow_router.py`: Điều phối 5 giai đoạn lâm sàng và phê duyệt Human Gates.
@@ -240,7 +241,7 @@ Khi được giao nhiệm vụ bổ sung hoặc nâng cấp một tính năng, b
 Trước khi hoàn tất bất kỳ thay đổi nào, hãy thực hiện quy trình kiểm tra 3 bước tinh gọn:
 
 ```bash
-# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (651 passed, gồm QA Matrix v4.1, dược sĩ & kiến trúc hợp đồng AST)
+# Bước 1: Chạy toàn bộ bộ kiểm thử tự động (697 passed, gồm 31 hợp đồng kiến trúc AST, CLS đa phương thức & QA Matrix v4.1)
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 uv run pytest -q
 

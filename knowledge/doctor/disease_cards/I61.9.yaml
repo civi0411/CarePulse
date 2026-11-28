@@ -1,51 +1,62 @@
-schema_version: "1.0.0"
-condition_icd10: "I61.9"
-condition_name_vi: "Đột quỵ xuất huyết não cấp"
-condition_name_en: "Intracerebral Hemorrhage"
+schema_version: 1.0.0
+condition_icd10: I61.9
+condition_name_vi: Đột quỵ xuất huyết não cấp
+condition_name_en: Intracerebral Hemorrhage
 must_not_miss: true
-guideline_source_id: "SRC_BYT_STROKE_2020"
-syndrome_cluster: "STROKE_NEURO"
-
+guideline_source_id: SRC_BYT_STROKE_2020
+syndrome_cluster: STROKE_NEURO
 population:
   age_min: 18
-  sex: "ALL"
-
+  sex: ALL
 supporting_findings:
-  symptoms: ["symp-sudden-severe-headache", "symp-focal-neurologic-deficit", "symp-altered-mental-status"]
-  physical_signs: ["sign-hypertension-crisis"]
-
+  symptoms:
+  - symp-sudden-severe-headache
+  - symp-focal-neurologic-deficit
+  - symp-altered-mental-status
+  physical_signs:
+  - sign-hypertension-crisis
 disposition_criteria:
   icu_admission:
-    conditions: "Tất cả bệnh nhân xuất huyết não cấp cần theo dõi hồi sức thần kinh và hội chẩn Ngoại thần kinh"
-
+    conditions: Tất cả bệnh nhân xuất huyết não cấp cần theo dõi hồi sức thần kinh
+      và hội chẩn Ngoại thần kinh
 prerequisite_workup:
   stat:
-    - order_code: "ORD-IMG-CT-BRAIN"
-      name: "CT sọ não không cản quang đánh giá thể tích khối máu tụ & phù não"
-      modality: "CT"
-      priority: "STAT"
-    - order_code: "ORD-LAB-COAG"
-      name: "Đông máu cơ bản (INR, aPTT, Tiểu cầu) để đảo ngược thuốc chống đông nếu có"
-      loinc: "6301-6"
-      priority: "STAT"
-
-initial_orders:
-  - item_name: "Nicardipine truyền tĩnh mạch (kiểm soát huyết áp đích HATT ~ 140 mmHg)"
-    atc_code: "C08CA04"
-    dose: "Khởi đầu 5 mg/giờ, chỉnh liều mỗi 5-15 phút (tối đa 15 mg/giờ)"
-    route: "IV"
-    frequency: "Truyền liên tục (CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI thuốc tiêu sợi huyết & chống đông)"
-    intent: "RESCUE"
-
+  - order_code: ORD-IMG-CT-BRAIN
+    name: CT sọ não không cản quang đánh giá thể tích khối máu tụ & phù não
+    modality: CT
+    priority: STAT
+  - order_code: ORD-LAB-COAG
+    name: Đông máu cơ bản (INR, aPTT, Tiểu cầu) để đảo ngược thuốc chống đông nếu
+      có
+    loinc: 6301-6
+    priority: STAT
+initial_orders: &id001
+- item_name: Nicardipine truyền tĩnh mạch (kiểm soát huyết áp đích HATT ~ 140 mmHg)
+  atc_code: C08CA04
+  dose: Khởi đầu 5 mg/giờ, chỉnh liều mỗi 5-15 phút (tối đa 15 mg/giờ)
+  route: IV
+  frequency: Truyền liên tục (CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI thuốc tiêu sợi huyết & chống
+    đông)
+  intent: RESCUE
 nursing_monitoring_orders:
-  procedure_id: "qt06"
-  nanda_code: "00049"
-  nanda_label: "Giảm khả năng thích nghi nội sọ do xuất huyết não"
-  monitoring_schedule: "Nằm đầu cao 30 độ, theo dõi GCS, đồng tử, huyết áp mỗi 15-30 phút"
-
+  procedure_id: qt06
+  nanda_code: 00049
+  nanda_label: Giảm khả năng thích nghi nội sọ do xuất huyết não
+  monitoring_schedule: Nằm đầu cao 30 độ, theo dõi GCS, đồng tử, huyết áp mỗi 15-30
+    phút
 red_flags_alert:
-  - "Giãn đồng tử một bên, mất phản xạ ánh sáng, tụt GCS nhanh -> Nguy cơ tụt kẹt não, báo Ngoại thần kinh khẩn"
-
+- Giãn đồng tử một bên, mất phản xạ ánh sáng, tụt GCS nhanh -> Nguy cơ tụt kẹt não,
+  báo Ngoại thần kinh khẩn
 discharge_criteria:
-  - "Huyết áp kiểm soát ổn định, khối máu tụ không tiến triển, phục hồi chức năng an toàn"
-
+- Huyết áp kiểm soát ổn định, khối máu tụ không tiến triển, phục hồi chức năng an
+  toàn
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HIGH
+evidence:
+- source_id: SRC_BYT_STROKE_2020
+  recommendation_grade: A
+candidate_orders:
+  first_line:
+    description: Phác đồ chuẩn từ thẻ bệnh
+    regimens: *id001

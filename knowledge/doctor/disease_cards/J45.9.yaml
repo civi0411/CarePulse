@@ -1,56 +1,66 @@
-schema_version: "1.0.0"
-condition_icd10: "J45.9"
-condition_name_vi: "Cơn hen phế quản cấp"
-condition_name_en: "Acute Asthma Exacerbation"
+schema_version: 1.0.0
+condition_icd10: J45.9
+condition_name_vi: Cơn hen phế quản cấp
+condition_name_en: Acute Asthma Exacerbation
 must_not_miss: true
-guideline_source_id: "SRC_BYT_ASTHMA_2020"
-syndrome_cluster: "ACUTE_DYSPNEA"
-
+guideline_source_id: SRC_BYT_ASTHMA_2020
+syndrome_cluster: ACUTE_DYSPNEA
 population:
   age_min: 12
-  sex: "ALL"
+  sex: ALL
   pregnancy_safe: true
-
 supporting_findings:
-  symptoms: ["symp-stridor-wheezing", "symp-dyspnea", "symp-cough"]
-  physical_signs: ["sign-wheezing", "sign-tachypnea"]
-
+  symptoms:
+  - symp-stridor-wheezing
+  - symp-dyspnea
+  - symp-cough
+  physical_signs:
+  - sign-wheezing
+  - sign-tachypnea
 disposition_criteria:
   inpatient_ward:
-    conditions: "Không đáp ứng hoàn toàn sau 3 lần khí dung SABA, SpO2 90-92%"
+    conditions: Không đáp ứng hoàn toàn sau 3 lần khí dung SABA, SpO2 90-92%
   icu_admission:
-    conditions: "Cơn hen nguy kịch: lơ mơ, lồng ngực im lặng, PaCO2 >= 45 mmHg, SpO2 < 90%"
-
+    conditions: 'Cơn hen nguy kịch: lơ mơ, lồng ngực im lặng, PaCO2 >= 45 mmHg, SpO2
+      < 90%'
 prerequisite_workup:
   stat:
-    - order_code: "ORD-LAB-ABG-SPO2"
-      name: "SpO2 liên tục & Khí máu động mạch (nếu cơn nặng/nguy kịch)"
-      loinc: "2744-1"
-      priority: "STAT"
-
-initial_orders:
-  - item_name: "Salbutamol + Ipratropium khí dung"
-    atc_code: "R03AL02"
-    dose: "2.5-5 mg Salbutamol + 0.5 mg Ipratropium"
-    route: "INHALATION"
-    frequency: "Khí dung mỗi 20 phút x 3 lần trong giờ đầu"
-    intent: "RESCUE"
-  - item_name: "Methylprednisolone (hoặc Prednisolone uống)"
-    atc_code: "H02AB04"
-    dose: "40 mg"
-    route: "IV"
-    frequency: "Tiêm tĩnh mạch mỗi 12-24 giờ (3-5 ngày)"
-    intent: "TARGETED"
-
+  - order_code: ORD-LAB-ABG-SPO2
+    name: SpO2 liên tục & Khí máu động mạch (nếu cơn nặng/nguy kịch)
+    loinc: 2744-1
+    priority: STAT
+initial_orders: &id001
+- item_name: Salbutamol + Ipratropium khí dung
+  atc_code: R03AL02
+  dose: 2.5-5 mg Salbutamol + 0.5 mg Ipratropium
+  route: INHALATION
+  frequency: Khí dung mỗi 20 phút x 3 lần trong giờ đầu
+  intent: RESCUE
+- item_name: Methylprednisolone (hoặc Prednisolone uống)
+  atc_code: H02AB04
+  dose: 40 mg
+  route: IV
+  frequency: Tiêm tĩnh mạch mỗi 12-24 giờ (3-5 ngày)
+  intent: TARGETED
 nursing_monitoring_orders:
-  procedure_id: "qt01"
-  nanda_code: "00032"
-  nanda_label: "Kiểu thở không hiệu quả do co thắt phế quản cấp"
-  monitoring_schedule: "Theo dõi SpO2 (mục tiêu 93-95%), nhịp thở, ran rít trước và sau khí dung 20 phút"
-
+  procedure_id: qt01
+  nanda_code: '00032'
+  nanda_label: Kiểu thở không hiệu quả do co thắt phế quản cấp
+  monitoring_schedule: Theo dõi SpO2 (mục tiêu 93-95%), nhịp thở, ran rít trước và
+    sau khí dung 20 phút
 red_flags_alert:
-  - "Phổi im lặng (silent chest), kiệt sức cơ hô hấp, PaCO2 tăng -> Chuẩn bị đặt nội khí quản"
-
+- Phổi im lặng (silent chest), kiệt sức cơ hô hấp, PaCO2 tăng -> Chuẩn bị đặt nội
+  khí quản
 discharge_criteria:
-  - "Hết khó thở, không cần SABA cắt cơn thường xuyên, đã có kế hoạch dùng ICS/LABA duy trì (MART)"
-
+- Hết khó thở, không cần SABA cắt cơn thường xuyên, đã có kế hoạch dùng ICS/LABA duy
+  trì (MART)
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HIGH
+evidence:
+- source_id: SRC_BYT_ASTHMA_2020
+  recommendation_grade: A
+candidate_orders:
+  first_line:
+    description: Phác đồ chuẩn từ thẻ bệnh
+    regimens: *id001

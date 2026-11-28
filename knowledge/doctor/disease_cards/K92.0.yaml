@@ -1,63 +1,74 @@
-schema_version: "1.0.0"
-condition_icd10: "K92.0"
-condition_name_vi: "Xuất huyết tiêu hóa trên cấp"
-condition_name_en: "Upper Gastrointestinal Bleeding"
+schema_version: 1.0.0
+condition_icd10: K92.0
+condition_name_vi: Xuất huyết tiêu hóa trên cấp
+condition_name_en: Upper Gastrointestinal Bleeding
 must_not_miss: true
-guideline_source_id: "SRC_BYT_GI_2015"
-syndrome_cluster: "ACUTE_ABDOMEN"
-
+guideline_source_id: SRC_BYT_GI_2015
+syndrome_cluster: ACUTE_ABDOMEN
 population:
   age_min: 18
-  sex: "ALL"
-  high_risk_comorbidities: ["K74", "K25", "I48"]
-
+  sex: ALL
+  high_risk_comorbidities:
+  - K74
+  - K25
+  - I48
 supporting_findings:
-  symptoms: ["symp-hematemesis", "symp-melena", "symp-hypotension-sudden"]
-  physical_signs: ["sign-tachycardia", "sign-pallor"]
-
+  symptoms:
+  - symp-hematemesis
+  - symp-melena
+  - symp-hypotension-sudden
+  physical_signs:
+  - sign-tachycardia
+  - sign-pallor
 lab_patterns:
-  - loinc: "718-7"
-    direction: "LOW"
-    threshold_value: 70.0
-    unit: "g/L"
-    scoring_system: "GLASGOW_BLATCHFORD"
-
+- loinc: 718-7
+  direction: LOW
+  threshold_value: 70.0
+  unit: g/L
+  scoring_system: GLASGOW_BLATCHFORD
 disposition_criteria:
   inpatient_ward:
-    conditions: "Glasgow-Blatchford >= 1 -> Nhập viện nội soi can thiệp trong 24h"
+    conditions: Glasgow-Blatchford >= 1 -> Nhập viện nội soi can thiệp trong 24h
   icu_admission:
-    conditions: "Huyết động không ổn định, nôn máu đỏ tươi lượng nhiều"
-
+    conditions: Huyết động không ổn định, nôn máu đỏ tươi lượng nhiều
 prerequisite_workup:
   stat:
-    - order_code: "ORD-LAB-CBC-CROSSMATCH"
-      name: "CTM (Hb, Hct), Nhóm máu, Đông máu cơ bản (INR), BUN/Creatinine"
-      loinc: "718-7"
-      priority: "STAT"
-
-initial_orders:
-  - item_name: "Esomeprazole (PPI tĩnh mạch)"
-    atc_code: "A02BC05"
-    dose: "80 mg bolus IV, sau đó truyền liên tục 8 mg/giờ trong 72h"
-    route: "IV"
-    frequency: "STAT"
-    intent: "RESCUE"
-  - item_name: "Natri Clorid 0.9% bù tuần hoàn"
-    atc_code: "B05BB01"
-    dose: "500-1000 ml"
-    route: "IV"
-    frequency: "Truyền nhanh duy trì HATT >= 90 mmHg (truyền hồng cầu khối nếu Hb < 70 g/L)"
-    intent: "RESCUE"
-
+  - order_code: ORD-LAB-CBC-CROSSMATCH
+    name: CTM (Hb, Hct), Nhóm máu, Đông máu cơ bản (INR), BUN/Creatinine
+    loinc: 718-7
+    priority: STAT
+initial_orders: &id001
+- item_name: Esomeprazole (PPI tĩnh mạch)
+  atc_code: A02BC05
+  dose: 80 mg bolus IV, sau đó truyền liên tục 8 mg/giờ trong 72h
+  route: IV
+  frequency: STAT
+  intent: RESCUE
+- item_name: Natri Clorid 0.9% bù tuần hoàn
+  atc_code: B05BB01
+  dose: 500-1000 ml
+  route: IV
+  frequency: Truyền nhanh duy trì HATT >= 90 mmHg (truyền hồng cầu khối nếu Hb < 70
+    g/L)
+  intent: RESCUE
 nursing_monitoring_orders:
-  procedure_id: "qt12"
-  nanda_code: "00206"
-  nanda_label: "Nguy cơ sốc giảm thể tích do xuất huyết tiêu hóa"
-  monitoring_schedule: "Đặt 2 đường truyền tĩnh mạch kim lớn (18G); theo dõi mạch, huyết áp mỗi 15-30 phút; quan sát chất nôn và phân"
-
+  procedure_id: qt12
+  nanda_code: '00206'
+  nanda_label: Nguy cơ sốc giảm thể tích do xuất huyết tiêu hóa
+  monitoring_schedule: Đặt 2 đường truyền tĩnh mạch kim lớn (18G); theo dõi mạch,
+    huyết áp mỗi 15-30 phút; quan sát chất nôn và phân
 red_flags_alert:
-  - "Tụt huyết áp, vã mồ hôi, tiếp tục nôn ra máu đỏ tươi -> Cấp cứu nội soi cầm máu khẩn"
-
+- Tụt huyết áp, vã mồ hôi, tiếp tục nôn ra máu đỏ tươi -> Cấp cứu nội soi cầm máu
+  khẩn
 discharge_criteria:
-  - "Ngừng chảy máu >= 48h, Hb ổn định, phân vàng trở lại, ăn uống được"
-
+- Ngừng chảy máu >= 48h, Hb ổn định, phân vàng trở lại, ăn uống được
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HIGH
+evidence:
+- source_id: SRC_BYT_GI_2015
+  recommendation_grade: A
+candidate_orders:
+  first_line:
+    description: Phác đồ chuẩn từ thẻ bệnh
+    regimens: *id001

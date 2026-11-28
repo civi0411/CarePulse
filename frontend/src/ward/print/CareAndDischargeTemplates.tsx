@@ -96,11 +96,11 @@ export function SbarHandoverTemplate({ rec, sheet, printedAt, auditHash }: Print
           </p>
         </div>
         <div className="rounded border border-black/30 p-2.5">
-          <b className="text-black uppercase">A — Assessment (Đánh giá & Dược động học PKTail):</b>
+          <b className="text-black uppercase">A — Assessment (Đánh giá & Theo dõi nồng độ thuốc):</b>
           <p className="m-0 mt-0.5">
             {safe(sbar?.assessment)} · HA {vitalValue(rec, 'sbp')}/{vitalValue(rec, 'dbp')} mmHg, Mạch {vitalValue(rec, 'hr')} l/p, SpO₂ {vitalValue(rec, 'spo2')}%.
             <br />
-            Theo dõi PKTail: {safe(rec.clinicalBrief?.pk_tail_watch?.drug)}.
+            Theo dõi nồng độ thuốc: {safe(rec.clinicalBrief?.pk_tail_watch?.drug)}.
           </p>
         </div>
         <div className="rounded border border-black/30 p-2.5">

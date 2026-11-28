@@ -33,7 +33,7 @@ def test_client():
 
 
 @pytest.fixture
-def auth_headers():
+def auth_headers(auth_env):
     token = make_token("u-doctor", "doctor_order")
     return {"Authorization": f"Bearer {token}"}
 

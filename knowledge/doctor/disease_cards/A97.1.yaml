@@ -1,75 +1,90 @@
-schema_version: "1.0.0"
-condition_icd10: "A97.1"
-condition_name_vi: "Sốt xuất huyết Dengue có dấu hiệu cảnh báo"
-condition_name_en: "Dengue with Warning Signs"
+schema_version: 1.0.0
+condition_icd10: A97.1
+condition_name_vi: Sốt xuất huyết Dengue có dấu hiệu cảnh báo
+condition_name_en: Dengue with Warning Signs
 must_not_miss: true
-guideline_source_id: "SRC_BYT_DENGUE_2023"
-syndrome_cluster: "FEVER_INFECTION"
-
+guideline_source_id: SRC_BYT_DENGUE_2023
+syndrome_cluster: FEVER_INFECTION
 population:
   age_min: 1
-  sex: "ALL"
+  sex: ALL
   pregnancy_safe: true
-  high_risk_comorbidities: ["O24", "I50", "N18", "K74"]
-
+  high_risk_comorbidities:
+  - O24
+  - I50
+  - N18
+  - K74
 supporting_findings:
-  symptoms: ["symp-fever", "symp-petechiae", "symp-ruq-pain", "symp-nausea-vomiting", "E_91"]
-  physical_signs: ["sign-hepatomegaly", "sign-mucosal-bleeding"]
-
+  symptoms:
+  - symp-fever
+  - symp-petechiae
+  - symp-ruq-pain
+  - symp-nausea-vomiting
+  - E_91
+  physical_signs:
+  - sign-hepatomegaly
+  - sign-mucosal-bleeding
 lab_patterns:
-  - loinc: "4544-3"
-    direction: "HIGH"
-    threshold_value: 20.0
-    unit: "% delta HCT"
-    clinical_significance: "Hematocrit tăng >= 20% so với giá trị nền báo hiệu thoát huyết tương"
-  - loinc: "777-3"
-    direction: "LOW"
-    threshold_value: 100.0
-    unit: "G/L"
-    clinical_significance: "Tiểu cầu < 100 G/L; < 50 G/L nguy cơ xuất huyết nặng"
-
+- loinc: 4544-3
+  direction: HIGH
+  threshold_value: 20.0
+  unit: '% delta HCT'
+  clinical_significance: Hematocrit tăng >= 20% so với giá trị nền báo hiệu thoát
+    huyết tương
+- loinc: 777-3
+  direction: LOW
+  threshold_value: 100.0
+  unit: G/L
+  clinical_significance: Tiểu cầu < 100 G/L; < 50 G/L nguy cơ xuất huyết nặng
 disposition_criteria:
   inpatient_ward:
-    conditions: "Có ít nhất 1 dấu hiệu cảnh báo: đau bụng vùng gan, nôn nhiều, xuất huyết niêm mạc, HCT tăng nhanh kèm tiểu cầu giảm"
+    conditions: 'Có ít nhất 1 dấu hiệu cảnh báo: đau bụng vùng gan, nôn nhiều, xuất
+      huyết niêm mạc, HCT tăng nhanh kèm tiểu cầu giảm'
   icu_admission:
-    conditions: "Sốc Dengue (huyết áp kẹt <= 20 mmHg hoặc tụt HA), suy tạng nặng, xuất huyết tiêu hóa ồ ạt"
-
+    conditions: Sốc Dengue (huyết áp kẹt <= 20 mmHg hoặc tụt HA), suy tạng nặng, xuất
+      huyết tiêu hóa ồ ạt
 prerequisite_workup:
   stat:
-    - order_code: "ORD-LAB-CBC-DENGUE"
-      name: "Tổng phân tích tế bào máu (HCT, Tiểu cầu) mỗi 4-6 giờ"
-      loinc: "6690-2"
-      priority: "STAT"
-    - order_code: "ORD-LAB-NS1"
-      name: "Test nhanh Dengue NS1 Ag (N1-N3) / IgM (từ N4)"
-      loinc: "7891-5"
-      priority: "STAT"
-
-initial_orders:
-  - item_name: "Natri Clorid 0.9% (hoặc Ringer Lactate)"
-    atc_code: "B05BB01"
-    dose: "5-7 ml/kg/giờ (giờ đầu), giảm dần theo đáp ứng HCT"
-    route: "IV"
-    frequency: "Truyền tĩnh mạch theo phác đồ QĐ 2760/QĐ-BYT"
-    intent: "RESCUE"
-  - item_name: "Paracetamol (nếu sốt >= 38.5°C)"
-    atc_code: "N02BE01"
-    dose: "10-15 mg/kg/lần"
-    route: "PO"
-    frequency: "Mỗi 4-6 giờ khi sốt (CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI Aspirin, Ibuprofen, NSAIDs)"
-    intent: "PROPHYLAXIS"
-
+  - order_code: ORD-LAB-CBC-DENGUE
+    name: Tổng phân tích tế bào máu (HCT, Tiểu cầu) mỗi 4-6 giờ
+    loinc: 6690-2
+    priority: STAT
+  - order_code: ORD-LAB-NS1
+    name: Test nhanh Dengue NS1 Ag (N1-N3) / IgM (từ N4)
+    loinc: 7891-5
+    priority: STAT
+initial_orders: &id001
+- item_name: Natri Clorid 0.9% (hoặc Ringer Lactate)
+  atc_code: B05BB01
+  dose: 5-7 ml/kg/giờ (giờ đầu), giảm dần theo đáp ứng HCT
+  route: IV
+  frequency: Truyền tĩnh mạch theo phác đồ QĐ 2760/QĐ-BYT
+  intent: RESCUE
+- item_name: Paracetamol (nếu sốt >= 38.5°C)
+  atc_code: N02BE01
+  dose: 10-15 mg/kg/lần
+  route: PO
+  frequency: Mỗi 4-6 giờ khi sốt (CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI Aspirin, Ibuprofen, NSAIDs)
+  intent: PROPHYLAXIS
 nursing_monitoring_orders:
-  procedure_id: "qt01"
-  nanda_code: "00027"
-  nanda_label: "Thiếu hụt thể tích dịch do thoát huyết tương"
-  monitoring_schedule: "Theo dõi mạch, huyết áp, nhịp thở, chi lạnh, lượng nước tiểu mỗi 1-2 giờ; kiểm tra xuất huyết niêm mạc"
-
+  procedure_id: qt01
+  nanda_code: '00027'
+  nanda_label: Thiếu hụt thể tích dịch do thoát huyết tương
+  monitoring_schedule: Theo dõi mạch, huyết áp, nhịp thở, chi lạnh, lượng nước tiểu
+    mỗi 1-2 giờ; kiểm tra xuất huyết niêm mạc
 red_flags_alert:
-  - "Vật vã, li bì, chi lạnh ẩm, mạch nhanh nhỏ, hiệu áp <= 20 mmHg (Sốc Dengue)"
-  - "Chảy máu mũi, chân răng, nôn ra máu hoặc tiểu cầu < 50 G/L"
-
+- Vật vã, li bì, chi lạnh ẩm, mạch nhanh nhỏ, hiệu áp <= 20 mmHg (Sốc Dengue)
+- Chảy máu mũi, chân răng, nôn ra máu hoặc tiểu cầu < 50 G/L
 discharge_criteria:
-  - "Hết sốt >= 48 giờ không cần hạ sốt, mạch huyết áp ổn định, thèm ăn"
-  - "HCT ổn định, tiểu cầu có khuynh hướng hồi phục > 50 G/L"
-
+- Hết sốt >= 48 giờ không cần hạ sốt, mạch huyết áp ổn định, thèm ăn
+- HCT ổn định, tiểu cầu có khuynh hướng hồi phục > 50 G/L
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HIGH
+evidence:
+- source_id: SRC_BYT_DENGUE_2023
+  recommendation_grade: A
+candidate_orders:
+  first_line:
+    description: Phác đồ chuẩn từ thẻ bệnh
+    regimens: *id001

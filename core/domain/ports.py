@@ -322,10 +322,11 @@ class CompositeHybridRetriever(BaseKnowledgeRetriever):
         r_id = getattr(retriever, "retriever_id", "")
         if "vector" not in r_id and not hasattr(retriever, "retrieval_mode"):
             return None
-        mode = getattr(retriever, "last_retrieval_mode", None) or getattr(retriever, "retrieval_mode", None)
-        if mode == "DEGRADED":
+        last_mode = getattr(retriever, "last_retrieval_mode", None)
+        prop_mode = getattr(retriever, "retrieval_mode", None)
+        if "DEGRADED" in (last_mode, prop_mode):
             return "DEGRADED"
-        if mode == "REAL_HYBRID":
+        if "REAL_HYBRID" in (last_mode, prop_mode):
             return "REAL_HYBRID"
         return None
 

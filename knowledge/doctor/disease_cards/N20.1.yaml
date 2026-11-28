@@ -1,64 +1,73 @@
-schema_version: "1.0.0"
-condition_icd10: "N20.1"
-condition_name_vi: "Cơn đau quặn thận / Sỏi niệu quản"
-condition_name_en: "Ureteral Calculus / Renal Colic"
+schema_version: 1.0.0
+condition_icd10: N20.1
+condition_name_vi: Cơn đau quặn thận / Sỏi niệu quản
+condition_name_en: Ureteral Calculus / Renal Colic
 must_not_miss: false
-guideline_source_id: "SRC_BYT_TIETNIEU_2015"
-syndrome_cluster: "RENAL_GU"
-
+guideline_source_id: SRC_BYT_TIETNIEU_2015
+syndrome_cluster: RENAL_GU
 population:
   age_min: 15
-  sex: "ALL"
-  high_risk_comorbidities: ["N18", "K25"]
-
+  sex: ALL
+  high_risk_comorbidities:
+  - N18
+  - K25
 supporting_findings:
-  symptoms: ["symp-flank-pain-groin", "symp-hematuria", "symp-dysuria"]
-  physical_signs: ["sign-costovertebral-tenderness"]
-
+  symptoms:
+  - symp-flank-pain-groin
+  - symp-hematuria
+  - symp-dysuria
+  physical_signs:
+  - sign-costovertebral-tenderness
 lab_patterns:
-  - loinc: "2160-0"
-    direction: "HIGH"
-    threshold_value: 115.0
-    unit: "umol/L"
-
+- loinc: 2160-0
+  direction: HIGH
+  threshold_value: 115.0
+  unit: umol/L
 disposition_criteria:
   inpatient_ward:
-    conditions: "Đau không đáp ứng thuốc uống, sỏi > 5mm gây giãn đài bể thận hoặc kèm sốt (nghi ứ mủ thận)"
-
+    conditions: Đau không đáp ứng thuốc uống, sỏi > 5mm gây giãn đài bể thận hoặc
+      kèm sốt (nghi ứ mủ thận)
 prerequisite_workup:
   stat:
-    - order_code: "ORD-IMG-US-KUB"
-      name: "Siêu âm hệ tiết niệu (tìm sỏi và mức độ ứ nước thận)"
-      modality: "ULTRASOUND"
-      priority: "STAT"
-    - order_code: "ORD-LAB-UA-CR"
-      name: "Tổng phân tích nước tiểu & Creatinine/eGFR"
-      loinc: "2160-0"
-      priority: "STAT"
-
-initial_orders:
-  - item_name: "Drotaverine (No-Spa) giảm co thắt"
-    atc_code: "A03AD02"
-    dose: "40-80 mg"
-    route: "IV"
-    frequency: "Tiêm tĩnh mạch chậm mỗi 8 giờ khi đau"
-    intent: "RESCUE"
-  - item_name: "Tamsulosin (tống sỏi niệu quản đoạn dưới <= 10mm)"
-    atc_code: "G04CA02"
-    dose: "0.4 mg"
-    route: "PO"
-    frequency: "Uống 1 viên/ngày buổi tối"
-    intent: "TARGETED"
-
+  - order_code: ORD-IMG-US-KUB
+    name: Siêu âm hệ tiết niệu (tìm sỏi và mức độ ứ nước thận)
+    modality: ULTRASOUND
+    priority: STAT
+  - order_code: ORD-LAB-UA-CR
+    name: Tổng phân tích nước tiểu & Creatinine/eGFR
+    loinc: 2160-0
+    priority: STAT
+initial_orders: &id001
+- item_name: Drotaverine (No-Spa) giảm co thắt
+  atc_code: A03AD02
+  dose: 40-80 mg
+  route: IV
+  frequency: Tiêm tĩnh mạch chậm mỗi 8 giờ khi đau
+  intent: RESCUE
+- item_name: Tamsulosin (tống sỏi niệu quản đoạn dưới <= 10mm)
+  atc_code: G04CA02
+  dose: 0.4 mg
+  route: PO
+  frequency: Uống 1 viên/ngày buổi tối
+  intent: TARGETED
 nursing_monitoring_orders:
-  procedure_id: "qt19"
-  nanda_code: "00132"
-  nanda_label: "Đau cấp tính vùng hố thắt lưng do tắc nghẽn niệu quản"
-  monitoring_schedule: "Theo dõi số lượng và màu sắc nước tiểu (tiểu máu, cặn sỏi), nhiệt độ phát hiện sớm nhiễm khuẩn tiết niệu ngược dòng"
-
+  procedure_id: qt19
+  nanda_code: '00132'
+  nanda_label: Đau cấp tính vùng hố thắt lưng do tắc nghẽn niệu quản
+  monitoring_schedule: Theo dõi số lượng và màu sắc nước tiểu (tiểu máu, cặn sỏi),
+    nhiệt độ phát hiện sớm nhiễm khuẩn tiết niệu ngược dòng
 red_flags_alert:
-  - "Sốt cao rét run + đau hố thắt lưng + sỏi tắc nghẽn -> Cấp cứu giải áp thận (mở thận ra da / đặt JJ)"
-
+- Sốt cao rét run + đau hố thắt lưng + sỏi tắc nghẽn -> Cấp cứu giải áp thận (mở thận
+  ra da / đặt JJ)
 discharge_criteria:
-  - "Hết cơn đau quặn thận, không sốt, chức năng thận bảo tồn"
-
+- Hết cơn đau quặn thận, không sốt, chức năng thận bảo tồn
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HIGH
+evidence:
+- source_id: SRC_BYT_TIETNIEU_2015
+  recommendation_grade: A
+candidate_orders:
+  first_line:
+    description: Phác đồ chuẩn từ thẻ bệnh
+    regimens: *id001

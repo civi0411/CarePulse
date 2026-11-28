@@ -15,13 +15,13 @@ from core.domain.ports import Principal
 
 
 @pytest.fixture
-def auth_headers():
+def auth_headers(auth_env):
     token = HmacTokenVerifier.from_env().issue(Principal("nurse-test-01", "nurse"), 600)
     return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture
-def doc_headers():
+def doc_headers(auth_env):
     token = HmacTokenVerifier.from_env().issue(Principal("dr-test-01", "doctor_order"), 600)
     return {"Authorization": f"Bearer {token}"}
 

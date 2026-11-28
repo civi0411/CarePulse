@@ -38,13 +38,11 @@ def test_default_two_lane_doctor_signoff_immediately_official():
     assert re.fullmatch(r"[0-9A-F]{64}", s_after["audit_sha256"])
 
 
-def test_pharmacist_exceptions_api_and_review_flow(monkeypatch):
+def test_pharmacist_exceptions_api_and_review_flow(auth_env):
     """Kiểm tra GET /api/v1/pharmacist/exceptions và POST /review đẩy khuyến nghị về Bác sĩ."""
-    secret = "test-secret-key-min-32-bytes-long-001"
-    monkeypatch.setenv("CAREPULSE_AUTH_SECRET", secret)
     from core.infrastructure.governance.identity import HmacTokenVerifier
 
-    verifier = HmacTokenVerifier(secret.encode())
+    verifier = HmacTokenVerifier(auth_env.encode())
     c = TestClient(app)
     bs_tok = verifier.issue(Principal("bs-01", "doctor_order"), 600)
     ds_tok = verifier.issue(Principal("ds-01", "doctor_drug"), 600)

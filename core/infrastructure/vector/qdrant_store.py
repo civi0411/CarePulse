@@ -94,8 +94,8 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
         self.collection_name = collection_name
         self._client = None
         self._gold_cache: Dict[str, List[Dict[str, Any]]] = {}
-        self.last_retrieval_mode: str = "REAL_HYBRID"
         self._init_client()
+        self.last_retrieval_mode: str = self.retrieval_mode
 
     @property
     def retrieval_mode(self) -> str:

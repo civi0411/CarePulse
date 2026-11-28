@@ -34,7 +34,7 @@ def test_thin_ai_store_idempotency_keys_roundtrip():
     assert idem.get("idem-xyz") == {"status": "official"}
 
 
-def test_ward_record_enriched_dto_panels_diagnosis_and_feature_config():
+def test_ward_record_enriched_dto_panels_diagnosis_and_feature_config(auth_env):
     client = TestClient(app)
     client.post("/api/v1/ward/reset", headers=_headers("doctor_order", "bs-01"))
     resp = client.get("/api/v1/ward/patients/ca-01", headers=_headers("doctor_order", "bs-01"))
@@ -54,7 +54,7 @@ def test_ward_record_enriched_dto_panels_diagnosis_and_feature_config():
     assert cfg["high_alert_dual_sign_enforced"] is False
 
 
-def test_confirm_all_safe_strict_clean_guard_and_foley_triggers_aki(tmp_path):
+def test_confirm_all_safe_strict_clean_guard_and_foley_triggers_aki(tmp_path, auth_env):
     client = TestClient(app)
     doc_h = _headers("doctor_order", "bs-guard-01")
     nurse_h = _headers("nurse", "dd-guard-01")

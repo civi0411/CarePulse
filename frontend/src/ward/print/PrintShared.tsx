@@ -16,7 +16,7 @@ export const TEMPLATES: { id: TemplateId; title: string; subtitle: string }[] = 
   { id: 'inpatient_treatment_sheet', title: '3. Tờ Điều trị / Y lệnh Nội trú', subtitle: 'Phiếu y lệnh nội trú diễn tiến từng ngày' },
   { id: 'mar_24h_chart', title: '4. Bảng MAR & Công khai thuốc 24h', subtitle: 'Lịch thực hiện thuốc theo 4 cữ và đối kiểm 5 Đúng' },
   { id: 'nursing_care_sheet_09', title: '5. Phiếu Chăm sóc Điều dưỡng (TT 32/2023)', subtitle: 'Thông tư 32/2023/TT-BYT (Mẫu 37/BV2 – 38/BV2 · NANDA/NIC/NOC)' },
-  { id: 'sbar_handover_sheet', title: '6. Phiếu Bàn giao Chuyển khoa SBAR', subtitle: 'Tình trạng SBAR kèm PKTail & CLS đang chờ' },
+  { id: 'sbar_handover_sheet', title: '6. Phiếu Bàn giao Chuyển khoa SBAR', subtitle: 'Tình trạng SBAR, theo dõi thuốc & CLS đang chờ' },
   { id: 'discharge_summary_01', title: '7. Giấy Tổng kết Bệnh án (Mẫu 01)', subtitle: 'Mẫu số 01/BV-BYT ra viện chính thức' },
   { id: 'discharge_instructions_patient', title: '8. Tờ Dặn dò Ra viện 4 buổi', subtitle: 'Lịch thuốc Sáng-Trưa-Chiều-Tối & 5 Cờ đỏ cấp cứu' },
 ]

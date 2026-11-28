@@ -482,7 +482,8 @@
               }
             }
           ],
-          "microbiology_ast": []
+          "microbiology_ast": [],
+          "active_medications": []
         }
       ]
     },
@@ -673,7 +674,8 @@
               "connection_status": "CONNECTED",
               "last_sync": "Vừa xong"
             }
-          ]
+          ],
+          "active_medications": []
         }
       ]
     },
@@ -752,17 +754,20 @@
             "2744-1": {
               "value": 7.31,
               "name": "pH máu động mạch",
-              "unit": "pH"
+              "unit": "pH",
+              "flag": "normal"
             },
             "2019-8": {
               "value": 58.0,
               "name": "PaCO2 động mạch",
-              "unit": "mmHg"
+              "unit": "mmHg",
+              "flag": "normal"
             },
             "1960-4": {
               "value": 29.0,
               "name": "HCO3- động mạch",
-              "unit": "mmol/L"
+              "unit": "mmol/L",
+              "flag": "normal"
             }
           },
           "lab_results_flat": {
@@ -944,7 +949,8 @@
               "last_sync": "10 phút trước"
             }
           ],
-          "previous_labs": {}
+          "previous_labs": {},
+          "active_medications": []
         }
       ]
     },
@@ -1051,7 +1057,8 @@
               "last_sync": "30 phút trước"
             }
           ],
-          "previous_labs": {}
+          "previous_labs": {},
+          "active_medications": []
         }
       ]
     },
@@ -1155,7 +1162,8 @@
               "connection_status": "CONNECTED",
               "last_sync": "1 giờ trước"
             }
-          ]
+          ],
+          "active_medications": []
         }
       ]
     },
@@ -3029,7 +3037,8 @@
           ],
           "diagnostic_reports": [],
           "microbiology_ast": [],
-          "previous_labs": {}
+          "previous_labs": {},
+          "orders": []
         }
       ]
     },
@@ -3135,7 +3144,8 @@
               "is_primary": false,
               "probability": 0.98
             }
-          ]
+          ],
+          "orders": []
         }
       ]
     },
@@ -3199,7 +3209,8 @@
             "33959-8": {
               "value": 4.2,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -3539,12 +3550,14 @@
             "49563-0": {
               "value": 38.0,
               "name": "hs-cTnT",
-              "unit": "ng/L"
+              "unit": "ng/L",
+              "flag": "normal"
             },
             "33762-6": {
               "value": 6850.0,
               "name": "NT-proBNP",
-              "unit": "pg/mL"
+              "unit": "pg/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -3774,22 +3787,26 @@
             "1920-8": {
               "value": 88.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 54.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1975-2": {
               "value": 68.0,
               "name": "Bilirubin toàn phần",
-              "unit": "µmol/L"
+              "unit": "µmol/L",
+              "flag": "normal"
             },
             "1751-7": {
               "value": 26.0,
               "name": "Albumin huyết thanh",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -3928,17 +3945,20 @@
             "1920-8": {
               "value": 64.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 58.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "urine_protein": {
               "value": 3.2,
               "name": "Protein niệu",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -4039,7 +4059,8 @@
             "33959-8": {
               "value": 3.4,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -4182,12 +4203,14 @@
             "tsh": {
               "value": 0.01,
               "name": "TSH",
-              "unit": "mIU/L"
+              "unit": "mIU/L",
+              "flag": "normal"
             },
             "ft4": {
               "value": 62.5,
               "name": "FT4 (Free Thyroxine)",
-              "unit": "pmol/L"
+              "unit": "pmol/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -4292,7 +4315,8 @@
             "33959-8": {
               "value": 6.8,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -4423,17 +4447,20 @@
             "ferritin": {
               "value": 520.0,
               "name": "Ferritin huyết thanh",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             },
             "c3": {
               "value": 0.72,
               "name": "Bổ thể C3",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             },
             "c4": {
               "value": 0.14,
               "name": "Bổ thể C4",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -4638,7 +4665,8 @@
             "33959-8": {
               "value": 4.2,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -4978,12 +5006,14 @@
             "49563-0": {
               "value": 38.0,
               "name": "hs-cTnT",
-              "unit": "ng/L"
+              "unit": "ng/L",
+              "flag": "normal"
             },
             "33762-6": {
               "value": 6850.0,
               "name": "NT-proBNP",
-              "unit": "pg/mL"
+              "unit": "pg/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -5213,22 +5243,26 @@
             "1920-8": {
               "value": 88.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 54.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1975-2": {
               "value": 68.0,
               "name": "Bilirubin toàn phần",
-              "unit": "µmol/L"
+              "unit": "µmol/L",
+              "flag": "normal"
             },
             "1751-7": {
               "value": 26.0,
               "name": "Albumin huyết thanh",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -5367,17 +5401,20 @@
             "1920-8": {
               "value": 64.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 58.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "urine_protein": {
               "value": 3.2,
               "name": "Protein niệu",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -5478,7 +5515,8 @@
             "33959-8": {
               "value": 3.4,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -5621,12 +5659,14 @@
             "tsh": {
               "value": 0.01,
               "name": "TSH",
-              "unit": "mIU/L"
+              "unit": "mIU/L",
+              "flag": "normal"
             },
             "ft4": {
               "value": 62.5,
               "name": "FT4 (Free Thyroxine)",
-              "unit": "pmol/L"
+              "unit": "pmol/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -5731,7 +5771,8 @@
             "33959-8": {
               "value": 6.8,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -5862,17 +5903,20 @@
             "ferritin": {
               "value": 520.0,
               "name": "Ferritin huyết thanh",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             },
             "c3": {
               "value": 0.72,
               "name": "Bổ thể C3",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             },
             "c4": {
               "value": 0.14,
               "name": "Bổ thể C4",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -6077,7 +6121,8 @@
             "33959-8": {
               "value": 4.2,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -6417,12 +6462,14 @@
             "49563-0": {
               "value": 38.0,
               "name": "hs-cTnT",
-              "unit": "ng/L"
+              "unit": "ng/L",
+              "flag": "normal"
             },
             "33762-6": {
               "value": 6850.0,
               "name": "NT-proBNP",
-              "unit": "pg/mL"
+              "unit": "pg/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -6652,22 +6699,26 @@
             "1920-8": {
               "value": 88.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 54.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1975-2": {
               "value": 68.0,
               "name": "Bilirubin toàn phần",
-              "unit": "µmol/L"
+              "unit": "µmol/L",
+              "flag": "normal"
             },
             "1751-7": {
               "value": 26.0,
               "name": "Albumin huyết thanh",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -6806,17 +6857,20 @@
             "1920-8": {
               "value": 64.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 58.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "urine_protein": {
               "value": 3.2,
               "name": "Protein niệu",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -6917,7 +6971,8 @@
             "33959-8": {
               "value": 3.4,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -7060,12 +7115,14 @@
             "tsh": {
               "value": 0.01,
               "name": "TSH",
-              "unit": "mIU/L"
+              "unit": "mIU/L",
+              "flag": "normal"
             },
             "ft4": {
               "value": 62.5,
               "name": "FT4 (Free Thyroxine)",
-              "unit": "pmol/L"
+              "unit": "pmol/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -7170,7 +7227,8 @@
             "33959-8": {
               "value": 6.8,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -7301,17 +7359,20 @@
             "ferritin": {
               "value": 520.0,
               "name": "Ferritin huyết thanh",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             },
             "c3": {
               "value": 0.72,
               "name": "Bổ thể C3",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             },
             "c4": {
               "value": 0.14,
               "name": "Bổ thể C4",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -7516,7 +7577,8 @@
             "33959-8": {
               "value": 4.2,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -7856,12 +7918,14 @@
             "49563-0": {
               "value": 38.0,
               "name": "hs-cTnT",
-              "unit": "ng/L"
+              "unit": "ng/L",
+              "flag": "normal"
             },
             "33762-6": {
               "value": 6850.0,
               "name": "NT-proBNP",
-              "unit": "pg/mL"
+              "unit": "pg/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -8091,22 +8155,26 @@
             "1920-8": {
               "value": 88.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 54.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1975-2": {
               "value": 68.0,
               "name": "Bilirubin toàn phần",
-              "unit": "µmol/L"
+              "unit": "µmol/L",
+              "flag": "normal"
             },
             "1751-7": {
               "value": 26.0,
               "name": "Albumin huyết thanh",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -8245,17 +8313,20 @@
             "1920-8": {
               "value": 64.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 58.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "urine_protein": {
               "value": 3.2,
               "name": "Protein niệu",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -8356,7 +8427,8 @@
             "33959-8": {
               "value": 3.4,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -8499,12 +8571,14 @@
             "tsh": {
               "value": 0.01,
               "name": "TSH",
-              "unit": "mIU/L"
+              "unit": "mIU/L",
+              "flag": "normal"
             },
             "ft4": {
               "value": 62.5,
               "name": "FT4 (Free Thyroxine)",
-              "unit": "pmol/L"
+              "unit": "pmol/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -8609,7 +8683,8 @@
             "33959-8": {
               "value": 6.8,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -8740,17 +8815,20 @@
             "ferritin": {
               "value": 520.0,
               "name": "Ferritin huyết thanh",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             },
             "c3": {
               "value": 0.72,
               "name": "Bổ thể C3",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             },
             "c4": {
               "value": 0.14,
               "name": "Bổ thể C4",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -8955,7 +9033,8 @@
             "33959-8": {
               "value": 4.2,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -9295,12 +9374,14 @@
             "49563-0": {
               "value": 38.0,
               "name": "hs-cTnT",
-              "unit": "ng/L"
+              "unit": "ng/L",
+              "flag": "normal"
             },
             "33762-6": {
               "value": 6850.0,
               "name": "NT-proBNP",
-              "unit": "pg/mL"
+              "unit": "pg/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -9530,22 +9611,26 @@
             "1920-8": {
               "value": 88.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 54.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1975-2": {
               "value": 68.0,
               "name": "Bilirubin toàn phần",
-              "unit": "µmol/L"
+              "unit": "µmol/L",
+              "flag": "normal"
             },
             "1751-7": {
               "value": 26.0,
               "name": "Albumin huyết thanh",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -9684,17 +9769,20 @@
             "1920-8": {
               "value": 64.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 58.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "urine_protein": {
               "value": 3.2,
               "name": "Protein niệu",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -9795,7 +9883,8 @@
             "33959-8": {
               "value": 3.4,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -9938,12 +10027,14 @@
             "tsh": {
               "value": 0.01,
               "name": "TSH",
-              "unit": "mIU/L"
+              "unit": "mIU/L",
+              "flag": "normal"
             },
             "ft4": {
               "value": 62.5,
               "name": "FT4 (Free Thyroxine)",
-              "unit": "pmol/L"
+              "unit": "pmol/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -10048,7 +10139,8 @@
             "33959-8": {
               "value": 6.8,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -10179,17 +10271,20 @@
             "ferritin": {
               "value": 520.0,
               "name": "Ferritin huyết thanh",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             },
             "c3": {
               "value": 0.72,
               "name": "Bổ thể C3",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             },
             "c4": {
               "value": 0.14,
               "name": "Bổ thể C4",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -10394,7 +10489,8 @@
             "33959-8": {
               "value": 4.2,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -10734,12 +10830,14 @@
             "49563-0": {
               "value": 38.0,
               "name": "hs-cTnT",
-              "unit": "ng/L"
+              "unit": "ng/L",
+              "flag": "normal"
             },
             "33762-6": {
               "value": 6850.0,
               "name": "NT-proBNP",
-              "unit": "pg/mL"
+              "unit": "pg/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -10969,22 +11067,26 @@
             "1920-8": {
               "value": 88.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 54.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1975-2": {
               "value": 68.0,
               "name": "Bilirubin toàn phần",
-              "unit": "µmol/L"
+              "unit": "µmol/L",
+              "flag": "normal"
             },
             "1751-7": {
               "value": 26.0,
               "name": "Albumin huyết thanh",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -11123,17 +11225,20 @@
             "1920-8": {
               "value": 64.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 58.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "urine_protein": {
               "value": 3.2,
               "name": "Protein niệu",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -11234,7 +11339,8 @@
             "33959-8": {
               "value": 3.4,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -11377,12 +11483,14 @@
             "tsh": {
               "value": 0.01,
               "name": "TSH",
-              "unit": "mIU/L"
+              "unit": "mIU/L",
+              "flag": "normal"
             },
             "ft4": {
               "value": 62.5,
               "name": "FT4 (Free Thyroxine)",
-              "unit": "pmol/L"
+              "unit": "pmol/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -11487,7 +11595,8 @@
             "33959-8": {
               "value": 6.8,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -11618,17 +11727,20 @@
             "ferritin": {
               "value": 520.0,
               "name": "Ferritin huyết thanh",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             },
             "c3": {
               "value": 0.72,
               "name": "Bổ thể C3",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             },
             "c4": {
               "value": 0.14,
               "name": "Bổ thể C4",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -11833,7 +11945,8 @@
             "33959-8": {
               "value": 4.2,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -12173,12 +12286,14 @@
             "49563-0": {
               "value": 38.0,
               "name": "hs-cTnT",
-              "unit": "ng/L"
+              "unit": "ng/L",
+              "flag": "normal"
             },
             "33762-6": {
               "value": 6850.0,
               "name": "NT-proBNP",
-              "unit": "pg/mL"
+              "unit": "pg/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -12408,22 +12523,26 @@
             "1920-8": {
               "value": 88.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 54.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1975-2": {
               "value": 68.0,
               "name": "Bilirubin toàn phần",
-              "unit": "µmol/L"
+              "unit": "µmol/L",
+              "flag": "normal"
             },
             "1751-7": {
               "value": 26.0,
               "name": "Albumin huyết thanh",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -12562,17 +12681,20 @@
             "1920-8": {
               "value": 64.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 58.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "urine_protein": {
               "value": 3.2,
               "name": "Protein niệu",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -12673,7 +12795,8 @@
             "33959-8": {
               "value": 3.4,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -12816,12 +12939,14 @@
             "tsh": {
               "value": 0.01,
               "name": "TSH",
-              "unit": "mIU/L"
+              "unit": "mIU/L",
+              "flag": "normal"
             },
             "ft4": {
               "value": 62.5,
               "name": "FT4 (Free Thyroxine)",
-              "unit": "pmol/L"
+              "unit": "pmol/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -12926,7 +13051,8 @@
             "33959-8": {
               "value": 6.8,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -13057,17 +13183,20 @@
             "ferritin": {
               "value": 520.0,
               "name": "Ferritin huyết thanh",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             },
             "c3": {
               "value": 0.72,
               "name": "Bổ thể C3",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             },
             "c4": {
               "value": 0.14,
               "name": "Bổ thể C4",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -13272,7 +13401,8 @@
             "33959-8": {
               "value": 4.2,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -13612,12 +13742,14 @@
             "49563-0": {
               "value": 38.0,
               "name": "hs-cTnT",
-              "unit": "ng/L"
+              "unit": "ng/L",
+              "flag": "normal"
             },
             "33762-6": {
               "value": 6850.0,
               "name": "NT-proBNP",
-              "unit": "pg/mL"
+              "unit": "pg/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -13847,22 +13979,26 @@
             "1920-8": {
               "value": 88.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 54.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1975-2": {
               "value": 68.0,
               "name": "Bilirubin toàn phần",
-              "unit": "µmol/L"
+              "unit": "µmol/L",
+              "flag": "normal"
             },
             "1751-7": {
               "value": 26.0,
               "name": "Albumin huyết thanh",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -14001,17 +14137,20 @@
             "1920-8": {
               "value": 64.0,
               "name": "AST (GOT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "1742-6": {
               "value": 58.0,
               "name": "ALT (GPT)",
-              "unit": "U/L"
+              "unit": "U/L",
+              "flag": "normal"
             },
             "urine_protein": {
               "value": 3.2,
               "name": "Protein niệu",
-              "unit": "g/L"
+              "unit": "g/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -14112,7 +14251,8 @@
             "33959-8": {
               "value": 3.4,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -14255,12 +14395,14 @@
             "tsh": {
               "value": 0.01,
               "name": "TSH",
-              "unit": "mIU/L"
+              "unit": "mIU/L",
+              "flag": "normal"
             },
             "ft4": {
               "value": 62.5,
               "name": "FT4 (Free Thyroxine)",
-              "unit": "pmol/L"
+              "unit": "pmol/L",
+              "flag": "normal"
             }
           },
           "active_medications": [
@@ -14365,7 +14507,8 @@
             "33959-8": {
               "value": 6.8,
               "name": "Procalcitonin (PCT)",
-              "unit": "ng/mL"
+              "unit": "ng/mL",
+              "flag": "normal"
             }
           },
           "active_medications": [

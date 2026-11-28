@@ -46,7 +46,7 @@ def hybrid_search_care_plans(
     include_m1_support: bool = True,
     include_ocr_draft: bool = False,
 ):
-    """Truy xuất Hybrid CP03 (RapidFuzz50 -> BM25 + FAISS bge-m3 -> RRF40 -> 1->3->5->4->2)."""
+    """Truy xuất Hybrid CP03 qua UnifiedQdrantStore (Dense ONNX + Sparse BM25 + RRF -> Lost-in-the-Middle)."""
     return care_plan_facade.hybrid_search(
         query=q,
         quy_trinh=quy_trinh,
@@ -58,7 +58,7 @@ def hybrid_search_care_plans(
 
 @router.get("/retrieval-status")
 def get_retrieval_status():
-    """Kiểm tra trạng thái chỉ mục FAISS/BM25 và LLM Gateway của module Điều dưỡng."""
+    """Kiểm tra trạng thái chỉ mục UnifiedQdrantStore và LLM Gateway của module Điều dưỡng."""
     return care_plan_facade.retrieval_status()
 
 

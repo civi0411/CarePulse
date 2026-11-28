@@ -1,66 +1,76 @@
-schema_version: "1.0.0"
-condition_icd10: "M10.0"
-condition_name_vi: "Cơn viêm khớp Gút cấp"
-condition_name_en: "Acute Gouty Arthritis"
+schema_version: 1.0.0
+condition_icd10: M10.0
+condition_name_vi: Cơn viêm khớp Gút cấp
+condition_name_en: Acute Gouty Arthritis
 must_not_miss: false
-guideline_source_id: "SRC_BYT_MSK_2016"
-syndrome_cluster: "MSK_AUTOIMMUNE"
-
+guideline_source_id: SRC_BYT_MSK_2016
+syndrome_cluster: MSK_AUTOIMMUNE
 population:
   age_min: 18
-  sex: "ALL"
-  high_risk_comorbidities: ["N18", "I10", "K25"]
-
+  sex: ALL
+  high_risk_comorbidities:
+  - N18
+  - I10
+  - K25
 supporting_findings:
-  symptoms: ["symp-podagra-joint-swelling", "symp-joint-pain"]
-  physical_signs: ["sign-joint-erythema-warmth"]
-
+  symptoms:
+  - symp-podagra-joint-swelling
+  - symp-joint-pain
+  physical_signs:
+  - sign-joint-erythema-warmth
 lab_patterns:
-  - loinc: "3084-1"
-    direction: "HIGH"
-    threshold_value: 420.0
-    unit: "umol/L"
-  - loinc: "1988-5"
-    direction: "HIGH"
-    threshold_value: 10.0
-    unit: "mg/L"
-
+- loinc: 3084-1
+  direction: HIGH
+  threshold_value: 420.0
+  unit: umol/L
+- loinc: 1988-5
+  direction: HIGH
+  threshold_value: 10.0
+  unit: mg/L
 disposition_criteria:
   outpatient:
-    conditions: "Đáp ứng giảm đau trong 24-48h, chức năng thận ổn định"
+    conditions: Đáp ứng giảm đau trong 24-48h, chức năng thận ổn định
   inpatient_ward:
-    conditions: "Đa khớp nặng, sốt cao cần loại trừ viêm khớp nhiễm khuẩn, hoặc có suy thận nặng (eGFR < 30)"
-
+    conditions: Đa khớp nặng, sốt cao cần loại trừ viêm khớp nhiễm khuẩn, hoặc có
+      suy thận nặng (eGFR < 30)
 prerequisite_workup:
   stat:
-    - order_code: "ORD-LAB-URIC-EGFR"
-      name: "Acid Uric máu, Creatinine/eGFR, CRP"
-      loinc: "3084-1"
-      priority: "URGENT"
-
-initial_orders:
-  - item_name: "Colchicine"
-    atc_code: "M04AC01"
-    dose: "1 mg liều đầu, sau 1 giờ uống 0.5 mg; từ ngày 2: 0.5 mg x 1-2 lần/ngày"
-    route: "PO"
-    frequency: "Giảm liều hoặc tránh dùng nếu eGFR < 30 ml/phút"
-    intent: "TARGETED"
-  - item_name: "Prednisolone (lựa chọn an toàn khi chống chỉ định NSAIDs / suy thận eGFR < 45)"
-    atc_code: "H02AB06"
-    dose: "30-35 mg/ngày x 3-5 ngày"
-    route: "PO"
-    frequency: "Uống sáng sau ăn"
-    intent: "RESCUE"
-
+  - order_code: ORD-LAB-URIC-EGFR
+    name: Acid Uric máu, Creatinine/eGFR, CRP
+    loinc: 3084-1
+    priority: URGENT
+initial_orders: &id001
+- item_name: Colchicine
+  atc_code: M04AC01
+  dose: '1 mg liều đầu, sau 1 giờ uống 0.5 mg; từ ngày 2: 0.5 mg x 1-2 lần/ngày'
+  route: PO
+  frequency: Giảm liều hoặc tránh dùng nếu eGFR < 30 ml/phút
+  intent: TARGETED
+- item_name: Prednisolone (lựa chọn an toàn khi chống chỉ định NSAIDs / suy thận eGFR
+    < 45)
+  atc_code: H02AB06
+  dose: 30-35 mg/ngày x 3-5 ngày
+  route: PO
+  frequency: Uống sáng sau ăn
+  intent: RESCUE
 nursing_monitoring_orders:
-  procedure_id: "qt11"
-  nanda_code: "00132"
-  nanda_label: "Đau cấp tính và hạn chế vận động khớp do lắng đọng tinh thể urat"
-  monitoring_schedule: "Đánh giá đau VAS, sưng nóng đỏ tại khớp mỗi ca; hướng dẫn bất động tương đối khớp đau và uống >= 2L nước/ngày nếu không suy tim/suy thận nặng"
-
+  procedure_id: qt11
+  nanda_code: '00132'
+  nanda_label: Đau cấp tính và hạn chế vận động khớp do lắng đọng tinh thể urat
+  monitoring_schedule: Đánh giá đau VAS, sưng nóng đỏ tại khớp mỗi ca; hướng dẫn bất
+    động tương đối khớp đau và uống >= 2L nước/ngày nếu không suy tim/suy thận nặng
 red_flags_alert:
-  - "Sốt cao > 38.5°C kèm sưng nóng một khớp lớn -> Phải chọc dịch khớp loại trừ viêm khớp nhiễm khuẩn"
-
+- Sốt cao > 38.5°C kèm sưng nóng một khớp lớn -> Phải chọc dịch khớp loại trừ viêm
+  khớp nhiễm khuẩn
 discharge_criteria:
-  - "Giảm đau khớp rõ (VAS <= 3), không tác dụng phụ tiêu chảy nặng do Colchicine"
-
+- Giảm đau khớp rõ (VAS <= 3), không tác dụng phụ tiêu chảy nặng do Colchicine
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HIGH
+evidence:
+- source_id: SRC_BYT_MSK_2016
+  recommendation_grade: A
+candidate_orders:
+  first_line:
+    description: Phác đồ chuẩn từ thẻ bệnh
+    regimens: *id001

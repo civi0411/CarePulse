@@ -65,17 +65,20 @@ class ClinicalOrchestrator:
         """Thuộc tính tương thích ngược cho orchestrator.gate_states."""
         return self.get_gate_states(self.default_encounter_id)
 
+    _GATE_ROLE_ALIASES = {
+        "doctor": "attending_physician", "doctor_order": "attending_physician", "attending_physician": "attending_physician",
+        "pharmacist": "clinical_pharmacist", "doctor_drug": "clinical_pharmacist", "clinical_pharmacist": "clinical_pharmacist",
+        "nurse": "charge_nurse", "charge_nurse": "charge_nurse",
+    }
+
     @staticmethod
     def _normalize_role(role: str) -> str:
-        """Chuẩn hóa tên vai trò về định dạng chuẩn trong GATES config."""
-        r = role.lower()
-        if "doc" in r or "physician" in r:
-            return "attending_physician"
-        if "nurse" in r:
-            return "charge_nurse"
-        if "pharm" in r:
-            return "clinical_pharmacist"
-        return role
+        """Chuẩn hóa tên vai trò về định dạng chuẩn trong GATES config.
+
+        Khớp chính xác, không so chuỗi con: "doctor_drug" là Dược sĩ (ClinicalRole.PHARMACIST), không phải Bác sĩ.
+        Vai lạ giữ nguyên để bị từ chối ở bước kiểm tra thẩm quyền (fail-closed).
+        """
+        return ClinicalOrchestrator._GATE_ROLE_ALIASES.get(str(role or "").strip().lower(), role)
 
     def get_agent(self, agent_id: str) -> ClinicalAgent | None:
         """Lấy agent theo định danh."""

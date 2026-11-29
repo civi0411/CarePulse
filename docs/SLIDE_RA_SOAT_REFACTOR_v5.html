@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarePulse v5.0 · Rà soát & Refactor (29/11/2026)</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --paper:#ffffff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0;
+    --sky:#0284c7; --sky-soft:#e0f2fe; --mint:#059669; --mint-soft:#d1fae5;
+    --amber:#b45309; --amber-soft:#fef3c7; --rose:#be123c; --rose-soft:#ffe4e6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+  .deck{height:100%;display:flex;align-items:center;justify-content:center}
+  .slide{display:none;width:min(1200px,96vw);aspect-ratio:16/9;background:var(--paper);
+    border-radius:16px;box-shadow:0 10px 40px rgba(15,23,42,.10);padding:48px 60px;
+    position:relative;overflow:hidden;flex-direction:column}
+  .slide.active{display:flex}
+  .kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);font-weight:700;margin-bottom:6px}
+  h1{font-size:44px;line-height:1.15;margin:0 0 14px}
+  h2{font-size:32px;line-height:1.2;margin:0 0 22px}
+  h3{font-size:18px;margin:0 0 8px}
+  p,li{font-size:18px;line-height:1.5;color:var(--muted)}
+  ul{margin:0;padding-left:22px} li{margin:4px 0}
+  b,strong{color:var(--ink)}
+  code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.88em;background:#f1f5f9;border:1px solid var(--line);
+    padding:1px 6px;border-radius:6px;color:#0f172a}
+  .grid{display:grid;gap:18px;flex:1;min-height:0}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  .card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#fff}
+  .card p,.card li{font-size:16px}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-right:6px;vertical-align:middle}
+  .p0{background:var(--rose-soft);color:var(--rose)} .p1{background:var(--amber-soft);color:var(--amber)}
+  .p2{background:var(--sky-soft);color:var(--sky)} .ok{background:var(--mint-soft);color:var(--mint)}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  td{color:var(--ink)}
+  .big{font-size:56px;font-weight:800;line-height:1}
+  .big.rose{color:var(--rose)} .big.mint{color:var(--mint)} .big.sky{color:var(--sky)} .big.amber{color:var(--amber)}
+  .stat p{margin:6px 0 0;font-size:15px}
+  .flow{display:flex;align-items:stretch;gap:10px;flex-wrap:nowrap}
+  .box{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;background:#fff;color:var(--ink)}
+  .box small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+  .box.src{background:var(--sky-soft);border-color:#7dd3fc}
+  .box.bad{background:var(--rose-soft);border-color:#fda4af}
+  .box.good{background:var(--mint-soft);border-color:#6ee7b7}
+  .arrow{align-self:center;color:var(--muted);font-size:20px}
+  .lane{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+  .lane .lbl{font-weight:700;font-size:15px}
+  .foot{position:absolute;left:60px;right:60px;bottom:18px;display:flex;justify-content:space-between;
+    font-size:12px;color:#94a3b8}
+  .title-slide{justify-content:center;background:linear-gradient(135deg,#ffffff 0%,#f0f9ff 100%)}
+  .title-slide .meta{margin-top:24px;font-size:16px;color:var(--muted)}
+  .pill-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .nav{position:fixed;bottom:14px;right:18px;display:flex;gap:8px}
+  .nav button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px}
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--sky);transition:width .2s}
+  @media print{
+    html,body{background:#fff}
+    .deck{display:block}
+    .slide{display:flex!important;box-shadow:none;border-radius:0;width:100%;page-break-after:always;break-after:page}
+    .nav,.progress{display:none}
+    @page{size:16in 9in;margin:0}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck">
+
+<!-- 1 -->
+<section class="slide title-slide">
+  <div class="kicker">CarePulse · CP04 · Rà soát kỹ thuật</div>
+  <h1>Đợt cập nhật v5.0 đã sạch chưa?<br>Rà soát luồng hệ thống &amp; bộ dữ liệu</h1>
+  <p style="font-size:20px;max-width:900px">Phạm vi gồm 10 PR ngày 27/11/2026 (~35.000 dòng). Mọi số liệu dưới đây được đo lại trực tiếp trên repo, không chép lại từ docs.</p>
+  <div class="pill-row">
+    <span class="tag p0">2 lỗi an toàn: 1 sửa ở PR này, 1 upstream đã sửa</span>
+    <span class="tag p0">3 điểm P0 cần quyết định</span>
+    <span class="tag p1">Luồng & data: 8 điểm P1</span>
+    <span class="tag ok">697 passed / 1 failed (env)</span>
+  </div>
+  <div class="meta">29/11/2026 · Báo cáo chi tiết: <code>docs/BAO_CAO_RA_SOAT_REFACTOR_v5.md</code></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">Tóm tắt</div>
+  <h2>4 nhóm vấn đề chính</h2>
+  <div class="grid g2">
+    <div class="card"><h3><span class="tag p0">P0</span>An toàn &amp; phân quyền</h3>
+      <ul><li>Dược sĩ (<code>doctor_drug</code>) bị coi là Bác sĩ khi duyệt gate. <b>Đã sửa</b></li>
+      <li>Cờ <code>DEGRADED</code> của VectorDB bị che. <b>Upstream đã sửa (PR #46)</b></li>
+      <li>API duyệt gate lấy vai từ body; <code>/ward/reset</code> không cần đăng nhập</li></ul></div>
+    <div class="card"><h3><span class="tag p0">P0</span>Một quy tắc, 3 phiên bản</h3>
+      <ul><li>GATE_4: config yêu cầu 3 chữ ký, code chạy thật chỉ 1, docs ghi 2</li>
+      <li>Trạng thái ca chạy trên 3 đường ống song song, không đồng bộ</li></ul></div>
+    <div class="card"><h3><span class="tag p1">P1</span>Bộ dữ liệu</h3>
+      <ul><li>1 file seed nhưng 4 cách nạp; <code>patients.db</code> local có 0 vitals / diagnoses / orders</li>
+      <li>2 stack vector khác số chiều, trùng tên collection; index dược không được dùng</li>
+      <li>9 dependency không dùng (có torch 1,9 GB); <code>fastembed</code> chưa khai báo</li></ul></div>
+    <div class="card"><h3><span class="tag p2">P2</span>Tài liệu lệch code</h3>
+      <ul><li>Số test ghi 5 kiểu: 218 / 303 / 651 / 681 / 697</li>
+      <li>10 file được docs nhắc tới đã bị xóa</li>
+      <li>AGENTS.md hướng dẫn agent sửa file không tồn tại</li></ul></div>
+  </div>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker">Bối cảnh</div>
+  <h2>Đợt cập nhật 27/11: 10 PR trong 3 phút merge</h2>
+  <table>
+    <tr><th>PR</th><th>Tầng</th><th>Nội dung</th><th>+ / −</th></tr>
+    <tr><td>#36</td><td>Knowledge / Data</td><td>66 disease card, 183 mã <code>FIND_*</code>, 110 ca seed, <code>qd5948_drug_map.json</code></td><td>+19.641 / −427</td></tr>
+    <tr><td>#37</td><td>Domain</td><td><code>paraclinical.py</code>, <code>ports.py</code>, <b>xóa <code>core/contracts.py</code></b> và chuyển vào <code>gates.py</code></td><td>+727 / −156</td></tr>
+    <tr><td>#38</td><td>Clinical domains</td><td>12 hệ cơ quan, SafetyGrid 6 lớp, gộp <code>scoring/</code>, bỏ FAISS</td><td>+2.444 / −2.665</td></tr>
+    <tr><td>#39</td><td>Infrastructure</td><td><code>UnifiedQdrantStore</code>, bootstrap, entity resolver, Verifier</td><td>+1.765 / −895</td></tr>
+    <tr><td>#40</td><td>Agents</td><td><code>WardCoordinator</code>, TurnEngine interpreters, <code>council/</code>, facades</td><td>+4.212 / −174</td></tr>
+    <tr><td>#41–42</td><td>API / UI</td><td>Router mỏng hơn, Idempotency, Artifact UI, 8 mẫu in</td><td>+3.724 / −2.579</td></tr>
+    <tr><td>#43–45</td><td>Test / Script / Docs</td><td>31 contract AST, seeder 100 ca, PRD v5.0, Blueprint</td><td>+6.113 / −874</td></tr>
+  </table>
+  <p style="margin-top:14px">Ngày 28/11 có thêm <code>PRD_COLLAB_CP04_CP02.md</code>: tuyên bố mọi docs v4.1 <b>đã bị thay thế</b>, nhưng các file đó vẫn còn trong repo và vẫn là nơi agent đọc đầu tiên.</p>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">Đo lại</div>
+  <h2>Số liệu thật so với tài liệu</h2>
+  <table>
+    <tr><th>Chỉ số</th><th>Đo 29/11</th><th>PRD v5.0</th><th>Blueprint v1</th><th>Docs khác</th></tr>
+    <tr><td>Pytest</td><td><b>692 ✓ / 5 ✗</b></td><td>697 ✓ / 0 ✗</td><td>681</td><td>218 · 303 · 651</td></tr>
+    <tr><td>Knowledge Graph</td><td><b>2.283 / 5.262</b></td><td>2.283 / 5.262 ✓</td><td>2.092 / 4.884</td><td>—</td></tr>
+    <tr><td><code>knowledge/</code></td><td><b>1,706 MB</b></td><td>1,667 MB</td><td>1,576 KB</td><td>—</td></tr>
+    <tr><td>Disease card</td><td><b>66</b></td><td>66 ✓</td><td>~30</td><td>ARCHITECTURE: 13</td></tr>
+    <tr><td>Endpoint API</td><td><b>84</b></td><td>81</td><td>—</td><td>AGENTS: 9 router</td></tr>
+    <tr><td>Verifier</td><td><b>V0–V8</b></td><td>V0–V8 ✓</td><td>V0–V6</td><td>claim_plan: V0–V7</td></tr>
+    <tr><td>Bảng ThinAIStore</td><td><b>5</b></td><td>—</td><td>—</td><td>"đúng 4 bảng"</td></tr>
+    <tr><td>Clinical Agent</td><td><b>8</b></td><td>8 ✓</td><td>—</td><td>CLAUDE.md: 7</td></tr>
+  </table>
+  <p style="margin-top:14px">PRD v5.0 khớp code nhất. Đề xuất: sinh các con số này tự động bằng script để không phải ghi tay nữa.</p>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">P0 · An toàn</div>
+  <h2>Hai lỗi đã được sửa, một lỗ hổng còn mở</h2>
+  <div class="grid g3">
+    <div class="card"><h3><span class="tag ok">Đã sửa</span>F1 · Dược sĩ thành Bác sĩ</h3>
+      <p><code>_normalize_role</code> so chuỗi con: <code>"doc" in role</code>.</p>
+      <p>Mã vai Dược sĩ là <code>doctor_drug</code>, nên bị trả về <code>attending_physician</code> và duyệt được GATE_3 / GATE_5.</p>
+      <p><b>Sửa:</b> bảng khớp chính xác, vai lạ bị từ chối. Có thêm test hồi quy.</p></div>
+    <div class="card"><h3><span class="tag ok">Upstream đã sửa · PR #46</span>F4 · Che cờ DEGRADED</h3>
+      <p><code>last_retrieval_mode</code> được khởi tạo là <code>"REAL_HYBRID"</code> và thắng trạng thái thực <code>DEGRADED</code>.</p>
+      <p>Chat 3 vai vì vậy báo "truy xuất lai thật" trong khi đang chạy fallback từ vựng. Vi phạm <b>Bất biến 3</b>.</p>
+      <p><b>Sửa:</b> một trong hai cờ báo DEGRADED thì kết quả là DEGRADED.</p></div>
+    <div class="card"><h3><span class="tag p0">Mở</span>F2 · API không xác thực</h3>
+      <p><code>POST /gates/{id}/approve</code> lấy <code>actor_role</code> <b>từ body</b>, ai cũng tự xưng Bác sĩ được.</p>
+      <p><code>POST /ward/reset</code> không cần token.</p>
+      <p><b>Đề xuất:</b> <code>Depends(current_principal)</code>. Frontend không gọi API này nên sửa không vỡ UI.</p></div>
+  </div>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker">P0 · Luồng ký y lệnh</div>
+  <h2>GATE_4: ai thực sự phải ký?</h2>
+  <table>
+    <tr><th>Nguồn</th><th>Quy tắc</th></tr>
+    <tr><td><code>gates.py</code> · <code>gates.yaml</code> · <code>rbac.py</code></td><td><span class="tag p0">3 chữ ký</span>Bác sĩ + Dược sĩ + Điều dưỡng, <code>all_required</code></td></tr>
+    <tr><td><b>Code chạy thật</b> · <code>_required_signers</code></td><td><span class="tag p1">1 chữ ký</span>Mặc định <code>two_lane</code> + kill switch bật, chỉ Bác sĩ ký; Dược sĩ hậu kiểm qua ticket</td></tr>
+    <tr><td>Docstring <code>orders.py</code> · CLAUDE.md · README</td><td><span class="tag p2">2 chữ ký</span>Bác sĩ + Dược sĩ (<code>dual_sign</code>)</td></tr>
+    <tr><td>Thông báo khóa MAR (UI)</td><td>"Chờ Bác sĩ &amp; Dược sĩ ký duyệt", <b>sai</b> với chế độ đang chạy</td></tr>
+    <tr><td>PRD v5.0 · Blueprint · AGENTS.md</td><td>"BS + DS (+ĐD)" · "BS ký là OFFICIAL" · "Đồng thuận 3 bên"</td></tr>
+  </table>
+  <p style="margin-top:16px"><b>Gốc rễ:</b> commit <code>e68e4fd</code> bỏ quyền ký của điều dưỡng trong ward nhưng không sửa <code>GATES</code>. Đồng thời <code>core/contracts.py</code> bị xóa nên hook Human Only không còn bảo vệ <code>gates.py</code>.<br>
+  <b>Cần chốt:</b> một mô hình duy nhất, ghi ở <code>gates.yaml</code>, các nơi khác cùng đọc từ đó.</p>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker">P1 · Luồng hệ thống</div>
+  <h2>3 đường ống trạng thái ca bệnh song song</h2>
+  <div class="lane"><div class="lbl">A · Product Core<br><small style="color:var(--mint);font-weight:600">frontend dùng</small></div>
+    <div class="flow"><div class="box">ward_router</div><span class="arrow">→</span><div class="box">WardCoordinator</div><span class="arrow">→</span><div class="box">WardService<small>dict camelCase</small></div><span class="arrow">→</span><div class="box src">clinical_cases.json</div><span class="arrow">·</span><div class="box bad">sheet.status = official</div></div></div>
+  <div class="lane"><div class="lbl">B · Headless</div>
+    <div class="flow"><div class="box">workflow / encounters</div><span class="arrow">→</span><div class="box">ClinicalOrchestrator<small>+ TurnEngine + Session</small></div><span class="arrow">→</span><div class="box src">patients.db</div><span class="arrow">·</span><div class="box bad">GateStatus trong RAM</div></div></div>
+  <div class="lane"><div class="lbl">C · Copilot chat</div>
+    <div class="flow"><div class="box">chat_api</div><span class="arrow">→</span><div class="box">UnifiedChatOrchestrator</div><span class="arrow">→</span><div class="box">Agents + CaseTools(ward)</div><span class="arrow">→</span><div class="box">Composite RAG</div></div></div>
+  <div class="grid g2" style="flex:0 0 auto;margin-top:6px">
+    <div class="card"><p><b>Hệ quả:</b> ký y lệnh trên UI không đổi <code>GateStatus</code>, và ngược lại. Cùng một ca nhưng (A) đọc JSON còn (B) đọc SQLite, nên dữ liệu có thể khác nhau.</p></div>
+    <div class="card"><p><b>Đề xuất:</b> (A) là nơi duy nhất ghi trạng thái gate qua một <code>GateService</code>; gate state lưu vào Event Store; (B) chuyển thành chỉ đọc.</p></div>
+  </div>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker">P1 · Phân tầng</div>
+  <h2>Ranh giới Clean Architecture còn thủng</h2>
+  <div class="grid g3">
+    <div class="card"><h3>WardService sai bounded context</h3>
+      <p><code>nursing/ward/</code> chứa y lệnh bác sĩ, hàng đợi dược sĩ và CLS cascade, tức là một hub liên vai.</p>
+      <p>Import thẳng <code>event_store</code>, <code>WardStateStore</code>, <code>ThinAIStore</code>, <code>sqlite_encounter_repository</code>. Facade re-export nguyên singleton <code>ward</code> cho router dùng.</p></div>
+    <div class="card"><h3>Tầng 3 "0% LLM" vẫn gọi LLM</h3>
+      <p>4 file trong <code>pharmacy/chat</code>, <code>nursing/rag</code>, <code>nursing/assistant</code> import <code>llm.client</code> / <code>gateway</code> / <code>verifier</code>.</p>
+      <p>12 file trong clinical domains import infrastructure; 30 file tự đọc file.</p></div>
+    <div class="card"><h3><code>ports.py</code> làm quá nhiều việc</h3>
+      <p>645 dòng: chứa logic <code>CompositeHybridRetriever</code> (~230 dòng), đường dẫn module infrastructure dạng chuỗi (lách được luật AST), và 5 registry trùng nhau.</p>
+      <p><code>identity_verifier</code> trả về class hay instance tùy việc đã bootstrap chưa.</p></div>
+  </div>
+  <p style="margin-top:12px"><b>Thêm:</b> 3 bộ từ vựng vai trò với 6 bảng ánh xạ chép tay (bug F1 sinh ra từ đây) · 21 file &gt; 500 dòng · 56 hàm &gt; 90 dòng (dài nhất 271 dòng).</p>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="kicker">P1 · Xây dựng bộ dữ liệu</div>
+  <h2>Một nguồn seed, 4 cách nạp, 2 seeder lệch nhau</h2>
+  <div class="grid g2">
+    <div>
+      <div class="box src" style="margin-bottom:10px"><b>clinical_cases.json</b> (SSOT)<small>110 người bệnh · 111 đợt khám · bị ghi đè bởi <code>seed_100_patients.py</code></small></div>
+      <div class="box" style="margin:6px 0 6px 24px">→ <code>ward/cases.py</code><small>dict cho WardService</small></div>
+      <div class="box" style="margin:6px 0 6px 24px">→ <code>InMemoryEncounterRepository</code><small>Encounter trong RAM</small></div>
+      <div class="box bad" style="margin:6px 0 6px 24px">→ <code>SqliteEncounterRepository._seed_from_json</code><small>bỏ qua vitals / diagnoses / orders / MAR · lưu thêm blob <code>data_json</code></small></div>
+      <div class="box good" style="margin:6px 0 6px 24px">→ <code>scripts/seed_database.py</code><small>nạp đủ · CI chạy bước này</small></div>
+    </div>
+    <div>
+      <table>
+        <tr><th>Bảng (patients.db local)</th><th>Hiện có</th><th>Seeder chuẩn</th></tr>
+        <tr><td>patient_vitals</td><td class="big rose" style="font-size:22px">0</td><td>111</td></tr>
+        <tr><td>patient_diagnoses</td><td class="big rose" style="font-size:22px">0</td><td>118</td></tr>
+        <tr><td>clinical_orders</td><td class="big rose" style="font-size:22px">0</td><td>123</td></tr>
+        <tr><td>MAR</td><td class="big rose" style="font-size:22px">0</td><td>10</td></tr>
+        <tr><td>nursing_care_notes</td><td class="big rose" style="font-size:22px">0</td><td>104</td></tr>
+      </table>
+      <p style="font-size:15px;margin-top:10px"><b>Schema seed không đồng nhất:</b> <code>lab_results_flat</code> (15/111) trùng nghĩa với <code>labs</code>; <code>stage</code> 17/111; <code>ward_case_id</code> rỗng ở 11 đợt khám.</p>
+      <p style="font-size:15px"><b>Đề xuất:</b> một ETL dùng chung, repository chỉ đọc, JSON Schema validate trong CI.</p>
+    </div>
+  </div>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="kicker">P1 · Vector store</div>
+  <h2>Hai stack vector không tương thích</h2>
+  <table>
+    <tr><th></th><th>Unified · <code>qdrant_store.py</code></th><th>Dược · <code>pharmacy/rag/</code></th></tr>
+    <tr><td>Embedding</td><td>MiniLM-L12 (FastEmbed), <b>384 chiều</b></td><td>BGE-M3 + reranker, <b>1024 chiều</b></td></tr>
+    <tr><td>Collection</td><td><code>carepulse_clinical_v1</code></td><td><code>carepulse_clinical_v1</code> <span class="tag p0">trùng tên</span></td></tr>
+    <tr><td>Đường dẫn · env</td><td><code>data/vector_store/qdrant_local</code> · <code>CAREPULSE_QDRANT_PATH</code></td><td><code>data/pharmacist/qdrant_local</code> · <code>QDRANT_PATH</code></td></tr>
+    <tr><td>Client</td><td><code>QdrantClient</code> riêng</td><td><code>QdrantClient</code> riêng, vi phạm "một engine vector"</td></tr>
+    <tr><td>Runtime</td><td>Dùng; trên máy hiện thiếu thư mục nên luôn DEGRADED</td><td><b>Không dùng</b>: luôn <code>FakeEmbedder</code> + JSONL; <code>RAG_FAKE=1</code> mới dùng Qdrant (cờ bị đảo nghĩa)</td></tr>
+  </table>
+  <div class="grid g2" style="flex:0 0 auto;margin-top:16px">
+    <div class="card"><p><b>Hệ quả:</b> pipeline <code>scripts/pharmacy_ingest/</code> dựng ra index mà không ai đọc. Không có một lệnh nào dựng lại toàn bộ VectorDB.</p></div>
+    <div class="card"><p><b>Đề xuất:</b> chốt một model và một collection có trường <code>domain</code>; gộp ingest vào <code>UnifiedQdrantStore</code>; thêm <code>scripts/build_vector_store.py</code>.</p></div>
+  </div>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="kicker">P1 · Dependencies &amp; build</div>
+  <h2>pyproject.toml lệch code</h2>
+  <div class="grid g3">
+    <div class="card stat"><div class="big rose">9</div><p>gói trong <code>dependencies</code> chính <b>không được import</b>: torch, sentence-transformers, faiss-cpu (đã bị cấm), litellm, langgraph, langchain-core, peft, redis, psycopg2</p></div>
+    <div class="card stat"><div class="big amber">1,9 GB</div><p>torch CUDA trên Windows, chính là thứ làm <code>uv run</code> treo khi tải trong phiên rà soát này</p></div>
+    <div class="card stat"><div class="big sky">0</div><p>dòng khai báo <code>fastembed</code>, dù <code>qdrant_store.py</code> cần nó. Môi trường mới sẽ âm thầm rơi vào DEGRADED</p></div>
+  </div>
+  <ul style="margin-top:16px">
+    <li><code>icd10_who.json</code> (runtime cần) được sinh từ <code>datasets/benchmarks/</code> (trụ cột 4 "không nạp vào vận hành"), bị gitignore và đang thiếu trên máy</li>
+    <li>Tên domain lẫn lộn: <code>nurse/nursing</code>, <code>pharmacist/pharmacy</code> giữa thư mục, RBAC và payload Qdrant</li>
+    <li>~213 MB <code>data/pharmacist</code> có các bản <code>.bak-20261122</code> chưa track</li>
+  </ul>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="kicker">Đã làm trong lượt này</div>
+  <h2>Refactor nhỏ, chắc chắn, có test</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Thay đổi mã nguồn</h3>
+      <ul>
+        <li><code>orchestrator.py</code>: <code>_normalize_role</code> khớp chính xác (F1)</li>
+        <li><code>test_p0_safety_and_rbac.py</code>: thêm test hồi quy F1</li>
+        <li>F4 (<code>ports.py</code>) đã có sẵn trên <code>main</code> ở PR #46, nên không đưa vào PR này</li>
+      </ul>
+      <h3 style="margin-top:14px">Dọn môi trường (ngoài git)</h3>
+      <ul>
+        <li>Xóa 3 thư mục chỉ có <code>.pyc</code> của module đã xóa</li>
+        <li>Cài <code>rapidfuzz</code>, <code>rank-bm25</code> (đã khai báo, venv thiếu)</li>
+      </ul>
+    </div>
+    <div class="grid g2" style="align-content:start">
+      <div class="card stat"><div class="big amber">692 / 5</div><p>passed / failed trước khi sửa</p></div>
+      <div class="card stat"><div class="big mint">697 / 1</div><p>passed / failed sau khi sửa (gồm 1 test mới)</p></div>
+      <div class="card" style="grid-column:1/-1"><p>Test còn fail chỉ do <code>patients.db</code> local. Khi chạy seeder chuẩn như CI thì <b>pass</b>; đã sao lưu và khôi phục DB về nguyên trạng.</p>
+      <p><b>Không tự làm:</b> sửa hook, đổi chính sách GATE_4, thêm auth, đổi pyproject, sửa docs. Các việc này cần người duyệt.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>12</span></div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="kicker">Lộ trình</div>
+  <h2>5 pha refactor đề xuất</h2>
+  <table>
+    <tr><th>Pha</th><th>Việc chính</th><th>Cỡ</th></tr>
+    <tr><td><span class="tag p0">R0</span>Chặn rủi ro</td><td>Auth cho <code>/gates/approve</code> và <code>/ward/reset</code> · hook bảo vệ <code>gates.py</code> · chốt GATE_4 và đồng bộ config / code / UI</td><td>S · 1 ngày</td></tr>
+    <tr><td><span class="tag p1">R1</span>Một nguồn dữ liệu</td><td>Một ETL JSON → SQLite · JSON Schema cho seed · Ward đọc qua repository · sửa pyproject · <code>icd10_who.json</code></td><td>M · 2–3 ngày</td></tr>
+    <tr><td><span class="tag p1">R2</span>Một stack vector</td><td>Một embedding, một collection · gộp ingest dược · đổi cờ <code>RAG_FAKE</code> · <code>build_vector_store.py</code> · enum domain</td><td>M · 2 ngày</td></tr>
+    <tr><td><span class="tag p1">R3</span>Một luồng trạng thái</td><td>Tách <code>nursing/ward</code> thành <code>agents/ward</code> · <code>GateService</code> chung · gom ánh xạ vai · đưa LLM lên tầng agents · bootstrap tường minh</td><td>L · 3–5 ngày</td></tr>
+    <tr><td><span class="tag p2">R4</span>Vệ sinh &amp; docs</td><td>Lưu trữ docs v4.1 · cập nhật AGENTS / CLAUDE / RULEBOOK · số liệu tự sinh · mở rộng size budget · dọn <code>.bak</code></td><td>S–M · 1–2 ngày</td></tr>
+  </table>
+  <p style="margin-top:12px">Mỗi pha thêm contract AST chặn tái phát, ví dụ: cấm <code>clinical_domains</code> import <code>llm</code>; cấm <code>QdrantClient(</code> ngoài <code>qdrant_store.py</code>; router ghi bắt buộc <code>current_principal</code>; <code>gates.yaml</code> phải khớp <code>_required_signers</code>.</p>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>13</span></div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="kicker">Cần team chốt</div>
+  <h2>5 quyết định trước khi refactor tiếp</h2>
+  <div class="grid g2">
+    <div class="card"><h3>1 · Mô hình ký GATE_4</h3><p><code>two_lane</code> (BS ký là có hiệu lực, DS hậu kiểm) hay <code>dual_sign</code> (BS + DS)? Điều dưỡng có còn ô ký không? <i>Người chốt: trưởng nhóm + bác sĩ cố vấn.</i></p></div>
+    <div class="card"><h3>2 · Bảo vệ Human Only</h3><p>Đưa <code>core/domain/gates.py</code> + <code>config/gates.yaml</code> vào hook <code>boundary_guard</code> và deny list. <i>Người chốt: người phụ trách harness.</i></p></div>
+    <div class="card"><h3>3 · Model embedding</h3><p>MiniLM 384 chiều (nhẹ, chạy CPU) hay BGE-M3 1024 chiều (chất lượng hơn, cần torch)? Quyết định này định hình R2 và pyproject.</p></div>
+    <div class="card"><h3>4 · Luồng Headless (B)</h3><p>Giữ <code>workflow_router</code> cho demo / benchmark (chuyển thành chỉ đọc) hay gỡ hẳn để chỉ còn luồng Ward?</p></div>
+    <div class="card" style="grid-column:1/-1"><h3>5 · Bộ docs chuẩn</h3><p>Xác nhận v5.0 (PRD + Blueprint) là chuẩn, đưa v4.1 vào <code>docs/archive/</code>, và thống nhất Blueprint với PRD về vai trò Dược sĩ.</p></div>
+  </div>
+  <div class="foot"><span>CarePulse v5.0 · Rà soát refactor</span><span>14</span></div>
+</section>
+
+</div>
+<div class="nav"><button id="prev" aria-label="Slide trước">←</button><button id="next" aria-label="Slide sau">→</button></div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=Math.min(Math.max(parseInt(location.hash.slice(1)||'1',10)-1,0),slides.length-1);
+  function show(n){i=Math.min(Math.max(n,0),slides.length-1);
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
+    history.replaceState(null,'','#'+(i+1));}
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1)}
+    if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1)}
+    if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);});
+  document.getElementById('prev').onclick=()=>show(i-1);
+  document.getElementById('next').onclick=()=>show(i+1);
+  show(i);
+</script>
+</body>
+</html>

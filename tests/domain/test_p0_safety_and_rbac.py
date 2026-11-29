@@ -23,6 +23,18 @@ def fresh_orchestrator():
 # 1. RBAC & HUMAN GATE ORDER TESTS (BẤT BIẾN 2 & 6)
 # =========================================================================
 
+def test_pharmacist_role_code_is_not_normalized_to_physician(fresh_orchestrator):
+    """Hồi quy: "doctor_drug" (ClinicalRole.PHARMACIST) chứa chuỗi "doc" nhưng là Dược sĩ, không được duyệt GATE_3."""
+    assert ClinicalOrchestrator._normalize_role("doctor_drug") == "clinical_pharmacist"
+    assert ClinicalOrchestrator._normalize_role("doctor_order") == "attending_physician"
+    assert ClinicalOrchestrator._normalize_role("nurse") == "charge_nurse"
+    assert ClinicalOrchestrator._normalize_role("doctor_unknown") == "doctor_unknown"
+    with pytest.raises(PermissionError, match="không có thẩm quyền"):
+        fresh_orchestrator.approve_gate(
+            gate_id="GATE_3", actor_role="doctor_drug", actor_id="pharm_01", encounter_id="enc-test-rbac-pharm"
+        )
+
+
 def test_unauthorized_role_approval_rejected(fresh_orchestrator):
     """Bác sĩ duyệt GATE_6 (quyền Điều dưỡng) hoặc Điều dưỡng duyệt GATE_3 (quyền Bác sĩ) -> Phải ném ngoại lệ PermissionError."""
     # 1. Điều dưỡng cố ý duyệt GATE_3 (chẩn đoán)

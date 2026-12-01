@@ -29,6 +29,9 @@ Hệ thống CarePulse đã chuẩn hóa theo **4 Trụ cột Clean Architecture
 | `backend/app/presentation/api_v1/routers/ward_router.py` | API `/api/v1/ward/*` (chức năng theo ca từ chatbox) |
 | `frontend/` | Vite + React 19 + Tailwind + assistant-ui (Giao diện Hợp nhất: Bác sĩ, Dược sĩ, Điều dưỡng) |
 | `frontend/src/pages/` | 2 trang: `PatientPicker` (chọn người bệnh / kiến thức chung) → `PatientWorkspace` (thanh trái: mục hồ sơ + phiên gần đây; giữa: trợ lý gắn ngữ cảnh ca, mục hồ sơ thay chỗ khung chat khi mở). Hiển thị câu trả lời theo `kind` ở `chat/renderers.tsx` |
+| `voiceform/` | VoiceForm (bản chép từ AITC--VINMEC-V2T `6d47310`): ASR tiếng Việt → chuẩn hóa → trích 53 trường + 3 phiếu ngoại trú → gợi ý điều trị. Có `AGENT.md` riêng; chạy từ chính thư mục này |
+| `frontend/src/voice/` | ClinLoop · khám ngoại trú bằng giọng nói: logic `VisitController` port nguyên từ VoiceForm (`lib/`), giao diện `components/`, cầu nối an toàn `safety.ts` (chỉ gửi giá trị bác sĩ đã duyệt) |
+| `core/agents/intake_review.py` + `routers/collab_router.py` | `POST /api/v1/collab/intake-review`: ApprovedIntakeBundle v1 → SafetyReview v1 qua lưới an toàn Làn 1 (chỉ soát gợi ý mục Thuốc; thiếu dữ liệu nền thì không chấm xanh) |
 | `tests/` | 7 bộ kiểm thử chuyên biệt: `architecture/`, `domain/`, `agents/`, `clinical/`, `infrastructure/`, `presentation/`, `e2e/` |
 
 ## Lệnh vận hành
@@ -37,6 +40,9 @@ make api        # backend FastAPI cổng 8000
 make fe-dev     # frontend http://localhost:5173 (proxy /api → 8000)
 make test       # pytest (chạy toàn bộ 218 tests)
 make hooks      # bật pre-commit quét bí mật + PHI (một lần mỗi máy)
+make voice-setup  # một lần: venv riêng cho voiceform/ (Python 3.12)
+make voice        # khối thu nhận giọng nói VoiceForm cổng 8090, không gọi OpenAI; Vite proxy /vf → 8090 (VITE_V2T_URL)
+make voice-test   # pytest của voiceform/
 python scripts/security/scan_repo.py   # quét toàn repo
 ```
 

@@ -1,5 +1,5 @@
 // Bảng Điều Phối Khoa Phòng (Ward Census Board — chuẩn Data-Dense Clinical Table theo từng bệnh nhân).
-import { AlertCircle, ChevronRight, Search } from 'lucide-react'
+import { AlertCircle, ChevronRight, Mic, Search } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../components/ui/button'
 import { StatusBadge } from '../components/ui/clinical'
@@ -35,12 +35,14 @@ export function PatientPicker({
   error,
   onRetry,
   onOpen,
+  onOpenVisit,
 }: {
   cases: CaseListItem[] | null
   error?: string | null
   onRetry?: () => void
   role: RoleKey
   onOpen: (cid: string) => void
+  onOpenVisit?: () => void
 }) {
   const [q, setQ] = useState('')
   const [f, setF] = useState<FilterKey>('all')
@@ -112,6 +114,25 @@ export function PatientPicker({
             <StatusBadge tone="ok">Ổn định: {counts.stable}</StatusBadge>
           </div>
         </div>
+
+        {/* ClinLoop: lối vào phòng khám ngoại trú ghi phiếu bằng giọng nói (khối thu nhận VoiceForm) */}
+        {onOpenVisit && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky/30 bg-sky-soft/60 px-4 py-3">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-sky text-white"><Mic className="size-4" /></span>
+              <div className="min-w-0">
+                <p className="m-0 text-[14px] font-semibold text-ink">Phòng khám Ngoại thần kinh – Cột sống · Khám bằng giọng nói</p>
+                <p className="m-0 text-[12.5px] text-muted">
+                  Phiếu tự ghi trong lúc khám, mỗi ô có câu nói nguồn · bác sĩ duyệt từng ô · gợi ý thuốc đi qua lưới an toàn 6 lớp trước khi hiển thị
+                </p>
+              </div>
+            </div>
+            <Button size="sm" onClick={onOpenVisit}>
+              <Mic className="size-3.5" />
+              <span>Bắt đầu lượt khám</span>
+            </Button>
+          </div>
+        )}
 
         {/* Thanh Tìm kiếm & 4 Bộ lọc */}
         <div className="flex flex-wrap items-center gap-2.5">

@@ -30,7 +30,8 @@ def test_phi_guard_allows_tests_hashes_and_normal_text():
 
 
 def test_boundary_guard_protects_human_only_zones():
-    assert run("boundary_guard.py", write("core/contracts.py", "x")) == 2
+    assert run("boundary_guard.py", write("core/domain/gates.py", "x")) == 2
+    assert run("boundary_guard.py", write("config/gates.yaml", "x")) == 2
     assert run("boundary_guard.py", write("knowledge/nurse/cp03_database/README.md", "x")) == 2
     assert run("boundary_guard.py", write("knowledge/shared_standards/icd10.yaml", "x")) == 2
     assert run("boundary_guard.py", write("core/nurse_assistant/agent.py", "x")) == 0

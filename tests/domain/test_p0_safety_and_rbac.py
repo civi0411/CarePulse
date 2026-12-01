@@ -101,25 +101,28 @@ def test_per_encounter_gate_isolation(fresh_orchestrator):
 # 2. FASTAPI API HTTP STATUS CODE TESTS
 # =========================================================================
 
-def test_api_unauthorized_gate_approval_returns_403():
+def test_api_unauthenticated_gate_approval_returns_401():
+    """Gọi API duyệt GATE_3 không có HMAC token -> Trả về HTTP 401 Unauthorized."""
+    response = client.post("/api/v1/gates/GATE_3/approve", json={"payload": {"encounter_id": "enc-unauth"}})
+    assert response.status_code == 401
+
+
+def test_api_unauthorized_gate_approval_returns_403(bearer_headers):
     """Gọi API duyệt GATE_3 với vai trò NURSE -> Trả về HTTP 403 Forbidden."""
-    payload = {
-        "actor_role": "nurse",
-        "actor_id": "nurse_01",
-        "payload": {"encounter_id": "enc-api-rbac"}
-    }
-    response = client.post("/api/v1/gates/GATE_3/approve", json=payload)
+    payload = {"payload": {"encounter_id": "enc-api-rbac"}}
+    response = client.post("/api/v1/gates/GATE_3/approve", json=payload, headers=bearer_headers("nurse", "nurse_01"))
     assert response.status_code == 403
     assert "thẩm quyền" in response.json()["detail"]
 
-def test_api_out_of_order_gate_approval_returns_409():
+
+def test_api_out_of_order_gate_approval_returns_409(bearer_headers):
     """Gọi API duyệt GATE_5 khi GATE_3 chưa duyệt -> Trả về HTTP 409 Conflict."""
-    payload = {
-        "actor_role": "attending_physician",
-        "actor_id": "dr_01",
-        "payload": {"encounter_id": "enc-api-order"}
-    }
-    response = client.post("/api/v1/gates/GATE_5/approve", json=payload)
+    payload = {"payload": {"encounter_id": "enc-api-order"}}
+    response = client.post(
+        "/api/v1/gates/GATE_5/approve",
+        json=payload,
+        headers=bearer_headers("attending_physician", "dr_01"),
+    )
     assert response.status_code == 409
     assert "cổng tiên quyết" in response.json()["detail"].lower()
 

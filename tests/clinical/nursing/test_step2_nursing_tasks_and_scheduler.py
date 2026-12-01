@@ -138,10 +138,10 @@ def test_ward_service_task_lifecycle_and_safety_checks(tmp_path, monkeypatch):
     assert "đang bị khóa an toàn" in str(exc_info.value)
 
 
-def test_ward_router_nursing_task_api(auth_headers):
+def test_ward_router_nursing_task_api(auth_headers, doc_headers):
     """Verify GET /tasks and POST /tasks/{tid}/complete through FastAPI router."""
     client = TestClient(app)
-    client.post("/api/v1/ward/reset")
+    client.post("/api/v1/ward/reset", headers=doc_headers)
 
     # 1. GET tasks for ca-01
     resp = client.get("/api/v1/ward/patients/ca-01/tasks", headers=auth_headers)

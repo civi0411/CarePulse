@@ -3,6 +3,7 @@
  * The VoiceForm backend lives in `voiceform/` of this repo and runs as its own service (`make voice`). In development Vite proxies `/vf/*` to it (default http://127.0.0.1:8090,
  * env `VITE_V2T_URL`) and strips the prefix, so the browser stays same-origin. In production the reverse proxy must
  * route `/vf/` the same way. Only the base path differs from the source client. */
+import { setAuth } from "../lib/ward";
 import type {
   ApprovedIntakeBundle, DictationResult, ExportResponse, FieldSpec, FormDraft, Health, OutpatientCatalog, OutpatientDraft,
   ReviewDecision, ReviewedVisit, SafetyReview, Sample, Segment, SuggestionDecision, SuggestionRun, Transcript,
@@ -11,7 +12,9 @@ import type {
 const V2T = "/vf";
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(path, init);
+  const headers = new Headers(init?.headers);
+  setAuth(headers);
+  const r = await fetch(path, { ...init, headers });
   let body: unknown = null;
   try {
     body = await r.json();

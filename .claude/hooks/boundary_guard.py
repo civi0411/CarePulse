@@ -1,7 +1,7 @@
 """PreToolUse hook: giữ ranh giới "AI Agent tuyệt đối không được làm" trong AGENTS.md mục 2.
 
 Chặn (exit 2) khi agent định:
-- Ghi/sửa `core/contracts.py` hoặc `backend/app/core/contracts.py` (schema 3 bên, Human Only).
+- Ghi/sửa `core/domain/gates.py` hoặc `config/gates.yaml` (quy tắc Human Gates, Human Only).
 - Ghi/sửa tri thức lâm sàng trong `knowledge/doctor|pharmacist|nurse/` (Human Curate Only)
   hoặc danh mục mã chuẩn trong `knowledge/shared_standards/` (cấm tự sinh mã LOINC/ICD-10/SNOMED/ATC).
 - Chạy lệnh shell xóa/ghi đè các thư mục trên, hoặc UPDATE/DELETE/TRUNCATE trên Event Store (Bất biến 5).
@@ -13,11 +13,11 @@ import re
 import sys
 
 PROTECTED = re.compile(
-    r"(^|[\\/])(core|backend[\\/]app[\\/]core)[\\/]contracts\.py$"
+    r"(^|[\\/])(core[\\/]domain[\\/]gates\.py|config[\\/]gates\.yaml)$"
     r"|(^|[\\/])knowledge[\\/](doctor|pharmacist|nurse|shared_standards)[\\/]"
 )
 PROTECTED_SHELL = re.compile(
-    r"(core[\\/]contracts\.py|knowledge[\\/](doctor|pharmacist|nurse|shared_standards))"
+    r"(core[\\/]domain[\\/]gates\.py|config[\\/]gates\.yaml|knowledge[\\/](doctor|pharmacist|nurse|shared_standards))"
 )
 # Ghi ra file bằng ">"/">>" — trừ chuyển hướng luồng (2>&1) và bỏ log (>/dev/null, >$null, >nul)
 SHELL_WRITE = re.compile(r"(\brm\b|\bmv\b|\bdel\b|Remove-Item|Move-Item|Set-Content|Out-File|\bsed\s+-i|\btee\b|git\s+(rm|mv|checkout\s+--|restore)"
@@ -55,7 +55,7 @@ def main() -> int:
         if EVENT_MUTATION.search(cmd):
             return block("Chặn UPDATE/DELETE/TRUNCATE trên Event Store: chỉ được ghi thêm (AGENTS.md, Bất biến 5).")
         if PROTECTED_SHELL.search(cmd) and SHELL_WRITE.search(cmd):
-            return block("Chặn lệnh shell ghi/xóa vào vùng Human Only (core/contracts.py, knowledge/doctor|pharmacist|nurse|shared_standards).")
+            return block("Chặn lệnh shell ghi/xóa vào vùng Human Only (core/domain/gates.py, config/gates.yaml, knowledge/doctor|pharmacist|nurse|shared_standards).")
     return 0
 
 

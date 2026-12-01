@@ -24,8 +24,9 @@ def test_resolve_drugs_finds_drug_inside_free_text():
     assert resolve_drugs("Tái đánh giá sau 7 ngày, làm creatinin.") == []
 
 
-def test_nsaid_blocked_with_low_egfr_and_warfarin():
-    r = client.post(URL, json=_bundle())
+def test_nsaid_blocked_with_low_egfr_and_warfarin(bearer_headers):
+    assert client.post(URL, json=_bundle()).status_code == 401
+    r = client.post(URL, json=_bundle(), headers=bearer_headers("doctor_order", "dr-collab-01"))
     assert r.status_code == 200
     body = r.json()
     assert body["schema_version"] == "1.0"
@@ -38,28 +39,47 @@ def test_nsaid_blocked_with_low_egfr_and_warfarin():
     assert follow_up["verdict"] == "NO_DRUG"
 
 
-def test_drug_named_in_non_medication_section_is_not_a_prescription():
+def test_drug_named_in_non_medication_section_is_not_a_prescription(bearer_headers):
     investigation = {"suggestion_id": "s-inv", "section": "investigations",
                      "text": "Nếu cân nhắc ibuprofen và chưa có kết quả gần đây, làm creatinin huyết thanh kèm eGFR nền."}
-    body = client.post(URL, json=_bundle(proposals=[investigation])).json()
+    body = client.post(
+        URL,
+        json=_bundle(proposals=[investigation]),
+        headers=bearer_headers("doctor_order", "dr-collab-01"),
+    ).json()
     assert body["proposals"][0]["verdict"] == "NO_DRUG"
     assert body["drug_constraints"]["excluded_drugs"] == []
 
 
-def test_missing_background_data_never_green():
-    r = client.post(URL, json=_bundle(egfr=None, allergy_status="unknown", medication_status="none_confirmed",
-                                      medications=[], proposals=[{"suggestion_id": "p", "text": "Paracetamol 500 mg khi đau"}]))
+def test_missing_background_data_never_green(bearer_headers):
+    r = client.post(
+        URL,
+        json=_bundle(egfr=None, allergy_status="unknown", medication_status="none_confirmed",
+                     medications=[], proposals=[{"suggestion_id": "p", "text": "Paracetamol 500 mg khi đau"}]),
+        headers=bearer_headers("doctor_order", "dr-collab-01"),
+    )
     body = r.json()
     assert body["coverage"]["status"] == "INSUFFICIENT_DATA"
     assert any("eGFR" in m for m in body["coverage"]["missing"])
     assert body["proposals"][0]["verdict"] == "INSUFFICIENT_DATA"
 
 
-def test_unresolved_home_medication_is_flagged_not_guessed():
-    body = client.post(URL, json=_bundle(medications=["thuốc nam không rõ tên"])).json()
+def test_unresolved_home_medication_is_flagged_not_guessed(bearer_headers):
+    body = client.post(
+        URL,
+        json=_bundle(medications=["thuốc nam không rõ tên"]),
+        headers=bearer_headers("doctor_order", "dr-collab-01"),
+    ).json()
     assert any("chưa chuẩn hóa" in m for m in body["coverage"]["missing"])
     assert body["active_medications"] == []
 
 
-def test_real_case_ids_are_refused():
-    assert client.post(URL, json=_bundle(case_ref="BN-0001")).status_code == 422
+def test_real_case_ids_are_refused(bearer_headers):
+    assert (
+        client.post(
+            URL,
+            json=_bundle(case_ref="BN-0001"),
+            headers=bearer_headers("doctor_order", "dr-collab-01"),
+        ).status_code
+        == 422
+    )

@@ -1,20 +1,22 @@
 """Workflow and Orchestration Router."""
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from backend.app.presentation.api_v1.auth import current_principal
 from core.agents.context import ClinicalContext
 from core.agents.orchestrator import orchestrator
 from core.agents.registry import agent_registry
 from core.domain.gates import GATE_MAPPING, GATE_ORDER
+from core.domain.ports import Principal
 
 router = APIRouter(prefix="/api/v1", tags=["6. Ca bệnh EMR & Cổng Kiểm soát Con người"])
 
 
 class ApproveGateRequest(BaseModel):
-    actor_role: str
-    actor_id: str
+    actor_role: str | None = None  # Deprecated: chỉ lấy từ token đã ký (current_principal)
+    actor_id: str | None = None
     payload: dict[str, Any] | None = None
     override_reason: str | None = None
 
@@ -40,13 +42,13 @@ def get_gates():
 
 
 @router.post("/gates/{gate_id}/approve")
-def approve_gate(gate_id: str, req: ApproveGateRequest):
-    """Phê duyệt một Human Gate (GATE_3, GATE_4, GATE_6, GATE_5)."""
+def approve_gate(gate_id: str, req: ApproveGateRequest, who: Principal = Depends(current_principal)):
+    """Phê duyệt một Human Gate (GATE_3, GATE_4, GATE_6, GATE_5) — danh tính bắt buộc từ HMAC token."""
     try:
         updated_gate = orchestrator.approve_gate(
             gate_id=gate_id,
-            actor_role=req.actor_role,
-            actor_id=req.actor_id,
+            actor_role=who.role,
+            actor_id=who.user_id,
             payload=req.payload,
             override_reason=req.override_reason
         )

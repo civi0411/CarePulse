@@ -67,13 +67,13 @@ def test_workflow_step_api():
     assert data["stage"] == "diagnosis"
     assert data["gate_id"] == "GATE_3"
 
-def test_gate_approval_api():
-    payload = {
-        "actor_role": "attending_physician",
-        "actor_id": "bs_an_01",
-        "payload": {"encounter_id": "enc-001"}
-    }
-    response = client.post("/api/v1/gates/GATE_3/approve", json=payload)
+def test_gate_approval_api(bearer_headers):
+    payload = {"payload": {"encounter_id": "enc-001"}}
+    response = client.post(
+        "/api/v1/gates/GATE_3/approve",
+        json=payload,
+        headers=bearer_headers("attending_physician", "bs_an_01"),
+    )
     assert response.status_code == 200
     assert response.json()["status"] == "success"
     assert response.json()["gate"]["status"] == "APPROVED"

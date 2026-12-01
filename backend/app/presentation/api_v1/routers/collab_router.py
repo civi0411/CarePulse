@@ -5,10 +5,12 @@ Mã ca bắt buộc là mã giả `MOCK_` trong giai đoạn Sprint (dữ liệu
 """
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+from backend.app.presentation.api_v1.auth import current_principal
 from core.agents.intake_review import review_intake
+from core.domain.ports import Principal
 
 router = APIRouter(prefix="/api/v1/collab", tags=["2. An toàn Thuốc & Hậu kiểm Dược"])
 
@@ -34,6 +36,7 @@ class ApprovedIntakeBundle(BaseModel):
 
 
 @router.post("/intake-review")
-def intake_review(bundle: ApprovedIntakeBundle) -> dict:
+def intake_review(bundle: ApprovedIntakeBundle, who: Principal = Depends(current_principal)) -> dict:
     """Soát hồ sơ ngoại trú đã được bác sĩ duyệt (Cổng A) bằng lưới an toàn thuốc 6 lớp, trả SafetyReview v1."""
+    _ = who
     return review_intake(bundle.model_dump())

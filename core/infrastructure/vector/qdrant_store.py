@@ -87,15 +87,15 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
     def __init__(
         self,
         storage_path: Optional[Path] = None,
-        collection_name: str = DEFAULT_COLLECTION,
+        collection_name: Optional[str] = None,
     ) -> None:
         super().__init__()
         self.storage_path = Path(storage_path or os.getenv("CAREPULSE_QDRANT_PATH", str(DEFAULT_QDRANT_PATH)))
-        self.collection_name = collection_name
+        self.collection_name = collection_name or os.getenv("QDRANT_COLLECTION", DEFAULT_COLLECTION)
         self._client = None
         self._gold_cache: Dict[str, List[Dict[str, Any]]] = {}
+        self.last_retrieval_mode: Optional[str] = None
         self._init_client()
-        self.last_retrieval_mode: str = self.retrieval_mode
 
     @property
     def retrieval_mode(self) -> str:
@@ -161,6 +161,11 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             from qdrant_client import QdrantClient
 
             qdrant_url = os.getenv("QDRANT_URL", "").strip()
+            if not qdrant_url:
+                qdrant_host = os.getenv("QDRANT_HOST", "").strip()
+                if qdrant_host:
+                    qdrant_port = os.getenv("QDRANT_PORT", "6333").strip()
+                    qdrant_url = f"http://{qdrant_host}:{qdrant_port}"
             if qdrant_url:
                 api_key = os.getenv("QDRANT_API_KEY") or None
                 client = _LOCAL_QDRANT_CLIENTS.get(qdrant_url)

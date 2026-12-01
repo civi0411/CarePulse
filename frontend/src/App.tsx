@@ -16,6 +16,7 @@ import { cn } from './lib/utils'
 import { getActingRole, setActingRole, ward, type CaseListItem } from './lib/ward'
 import { PatientPicker } from './pages/PatientPicker'
 import { PatientWorkspace } from './pages/PatientWorkspace'
+import { VisitPage } from './voice/VisitPage'
 import { CASE_PLACEHOLDER, caseActions } from './ward/actions'
 import { KillSwitchModal } from './ward/KillSwitchModal'
 import { onSheet } from './ward/live'
@@ -145,7 +146,7 @@ const CASE_CHAT_SHORTCUTS = [
   { label: 'Kế hoạch NANDA', prompt: 'Lập kế hoạch chăm sóc NANDA/NIC cho ca này' },
 ]
 
-type View = { page: 'pick' } | { page: 'case'; cid: string }
+type View = { page: 'pick' } | { page: 'case'; cid: string } | { page: 'visit' }
 
 export function App() {
   const [role, setRoleState] = useState<RoleKey>(() => getActingRole())
@@ -259,18 +260,18 @@ export function App() {
                 type="button"
                 onClick={() => view.page !== 'pick' && back()}
                 className={cn('flex min-w-0 items-center gap-2 text-left', view.page !== 'pick' && 'cursor-pointer hover:opacity-80')}
-                aria-label="CarePulse, về Bảng Điều phối Khoa Phòng"
+                aria-label="ClinLoop, về Bảng Điều phối Khoa Phòng"
               >
                 <span className="brand-mark shrink-0">
                   <Duck size={26} />
                 </span>
                 <span className="font-display text-[16px] font-bold tracking-tight text-ink">
-                  Care<span className="text-mint">Pulse</span>
+                  Clin<span className="text-mint">Loop</span>
                 </span>
               </button>
               <span className="hidden sm:inline text-line-2">/</span>
               <span className="hidden sm:inline truncate text-[13px] font-medium text-muted">
-                {current ? `${current.room} ${current.bed} · ${current.label}` : 'Điều phối Lâm sàng Khoa phòng'}
+                {current ? `${current.room} ${current.bed} · ${current.label}` : view.page === 'visit' ? 'Phòng khám Ngoại TK – Cột sống · Khám bằng giọng nói' : 'Điều phối Lâm sàng Khoa phòng'}
               </span>
               <StatusBadge tone="neutral" className="hidden lg:inline-flex !text-[11px]">
                 Dữ liệu mô phỏng
@@ -323,8 +324,10 @@ export function App() {
                   onRetry={refreshCases}
                   role={role}
                   onOpen={(cid) => go({ page: 'case', cid })}
+                  onOpenVisit={() => go({ page: 'visit' })}
                 />
               )}
+              {view.page === 'visit' && <VisitPage onBack={back} />}
               {view.page === 'case' && (
                 <PatientWorkspace
                   key={reloadKey}

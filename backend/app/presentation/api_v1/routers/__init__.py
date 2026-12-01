@@ -3,6 +3,7 @@ from fastapi import FastAPI
 
 from backend.app.presentation.api_v1.chat_api import router as chat_router
 from backend.app.presentation.api_v1.routers.care_plans_router import router as care_plans_router
+from backend.app.presentation.api_v1.routers.collab_router import router as collab_router
 from backend.app.presentation.api_v1.routers.encounters_router import router as encounters_router
 from backend.app.presentation.api_v1.routers.events_router import (
     router as events_router,
@@ -60,6 +61,7 @@ def register_routers(app: FastAPI) -> None:
         pharmacist_exceptions_router,
         care_plans_router,
         safety_router,
+        collab_router,
         events_router,
         system_router,
     ):
@@ -88,6 +90,7 @@ __all__ = [
     "register_routers",
     "chat_router",
     "safety_router",
+    "collab_router",
     "workflow_router",
     "encounters_router",
     "care_plans_router",

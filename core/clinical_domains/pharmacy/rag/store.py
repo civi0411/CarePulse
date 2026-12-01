@@ -121,9 +121,14 @@ class GoldJsonlClient:
 
 
 def get_client() -> QdrantClient:
-    if config.QDRANT_URL:
-        return QdrantClient(url=config.QDRANT_URL)
-    return QdrantClient(path=config.QDRANT_PATH)  # chế độ file cục bộ, không cần Docker
+    """Ủy quyền về UnifiedQdrantStore duy nhất (không tạo QdrantClient riêng)."""
+    from core.domain.ports import resolve_port
+
+    vstore = resolve_port("vector_store")
+    client = getattr(vstore, "_client", None)
+    if client is None:
+        raise RuntimeError("UnifiedQdrantStore._client chưa khả dụng (DEGRADED)")
+    return client
 
 
 def ensure_collection(client: QdrantClient, dim: int, name: str = config.COLLECTION) -> None:

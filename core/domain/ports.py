@@ -13,13 +13,21 @@ import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional, Protocol, runtime_checkable
 
 from core.domain.encounter import Encounter
 
 logger = logging.getLogger(__name__)
 
 RetrievalStrategy = Literal["graph", "vector_hybrid", "tabular_rule", "lexical_sop"]
+
+
+class KnowledgeDomain(str, Enum):
+    """Tên miền tri thức chuẩn dùng chung cho RBAC, KG và VectorDB."""
+
+    DOCTOR = "doctor"
+    PHARMACY = "pharmacy"
+    NURSING = "nursing"
 
 
 class ClinicalRole(str, Enum):
@@ -624,6 +632,19 @@ class IHISReadPort(ABC):
     @abstractmethod
     def list_encounter_ids(self) -> List[str]:
         """Liệt kê mã đợt khám đang khả dụng."""
+
+
+@runtime_checkable
+class ISpeechIntakePort(Protocol):
+    """Port duy nhất nối module Speech (`capabilities/speech/`) vào lõi CarePulse."""
+
+    def transcribe_audio(self, audio_path: Any, dictation_id: Optional[str] = None) -> Dict[str, Any]:
+        """Chuyển đổi âm thanh sang TranscriptDTO thô (không sửa nghĩa)."""
+        ...
+
+    def build_intake_draft(self, transcript: Dict[str, Any], encounter_id: str) -> Dict[str, Any]:
+        """Chuẩn hóa -> Bóc tách -> Kiểm chứng trích dẫn (G0-G6) -> SpeechIntakeDraftDTO."""
+        ...
 
 
 def register_port(name: str, provider: Any) -> None:

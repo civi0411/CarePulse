@@ -114,6 +114,7 @@ flowchart TD
 - **`core/clinical_domains/` (Quy chuẩn Chuyên môn Lâm sàng):**
   - `doctor/`: Phân biệt chẩn đoán 8 bước (`hybrid_pipeline.py`), NLP y khoa NegEx (`nlp.py`), kết hợp phân hệ `scoring/` (CURB-65, PSI, qSOFA, NEWS2...).
   - `pharmacy/`: Phanh an toàn thuốc tiền định (`safety_grid.py`) và `safety_checkers/` (DDI QĐ 5948/DDInter, chỉnh liều thận eGFR QĐ 2147, dị ứng R1/SCAR, tương kỵ IV Y-site, gan/thai kỳ, BHYT TT 20/2022 cập nhật TT 37/2024).
+  - `pharmacy/knowledge_graph/`: đồ thị tri thức dược sĩ NetworkX (TT 20/2022, QĐ 5948, TT 26/2025, Dược thư, tờ HDSD) và thư viện 29 hướng dẫn chẩn đoán, điều trị của Bộ Y tế; `retrieval.run()` trả dữ kiện kèm `source`. Xem README cùng thư mục.
   - `organ_intelligence/`: Ma trận 12 hệ cơ quan & 3 lớp rào YAML (tác hại thuốc, xung đột liên cơ quan, cờ đỏ thực thể vs chức năng).
   - `nursing/`: Cơ sở tri thức NANDA-I / NIC / NOC (`care_plan_kb.py`), kiểm tra quy tắc 5 Đúng (`order_checker.py`), trợ lý kỹ thuật điều dưỡng (`assistant/`), quy trình bệnh phòng nội trú (`ward/`).
 - **`core/infrastructure/` (Hạ tầng Kỹ thuật & Cầu nối):**

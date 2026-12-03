@@ -31,6 +31,7 @@ Hệ thống CarePulse đã chuẩn hóa theo **4 Trụ cột Clean Architecture
 | `frontend/src/pages/` | 2 trang: `PatientPicker` (chọn người bệnh / kiến thức chung) → `PatientWorkspace` (thanh trái: mục hồ sơ + phiên gần đây; giữa: trợ lý gắn ngữ cảnh ca, mục hồ sơ thay chỗ khung chat khi mở). Hiển thị câu trả lời theo `kind` ở `chat/renderers.tsx` |
 | `voiceform/` | VoiceForm (bản chép từ AITC--VINMEC-V2T `6d47310`): ASR tiếng Việt → chuẩn hóa → trích 53 trường + 3 phiếu ngoại trú → gợi ý điều trị. Có `AGENT.md` riêng; chạy từ chính thư mục này |
 | `frontend/src/voice/` | ClinLoop · khám ngoại trú bằng giọng nói: logic `VisitController` port nguyên từ VoiceForm (`lib/`), giao diện `components/`, cầu nối an toàn `safety.ts` (chỉ gửi giá trị bác sĩ đã duyệt) |
+| `core/clinical_domains/pharmacy/knowledge_graph/` | Đồ thị tri thức dược sĩ (bản chép phần tri thức của trang Giám định y lệnh, vinmec-health-insurance-alert `f34ef98`): NetworkX dựng từ TT 20/2022, QĐ 5948, TT 26/2025, danh mục thuốc và HDSD; thư viện 29 hướng dẫn BYT (SQLite FTS5); hàm tra trả dữ kiện có nguồn (`retrieval.run`). Dữ liệu ở `data/pharmacist/kg/`, công cụ lọc OCR ở `scripts/pharmacy_kg/`. Xem `README.md` cùng thư mục |
 | `core/agents/intake_review.py` + `routers/collab_router.py` | `POST /api/v1/collab/intake-review`: ApprovedIntakeBundle v1 → SafetyReview v1 qua lưới an toàn Làn 1 (chỉ soát gợi ý mục Thuốc; thiếu dữ liệu nền thì không chấm xanh) |
 | `tests/` | 7 bộ kiểm thử chuyên biệt: `architecture/`, `domain/`, `agents/`, `clinical/`, `infrastructure/`, `presentation/`, `e2e/` |
 

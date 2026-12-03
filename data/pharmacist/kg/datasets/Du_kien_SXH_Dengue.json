@@ -1,0 +1,130 @@
+{
+  "van_ban": "doc:QD2760",
+  "toan_van": "HD_SXH_Dengue_QD2760.json",
+  "ghi_chu": "Dữ kiện lâm sàng rút từ QĐ 2760/QĐ-BYT. Mỗi dữ kiện là một cạnh: tu (đầu), quan_he, den (cuối), doan (mã đoạn trong file toàn văn) và trich (câu nguyên văn, phải có trong đoạn đó; dựng đồ thị sẽ kiểm tra). Đầu mút: thuoc:<tên hoạt chất>, benh:<khóa trong benh>, xn:<khóa trong xet_nghiem>, dau_hieu:<tên>, yeu_to:<tên>. tu hoặc den có thể là danh sách. Đối tượng (trẻ em, người lớn…) lấy theo mục chứa đoạn. Các câu trích về thuốc, ngưỡng AST/ALT, tiểu cầu đã đối chiếu với ảnh trang PDF gốc.",
+  "benh": {
+    "sxh_dengue": {
+      "ten": "Sốt xuất huyết Dengue",
+      "ten_khac": ["sốt xuất huyết", "sxh dengue", "sxhd", "dengue", "sốt dengue"],
+      "icd10": ["A90", "A91", "A97"]
+    }
+  },
+  "xet_nghiem": {
+    "hct": "Hematocrit (Hct)",
+    "plt": "Tiểu cầu (PLT)",
+    "ast": "AST (GOT)",
+    "alt": "ALT (GPT)",
+    "ns1": "Kháng nguyên NS1 Dengue",
+    "igm_igg": "Kháng thể IgM, IgG Dengue"
+  },
+  "du_kien": [
+    {
+      "tu": ["thuoc:Aspirin (acetylsalicylic acid)", "thuoc:Acetylsalicylic acid", "thuoc:Analgin (metamizol)", "thuoc:Ibuprofen"],
+      "quan_he": "AVOID_IN", "den": "benh:sxh_dengue",
+      "ly_do": "có thể gây xuất huyết, toan máu",
+      "doan": "m018.5", "trich": "Không dùng aspirin (acetylsalicylic acid), analgin, ibuprofen để điều trị vì có thể gây xuất huyết, toan máu."
+    },
+    {
+      "tu": "thuoc:Paracetamol", "quan_he": "RECOMMENDED_FOR", "den": "benh:sxh_dengue",
+      "vai_tro": "thuốc hạ nhiệt duy nhất được dùng (đơn chất)", "lieu": "10 - 15 mg/kg/lần, cách nhau mỗi 4 - 6 giờ",
+      "doan": "m018.2", "trich": "Thuốc hạ nhiệt chỉ được dùng là paracetamol đơn chất, liều dùng từ 10 - 15mg/kg cân nặng/lần, cách nhau mỗi 4 - 6 giờ."
+    },
+    {
+      "tu": "thuoc:Paracetamol", "quan_he": "DOSE_LIMIT", "den": "benh:sxh_dengue",
+      "lieu_toi_da": "60 mg/kg/24 giờ",
+      "doan": "m018.4", "trich": "Tổng liều paracetamol không quá 60mg/kg cân nặng/24 giờ."
+    },
+    {
+      "tu": ["thuoc:Paracetamol", "thuoc:Ringer lactat"], "quan_he": "CAUTION_IN", "den": "benh:sxh_dengue",
+      "dieu_kien": "tổn thương gan mức độ trung bình, nặng (AST, ALT ≥ 400 U/L)",
+      "doan": "m031.10", "trich": "Tránh dùng dung dịch Ringer lactate, paracetamol trong trường hợp tổn thương gan mức độ trung bình, nặng."
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "DIAGNOSED_BY", "den": "xn:ns1",
+      "thoi_diem": "ngày 1 đến ngày 7 của bệnh (ưu tiên 5 ngày đầu)",
+      "doan": "m014.1", "trich": "tìm kháng nguyên NS1 từ ngày 1 đến ngày 7 của bệnh (ưu tiên trong 5 ngày đầu)"
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "DIAGNOSED_BY", "den": "xn:igm_igg",
+      "thoi_diem": "từ ngày thứ 5 của bệnh nếu NS1 âm tính",
+      "doan": "m014.2", "trich": "tìm kháng thể IgM, IgG từ ngày thứ 5 của bệnh nếu NS1 âm tính"
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "MONITORED_BY", "den": "xn:hct",
+      "tan_suat": "mỗi 4 - 6 giờ", "dieu_kien": "SXHD có dấu hiệu cảnh báo",
+      "doan": "m021.4", "trich": "Theo dõi mạch, HA, những dấu hiệu cảnh báo, lượng dịch đưa vào, nước tiểu và Hct mỗi 4 - 6 giờ."
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "MONITORED_BY", "den": "xn:hct",
+      "tan_suat": "mỗi 4 - 6 giờ", "dieu_kien": "SXHD có dấu hiệu cảnh báo",
+      "doan": "m022.4", "trich": "Theo dõi mạch, HA, những dấu hiệu cảnh báo, lượng dịch đưa vào, nước tiểu và Hct mỗi 4 - 6 giờ."
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "LAB_THRESHOLD", "den": ["xn:hct", "xn:plt"],
+      "nguong": "Hct tăng kèm tiểu cầu giảm nhanh", "y_nghia": "dấu hiệu cảnh báo",
+      "doan": "m056.2", "trich": "Hct tăng kèm tiểu cầu giảm nhanh."
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "LAB_THRESHOLD", "den": ["xn:ast", "xn:alt"],
+      "nguong": "≥ 400 U/L", "y_nghia": "dấu hiệu cảnh báo (nếu có điều kiện thực hiện)",
+      "doan": "m056.2", "trich": "AST/ALT ≥ 400U/L*."
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "LAB_THRESHOLD", "den": ["xn:ast", "xn:alt"],
+      "nguong": "≥ 1000 U/L", "y_nghia": "SXHD nặng: suy gan",
+      "doan": "m056.2", "trich": "Gan: AST hoặc ALT ≥ 1000U/L."
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "LAB_THRESHOLD", "den": ["xn:ast", "xn:alt"],
+      "nguong": "120 - < 400 U/L", "y_nghia": "tổn thương gan nhẹ",
+      "doan": "m031.3", "trich": "(1) Nhẹ: AST, ALT 120 - < 400U/L."
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "LAB_THRESHOLD", "den": ["xn:ast", "xn:alt"],
+      "nguong": "400 - < 1000 U/L", "y_nghia": "tổn thương gan trung bình",
+      "doan": "m031.4", "trich": "(2) Trung bình: AST, ALT 400 - < 1000U/L."
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "LAB_THRESHOLD", "den": ["xn:ast", "xn:alt"],
+      "nguong": "≥ 1000 U/L", "y_nghia": "tổn thương gan nặng hoặc suy gan cấp",
+      "doan": "m031.5", "trich": "(3) Nặng hoặc suy gan cấp: AST, ALT ≥ 1000U/L, có hoặc không có bệnh lý não gan."
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "LAB_THRESHOLD", "den": "xn:plt",
+      "nguong": "< 50.000/mm³ (< 50 G/L) kèm xuất huyết nặng", "y_nghia": "chỉ định truyền tiểu cầu, mục tiêu > 50.000/mm³",
+      "doan": "m089.4", "trich": "Tiểu cầu < 50.000/mm³ + xuất huyết nặng."
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "LAB_THRESHOLD", "den": "xn:plt",
+      "nguong": "< 5.000/mm³ (< 5 G/L), chưa xuất huyết", "y_nghia": "xem xét truyền tiểu cầu tùy từng trường hợp",
+      "doan": "m089.4", "trich": "Tiểu cầu < 5.000/mm³, chưa xuất huyết: xem xét tùy từng trường hợp cụ thể."
+    },
+    {
+      "tu": "benh:sxh_dengue", "quan_he": "LAB_THRESHOLD", "den": "xn:plt",
+      "nguong": "< 30.000/mm³ (< 30 G/L) và chuẩn bị thủ thuật xâm lấn", "y_nghia": "chỉ định truyền tiểu cầu (trừ ca cấp cứu), mục tiêu > 30.000/mm³",
+      "doan": "m089.4", "trich": "Tiểu cầu < 30.000/mm³ + chuẩn bị làm thủ thuật xâm lấn (trừ ca cấp cứu)."
+    },
+    {"tu": "benh:sxh_dengue", "quan_he": "WARNING_SIGN", "den": "dau_hieu:Vật vã, lừ đừ, li bì", "doan": "m056.2", "trich": "Vật vã, lừ đừ, li bì."},
+    {"tu": "benh:sxh_dengue", "quan_he": "WARNING_SIGN", "den": "dau_hieu:Đau bụng nhiều và liên tục hoặc tăng cảm giác đau vùng gan", "doan": "m056.2", "trich": "Đau bụng nhiều và liên tục hoặc tăng cảm giác đau vùng gan."},
+    {"tu": "benh:sxh_dengue", "quan_he": "WARNING_SIGN", "den": "dau_hieu:Nôn ói nhiều ≥ 3 lần/1 giờ hoặc ≥ 4 lần/6 giờ", "doan": "m056.2", "trich": "Nôn ói nhiều ≥ 3 lần/1 giờ hoặc ≥ 4 lần/6 giờ."},
+    {"tu": "benh:sxh_dengue", "quan_he": "WARNING_SIGN", "den": "dau_hieu:Xuất huyết niêm mạc", "doan": "m056.2", "trich": "Xuất huyết niêm mạc: chảy máu chân răng, mũi, nôn ra máu, tiêu phân đen hoặc có máu, xuất huyết âm đạo hoặc tiểu máu."},
+    {"tu": "benh:sxh_dengue", "quan_he": "WARNING_SIGN", "den": "dau_hieu:Gan to > 2cm dưới bờ sườn", "doan": "m056.2", "trich": "Gan to > 2cm dưới bờ sườn."},
+    {"tu": "benh:sxh_dengue", "quan_he": "WARNING_SIGN", "den": "dau_hieu:Tiểu ít", "doan": "m056.2", "trich": "Tiểu ít."},
+    {"tu": "benh:sxh_dengue", "quan_he": "WARNING_SIGN", "den": "dau_hieu:Hct tăng kèm tiểu cầu giảm nhanh", "doan": "m056.2", "trich": "Hct tăng kèm tiểu cầu giảm nhanh."},
+    {"tu": "benh:sxh_dengue", "quan_he": "WARNING_SIGN", "den": "dau_hieu:AST/ALT ≥ 400 U/L", "doan": "m056.2", "trich": "AST/ALT ≥ 400U/L*."},
+    {"tu": "benh:sxh_dengue", "quan_he": "WARNING_SIGN", "den": "dau_hieu:Tràn dịch màng phổi, màng bụng", "doan": "m056.2", "trich": "Tràn dịch màng phổi, màng bụng trên siêu âm hoặc X-quang"},
+    {"tu": "benh:sxh_dengue", "quan_he": "SEVERE_SIGN", "den": "dau_hieu:Sốc SXHD, sốc SXHD nặng", "doan": "m056.2", "trich": "Sốc SXHD, sốc SXHD nặng."},
+    {"tu": "benh:sxh_dengue", "quan_he": "SEVERE_SIGN", "den": "dau_hieu:Ứ dịch, biểu hiện suy hô hấp", "doan": "m056.2", "trich": "Ứ dịch, biểu hiện suy hô hấp."},
+    {"tu": "benh:sxh_dengue", "quan_he": "SEVERE_SIGN", "den": "dau_hieu:Xuất huyết nặng", "doan": "m056.2", "trich": "2. Xuất huyết nặng"},
+    {"tu": "benh:sxh_dengue", "quan_he": "SEVERE_SIGN", "den": "dau_hieu:Suy gan (AST hoặc ALT ≥ 1000 U/L)", "doan": "m056.2", "trich": "Gan: AST hoặc ALT ≥ 1000U/L."},
+    {"tu": "benh:sxh_dengue", "quan_he": "SEVERE_SIGN", "den": "dau_hieu:Rối loạn ý thức", "doan": "m056.2", "trich": "Thần kinh trung ương: rối loạn ý thức."},
+    {"tu": "benh:sxh_dengue", "quan_he": "ADMISSION_RISK", "den": "yeu_to:Sống một mình", "doan": "m017.3", "trich": "Sống một mình."},
+    {"tu": "benh:sxh_dengue", "quan_he": "ADMISSION_RISK", "den": "yeu_to:Nhà xa cơ sở y tế", "doan": "m017.4", "trich": "Nhà xa cơ sở y tế, không thể nhập viện kịp thời khi bệnh trở nặng."},
+    {"tu": "benh:sxh_dengue", "quan_he": "ADMISSION_RISK", "den": "yeu_to:Gia đình không có khả năng theo dõi sát", "doan": "m017.5", "trich": "Gia đình không có khả năng theo dõi sát."},
+    {"tu": "benh:sxh_dengue", "quan_he": "ADMISSION_RISK", "den": "yeu_to:Trẻ nhũ nhi", "doan": "m017.6", "trich": "Trẻ nhũ nhi."},
+    {"tu": "benh:sxh_dengue", "quan_he": "ADMISSION_RISK", "den": "yeu_to:Dư cân, béo phì", "doan": "m017.7", "trich": "Dư cân, béo phì."},
+    {"tu": "benh:sxh_dengue", "quan_he": "ADMISSION_RISK", "den": "yeu_to:Phụ nữ có thai", "doan": "m017.8", "trich": "Phụ nữ có thai."},
+    {"tu": "benh:sxh_dengue", "quan_he": "ADMISSION_RISK", "den": "yeu_to:Người lớn tuổi (≥ 60 tuổi)", "doan": "m017.9", "trich": "Người lớn tuổi (≥ 60 tuổi)."},
+    {"tu": "benh:sxh_dengue", "quan_he": "ADMISSION_RISK", "den": "yeu_to:Bệnh mạn tính đi kèm", "doan": "m017.10", "trich": "Bệnh mạn tính đi kèm (thận, tim, gan, hen, COPD kém kiểm soát, đái tháo đường, thiếu máu tan máu...)."}
+  ]
+}

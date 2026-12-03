@@ -72,6 +72,8 @@ data/pharmacist/*
 !data/pharmacist/gold/
 !data/pharmacist/lookup/
 !data/pharmacist/lookup/*
+# Đồ thị tri thức dược sĩ: danh mục, hướng dẫn BYT đã lọc, dữ kiện có trích dẫn (core/clinical_domains/pharmacy/knowledge_graph)
+!data/pharmacist/kg/
 
 !data/doctor/
 data/doctor/*

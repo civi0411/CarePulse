@@ -27,6 +27,8 @@ class PreEmbeddingSanitizer:
         ("\uf0a7", "- "),
         ("\uf0b7", "- "),
         ("\uf0d8", "- "),
+        ("\uf0fc", "- "),
+        ("\uf0a3", "- "),
         ("\uf020", " "),
         ("\u200b", ""),   # Zero-width space
         ("\ufeff", ""),   # BOM
@@ -54,9 +56,10 @@ class PreEmbeddingSanitizer:
         # 1. Unicode NFC
         clean = unicodedata.normalize("NFC", text)
 
-        # 2. Xóa/thay thế PUA
+        # 2. Xóa/thay thế PUA (bao gồm dải Unicode Private Use Area U+E000..U+F8FF)
         for pua_char, replacement in cls.PUA_REPLACEMENTS:
             clean = clean.replace(pua_char, replacement)
+        clean = re.sub(r"[\uE000-\uF8FF]", " ", clean)
 
         # 3. Sửa lỗi OCR
         for pattern, repl in cls.OCR_REPLACEMENTS:

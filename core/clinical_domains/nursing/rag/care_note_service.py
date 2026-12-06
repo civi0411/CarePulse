@@ -186,13 +186,19 @@ class NursingCareService:
         self._index_dir = index_dir
         self._retrieval_config = retrieval_config
         self._prefer_unified_qdrant = retriever is None and index_dir is None
-        self.retriever: BaseNursingRetriever = retriever or HybridRRFStrategy(
-            self.repo,
-            index_dir=index_dir,
-            config=retrieval_config,
-        )
+        self._fallback_retriever: BaseNursingRetriever | None = retriever
         self.prompt_builder = prompt_builder or NursingPromptBuilder()
         self.llm = llm_gateway or NursingLLMGateway()
+
+    @property
+    def retriever(self) -> BaseNursingRetriever:
+        if self._fallback_retriever is None:
+            self._fallback_retriever = HybridRRFStrategy(
+                self.repo,
+                index_dir=self._index_dir,
+                config=self._retrieval_config,
+            )
+        return self._fallback_retriever
 
     def search(
         self,
@@ -210,21 +216,41 @@ class NursingCareService:
                 from core.domain.ports import resolve_port
 
                 q_store = resolve_port("vector_store")
-                hits = q_store.retrieve(query, top_k=top_k, domain="nursing")
+                doc_types = None if include_m1_support else ["nursing_care_pathway", "nic_handbook", "nanda_care_plan"]
+                extra_filters: dict[str, Any] = {}
+                if not include_ocr_draft:
+                    extra_filters["status"] = "current"
+                if quy_trinh:
+                    extra_filters["quy_trinh"] = quy_trinh
+                hits = q_store.retrieve(
+                    query,
+                    top_k=top_k,
+                    domain="nursing",
+                    doc_types=doc_types,
+                    **extra_filters,
+                )
                 if hits:
-                    ranked = [
-                        {
+                    ranked = []
+                    for idx, h in enumerate(hits[:top_k], 1):
+                        raw_meta = h.metadata if isinstance(h.metadata, dict) else {}
+                        nested_meta = raw_meta.get("meta") if isinstance(raw_meta.get("meta"), dict) else {}
+                        merged_meta = {
+                            **nested_meta,
+                            "chan_doan_id": nested_meta.get("chan_doan_id") or raw_meta.get("chan_doan_id") or "",
+                            "ma_nanda": nested_meta.get("ma_nanda") or raw_meta.get("ma_nanda") or "",
+                        }
+                        ranked.append({
                             "id": h.chunk_id,
                             "rank": idx,
                             "text": h.text,
                             "noi_dung": h.text,
                             "tieu_de": h.title,
-                            "quy_trinh": quy_trinh or h.section,
+                            "quy_trinh": quy_trinh or raw_meta.get("quy_trinh") or h.section,
                             "carepulse_source_id": h.source_id,
                             "rrf_score": h.score,
-                        }
-                        for idx, h in enumerate(hits[:top_k], 1)
-                    ]
+                            "semantic_score": h.score,
+                            "meta": merged_meta,
+                        })
                     llm_ordered = reorder_lost_in_middle(ranked)
                     return {
                         "query": query,

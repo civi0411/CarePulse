@@ -180,7 +180,7 @@ class CarePlanKnowledgeBase:
 
     def search_chunks(self, query: str, limit: int = 5) -> List[Dict[str, Any]]:
         """
-        Tìm kiếm các đoạn văn bản (chunks) liên quan trong các file chunks_*.jsonl.
+        Tìm kiếm từ khóa chính xác trong các file chunks_*.jsonl (tìm kiếm ngữ nghĩa Hybrid dùng `hybrid_search`).
         Lọc bỏ các chunk 'nhap_ocr_chua_kiem' để đảm bảo an toàn lâm sàng.
         """
         import json

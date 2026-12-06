@@ -61,14 +61,20 @@ class GoldJsonlClient:
         self.path = path or (config.GOLD / "chunks.jsonl")
         if not self.path.exists():
             raise FileNotFoundError(f"Chưa có dữ liệu {self.path}")
-        self._chunks: list[dict] = [
-            json.loads(line) for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()
-        ]
+        self._chunks_cache: list[dict] | None = None
+
+    @property
+    def _chunks(self) -> list[dict]:
+        if self._chunks_cache is None:
+            self._chunks_cache = [
+                json.loads(line) for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()
+            ]
+        return self._chunks_cache
 
     def count(self, collection_name: str = "") -> SimpleNamespace:
         try:
             from core.domain.ports import resolve_port
-            n = resolve_port("vector_store").count_chunks(domain="pharmacy")
+            n = resolve_port("vector_store").count(domain="pharmacy")
             if n:
                 return SimpleNamespace(count=n)
         except Exception as exc:

@@ -201,19 +201,41 @@ class ClinicalRetrievalFilterEngine:
                 if drug in q_lower:
                     drug_generics.append(drug)
 
-        # 4. Áp dụng runtime overrides
+        # 4. Áp dụng runtime overrides (hỗ trợ cả bí danh icd10 / limit từ các Clinical Agents)
         if "domains" in runtime_overrides:
             domains = list(runtime_overrides["domains"])
         if "doc_types" in runtime_overrides:
             doc_types = list(runtime_overrides["doc_types"])
         if "icd10_codes" in runtime_overrides:
-            icd10_codes = list(runtime_overrides["icd10_codes"])
+            icd10_codes = [str(c).strip().upper() for c in runtime_overrides["icd10_codes"] if c]
+        elif "icd10" in runtime_overrides and runtime_overrides["icd10"]:
+            raw_icd = runtime_overrides["icd10"]
+            icd10_codes = [str(c).strip().upper() for c in (raw_icd if isinstance(raw_icd, (list, tuple)) else [raw_icd]) if c]
         if "drug_generics" in runtime_overrides:
             drug_generics = list(runtime_overrides["drug_generics"])
+        elif "drugs" in runtime_overrides and runtime_overrides["drugs"]:
+            drug_generics = list(runtime_overrides["drugs"])
         if "top_k" in runtime_overrides:
             top_k = int(runtime_overrides["top_k"])
+        elif "limit" in runtime_overrides and runtime_overrides["limit"]:
+            top_k = int(runtime_overrides["limit"])
         if "min_hits" in runtime_overrides:
             min_hits = int(runtime_overrides["min_hits"])
+
+        # Chuẩn hóa tên thuốc về hoạt chất gốc để khớp payload `drug` / `drugs_mentioned` trong Qdrant
+        if drug_generics:
+            try:
+                from core.infrastructure.kg.drug_normalizer import drug_normalizer
+
+                norm_drugs: List[str] = []
+                for dg in drug_generics:
+                    res = drug_normalizer.normalize(dg)
+                    canon = str(res["key"]).lower() if res.get("is_mapped") and res.get("key") else str(dg).strip().lower()
+                    if canon and canon not in norm_drugs:
+                        norm_drugs.append(canon)
+                drug_generics = norm_drugs
+            except Exception:
+                drug_generics = [str(d).strip().lower() for d in drug_generics if d]
 
         # 5. F1: Hard Safety Invariants
         hard_inv = self._profiles.get("hard_invariants", {})
@@ -339,18 +361,23 @@ class ClinicalRetrievalFilterEngine:
                 else:
                     must_list.append({"key": "domain", "match": {"any": spec.domains}})
 
-        # 3. Doc Types
+        # 3. Doc Types (hỗ trợ bí danh nursing_sop <-> sop_procedure)
         if spec.doc_types:
-            if len(spec.doc_types) == 1:
+            expanded_dt = list(spec.doc_types)
+            if "nursing_sop" in expanded_dt and "sop_procedure" not in expanded_dt:
+                expanded_dt.append("sop_procedure")
+            elif "sop_procedure" in expanded_dt and "nursing_sop" not in expanded_dt:
+                expanded_dt.append("nursing_sop")
+            if len(expanded_dt) == 1:
                 if has_qdrant:
-                    must_list.append(models.FieldCondition(key="doc_type", match=models.MatchValue(value=spec.doc_types[0])))
+                    must_list.append(models.FieldCondition(key="doc_type", match=models.MatchValue(value=expanded_dt[0])))
                 else:
-                    must_list.append({"key": "doc_type", "match": {"value": spec.doc_types[0]}})
+                    must_list.append({"key": "doc_type", "match": {"value": expanded_dt[0]}})
             else:
                 if has_qdrant:
-                    must_list.append(models.FieldCondition(key="doc_type", match=models.MatchAny(any=spec.doc_types)))
+                    must_list.append(models.FieldCondition(key="doc_type", match=models.MatchAny(any=expanded_dt)))
                 else:
-                    must_list.append({"key": "doc_type", "match": {"any": spec.doc_types}})
+                    must_list.append({"key": "doc_type", "match": {"any": expanded_dt}})
 
         # 4. Source IDs (Chỉ áp dụng ở Nấc 0)
         if spec.source_ids and spec.relaxation_level == FilterRelaxationLevel.SNIPER:
@@ -365,33 +392,37 @@ class ClinicalRetrievalFilterEngine:
                 else:
                     must_list.append({"key": "source_id", "match": {"any": spec.source_ids}})
 
-        # 4b. Syndrome Cluster (should condition ở Nấc 0-1 để ưu tiên đúng hội chứng)
-        if spec.syndrome_cluster and spec.relaxation_level in (FilterRelaxationLevel.SNIPER, FilterRelaxationLevel.ONTOLOGY):
-            if has_qdrant:
-                should_list.append(models.FieldCondition(key="syndrome_cluster", match=models.MatchValue(value=spec.syndrome_cluster)))
-            else:
-                should_list.append({"key": "syndrome_cluster", "match": {"value": spec.syndrome_cluster}})
+        # Ở Nấc 3 (CROSS_ROLE), gỡ bỏ điều kiện should cứng của Qdrant (vì Qdrant ép min_should=1 khi có should)
+        # để đảm bảo các miền như nursing/doctor không bị 0 kết quả khi chunk chưa gắn nhãn thực thể hẹp.
+        if spec.relaxation_level != FilterRelaxationLevel.CROSS_ROLE:
+            # 4b. Syndrome Cluster (should condition ở Nấc 0-1)
+            if spec.syndrome_cluster and spec.relaxation_level in (FilterRelaxationLevel.SNIPER, FilterRelaxationLevel.ONTOLOGY):
+                if has_qdrant:
+                    should_list.append(models.FieldCondition(key="syndrome_cluster", match=models.MatchValue(value=spec.syndrome_cluster)))
+                else:
+                    should_list.append({"key": "syndrome_cluster", "match": {"value": spec.syndrome_cluster}})
 
-        # 5. Exact / Parent Entities (Should conditions để tăng relevance)
-        if spec.icd10_codes:
-            if has_qdrant:
-                should_list.append(models.FieldCondition(key="condition_icd10", match=models.MatchAny(any=spec.icd10_codes)))
-                should_list.append(models.FieldCondition(key="icd10_codes", match=models.MatchAny(any=spec.icd10_codes)))
-            else:
-                should_list.append({"key": "icd10_codes", "match": {"any": spec.icd10_codes}})
+            # 5. Exact / Parent Entities
+            if spec.icd10_codes:
+                if has_qdrant:
+                    should_list.append(models.FieldCondition(key="condition_icd10", match=models.MatchAny(any=spec.icd10_codes)))
+                    should_list.append(models.FieldCondition(key="icd10_codes", match=models.MatchAny(any=spec.icd10_codes)))
+                    should_list.append(models.FieldCondition(key="parent_block", match=models.MatchAny(any=spec.icd10_codes)))
+                else:
+                    should_list.append({"key": "icd10_codes", "match": {"any": spec.icd10_codes}})
 
-        if spec.drug_generics:
-            if has_qdrant:
-                should_list.append(models.FieldCondition(key="drug", match=models.MatchAny(any=spec.drug_generics)))
-                should_list.append(models.FieldCondition(key="drugs_mentioned", match=models.MatchAny(any=spec.drug_generics)))
-            else:
-                should_list.append({"key": "drug", "match": {"any": spec.drug_generics}})
+            if spec.drug_generics:
+                if has_qdrant:
+                    should_list.append(models.FieldCondition(key="drug", match=models.MatchAny(any=spec.drug_generics)))
+                    should_list.append(models.FieldCondition(key="drugs_mentioned", match=models.MatchAny(any=spec.drug_generics)))
+                else:
+                    should_list.append({"key": "drug", "match": {"any": spec.drug_generics}})
 
-        if spec.cp03_codes:
-            if has_qdrant:
-                should_list.append(models.FieldCondition(key="cp03_codes", match=models.MatchAny(any=spec.cp03_codes)))
-            else:
-                should_list.append({"key": "cp03_codes", "match": {"any": spec.cp03_codes}})
+            if spec.cp03_codes:
+                if has_qdrant:
+                    should_list.append(models.FieldCondition(key="cp03_codes", match=models.MatchAny(any=spec.cp03_codes)))
+                else:
+                    should_list.append({"key": "cp03_codes", "match": {"any": spec.cp03_codes}})
 
         if has_qdrant:
             return models.Filter(must=must_list if must_list else None, should=should_list if should_list else None)

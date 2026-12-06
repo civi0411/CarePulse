@@ -1,0 +1,2035 @@
+{
+  "ten_van_ban": "Thông tư quy định về đơn thuốc và việc kê đơn thuốc hóa dược, sinh phẩm trong điều trị ngoại trú tại cơ sở khám bệnh, chữa bệnh",
+  "loai_van_ban": "Thông tư",
+  "so_hieu": "Số: 26/2025/TT-BYT",
+  "ngay_ban_hanh": "30/06/2025",
+  "co_quan_ban_hanh": "Bộ Y tế",
+  "link": "",
+  "ten_file_pdf": "THÔNG TƯ Quy định về đơn thuốc và việc kê đơn thuốc hóa dược, sinh phẩm trong điều trị ngoại trú tại cơ sở khám bệnh, chữa bệnh.pdf",
+  "cach_tao_link_nguon": "link + \"#page=\" + trang (mở PDF đúng trang chứa bệnh)",
+  "phu_luc": {
+    "ten": "Phụ lục VII",
+    "tieu_de": "Danh mục bệnh, nhóm bệnh được áp dụng kê đơn thuốc ngoại trú trên ba mươi (30) ngày",
+    "trang_bat_dau": 18,
+    "trang_ket_thuc": 26,
+    "so_luong": 252
+  },
+  "danh_muc": [
+    {
+      "tt": 1,
+      "ma_tt": "1.1",
+      "danh_muc_benh": "Viêm gan vi rút B mạn tính",
+      "ma_icd10": "B18.1",
+      "chuyen_khoa": "I. Bệnh nhiễm trùng và ký sinh trùng",
+      "trang": 18
+    },
+    {
+      "tt": 2,
+      "ma_tt": "1.2",
+      "danh_muc_benh": "Bệnh nhiễm vi rút suy giảm miễn dịch ở người HIV/AIDS",
+      "ma_icd10": "B20 đến B24, Z21",
+      "chuyen_khoa": "I. Bệnh nhiễm trùng và ký sinh trùng",
+      "trang": 18
+    },
+    {
+      "tt": 3,
+      "ma_tt": "2.1",
+      "danh_muc_benh": "Ung thư vú",
+      "ma_icd10": "C50",
+      "chuyen_khoa": "II. Bướu tân sinh (Neoplasm)",
+      "trang": 18
+    },
+    {
+      "tt": 4,
+      "ma_tt": "2.2",
+      "danh_muc_benh": "Ung thư phổi không phải tế bào nhỏ",
+      "ma_icd10": "C34",
+      "chuyen_khoa": "II. Bướu tân sinh (Neoplasm)",
+      "trang": 18
+    },
+    {
+      "tt": 5,
+      "ma_tt": "2.3",
+      "danh_muc_benh": "Ung thư tuyến giáp",
+      "ma_icd10": "C73",
+      "chuyen_khoa": "II. Bướu tân sinh (Neoplasm)",
+      "trang": 18
+    },
+    {
+      "tt": 6,
+      "ma_tt": "3.1",
+      "danh_muc_benh": "Bệnh Thalassemia",
+      "ma_icd10": "D56",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 7,
+      "ma_tt": "3.2",
+      "danh_muc_benh": "Bệnh hồng cầu hình liềm",
+      "ma_icd10": "D57",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 8,
+      "ma_tt": "3.3",
+      "danh_muc_benh": "Các thiếu máu tan máu di truyền",
+      "ma_icd10": "D58",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 9,
+      "ma_tt": "3.4",
+      "danh_muc_benh": "Thiếu máu tan máu mắc phải",
+      "ma_icd10": "D59",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 10,
+      "ma_tt": "3.5",
+      "danh_muc_benh": "- Suy tủy xương một dòng hồng cầu mắc phải",
+      "ma_icd10": "D60",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 11,
+      "ma_tt": "3.6",
+      "danh_muc_benh": "- Các thể suy tủy xương khác",
+      "ma_icd10": "D61",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 12,
+      "ma_tt": "3.7",
+      "danh_muc_benh": "Thiếu yếu tố VIII di truyền (Hemophilia A)",
+      "ma_icd10": "D66",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 13,
+      "ma_tt": "3.8",
+      "danh_muc_benh": "Thiếu yếu tố IX di truyền (Hemophilia B)",
+      "ma_icd10": "D67",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 14,
+      "ma_tt": "3.9",
+      "danh_muc_benh": "Tăng tiểu cầu tiên phát",
+      "ma_icd10": "D75.2",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 15,
+      "ma_tt": "3.10",
+      "danh_muc_benh": "Hội chứng thực bào tế bào máu liên quan đến nhiễm trùng",
+      "ma_icd10": "D76.2",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 16,
+      "ma_tt": "3.11",
+      "danh_muc_benh": "Bệnh Sarcoidosis",
+      "ma_icd10": "D86",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 17,
+      "ma_tt": "3.12",
+      "danh_muc_benh": "Tăng Gammaglobulin máu không đặc hiệu",
+      "ma_icd10": "D89.2",
+      "chuyen_khoa": "III. Bệnh của máu, cơ quan tạo máu và các rối loạn liên quan đến cơ chế miễn dịch",
+      "trang": 18
+    },
+    {
+      "tt": 18,
+      "ma_tt": "4.1",
+      "danh_muc_benh": "Suy tuyến giáp",
+      "ma_icd10": "E03",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 18
+    },
+    {
+      "tt": 19,
+      "ma_tt": "4.2",
+      "danh_muc_benh": "Nhiễm độc giáp",
+      "ma_icd10": "E05",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 18
+    },
+    {
+      "tt": 20,
+      "ma_tt": "4.3",
+      "danh_muc_benh": "Bệnh suy tuyến cận giáp",
+      "ma_icd10": "E20.8",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 18
+    },
+    {
+      "tt": 21,
+      "ma_tt": "4.4",
+      "danh_muc_benh": "Cường cận giáp và các rối loạn khác của tuyến cận giáp",
+      "ma_icd10": "E21",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 18
+    },
+    {
+      "tt": 22,
+      "ma_tt": "4.5",
+      "danh_muc_benh": "Hội chứng Cushing",
+      "ma_icd10": "E24",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 23,
+      "ma_tt": "4.6",
+      "danh_muc_benh": "Tăng Aldosteron",
+      "ma_icd10": "E26",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 24,
+      "ma_tt": "4.7",
+      "danh_muc_benh": "Bệnh Bartter",
+      "ma_icd10": "E26.8",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 25,
+      "ma_tt": "4.8",
+      "danh_muc_benh": "Các rối loạn của tuyến thượng thận",
+      "ma_icd10": "E27",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 26,
+      "ma_tt": "4.9",
+      "danh_muc_benh": "Rối loạn chức năng đa tuyến",
+      "ma_icd10": "E31",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 27,
+      "ma_tt": "4.10",
+      "danh_muc_benh": "Bệnh Wilson",
+      "ma_icd10": "E83.0",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 28,
+      "ma_tt": "4.11",
+      "danh_muc_benh": "Chuyển hóa + Giảm Kali máu",
+      "ma_icd10": "E87.6",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 29,
+      "ma_tt": "4.12",
+      "danh_muc_benh": "Suy giáp sau điều trị",
+      "ma_icd10": "E89.0",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 30,
+      "ma_tt": "4.13",
+      "danh_muc_benh": "Đái tháo đường",
+      "ma_icd10": "E10 - E14 (trừ E10.0, E10.1, E11.0, E11.1, E12.0, E12.1, E13.0, E13.1, E14.0, E14.1)",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 31,
+      "ma_tt": "4.14",
+      "danh_muc_benh": "Cường tuyến yên",
+      "ma_icd10": "E22",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 32,
+      "ma_tt": "4.15",
+      "danh_muc_benh": "Suy tuyến yên",
+      "ma_icd10": "E23.0",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 33,
+      "ma_tt": "4.16",
+      "danh_muc_benh": "Rối loạn thượng thận sinh dục",
+      "ma_icd10": "E25",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 34,
+      "ma_tt": "4.17",
+      "danh_muc_benh": "Thiểu năng vỏ thượng thận nguyên phát",
+      "ma_icd10": "E27.1",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 35,
+      "ma_tt": "4.18",
+      "danh_muc_benh": "Dậy thì sớm",
+      "ma_icd10": "E30.1",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 36,
+      "ma_tt": "4.19",
+      "danh_muc_benh": "Rối loạn tuyến thượng thận trong các bệnh đã được phân loại.",
+      "ma_icd10": "E35.1",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 37,
+      "ma_tt": "4.20",
+      "danh_muc_benh": "Rối loạn chuyển hoá sắt",
+      "ma_icd10": "E83.1",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 38,
+      "ma_tt": "4.21",
+      "danh_muc_benh": "Thoái hoá dạng bột",
+      "ma_icd10": "E85",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 39,
+      "ma_tt": "4.22",
+      "danh_muc_benh": "Nhược cơ thể mắt",
+      "ma_icd10": "G70",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 40,
+      "ma_tt": "4.23",
+      "danh_muc_benh": "Nhỏ so với tuổi thai",
+      "ma_icd10": "P05.1",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 41,
+      "ma_tt": "4.24",
+      "danh_muc_benh": "Prader Willi",
+      "ma_icd10": "Q87.1",
+      "chuyen_khoa": "IV. Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+      "trang": 19
+    },
+    {
+      "tt": 42,
+      "ma_tt": "5.1",
+      "danh_muc_benh": "Mất trí trong bệnh Alzheimer",
+      "ma_icd10": "F00",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 19
+    },
+    {
+      "tt": 43,
+      "ma_tt": "5.2",
+      "danh_muc_benh": "Mất trí tuệ trong các bệnh lý khác được xếp loại ở chỗ khác",
+      "ma_icd10": "F02",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 19
+    },
+    {
+      "tt": 44,
+      "ma_tt": "5.3",
+      "danh_muc_benh": "Mất trí tuệ không biệt định",
+      "ma_icd10": "F03",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 19
+    },
+    {
+      "tt": 45,
+      "ma_tt": "5.4",
+      "danh_muc_benh": "Hội chứng quên thực tổn không do rượu và chất tác động tâm thần khác",
+      "ma_icd10": "F04",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 19
+    },
+    {
+      "tt": 46,
+      "ma_tt": "5.5",
+      "danh_muc_benh": "Rối loạn tâm thần do tổn thương, rối loạn chức năng não và bệnh lý cơ thể",
+      "ma_icd10": "F06",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 19
+    },
+    {
+      "tt": 47,
+      "ma_tt": "5.6",
+      "danh_muc_benh": "Các rối loạn nhân cách và hành vi do bệnh não, tổn thương và rối loạn chức năng não",
+      "ma_icd10": "F07",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 19
+    },
+    {
+      "tt": 48,
+      "ma_tt": "5.7",
+      "danh_muc_benh": "Các rối loạn tâm thần và hành vi do rượu",
+      "ma_icd10": "F10",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 49,
+      "ma_tt": "5.8",
+      "danh_muc_benh": "Tâm thần phân liệt",
+      "ma_icd10": "F20",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 50,
+      "ma_tt": "5.9",
+      "danh_muc_benh": "Rối loạn loại phân liệt",
+      "ma_icd10": "F21",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 51,
+      "ma_tt": "5.10",
+      "danh_muc_benh": "Rối loạn hoang tưởng dai dẳng",
+      "ma_icd10": "F22",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 52,
+      "ma_tt": "5.11",
+      "danh_muc_benh": "Rối loạn phân liệt cảm xúc",
+      "ma_icd10": "F25",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 53,
+      "ma_tt": "5.12",
+      "danh_muc_benh": "Rối loạn cảm xúc lưỡng cực",
+      "ma_icd10": "F31",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 54,
+      "ma_tt": "5.13",
+      "danh_muc_benh": "Giai đoạn trầm cảm",
+      "ma_icd10": "F32",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 55,
+      "ma_tt": "5.14",
+      "danh_muc_benh": "Rối loạn trầm cảm tái diễn",
+      "ma_icd10": "F33",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 56,
+      "ma_tt": "5.15",
+      "danh_muc_benh": "Các trạng thái rối loạn khí sắc",
+      "ma_icd10": "F34",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 57,
+      "ma_tt": "5.16",
+      "danh_muc_benh": "Các rối loạn lo âu ám ảnh sợ hãi",
+      "ma_icd10": "F40",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 58,
+      "ma_tt": "5.17",
+      "danh_muc_benh": "Các rối loạn lo âu khác",
+      "ma_icd10": "F41",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 59,
+      "ma_tt": "5.18",
+      "danh_muc_benh": "Rối loạn ám ảnh nghi thức",
+      "ma_icd10": "F42",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 60,
+      "ma_tt": "5.19",
+      "danh_muc_benh": "Rối loạn stress sau sang chấn",
+      "ma_icd10": "F43.1",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 61,
+      "ma_tt": "5.20",
+      "danh_muc_benh": "Các rối loạn sự thích ứng",
+      "ma_icd10": "F43.2",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 62,
+      "ma_tt": "5.21",
+      "danh_muc_benh": "Các rối loạn dạng cơ thể",
+      "ma_icd10": "F45",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 63,
+      "ma_tt": "5.22",
+      "danh_muc_benh": "Các rối loạn nhân cách đặc hiệu",
+      "ma_icd10": "F60",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 64,
+      "ma_tt": "5.23",
+      "danh_muc_benh": "Các rối loạn nhân cách hỗn hợp và các rối loạn nhân cách khác",
+      "ma_icd10": "F61",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 65,
+      "ma_tt": "5.24",
+      "danh_muc_benh": "Các biến đổi nhân cách lâu dài không thể gán cho một tổn thương não hoặc một bệnh não",
+      "ma_icd10": "F62",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 66,
+      "ma_tt": "5.25",
+      "danh_muc_benh": "Các rối loạn khác về hành vi và nhân cách ở người thành niên",
+      "ma_icd10": "F68",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 67,
+      "ma_tt": "5.26",
+      "danh_muc_benh": "Chậm phát triển tâm thần",
+      "ma_icd10": "F70 đến F79",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 68,
+      "ma_tt": "5.27",
+      "danh_muc_benh": "Các rối loạn về phát triển tâm lý",
+      "ma_icd10": "F80 đến F89",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 69,
+      "ma_tt": "5.28",
+      "danh_muc_benh": "Các rối loạn hành vi và cảm xúc thường khởi phát ở tuổi trẻ em và thanh thiếu niên",
+      "ma_icd10": "F90 đến F98",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 70,
+      "ma_tt": "5.29",
+      "danh_muc_benh": "Rối loạn tâm thần và hành vi do sử dụng các dạng thuốc phiện",
+      "ma_icd10": "F11.2 đến F11.9",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 71,
+      "ma_tt": "5.30",
+      "danh_muc_benh": "Rối loạn tâm thần và hành vi do sử dụng nhiều loại ma túy và chất tác động tâm thần khác",
+      "ma_icd10": "F19.2 đến F19.8",
+      "chuyen_khoa": "V. Bệnh tâm thần",
+      "trang": 20
+    },
+    {
+      "tt": 72,
+      "ma_tt": "6.1",
+      "danh_muc_benh": "Sa sút trí tuệ trong bệnh mạch máu",
+      "ma_icd10": "F01",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 20
+    },
+    {
+      "tt": 73,
+      "ma_tt": "6.2",
+      "danh_muc_benh": "Bệnh xơ cứng cột bên teo cơ (bệnh teo hệ thống ảnh hưởng chủ yếu tới hệ thần kinh trung ương trong bệnh phân loại nơi khác)",
+      "ma_icd10": "G13",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 20
+    },
+    {
+      "tt": 74,
+      "ma_tt": "6.3",
+      "danh_muc_benh": "Bệnh Parkinson",
+      "ma_icd10": "G20",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 75,
+      "ma_tt": "6.4",
+      "danh_muc_benh": "Hội chứng Parkinson thứ phát",
+      "ma_icd10": "G21",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 76,
+      "ma_tt": "6.5",
+      "danh_muc_benh": "Loạn trương lực cơ (Dystonia)",
+      "ma_icd10": "G24",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 77,
+      "ma_tt": "6.6",
+      "danh_muc_benh": "Bệnh Alzheimer",
+      "ma_icd10": "G30",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 78,
+      "ma_tt": "6.7",
+      "danh_muc_benh": "Xơ cứng rải rác (Multiple Sclerosis)",
+      "ma_icd10": "G35",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 79,
+      "ma_tt": "6.8",
+      "danh_muc_benh": "Động kinh",
+      "ma_icd10": "G40",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 80,
+      "ma_tt": "6.9",
+      "danh_muc_benh": "Bệnh nhược cơ",
+      "ma_icd10": "G70.0",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 81,
+      "ma_tt": "6.10",
+      "danh_muc_benh": "Viêm não viêm tủy và viêm não tủy",
+      "ma_icd10": "G04",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 82,
+      "ma_tt": "6.11",
+      "danh_muc_benh": "Di chứng của bệnh viêm hệ thần kinh trung ương",
+      "ma_icd10": "G09",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 83,
+      "ma_tt": "6.12",
+      "danh_muc_benh": "Teo cơ do tủy sống và hội chứng liên quan (Bao gồm G12.2 – Bệnh nơ ron vận động)",
+      "ma_icd10": "G12",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 84,
+      "ma_tt": "6.13",
+      "danh_muc_benh": "Viêm tủy thị thần kinh",
+      "ma_icd10": "G36.0",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 85,
+      "ma_tt": "6.14",
+      "danh_muc_benh": "Viêm tủy cắt ngang",
+      "ma_icd10": "G37.3",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 86,
+      "ma_tt": "6.15",
+      "danh_muc_benh": "Đau dây thần kinh tam thoa (dây thần kinh số V)",
+      "ma_icd10": "G50.0",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 87,
+      "ma_tt": "6.16",
+      "danh_muc_benh": "Co thắt giật cơ, múa giật",
+      "ma_icd10": "G51.3",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 88,
+      "ma_tt": "6.17",
+      "danh_muc_benh": "Đau dây thần kinh sau zona",
+      "ma_icd10": "G53.0",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 89,
+      "ma_tt": "6.18",
+      "danh_muc_benh": "Các tổn thương đám rối thần kinh cánh tay",
+      "ma_icd10": "G54",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 90,
+      "ma_tt": "6.19",
+      "danh_muc_benh": "Hội chứng Guillain-Barré (Hội chứng viêm đa rễ đa dây thần kinh)",
+      "ma_icd10": "G61.0",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 91,
+      "ma_tt": "6.20",
+      "danh_muc_benh": "Bệnh nhiều dây thần kinh do viêm (mạn tính)",
+      "ma_icd10": "G61",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 92,
+      "ma_tt": "6.21",
+      "danh_muc_benh": "Bệnh cơ tiên phát",
+      "ma_icd10": "G71",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 93,
+      "ma_tt": "6.22",
+      "danh_muc_benh": "Bệnh cơ khác",
+      "ma_icd10": "G72",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 94,
+      "ma_tt": "6.23",
+      "danh_muc_benh": "Bại não trẻ em",
+      "ma_icd10": "G80",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 95,
+      "ma_tt": "6.24",
+      "danh_muc_benh": "Di chứng bệnh mạch máu não",
+      "ma_icd10": "I69",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 96,
+      "ma_tt": "6.25",
+      "danh_muc_benh": "Não úng thủy",
+      "ma_icd10": "Q03",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 97,
+      "ma_tt": "6.26",
+      "danh_muc_benh": "Neuroblastomas",
+      "ma_icd10": "",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 98,
+      "ma_tt": "6.27",
+      "danh_muc_benh": "Hội chứng Down",
+      "ma_icd10": "Q90",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 99,
+      "ma_tt": "6.28",
+      "danh_muc_benh": "Hội chứng Edward và hội chứng Pateau",
+      "ma_icd10": "Q91",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 100,
+      "ma_tt": "6.29",
+      "danh_muc_benh": "Viêm não tự miễn",
+      "ma_icd10": "G04",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 101,
+      "ma_tt": "6.30",
+      "danh_muc_benh": "Viêm tủy ngang cấp trong bệnh mất myeline của hệ thần kinh Trung ương",
+      "ma_icd10": "G37.3",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 102,
+      "ma_tt": "6.31",
+      "danh_muc_benh": "Viêm thần kinh thị",
+      "ma_icd10": "H46",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 103,
+      "ma_tt": "6.32",
+      "danh_muc_benh": "U xơ thần kinh lành tính",
+      "ma_icd10": "Q85.0",
+      "chuyen_khoa": "VI. Bệnh hệ thần kinh",
+      "trang": 21
+    },
+    {
+      "tt": 104,
+      "ma_tt": "7.1",
+      "danh_muc_benh": "Rối loạn khác của tuyến lệ",
+      "ma_icd10": "H04.1",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 21
+    },
+    {
+      "tt": 105,
+      "ma_tt": "7.2",
+      "danh_muc_benh": "Viêm giác mạc",
+      "ma_icd10": "H16",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 106,
+      "ma_tt": "7.3",
+      "danh_muc_benh": "Bệnh viêm mống mắt thể mi",
+      "ma_icd10": "H20",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 107,
+      "ma_tt": "7.4",
+      "danh_muc_benh": "Bệnh co mi mắt",
+      "ma_icd10": "H21",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 108,
+      "ma_tt": "7.5",
+      "danh_muc_benh": "Viêm hắc võng mạc",
+      "ma_icd10": "H30",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 109,
+      "ma_tt": "7.6",
+      "danh_muc_benh": "Bong võng mạc co kéo",
+      "ma_icd10": "H33.4",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 110,
+      "ma_tt": "7.7",
+      "danh_muc_benh": "Tắc mạch máu võng mạc khác",
+      "ma_icd10": "H34.8",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 111,
+      "ma_tt": "7.8",
+      "danh_muc_benh": "Rối loạn võng mạc khác",
+      "ma_icd10": "H35",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 112,
+      "ma_tt": "7.9",
+      "danh_muc_benh": "Bệnh võng mạc đái tháo đường",
+      "ma_icd10": "H35",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 113,
+      "ma_tt": "7.10",
+      "danh_muc_benh": "Glôcôm",
+      "ma_icd10": "H40",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 114,
+      "ma_tt": "7.11",
+      "danh_muc_benh": "Glôcôm bẩm sinh",
+      "ma_icd10": "H44.5",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 115,
+      "ma_tt": "7.12",
+      "danh_muc_benh": "Viêm nội nhãn khác",
+      "ma_icd10": "H44.1",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 116,
+      "ma_tt": "7.13",
+      "danh_muc_benh": "Viêm thần kinh thị giác",
+      "ma_icd10": "H46",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 117,
+      "ma_tt": "7.14",
+      "danh_muc_benh": "Bỏng với hậu quả gây vỡ và/hoặc phá hủy nhãn cầu",
+      "ma_icd10": "T26.2",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 118,
+      "ma_tt": "7.15",
+      "danh_muc_benh": "Tình trạng ghép giác mạc",
+      "ma_icd10": "Z94.7",
+      "chuyen_khoa": "VII. Bệnh mắt và phần phụ của mắt",
+      "trang": 22
+    },
+    {
+      "tt": 119,
+      "ma_tt": "8.1",
+      "danh_muc_benh": "Hội chứng mạch vành cấp",
+      "ma_icd10": "I20, I21, I22, I23",
+      "chuyen_khoa": "VIII. Bệnh hệ tuần hoàn",
+      "trang": 22
+    },
+    {
+      "tt": 120,
+      "ma_tt": "8.2",
+      "danh_muc_benh": "Bệnh tim do thiếu máu cục bộ mạn",
+      "ma_icd10": "I25",
+      "chuyen_khoa": "VIII. Bệnh hệ tuần hoàn",
+      "trang": 22
+    },
+    {
+      "tt": 121,
+      "ma_tt": "8.3",
+      "danh_muc_benh": "Viêm co thắt màng ngoài tim mạn",
+      "ma_icd10": "I31.1",
+      "chuyen_khoa": "VIII. Bệnh hệ tuần hoàn",
+      "trang": 22
+    },
+    {
+      "tt": 122,
+      "ma_tt": "8.4",
+      "danh_muc_benh": "Viêm tắc động mạch",
+      "ma_icd10": "I74",
+      "chuyen_khoa": "VIII. Bệnh hệ tuần hoàn",
+      "trang": 22
+    },
+    {
+      "tt": 123,
+      "ma_tt": "8.5",
+      "danh_muc_benh": "Viêm tắc tĩnh mạch",
+      "ma_icd10": "I80",
+      "chuyen_khoa": "VIII. Bệnh hệ tuần hoàn",
+      "trang": 22
+    },
+    {
+      "tt": 124,
+      "ma_tt": "8.6",
+      "danh_muc_benh": "Tăng huyết áp có biến chứng",
+      "ma_icd10": "I10",
+      "chuyen_khoa": "VIII. Bệnh hệ tuần hoàn",
+      "trang": 22
+    },
+    {
+      "tt": 125,
+      "ma_tt": "8.7",
+      "danh_muc_benh": "Bệnh cơ tim: Cơ tim giãn; Cơ tim hạn chế; Cơ tim phì đại; Bệnh cơ tim khác",
+      "ma_icd10": "I42",
+      "chuyen_khoa": "VIII. Bệnh hệ tuần hoàn",
+      "trang": 22
+    },
+    {
+      "tt": 126,
+      "ma_tt": "8.8",
+      "danh_muc_benh": "Thông động tĩnh mạch phổi",
+      "ma_icd10": "Q25.7, Q26",
+      "chuyen_khoa": "VIII. Bệnh hệ tuần hoàn",
+      "trang": 22
+    },
+    {
+      "tt": 127,
+      "ma_tt": "8.9",
+      "danh_muc_benh": "Bất thường động mạch phổi bẩm sinh",
+      "ma_icd10": "Q25.7",
+      "chuyen_khoa": "VIII. Bệnh hệ tuần hoàn",
+      "trang": 22
+    },
+    {
+      "tt": 128,
+      "ma_tt": "8.10",
+      "danh_muc_benh": "Tăng huyết áp",
+      "ma_icd10": "I10",
+      "chuyen_khoa": "VIII. Bệnh hệ tuần hoàn",
+      "trang": 22
+    },
+    {
+      "tt": 129,
+      "ma_tt": "9.1",
+      "danh_muc_benh": "Hen phế quản",
+      "ma_icd10": "J45",
+      "chuyen_khoa": "IX. Bệnh hệ hô hấp",
+      "trang": 22
+    },
+    {
+      "tt": 130,
+      "ma_tt": "9.2",
+      "danh_muc_benh": "Các bệnh phổi mô kẽ khác",
+      "ma_icd10": "J84",
+      "chuyen_khoa": "IX. Bệnh hệ hô hấp",
+      "trang": 22
+    },
+    {
+      "tt": 131,
+      "ma_tt": "9.3",
+      "danh_muc_benh": "Bệnh mô bào Langerhans ở phổi",
+      "ma_icd10": "C96.6",
+      "chuyen_khoa": "IX. Bệnh hệ hô hấp",
+      "trang": 22
+    },
+    {
+      "tt": 132,
+      "ma_tt": "9.4",
+      "danh_muc_benh": "Viêm phổi do nấm",
+      "ma_icd10": "J17.2",
+      "chuyen_khoa": "IX. Bệnh hệ hô hấp",
+      "trang": 22
+    },
+    {
+      "tt": 133,
+      "ma_tt": "10.1",
+      "danh_muc_benh": "Viêm gan tự miễn",
+      "ma_icd10": "K75.4",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 22
+    },
+    {
+      "tt": 134,
+      "ma_tt": "10.2",
+      "danh_muc_benh": "Xơ gan ứ mật nguyên phát",
+      "ma_icd10": "K74.3",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 22
+    },
+    {
+      "tt": 135,
+      "ma_tt": "10.3",
+      "danh_muc_benh": "Táo bón",
+      "ma_icd10": "K59.0",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 136,
+      "ma_tt": "10.4",
+      "danh_muc_benh": "Loét dạ dày",
+      "ma_icd10": "K25",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 137,
+      "ma_tt": "10.5",
+      "danh_muc_benh": "Loét tá tràng",
+      "ma_icd10": "K26",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 138,
+      "ma_tt": "10.6",
+      "danh_muc_benh": "Nôn chu kỳ",
+      "ma_icd10": "",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 139,
+      "ma_tt": "10.7",
+      "danh_muc_benh": "Dị tật bẩm sinh khác của gan (Hội chứng Alagille)",
+      "ma_icd10": "Q44.7",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 140,
+      "ma_tt": "10.8",
+      "danh_muc_benh": "Bất thường tĩnh mạch cửa",
+      "ma_icd10": "S35.3",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 141,
+      "ma_tt": "10.9",
+      "danh_muc_benh": "Tăng áp lực tĩnh mạch cửa",
+      "ma_icd10": "K76.6",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 142,
+      "ma_tt": "10.10",
+      "danh_muc_benh": "Bệnh Crigler Naja",
+      "ma_icd10": "E80.5",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 143,
+      "ma_tt": "10.11",
+      "danh_muc_benh": "Teo đường mật",
+      "ma_icd10": "Q44.2",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 144,
+      "ma_tt": "10.12",
+      "danh_muc_benh": "Gan nhiễm mỡ",
+      "ma_icd10": "K76.0",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 145,
+      "ma_tt": "10.13",
+      "danh_muc_benh": "Rối loạn chu trình ure",
+      "ma_icd10": "E72.2",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 146,
+      "ma_tt": "10.14",
+      "danh_muc_benh": "U nang ống mật chủ đã mổ",
+      "ma_icd10": "Q44.4",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 147,
+      "ma_tt": "10.15",
+      "danh_muc_benh": "Sỏi mật",
+      "ma_icd10": "K80",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 148,
+      "ma_tt": "10.16",
+      "danh_muc_benh": "Hội chứng Budd-Chiari",
+      "ma_icd10": "I82.0",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 149,
+      "ma_tt": "10.17",
+      "danh_muc_benh": "Cổ chướng",
+      "ma_icd10": "R18",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 150,
+      "ma_tt": "10.18",
+      "danh_muc_benh": "Nang đường mật",
+      "ma_icd10": "K83.5",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 151,
+      "ma_tt": "10.19",
+      "danh_muc_benh": "Cường lách",
+      "ma_icd10": "D73.1",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 152,
+      "ma_tt": "10.20",
+      "danh_muc_benh": "Bệnh gan, không đặc hiệu",
+      "ma_icd10": "K76.9",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 153,
+      "ma_tt": "10.21",
+      "danh_muc_benh": "Bệnh gan nhiễm độc, có ứ mật",
+      "ma_icd10": "K71.0",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 154,
+      "ma_tt": "10.22",
+      "danh_muc_benh": "Huyết khối tĩnh mạch cửa",
+      "ma_icd10": "I81",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 155,
+      "ma_tt": "10.23",
+      "danh_muc_benh": "Bệnh tích luỹ glycogen",
+      "ma_icd10": "E74.0",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 156,
+      "ma_tt": "10.24",
+      "danh_muc_benh": "Gan to, không phân loại ở phần khác",
+      "ma_icd10": "R16.0",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 157,
+      "ma_tt": "10.25",
+      "danh_muc_benh": "Bất thường của albumin",
+      "ma_icd10": "R77.0",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 158,
+      "ma_tt": "10.26",
+      "danh_muc_benh": "Nang tụy",
+      "ma_icd10": "K86.2",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 159,
+      "ma_tt": "10.27",
+      "danh_muc_benh": "Nang đường mật",
+      "ma_icd10": "K83.5",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 160,
+      "ma_tt": "10.28",
+      "danh_muc_benh": "Viêm xơ đường mật tiên phát",
+      "ma_icd10": "Q44.5",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 161,
+      "ma_tt": "10.29",
+      "danh_muc_benh": "Xơ gan bẩm sinh",
+      "ma_icd10": "Q44.6",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 162,
+      "ma_tt": "10.30",
+      "danh_muc_benh": "Bệnh trào ngược dạ dày thực quản",
+      "ma_icd10": "K21.0",
+      "chuyen_khoa": "X. Bệnh hệ tiêu hóa",
+      "trang": 23
+    },
+    {
+      "tt": 163,
+      "ma_tt": "11.1",
+      "danh_muc_benh": "Pemphigus",
+      "ma_icd10": "L10",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 23
+    },
+    {
+      "tt": 164,
+      "ma_tt": "11.2",
+      "danh_muc_benh": "Bọng nước dạng Pemphigus",
+      "ma_icd10": "L12",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 23
+    },
+    {
+      "tt": 165,
+      "ma_tt": "11.3",
+      "danh_muc_benh": "Bệnh Duhring Brocq",
+      "ma_icd10": "L13.0",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 23
+    },
+    {
+      "tt": 166,
+      "ma_tt": "11.4",
+      "danh_muc_benh": "Ly thượng bì bọng nước bẩm sinh",
+      "ma_icd10": "L14",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 23
+    },
+    {
+      "tt": 167,
+      "ma_tt": "11.5",
+      "danh_muc_benh": "Viêm da cơ địa",
+      "ma_icd10": "L20; L30",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 23
+    },
+    {
+      "tt": 168,
+      "ma_tt": "11.6",
+      "danh_muc_benh": "Viêm da tróc vảy/ Đỏ da toàn than",
+      "ma_icd10": "L26",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 23
+    },
+    {
+      "tt": 169,
+      "ma_tt": "11.7",
+      "danh_muc_benh": "Vảy nến",
+      "ma_icd10": "L40",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 170,
+      "ma_tt": "11.8",
+      "danh_muc_benh": "Vảy phấn đỏ nang long",
+      "ma_icd10": "L44.0",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 171,
+      "ma_tt": "11.9",
+      "danh_muc_benh": "Hồng ban nút",
+      "ma_icd10": "L52",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 172,
+      "ma_tt": "11.10",
+      "danh_muc_benh": "Viêm da mủ hoại thư",
+      "ma_icd10": "L88",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 173,
+      "ma_tt": "11.11",
+      "danh_muc_benh": "Loét mạn tính da",
+      "ma_icd10": "L98.4",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 174,
+      "ma_tt": "11.12",
+      "danh_muc_benh": "Bệnh Á vẩy nến:",
+      "ma_icd10": "L41",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 175,
+      "ma_tt": "11.13",
+      "danh_muc_benh": "- Á vẩy nến Pleva",
+      "ma_icd10": "L41.0",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 176,
+      "ma_tt": "11.14",
+      "danh_muc_benh": "- Á vẩy nến Plc",
+      "ma_icd10": "L41.1",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 177,
+      "ma_tt": "11.15",
+      "danh_muc_benh": "- Á vẩy nến màng nhỏ",
+      "ma_icd10": "L41.3",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 178,
+      "ma_tt": "11.16",
+      "danh_muc_benh": "- Á vẩy nến màng lớn",
+      "ma_icd10": "L41.4",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 179,
+      "ma_tt": "11.17",
+      "danh_muc_benh": "- Á vẩy nến dạng lưới",
+      "ma_icd10": "L41.5",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 180,
+      "ma_tt": "11.18",
+      "danh_muc_benh": "- Á vẩy nến dạng khác",
+      "ma_icd10": "L41.8",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 181,
+      "ma_tt": "11.19",
+      "danh_muc_benh": "Mày đay mạn tính",
+      "ma_icd10": "L50",
+      "chuyen_khoa": "XI. Bệnh da và mô dưới da",
+      "trang": 24
+    },
+    {
+      "tt": 182,
+      "ma_tt": "12.1",
+      "danh_muc_benh": "Lupus ban đỏ hệ thống",
+      "ma_icd10": "M32",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 183,
+      "ma_tt": "12.2",
+      "danh_muc_benh": "Viêm khớp phản ứng",
+      "ma_icd10": "M02.8, M02.9",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 184,
+      "ma_tt": "12.3",
+      "danh_muc_benh": "Viêm khớp dạng thấp",
+      "ma_icd10": "M05",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 185,
+      "ma_tt": "12.4",
+      "danh_muc_benh": "Viêm khớp vảy nến và viêm khớp trong bệnh lý ruột",
+      "ma_icd10": "M07.3",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 186,
+      "ma_tt": "12.5",
+      "danh_muc_benh": "Bệnh Gút",
+      "ma_icd10": "M10",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 187,
+      "ma_tt": "12.6",
+      "danh_muc_benh": "Các bệnh khớp do vi tinh thể",
+      "ma_icd10": "M11",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 188,
+      "ma_tt": "12.7",
+      "danh_muc_benh": "Thoái hoá khớp háng",
+      "ma_icd10": "M16",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 189,
+      "ma_tt": "12.8",
+      "danh_muc_benh": "Thoái hoá khớp gối",
+      "ma_icd10": "M17",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 190,
+      "ma_tt": "12.9",
+      "danh_muc_benh": "Viêm quanh nút động mạch và các bệnh lý liên quan",
+      "ma_icd10": "M30",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 191,
+      "ma_tt": "12.10",
+      "danh_muc_benh": "Bệnh lý mạch hoại tử khác",
+      "ma_icd10": "M31",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 192,
+      "ma_tt": "12.11",
+      "danh_muc_benh": "Viêm đa cơ và viêm da cơ",
+      "ma_icd10": "M33",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 193,
+      "ma_tt": "12.12",
+      "danh_muc_benh": "Xơ cứng bì toàn thể",
+      "ma_icd10": "M34",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 194,
+      "ma_tt": "12.13",
+      "danh_muc_benh": "Hội chứng khô (Sjogren’s syndrome)",
+      "ma_icd10": "M35.0",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 195,
+      "ma_tt": "12.14",
+      "danh_muc_benh": "Trượt đốt sống",
+      "ma_icd10": "M43",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 196,
+      "ma_tt": "12.15",
+      "danh_muc_benh": "Viêm cột sống dính khớp",
+      "ma_icd10": "M45",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 197,
+      "ma_tt": "12.16",
+      "danh_muc_benh": "Thoái hóa cột sống",
+      "ma_icd10": "M47",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 198,
+      "ma_tt": "12.17",
+      "danh_muc_benh": "Bệnh đĩa đệm cột sống cổ",
+      "ma_icd10": "M50",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 199,
+      "ma_tt": "12.18",
+      "danh_muc_benh": "Viêm quanh khớp vai thể đông cứng",
+      "ma_icd10": "M75.0",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 200,
+      "ma_tt": "12.19",
+      "danh_muc_benh": "Loãng xương có gãy xương bệnh lý",
+      "ma_icd10": "M80",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 24
+    },
+    {
+      "tt": 201,
+      "ma_tt": "12.20",
+      "danh_muc_benh": "Gãy xương không liền (khớp giả)",
+      "ma_icd10": "M84.1",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 202,
+      "ma_tt": "12.21",
+      "danh_muc_benh": "Gãy xương bệnh lý",
+      "ma_icd10": "M84.4",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 203,
+      "ma_tt": "12.22",
+      "danh_muc_benh": "Loạn sản xơ xương",
+      "ma_icd10": "M85.0",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 204,
+      "ma_tt": "12.23",
+      "danh_muc_benh": "Cốt tuỷ viêm (viêm xương- tủy xương)",
+      "ma_icd10": "M86",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 205,
+      "ma_tt": "12.24",
+      "danh_muc_benh": "Hoại tử xương vô khuẩn tự phát",
+      "ma_icd10": "M87.0",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 206,
+      "ma_tt": "12.25",
+      "danh_muc_benh": "Hội chứng đau vùng phức hợp (Loạn dưỡng giao cảm phản xạ)",
+      "ma_icd10": "M89.0",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 207,
+      "ma_tt": "12.26",
+      "danh_muc_benh": "Gãy xương trong bệnh khối U",
+      "ma_icd10": "M90.7",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 208,
+      "ma_tt": "12.27",
+      "danh_muc_benh": "Các biến dạng mắc phải của hệ cơ xương khớp và mô liên kết",
+      "ma_icd10": "M95",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 209,
+      "ma_tt": "12.28",
+      "danh_muc_benh": "Viêm khớp mủ",
+      "ma_icd10": "M00",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 210,
+      "ma_tt": "12.29",
+      "danh_muc_benh": "Bệnh lý khớp phản ứng và sau nhiễm trùng ở những bệnh đã được phân loại khác tiến triển thành mạn tính",
+      "ma_icd10": "M03",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 211,
+      "ma_tt": "12.30",
+      "danh_muc_benh": "Viêm khớp dạng thấp RF (-)",
+      "ma_icd10": "M06",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 212,
+      "ma_tt": "12.31",
+      "danh_muc_benh": "Bệnh Still người lớn",
+      "ma_icd10": "M06.1",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 213,
+      "ma_tt": "12.32",
+      "danh_muc_benh": "Viêm khớp thiếu niên",
+      "ma_icd10": "M08",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 214,
+      "ma_tt": "12.33",
+      "danh_muc_benh": "Viêm khớp thiếu niên ở những bệnh đã được phân loại khác",
+      "ma_icd10": "M09",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 215,
+      "ma_tt": "12.34",
+      "danh_muc_benh": "Viêm khớp khác",
+      "ma_icd10": "M13",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 216,
+      "ma_tt": "12.35",
+      "danh_muc_benh": "Thoái hóa nhiều khớp",
+      "ma_icd10": "M15",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 217,
+      "ma_tt": "12.36",
+      "danh_muc_benh": "Thoái hóa khớp bàn ngón tay",
+      "ma_icd10": "M18",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 218,
+      "ma_tt": "12.37",
+      "danh_muc_benh": "Thoái hóa khớp khác",
+      "ma_icd10": "M19",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 219,
+      "ma_tt": "12.38",
+      "danh_muc_benh": "Bệnh khớp đặc hiệu khác",
+      "ma_icd10": "M24",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 220,
+      "ma_tt": "12.39",
+      "danh_muc_benh": "Bệnh lý khác của tổ chức liên kết",
+      "ma_icd10": "M35",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 221,
+      "ma_tt": "12.40",
+      "danh_muc_benh": "Bệnh của tổ chức liên kết trong các bệnh lý khác",
+      "ma_icd10": "M36",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 222,
+      "ma_tt": "12.41",
+      "danh_muc_benh": "Bệnh lý cột sống ở những bệnh đã được phân loại khác",
+      "ma_icd10": "M49",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 223,
+      "ma_tt": "12.42",
+      "danh_muc_benh": "Bệnh lý đĩa đệm khác",
+      "ma_icd10": "M51",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 224,
+      "ma_tt": "12.43",
+      "danh_muc_benh": "Bệnh lý cột sống không được phân loại khác",
+      "ma_icd10": "M53",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 225,
+      "ma_tt": "12.44",
+      "danh_muc_benh": "Đau cột sống",
+      "ma_icd10": "M54",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 226,
+      "ma_tt": "12.45",
+      "danh_muc_benh": "Viêm cơ",
+      "ma_icd10": "M60",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 227,
+      "ma_tt": "12.46",
+      "danh_muc_benh": "Canxi và cốt hóa của cơ",
+      "ma_icd10": "M61",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 228,
+      "ma_tt": "12.47",
+      "danh_muc_benh": "Viêm màng hoạt dịch và viêm gân",
+      "ma_icd10": "M65",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 229,
+      "ma_tt": "12.48",
+      "danh_muc_benh": "Bệnh lý khớp vai",
+      "ma_icd10": "M75",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 230,
+      "ma_tt": "12.49",
+      "danh_muc_benh": "Viêm tổ chức mỡ dưới da không đặc hiệu",
+      "ma_icd10": "M79.3",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 25
+    },
+    {
+      "tt": 231,
+      "ma_tt": "12.50",
+      "danh_muc_benh": "Đau xơ cơ",
+      "ma_icd10": "M79.7",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 26
+    },
+    {
+      "tt": 232,
+      "ma_tt": "12.51",
+      "danh_muc_benh": "Loãng xương không gãy xương bệnh lý",
+      "ma_icd10": "M81",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 26
+    },
+    {
+      "tt": 233,
+      "ma_tt": "12.52",
+      "danh_muc_benh": "Loãng xương trong các bệnh lý khác",
+      "ma_icd10": "M82",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 26
+    },
+    {
+      "tt": 234,
+      "ma_tt": "12.53",
+      "danh_muc_benh": "Nhuyễn xương người lớn",
+      "ma_icd10": "M83",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 26
+    },
+    {
+      "tt": 235,
+      "ma_tt": "12.54",
+      "danh_muc_benh": "Bệnh Paget",
+      "ma_icd10": "M88",
+      "chuyen_khoa": "XII. Bệnh hệ cơ - xương - khớp và mô liên kết",
+      "trang": 26
+    },
+    {
+      "tt": 236,
+      "ma_tt": "13.1",
+      "danh_muc_benh": "Viêm thận lupus",
+      "ma_icd10": "N01",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 237,
+      "ma_tt": "13.2",
+      "danh_muc_benh": "Tiểu máu dai dẳng và tái phát",
+      "ma_icd10": "N02",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 238,
+      "ma_tt": "13.3",
+      "danh_muc_benh": "Hội chứng viêm thận mạn",
+      "ma_icd10": "N03",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 239,
+      "ma_tt": "13.4",
+      "danh_muc_benh": "Hội chứng thận hư",
+      "ma_icd10": "N04",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 240,
+      "ma_tt": "13.5",
+      "danh_muc_benh": "Các bệnh cầu thận mạn do nguyên nhân nguyên phát và thứ phát",
+      "ma_icd10": "N08",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 241,
+      "ma_tt": "13.6",
+      "danh_muc_benh": "Suy thận mạn",
+      "ma_icd10": "N18",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 242,
+      "ma_tt": "13.7",
+      "danh_muc_benh": "Protein niệu đơn độc với tổn thương hình thái xác định",
+      "ma_icd10": "N06",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 243,
+      "ma_tt": "13.8",
+      "danh_muc_benh": "Bệnh lý thận di truyền, không phân loại mục khác",
+      "ma_icd10": "N07",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 244,
+      "ma_tt": "13.9",
+      "danh_muc_benh": "Sỏi thận và/hoặc niệu quản",
+      "ma_icd10": "N20",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 245,
+      "ma_tt": "13.10",
+      "danh_muc_benh": "Rối loạn do suy giảm chức năng ống thận",
+      "ma_icd10": "N25",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 246,
+      "ma_tt": "13.11",
+      "danh_muc_benh": "Bệnh lý tiết niệu do tắc nghẽn và/hoặc trào ngược",
+      "ma_icd10": "N13",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 247,
+      "ma_tt": "13.12",
+      "danh_muc_benh": "Ban xuất huyết dị ứng",
+      "ma_icd10": "D69.0",
+      "chuyen_khoa": "XIII. Bệnh hệ sinh dục - Tiết niệu",
+      "trang": 26
+    },
+    {
+      "tt": 248,
+      "ma_tt": "14.1",
+      "danh_muc_benh": "Rong kinh lúc dậy thì",
+      "ma_icd10": "N92.2",
+      "chuyen_khoa": "XIV. Thai nghén, sinh đẻ và hậu sản",
+      "trang": 26
+    },
+    {
+      "tt": 249,
+      "ma_tt": "15.1",
+      "danh_muc_benh": "Di chứng bỏng",
+      "ma_icd10": "T95",
+      "chuyen_khoa": "XV. Vết thương ngộ độc và hậu quả của một số nguyên nhân bên ngoài",
+      "trang": 26
+    },
+    {
+      "tt": 250,
+      "ma_tt": "16.1",
+      "danh_muc_benh": "Thay khớp háng",
+      "ma_icd10": "Z69.64",
+      "chuyen_khoa": "XVI. Các yếu tố ảnh hưởng đến tình trạng sức khỏe và tiếp xúc dịch vụ y tế",
+      "trang": 26
+    },
+    {
+      "tt": 251,
+      "ma_tt": "16.2",
+      "danh_muc_benh": "Thay khớp gối",
+      "ma_icd10": "Z69.65",
+      "chuyen_khoa": "XVI. Các yếu tố ảnh hưởng đến tình trạng sức khỏe và tiếp xúc dịch vụ y tế",
+      "trang": 26
+    },
+    {
+      "tt": 252,
+      "ma_tt": "16.3",
+      "danh_muc_benh": "Ghép tạng và điều trị sau ghép tạng",
+      "ma_icd10": "Z94",
+      "chuyen_khoa": "XVI. Các yếu tố ảnh hưởng đến tình trạng sức khỏe và tiếp xúc dịch vụ y tế",
+      "trang": 26
+    }
+  ]
+}

@@ -17,6 +17,7 @@
    - `doctor/gold/`, `pharmacist/gold/`, `nurse/gold/`: Chunks sạch đã lọc PHI/PUA, có `source_id`.
    - `nurse/templates/`: Mẫu phiếu `MS: 09/BV-01` dùng cho Safe Mode (tách khỏi `evals/datasets/`).
    - `pharmacist/lookup/`, `compiled_kb/`: Từ điển/bảng tra tất định biên dịch sẵn (`qd5948_drug_map.json` kèm `SHA-256`, `icd10_who.json`, `ddinter.sqlite`). Sinh lại qua `uv run python scripts/build_compiled_kb.py`.
+   - `pharmacist/kg/`: Dữ liệu đồ thị tri thức dược sĩ (`core/clinical_domains/pharmacy/knowledge_graph/`): 4 danh mục (TT 20/2022, QĐ 5948, TT 26/2025 PL VII, thuốc và HDSD), ICD-10 tiếng Việt, toàn văn đã lọc của 29 hướng dẫn BYT (`datasets/huong_dan/`) và QĐ 2760, dữ kiện có câu trích, chỉ định đã duyệt (`indications.json`). Toàn văn sinh lại qua `scripts/pharmacy_kg/` từ bản OCR (không nằm trong repo).
 5. **`vector_store/` — Chỉ mục Tìm kiếm Dẫn xuất**
    - `qdrant_local/`: 1 Qdrant Local duy nhất (Dual-Vector Dense + Sparse BM25, phân vùng theo metadata `domain: doctor | pharmacy | nursing`). Là build artifact có thể dựng lại từ `gold/` + `knowledge/`.
 

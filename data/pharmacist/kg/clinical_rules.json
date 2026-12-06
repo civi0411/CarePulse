@@ -1,0 +1,322 @@
+{
+  "note": "Quy tắc theo dõi xét nghiệm, giới hạn xét nghiệm, chỉnh liều theo chức năng thận và cận lâm sàng theo chẩn đoán, chuyển từ văn bản thành điều kiện máy đọc. Loại nguồn (documents.type): official = văn bản Bộ Y tế/Nhà nước, dùng trực tiếp; guideline = hướng dẫn quốc tế (IDSA, ESCMID…), dùng trực tiếp và ghi rõ nguồn; reference = tài liệu tham khảo (ví dụ CarePulse), chỉ ghi chú, kết luận dùng tới phải ghi rõ và không tự nâng lên mức cao nhất. rule.status: active được nạp, pending chưa nạp. Câu trích đã đối chiếu nguyên văn với văn bản; page là số trang in, trừ văn bản có pageKind \"pdf\". Một số câu trích giữ nguyên lỗi đánh máy của bản in (ví dụ \"50mL/1 phút\").",
+  "documents": {
+    "QD3809": {"type": "official", "title": "Hướng dẫn thực hành dược lâm sàng cho dược sĩ trong một số bệnh không lây nhiễm", "issuedBy": "QĐ 3809/QĐ-BYT ngày 27/08/2019"},
+    "QD708": {"type": "official", "title": "Hướng dẫn sử dụng kháng sinh", "issuedBy": "QĐ 708/QĐ-BYT ngày 02/03/2015"},
+    "QD4815": {"type": "official", "title": "Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn", "issuedBy": "QĐ 4815/QĐ-BYT ngày 20/11/2020"},
+    "SAB2026": {"type": "guideline", "pageKind": "pdf", "title": "Consensus Statements on Staphylococcus aureus Bacteremia: Executive Summary", "issuedBy": "IDSA và ESCMID, 2026"},
+    "QD2760": {"type": "official", "pageKind": "pdf", "title": "Hướng dẫn chẩn đoán, điều trị sốt xuất huyết Dengue", "issuedBy": "QĐ 2760/QĐ-BYT ngày 04/07/2023"},
+    "QD5481": {"type": "official", "title": "Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2", "issuedBy": "QĐ 5481/QĐ-BYT ngày 30/12/2020, sửa đổi bởi QĐ 1353/QĐ-BYT ngày 23/02/2021"}
+  },
+  "groups": {
+    "ucmc": {"label": "Thuốc ức chế enzym chuyển (ƯCMC)", "footnote": 2},
+    "ctta": {"label": "Thuốc đối kháng thụ thể AT1 (CTTA)", "footnote": 3},
+    "mra": {"label": "Thuốc đối kháng aldosteron", "names": ["spironolacton", "eplerenon"],
+            "source": {"document": "QD3809", "page": 153, "quote": "Thuốc đối kháng aldosteron … PNCT: phân loại an toàn eplerenon (B), spironolacton (C)"}},
+    "aminoglycosid": {"label": "Aminoglycosid", "names": ["gentamicin", "tobramycin", "amikacin"],
+                      "source": {"document": "QD708", "page": 36, "quote": "aminoglycosid (gentamicin hoặc tobramycin hay amikacin)"}}
+  },
+  "staging": {
+    "metric": "egfr",
+    "bands": [
+      {"max": 30, "label": "Mức độ nặng (MLCT < 30)"},
+      {"min": 30, "max": 60, "label": "Mức độ vừa (MLCT 30 – 59)"}
+    ],
+    "source": {"document": "QD3809", "page": 85, "quote": "Bệnh thận mạn mức độ vừa (MLCT 30 – 59 ml/phút/1,73 m2) hoặc bệnh thận mạn mức độ nặng (MLCT < 30 ml/phút/1,73 m2)"}
+  },
+  "curb65": {
+    "diagnoses": ["J12", "J13", "J14", "J15", "J16", "J17", "J18"],
+    "criteria": {"source": {"document": "QD4815", "page": 18, "quote": "Các chỉ số trong thang điểm (mỗi chỉ số tính 1 điểm nếu có): + Confusion – Thay đổi tri giác mới xuất hiện + Uremia – Ure máu > 7 mmol/L + Respiratory rate – Tần số thở ≥ 30 lần/phút + Blood pressure – Huyết áp tâm thu < 90 và/hoặc huyết áp tâm trương ≤ 60 mmHg + Age – Tuổi ≥ 65"}},
+    "groups": [
+      {"min": 0, "max": 1, "label": "Nhóm 1 (0 – 1 điểm)", "action": "Điều trị ngoại trú"},
+      {"min": 2, "max": 2, "label": "Nhóm 2 (2 điểm)", "action": "Điều trị nội trú ngắn hạn hoặc điều trị ngoại trú có kiểm soát"},
+      {"min": 3, "max": 3, "label": "Nhóm 3 (3 – 5 điểm)", "action": "Điều trị nội trú"},
+      {"min": 4, "max": 5, "label": "Nhóm 3, điểm 4 – 5", "action": "Điều trị nội trú tại khoa ICU"}
+    ],
+    "source": {"document": "QD4815", "page": 19, "quote": "Điều trị ngoại trú được chỉ định cho nhóm 1; điều trị nội trú ngắn hạn hoặc điều trị ngoại trú có kiểm soát được chỉ định cho nhóm 2; điều trị nội trú được chỉ định cho nhóm 3 trong đó điều trị tại khoa ICU được chỉ định cho nhóm 3 nhưng có điểm CURB-65 từ 4 - 5."}
+  },
+  "rules": [
+    {
+      "id": "monitor-ucmc-ctta", "kind": "monitor", "status": "active",
+      "drugs": {"groups": ["ucmc", "ctta"]}, "tests": ["creatinin", "kali"],
+      "title": "Theo dõi chức năng thận và kali máu khi dùng ƯCMC, CTTA",
+      "source": {"document": "QD3809", "page": 148, "quote": "Theo dõi chức năng thận và kali máu với bệnh nhân dùng thuốc ƯCMC, thuốc CTTA định kỳ như trên, đặc biệt ở bệnh nhân suy thận hoặc đái tháo đường"}
+    },
+    {
+      "id": "stop-ucmc-ctta", "kind": "limit", "status": "active", "severity": "danger",
+      "drugs": {"groups": ["ucmc", "ctta"]},
+      "checks": [{"lab": "kali", "op": ">", "value": 5.5}, {"lab": "creatinin", "op": ">", "value": 310}, {"lab": "egfr", "op": "<", "value": 20}],
+      "title": "Nên ngừng ƯCMC hoặc CTTA",
+      "source": {"document": "QD3809", "page": 110, "quote": "Trong trường hợp kali máu > 5,5 mmol/L; creatinin máu tăng > 100% so với thời điểm trước khi sử dụng thuốc hoặc creatinin máu > 310 µmol/L (MLCT < 20 mL/phút/1,73 m2), nên ngừng sử dụng thuốc ƯCMC hoặc thuốc CTTA."}
+    },
+    {
+      "id": "ci-ucmc-tha", "kind": "limit", "status": "active", "severity": "danger",
+      "drugs": {"groups": ["ucmc"]}, "when": {"diagnoses": ["I10", "I11", "I12", "I13", "I15"]},
+      "checks": [{"lab": "kali", "op": ">", "value": 5.5}],
+      "title": "Chống chỉ định ƯCMC (tăng huyết áp): tăng kali máu > 5,5 mmol/L",
+      "source": {"document": "QD3809", "page": 152, "quote": "UCMC Mang thai, tiền sử phù mạch Tăng kali máu ( > 5,5mmol/L) Hẹp động mạch thận 2 bên"}
+    },
+    {
+      "id": "ci-ctta-tha", "kind": "limit", "status": "active", "severity": "danger",
+      "drugs": {"groups": ["ctta"]}, "when": {"diagnoses": ["I10", "I11", "I12", "I13", "I15"]},
+      "checks": [{"lab": "kali", "flag": "H"}],
+      "title": "Chống chỉ định CTTA (tăng huyết áp): tăng kali máu",
+      "source": {"document": "QD3809", "page": 152, "quote": "CTTA Mang thai Tăng kali máu Hẹp động mạch thận 2 bên"}
+    },
+    {
+      "id": "ci-mra-tha", "kind": "limit", "status": "active", "severity": "danger",
+      "drugs": {"groups": ["mra"]}, "when": {"diagnoses": ["I10", "I11", "I12", "I13", "I15"]},
+      "checks": [{"lab": "kali", "flag": "H"}, {"lab": "egfr", "op": "<", "value": 30}],
+      "title": "Chống chỉ định thuốc đối kháng thụ thể mineralocorticoid (tăng huyết áp)",
+      "source": {"document": "QD3809", "page": 152, "quote": "Đối kháng thụ thể mineralocorticod Suy thận cấp hoặc nặng (MLCT<30 mL/phút) Tăng kali máu"}
+    },
+    {
+      "id": "caution-ucmc-ctta-suy-tim", "kind": "limit", "status": "active", "severity": "warning",
+      "drugs": {"groups": ["ucmc", "ctta"]}, "when": {"diagnoses": ["I50"]},
+      "checks": [{"lab": "kali", "op": ">", "value": 5.0}, {"lab": "natri", "op": "<", "value": 130}, {"lab": "creatinin", "op": ">", "value": 221}],
+      "title": "Thận trọng ƯCMC/CTTA (suy tim)",
+      "source": {"document": "QD3809", "page": 152, "quote": "Kali máu > 5,0 mmol/L Natri máu < 130 mmol/L Creatinin máu > 221 µmol/L"}
+    },
+    {
+      "id": "caution-mra-suy-tim", "kind": "limit", "status": "active", "severity": "warning",
+      "drugs": {"groups": ["mra"]}, "when": {"diagnoses": ["I50"]},
+      "checks": [{"lab": "kali", "op": ">", "value": 5.0}, {"lab": "creatinin", "op": ">", "value": 221}, {"lab": "egfr", "op": "<", "value": 30}],
+      "title": "Thận trọng thuốc đối kháng aldosteron (suy tim)",
+      "source": {"document": "QD3809", "page": 153, "quote": "Kali máu > 5,0 mmol/L Creatinin máu > 221 µmol/L hoặc MLCT <30 mL/phút/1,73 m2"}
+    },
+    {
+      "id": "monitor-mra", "kind": "monitor", "status": "active",
+      "drugs": {"groups": ["mra"]}, "tests": ["ure", "creatinin", "kali"],
+      "title": "Lặp lại xét nghiệm ure, creatinin và kali máu khi dùng thuốc đối kháng aldosteron",
+      "source": {"document": "QD3809", "page": 120, "quote": "Lặp lại các xét nghiệm (ure, creatinin và kali máu) và đánh giá lại vào các thời điểm 1 và 4 tuần sau khi bắt đầu điều trị hoặc tăng liều và tại thời điểm 8 và 12 tuần và 6, 9 và 12 tháng, sau đó mỗi 4 tháng."}
+    },
+    {
+      "id": "renal-metformin", "kind": "renal", "status": "active",
+      "drugs": {"names": ["metformin"]}, "metric": "egfr",
+      "bands": [
+        {"max": 30, "severity": "danger", "action": "Chống chỉ định"},
+        {"min": 30, "max": 45, "severity": "warning", "action": "Không khuyến cáo khởi đầu điều trị; nếu MLCT giảm xuống < 45 sau khi bắt đầu điều trị: đánh giá lợi ích và nguy cơ"},
+        {"min": 45, "max": 60, "severity": "warning", "action": "Chỉ dùng khi không có yếu tố khác làm tăng nguy cơ nhiễm toan lactic"}
+      ],
+      "title": "Metformin theo mức lọc cầu thận",
+      "source": {"document": "QD3809", "page": 33, "quote": "MLCT < 30 mL/phút/1,73m2: chống chỉ định … MLCT 30 - 45 mL/phút /1,73m2: không khuyến cáo khởi đầu điều trị … MLCT: 45 - 59 mL/phút/1,73m2: Metformin có thể sử dụng nhưng chỉ trong trường hợp không có các yếu tố khác có thể làm tăng nguy cơ nhiễm toan lactic"}
+    },
+    {
+      "id": "renal-sitagliptin", "kind": "renal", "status": "active",
+      "drugs": {"names": ["sitagliptin"]}, "metric": "crcl",
+      "bands": [
+        {"max": 30, "severity": "warning", "action": "Giảm liều: 25 mg/ngày"},
+        {"min": 30, "max": 50, "severity": "warning", "action": "Giảm liều: 50 mg/ngày"}
+      ],
+      "title": "Sitagliptin theo độ thanh thải creatinin",
+      "source": {"document": "QD3809", "page": 34, "quote": "ClCr 30 - 50mL/1 phút: 50 mg/ngày ClCr < 30mL/L phút: 25 mg/ngày"}
+    },
+    {
+      "id": "renal-vildagliptin", "kind": "renal", "status": "active",
+      "drugs": {"names": ["vildagliptin"]}, "metric": "crcl",
+      "bands": [{"max": 50, "severity": "warning", "action": "Giảm liều: 50 mg/ngày, uống 1 lần"}],
+      "title": "Vildagliptin theo độ thanh thải creatinin",
+      "source": {"document": "QD3809", "page": 35, "quote": "ClCr ≥ 50mL/phút: không cần chỉnh liều ClCr < 50mL/phút hoặc ESRD: 50 mg/ngày, uống 1 lần"}
+    },
+    {
+      "id": "renal-dapagliflozin", "kind": "renal", "status": "active",
+      "drugs": {"names": ["dapagliflozin"]}, "metric": "egfr",
+      "bands": [
+        {"max": 45, "severity": "warning", "action": "Ngừng sử dụng khi MLCT < 45 dai dẳng"},
+        {"min": 45, "max": 60, "severity": "warning", "action": "Không nên bắt đầu sử dụng khi eGFR < 60"}
+      ],
+      "title": "Dapagliflozin theo mức lọc cầu thận",
+      "source": {"document": "QD3809", "page": 37, "quote": "Không nên bắt đầu sử dụng ở người bệnh có eGRF < 60 mL/phút/1,73 m2 và ngừng sử dụng khi MLCT < 45 mL/phút/1,73 m2 dai dẳng"}
+    },
+    {
+      "id": "monitor-aminoglycosid-vancomycin", "kind": "monitor", "status": "active",
+      "drugs": {"groups": ["aminoglycosid"], "names": ["vancomycin"]}, "tests": ["creatinin"],
+      "title": "Xét nghiệm creatinin máu 2 lần mỗi tuần khi dùng aminoglycosid hoặc vancomycin",
+      "source": {"document": "QD708", "page": 85, "quote": "Chú ý xét nghiệm creatinin máu 2 lần trong một tuần đối với người bệnh có sử dụng thuốc nhóm aminoglycosid, vancomycin để phát hiện tác dụng gây suy thận của thuốc, đổi hoặc điều chỉnh liều nếu có suy thận."}
+    },
+    {
+      "id": "monitor-pioglitazon", "kind": "monitor", "status": "active",
+      "drugs": {"names": ["pioglitazon"]}, "tests": ["alt", "ast"],
+      "title": "Theo dõi chức năng gan khi dùng pioglitazon",
+      "source": {"document": "QD3809", "page": 27, "quote": "Cần theo dõi chức năng gan trước khi điều trị và định kỳ sau đó."}
+    },
+    {
+      "id": "monitor-digoxin", "kind": "monitor", "status": "active",
+      "drugs": {"names": ["digoxin"]}, "tests": ["creatinin"],
+      "title": "Kiểm tra chức năng thận trước khi dùng digoxin",
+      "source": {"document": "QD3809", "page": 155, "quote": "Cần kiểm tra chức năng thận trước khi khởi đầu điều trị và hiệu chỉnh liều ở bệnh nhân có bệnh thận mạn"}
+    },
+    {
+      "id": "monitor-ranolazin", "kind": "monitor", "status": "active",
+      "drugs": {"names": ["ranolazin"]}, "tests": ["qtc", "kali", "magie"],
+      "title": "Theo dõi điện tâm đồ, kali và magie khi dùng ranolazin",
+      "source": {"document": "QD3809", "page": 148, "quote": "Do ranolazin có thể gây kéo dài khoảng QT, cần theo dõi điện tâm đồ, nồng độ kali, magie trong máu trước khi điều trị và trong vòng 6 tháng sau khi bắt đầu điều trị hoặc tăng liều."}
+    },
+    {
+      "id": "dx-sab-workup", "kind": "diagnosis", "status": "active",
+      "when": {"diagnoses": ["A41.0"]}, "tests": ["cay_mau", "tte"],
+      "title": "Nhiễm khuẩn huyết do S. aureus: cấy máu theo dõi và siêu âm tim qua thành ngực",
+      "source": {"document": "SAB2026", "page": 5, "quote": "The initial evaluation of patients with SAB should include a detailed history of illness and physical exam to assess for risk factors and signs and symptoms of deep- seated or metastatic foci of infection [14], follow-up blood cultures and transthoracic echocardiography (TTE)."}
+    },
+    {
+      "id": "avoid-dengue-nsaid", "kind": "avoid", "status": "active", "severity": "danger",
+      "drugs": {"names": ["aspirin", "acetylsalicylic acid", "analgin", "metamizol", "ibuprofen"]},
+      "when": {"diagnoses": ["A90", "A91", "A97"]},
+      "title": "Không dùng aspirin, analgin, ibuprofen trong sốt xuất huyết Dengue",
+      "message": "Có thể gây xuất huyết, toan máu; thuốc hạ nhiệt chỉ dùng paracetamol đơn chất.",
+      "source": {"document": "QD2760", "page": 12, "quote": "Không dùng aspirin (acetylsalicylic acid), analgin, ibuprofen để điều trị vì có thể gây xuất huyết, toan máu."}
+    },
+    {
+      "id": "dx-dengue-hct-tieu-cau", "kind": "diagnosis", "status": "active",
+      "when": {"diagnoses": ["A90", "A91", "A97"]}, "tests": ["hct", "plt"],
+      "title": "Sốt xuất huyết Dengue: theo dõi Hct và tiểu cầu (Hct tăng kèm tiểu cầu giảm nhanh là dấu hiệu cảnh báo)",
+      "source": {"document": "QD2760", "page": 38, "quote": "Hct tăng kèm tiểu cầu giảm nhanh."}
+    },
+    {
+      "id": "dx-dengue-canh-bao-hct", "kind": "diagnosis", "status": "active",
+      "when": {"diagnoses": ["A97.1"]}, "tests": ["hct"],
+      "title": "Sốt xuất huyết Dengue có dấu hiệu cảnh báo: theo dõi Hct mỗi 4 - 6 giờ",
+      "source": {"document": "QD2760", "page": 14, "quote": "Theo dõi mạch, HA, những dấu hiệu cảnh báo, lượng dịch đưa vào, nước tiểu và Hct mỗi 4 - 6 giờ."}
+    },
+    {
+      "id": "dx-dengue-gan-canh-bao", "kind": "diagnosis", "status": "active", "severity": "warning",
+      "when": {"diagnoses": ["A90", "A91", "A97"]},
+      "checks": [{"lab": "ast", "op": ">=", "value": 400}, {"lab": "alt", "op": ">=", "value": 400}],
+      "title": "AST/ALT ≥ 400 U/L: dấu hiệu cảnh báo sốt xuất huyết Dengue",
+      "note": "Từ mức này (tổn thương gan trung bình) tránh paracetamol và Ringer lactate.",
+      "source": {"document": "QD2760", "page": 38, "quote": "AST/ALT ≥ 400U/L*."}
+    },
+    {
+      "id": "dx-dengue-suy-gan", "kind": "diagnosis", "status": "active", "severity": "danger",
+      "when": {"diagnoses": ["A90", "A91", "A97"]},
+      "checks": [{"lab": "ast", "op": ">=", "value": 1000}, {"lab": "alt", "op": ">=", "value": 1000}],
+      "title": "AST hoặc ALT ≥ 1000 U/L: sốt xuất huyết Dengue nặng (suy gan)",
+      "source": {"document": "QD2760", "page": 38, "quote": "Gan: AST hoặc ALT ≥ 1000U/L."}
+    },
+    {
+      "id": "dx-dengue-tieu-cau-thap", "kind": "diagnosis", "status": "active", "severity": "warning",
+      "when": {"diagnoses": ["A90", "A91", "A97"]},
+      "checks": [{"lab": "plt", "op": "<", "value": 5}],
+      "title": "Tiểu cầu < 5.000/mm³ (5 G/L): xem xét truyền tiểu cầu",
+      "note": "Chưa xuất huyết thì xem xét tùy từng trường hợp; có xuất huyết nặng thì truyền khi tiểu cầu < 50.000/mm³.",
+      "source": {"document": "QD2760", "page": 57, "quote": "Tiểu cầu < 5.000/mm³, chưa xuất huyết: xem xét tùy từng trường hợp cụ thể."}
+    },
+    {
+      "id": "limit-dengue-gan-paracetamol", "kind": "limit", "status": "active", "severity": "warning",
+      "drugs": {"names": ["paracetamol", "ringer lactat", "ringer lactate"]},
+      "when": {"diagnoses": ["A90", "A91", "A97"]},
+      "checks": [{"lab": "ast", "op": ">=", "value": 400}, {"lab": "alt", "op": ">=", "value": 400}],
+      "title": "Tránh paracetamol, Ringer lactate khi tổn thương gan mức độ trung bình, nặng (AST/ALT ≥ 400 U/L)",
+      "note": "Câu trích thuộc mục điều trị SXHD nặng ở trẻ em; mục người lớn ghi tránh dùng các thuốc gây tổn thương gan.",
+      "source": {"document": "QD2760", "page": 25, "quote": "Tránh dùng dung dịch Ringer lactate, paracetamol trong trường hợp tổn thương gan mức độ trung bình, nặng."}
+    },
+    {
+      "id": "avoid-tzd-suy-tim", "kind": "avoid", "status": "active", "severity": "danger",
+      "drugs": {"names": ["pioglitazon", "pioglitazone"]},
+      "when": {"diagnoses": ["I50"]},
+      "title": "Không dùng pioglitazon (nhóm TZD) khi suy tim",
+      "message": "Nhóm TZD làm tăng suy tim sung huyết; phụ lục 01 ghi chống chỉ định suy tim độ III-IV (NYHA).",
+      "source": {"document": "QD5481", "page": 22, "quote": "Chống chỉ định dùng nhóm TZD do tăng suy tim sung huyết"}
+    },
+    {
+      "id": "limit-tzd-gan", "kind": "limit", "status": "active", "severity": "danger",
+      "drugs": {"names": ["pioglitazon", "pioglitazone"]},
+      "checks": [{"lab": "alt", "times_upper": 2.5}],
+      "title": "Chống chỉ định pioglitazon: ALT tăng gấp 2,5 lần giới hạn trên",
+      "note": "Giới hạn trên lấy theo khoảng tham chiếu của phòng xét nghiệm.",
+      "source": {"document": "QD5481", "page": 60, "quote": "enzyme gan ALT tăng gấp 2,5 giới hạn trên của trị số bình thường"}
+    },
+    {
+      "id": "limit-vildagliptin-gan", "kind": "limit", "status": "active", "severity": "danger",
+      "drugs": {"names": ["vildagliptin"]},
+      "checks": [{"lab": "ast", "times_upper": 2.5}, {"lab": "alt", "times_upper": 2.5}],
+      "title": "Chống chỉ định vildagliptin: AST/ALT tăng gấp 2,5 lần giới hạn trên",
+      "note": "Giới hạn trên lấy theo khoảng tham chiếu của phòng xét nghiệm.",
+      "source": {"document": "QD5481", "page": 67, "quote": "Chống chỉ định khi AST/ALT tăng gấp 2,5 giới hạn trên của bình hường"}
+    },
+    {
+      "id": "avoid-glibenclamid-suy-than", "kind": "avoid", "status": "active", "severity": "danger",
+      "drugs": {"names": ["glibenclamid", "glibenclamide", "glyburid", "glyburide"]},
+      "when": {"diagnoses": ["N17", "N18", "N19"]},
+      "title": "Chống chỉ định glibenclamid khi suy thận",
+      "message": "Mục glyburide/glibenclamide (phụ lục 01): tác dụng kéo dài, nguy cơ hạ glucose máu cao khi suy thận; chống chỉ định khi suy thận.",
+      "source": {"document": "QD5481", "page": 58, "quote": "Chống chỉ định: suy thận, dị ứng thuốc."}
+    },
+    {
+      "id": "avoid-glipizid-suy-gan", "kind": "avoid", "status": "active", "severity": "danger",
+      "drugs": {"names": ["glipizid", "glipizide"]},
+      "when": {"diagnoses": ["K72"]},
+      "title": "Chống chỉ định glipizid khi suy gan",
+      "message": "Glipizid được chuyển hóa 90% ở gan; QĐ 5481 chống chỉ định khi có suy gan.",
+      "source": {"document": "QD5481", "page": 58, "quote": "Chống chỉ định khi có suy gan."}
+    },
+    {
+      "id": "avoid-metformin-giam-tuoi-mau", "kind": "avoid", "status": "active", "severity": "warning",
+      "drugs": {"names": ["metformin"]},
+      "when": {"diagnoses": ["I50", "J44", "R57"]},
+      "title": "Metformin: chống chỉ định khi suy tim nặng, choáng, bệnh phổi tắc nghẽn mạn tính",
+      "message": "QĐ 5481 chống chỉ định metformin khi suy tim nặng và các tình huống giảm tưới máu hoặc giảm oxy mô (choáng, bệnh phổi tắc nghẽn mạn tính); xác nhận mức độ trước khi dùng.",
+      "source": {"document": "QD5481", "page": 59, "quote": "suy tim nặng, các tình huống giảm lượng máu đến tổ chức (mô) và/hoặc giảm oxy đến các tổ chức (mô) như choáng, bệnh phổi tắc nghẽn mạn tính"}
+    },
+    {
+      "id": "avoid-statin-thai", "kind": "avoid", "status": "active", "severity": "danger",
+      "drugs": {"names": ["atorvastatin", "rosuvastatin", "simvastatin", "pravastatin", "lovastatin", "fluvastatin", "pitavastatin"]},
+      "when": {"diagnoses": ["O", "Z33", "Z34", "Z35"]},
+      "title": "Chống chỉ định statin trong thai kỳ",
+      "message": "QĐ 5481 (mục rối loạn lipid máu ở người đái tháo đường) chống chỉ định statin trong thai kỳ.",
+      "source": {"document": "QD5481", "page": 34, "quote": "Chống chỉ định statin trong thai kỳ."}
+    },
+    {
+      "id": "avoid-empagliflozin-suy-gan", "kind": "avoid", "status": "active", "severity": "warning",
+      "drugs": {"names": ["empagliflozin"]},
+      "when": {"diagnoses": ["K72"]},
+      "title": "Empagliflozin không khuyến cáo khi suy gan nặng",
+      "message": "Xác nhận mức độ suy gan; ở suy gan nặng dapagliflozin có thể khởi trị 5 mg, dung nạp thì tăng 10 mg.",
+      "source": {"document": "QD5481", "page": 22, "quote": "Empagliflozin không khuyến cáo trên BN suy gan nặng."}
+    },
+    {
+      "id": "dx-dtd-hba1c", "kind": "diagnosis", "status": "active",
+      "when": {"diagnoses": ["E11"]},
+      "tests": ["hba1c"],
+      "title": "Đái tháo đường típ 2: xét nghiệm HbA1c mỗi 3 tháng",
+      "source": {"document": "QD5481", "page": 16, "quote": "Mỗi 3 tháng hoặc khi nhập viện không có thông số tham khảo của những lần khám trước"}
+    },
+    {
+      "id": "dx-dtd-glucose", "kind": "diagnosis", "status": "active",
+      "when": {"diagnoses": ["E11"]},
+      "tests": ["glucose"],
+      "title": "Đái tháo đường típ 2: xét nghiệm glucose mỗi lần khám",
+      "source": {"document": "QD5481", "page": 16, "quote": "Glucose | x | Mỗi lần khám"}
+    },
+    {
+      "id": "dx-dtd-creatinin", "kind": "diagnosis", "status": "active",
+      "when": {"diagnoses": ["E11"]},
+      "tests": ["creatinin"],
+      "title": "Đái tháo đường típ 2: creatinin và eGFR ở lần khám đầu, làm lại mỗi năm",
+      "source": {"document": "QD5481", "page": 16, "quote": "Xét nghiệm lần khám đầu, làm lại mỗi năm hoặc theo yêu cầu lâm sàng."}
+    },
+    {
+      "id": "dx-dtd-insulin-som", "kind": "diagnosis", "status": "active", "severity": "warning",
+      "when": {"diagnoses": ["E11"]},
+      "checks": [{"lab": "hba1c", "op": ">=", "value": 9}, {"lab": "glucose", "op": ">=", "value": 16.7}],
+      "title": "HbA1c ≥ 9% hoặc glucose ≥ 16,7 mmol/L: cân nhắc dùng sớm insulin",
+      "source": {"document": "QD5481", "page": 23, "quote": "nếu mức A1C ≥ 9% hoặc mức glucose huyết rất cao ≥ 300 mg/dL (16.7 mmol/L)"}
+    },
+    {
+      "id": "dx-dtd-ha-duong-huyet", "kind": "diagnosis", "status": "active", "severity": "danger",
+      "when": {"diagnoses": ["E10", "E11", "E13", "E14"]},
+      "checks": [{"lab": "glucose", "op": "<", "value": 3.9}],
+      "title": "Glucose < 3,9 mmol/L: hạ đường huyết",
+      "note": "Mức 2 khi glucose < 3,0 mmol/L. Người bệnh tỉnh, tự uống được: 15-20 g glucose pha nước uống, thử lại glucose mao mạch sau 15 phút.",
+      "source": {"document": "QD5481", "page": 40, "quote": "Điều trị cơn hạ đường huyết cho người bệnh tỉnh táo, tự uống được (Glucose huyết <3,9 mmol/L hay 70mg/dL) bằng 15-20g glucose pha nước uống"}
+    },
+    {
+      "id": "avoid-ucmc-ctta-thai", "kind": "avoid", "status": "active", "severity": "danger",
+      "drugs": {"groups": ["ucmc", "ctta"]},
+      "when": {"diagnoses": ["O", "Z33", "Z34", "Z35"]},
+      "title": "Chống chỉ định ức chế men chuyển, ức chế thụ thể ở phụ nữ có thai",
+      "message": "QĐ 5481 (điều trị tăng huyết áp ở người đái tháo đường) chống chỉ định ƯCMC hoặc CTTA ở phụ nữ có thai.",
+      "source": {"document": "QD5481", "page": 33, "quote": "Chống chỉ định dùng ức chế men chuyển hoặc ức chế thụ thể ở phụ nữ có thai."}
+    }
+  ]
+}

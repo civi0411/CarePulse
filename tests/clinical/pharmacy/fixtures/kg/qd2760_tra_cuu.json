@@ -1,0 +1,245 @@
+{
+ "note": "Câu hỏi kiểu dược sĩ cho hàm tra_huong_dan (kg.search_passages), không cần LLM. \"dung\" là các đoạn trả lời được câu hỏi, chọn bằng cách đọc toàn văn QĐ 2760 (không lấy từ kết quả tìm). Đạt khi ít nhất một đoạn đúng nằm trong 5 kết quả đầu. Thêm câu mới: ghi câu hỏi, tìm đoạn trả lời trong HD_SXH_Dengue_QD2760.json, ghi mã đoạn và trang PDF.",
+ "cau_hoi": [
+  {
+   "id": "tc01",
+   "hoi": "Liều paracetamol tối đa trong 24 giờ cho người bệnh sốt xuất huyết",
+   "dung": [
+    "m018.4"
+   ],
+   "trang_pdf": [
+    12
+   ]
+  },
+  {
+   "id": "tc02",
+   "hoi": "Thuốc hạ sốt nào được dùng cho sốt xuất huyết, liều bao nhiêu",
+   "dung": [
+    "m018.2"
+   ],
+   "trang_pdf": [
+    12
+   ]
+  },
+  {
+   "id": "tc03",
+   "hoi": "Xét nghiệm NS1 làm vào ngày thứ mấy của bệnh",
+   "dung": [
+    "m014.1"
+   ],
+   "trang_pdf": [
+    11
+   ]
+  },
+  {
+   "id": "tc04",
+   "hoi": "Khi nào làm xét nghiệm IgM IgG Dengue",
+   "dung": [
+    "m014.2"
+   ],
+   "trang_pdf": [
+    11
+   ]
+  },
+  {
+   "id": "tc05",
+   "hoi": "Chỉ định truyền tiểu cầu",
+   "dung": [
+    "m029.26",
+    "m089.4"
+   ],
+   "trang_pdf": [
+    24,
+    57
+   ]
+  },
+  {
+   "id": "tc06",
+   "hoi": "Liều N-acetylcystein khi suy gan cấp ở người lớn",
+   "dung": [
+    "m042.10"
+   ],
+   "trang_pdf": [
+    31
+   ]
+  },
+  {
+   "id": "tc07",
+   "hoi": "Chỉ định truyền kết tủa lạnh",
+   "dung": [
+    "m029.22",
+    "m089.3"
+   ],
+   "trang_pdf": [
+    24,
+    57
+   ]
+  },
+  {
+   "id": "tc08",
+   "hoi": "Xử trí hạ natri máu nặng",
+   "dung": [
+    "m030.4"
+   ],
+   "trang_pdf": [
+    24
+   ]
+  },
+  {
+   "id": "tc09",
+   "hoi": "Phân độ tổn thương gan theo AST ALT trong sốt xuất huyết",
+   "dung": [
+    "m031.3",
+    "m031.4",
+    "m031.5"
+   ],
+   "trang_pdf": [
+    24
+   ]
+  },
+  {
+   "id": "tc10",
+   "hoi": "Những trường hợp nào cần xem xét chỉ định nhập viện",
+   "dung": [
+    "m017.1",
+    "m017.2",
+    "m017.3",
+    "m017.4",
+    "m017.5",
+    "m017.6",
+    "m017.7",
+    "m017.8",
+    "m017.9",
+    "m017.10",
+    "m017.11"
+   ],
+   "trang_pdf": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "tc11",
+   "hoi": "Hematocrit nền của nam và nữ là bao nhiêu",
+   "dung": [
+    "m037.14"
+   ],
+   "trang_pdf": [
+    29
+   ]
+  },
+  {
+   "id": "tc12",
+   "hoi": "Cách tính cân nặng lý tưởng của nữ khi chống sốc",
+   "dung": [
+    "m037.20",
+    "m037.21",
+    "m037.23",
+    "m069.26"
+   ],
+   "trang_pdf": [
+    29,
+    30,
+    48
+   ]
+  },
+  {
+   "id": "tc13",
+   "hoi": "Tiêu chuẩn cho người bệnh xuất viện",
+   "dung": [
+    "m053.1",
+    "m053.2",
+    "m053.3",
+    "m053.4",
+    "m053.5",
+    "m053.6",
+    "m053.7",
+    "m053.8",
+    "m053.9",
+    "m053.10",
+    "m053.11",
+    "m053.12",
+    "m053.13"
+   ],
+   "trang_pdf": [
+    36
+   ]
+  },
+  {
+   "id": "tc14",
+   "hoi": "Truyền tiểu cầu cho phụ nữ có thai trước khi chuyển dạ",
+   "dung": [
+    "m049.8"
+   ],
+   "trang_pdf": [
+    34
+   ]
+  },
+  {
+   "id": "tc15",
+   "hoi": "Liều vitamin K1 khi tổn thương gan nặng",
+   "dung": [
+    "m031.17"
+   ],
+   "trang_pdf": [
+    25
+   ]
+  },
+  {
+   "id": "tc16",
+   "hoi": "Liều mannitol khi tăng áp lực nội sọ",
+   "dung": [
+    "m031.28",
+    "m033.10"
+   ],
+   "trang_pdf": [
+    25,
+    27
+   ]
+  },
+  {
+   "id": "tc17",
+   "hoi": "Sơ đồ truyền dịch chống sốc ở người lớn",
+   "dung": [
+    "m084.1"
+   ],
+   "trang_pdf": [
+    55
+   ]
+  },
+  {
+   "id": "tc18",
+   "hoi": "Xử trí sốc sốt xuất huyết không đáp ứng dịch truyền",
+   "dung": [
+    "m091.1"
+   ],
+   "trang_pdf": [
+    59
+   ]
+  },
+  {
+   "id": "tc19",
+   "hoi": "Người lớn có dấu hiệu cảnh báo truyền dịch thì theo dõi Hct mỗi mấy giờ",
+   "dung": [
+    "m021.4",
+    "m022.4",
+    "m022.7"
+   ],
+   "trang_pdf": [
+    13,
+    14
+   ]
+  },
+  {
+   "id": "tc20",
+   "hoi": "Tổn thương gan nên chọn dung dịch truyền nào",
+   "dung": [
+    "m031.10",
+    "m031.11"
+   ],
+   "trang_pdf": [
+    25
+   ]
+  }
+ ]
+}

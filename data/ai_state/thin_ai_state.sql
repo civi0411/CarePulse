@@ -1,9 +1,11 @@
--- CAREPULSE THIN AI STORE SCHEMA (v4.1 — SYSTEM OF INTELLIGENCE OVERLAY)
--- CarePulse KHÔNG lưu bản sao EMR dài hạn; chỉ duy trì đúng 4 bảng Thin AI State:
+-- CAREPULSE THIN AI STORE SCHEMA (v4.2 — SYSTEM OF INTELLIGENCE OVERLAY)
+-- CarePulse KHÔNG lưu bản sao EMR dài hạn; chỉ duy trì 6 bảng Thin AI State & Event Store:
 --   1. tenant_mappings: Ánh xạ mã xét nghiệm/thuốc từng bệnh viện -> LOINC/SI & ATC
---   2. ai_proposals: Bản nháp AI chờ duyệt (mã hóa/TTL ngắn 24h, hỗ trợ purge khi hủy/rút đồng ý)
+--   2. ai_proposals: Bản nháp AI chờ duyệt (TTL ngắn 24h, hỗ trợ purge khi hủy/rút đồng ý)
 --   3. ai_audit_events: Sổ kiểm toán bất biến (Append-only, SHA-256 hash, Zero-PHI)
 --   4. ai_feedback_metrics: Chỉ số tổng hợp độ bám chuẩn và thời gian rà duyệt
+--   5. idempotency_keys: Chống thực thi trùng lặp các thao tác y lệnh quan trọng
+--   6. clinical_events: Nhật ký sự kiện nghiệp vụ bất biến (Append-Only Event Store)
 
 CREATE TABLE IF NOT EXISTS tenant_mappings (
     mapping_id TEXT PRIMARY KEY,
@@ -83,5 +85,33 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
 );
 
 CREATE INDEX IF NOT EXISTS ix_idempotency_exp ON idempotency_keys (expires_at);
+
+CREATE TABLE IF NOT EXISTS clinical_events (
+    event_id TEXT PRIMARY KEY,
+    event_type TEXT NOT NULL,
+    aggregate_id TEXT NOT NULL,
+    aggregate_type TEXT NOT NULL,
+    actor_id TEXT,
+    actor_role TEXT,
+    payload_json TEXT NOT NULL,
+    occurred_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_events_aggregate ON clinical_events (aggregate_id);
+CREATE INDEX IF NOT EXISTS idx_events_type ON clinical_events (event_type);
+
+CREATE TRIGGER IF NOT EXISTS trg_prevent_clinical_events_update
+BEFORE UPDATE ON clinical_events
+BEGIN
+    SELECT RAISE(ABORT, 'clinical_events is append-only: UPDATE is prohibited');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_prevent_clinical_events_delete
+BEFORE DELETE ON clinical_events
+BEGIN
+    SELECT RAISE(ABORT, 'clinical_events is append-only: DELETE is prohibited');
+END;
+
 
 

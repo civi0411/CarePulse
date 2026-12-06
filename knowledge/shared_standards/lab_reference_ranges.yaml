@@ -157,7 +157,7 @@ ranges:
   - loinc: "4544-3"
     display: "Hematocrit (Dung tích hồng cầu - Hct)"
     unit: "%"
-    normal_min: 36.0
+    normal_min: 37.0
     normal_max: 50.0
     critical_high: 55.0
     clinical_interpretation: "Hct tăng >= 20% so với nền trong sốt xuất huyết Dengue là dấu hiệu cô đặc máu cảnh báo sốc."
@@ -175,7 +175,7 @@ ranges:
   - loinc: "1920-8"
     display: "AST (GOT) huyết thanh"
     unit: "U/L"
-    normal_min: 0.0
+    normal_min: 10.0
     normal_max: 40.0
     warning_high: 120.0
     critical_high: 400.0
@@ -184,7 +184,7 @@ ranges:
   - loinc: "1742-6"
     display: "ALT (GPT) huyết thanh"
     unit: "U/L"
-    normal_min: 0.0
+    normal_min: 10.0
     normal_max: 40.0
     warning_high: 120.0
     critical_high: 400.0
@@ -193,7 +193,7 @@ ranges:
   - loinc: "1975-2"
     display: "Bilirubin toàn phần"
     unit: "µmol/L"
-    normal_min: 3.4
+    normal_min: 5.0
     normal_max: 17.1
     warning_high: 34.0
     critical_high: 85.0

@@ -1194,4 +1194,28 @@ categories:
     indicated_labs:
     - 2160-0
     - 33914-3
+  - icd10: M51.1
+    title_vi: Thoát vị đĩa đệm cột sống thắt lưng có bệnh lý rễ thần kinh
+    title_en: Lumbar and other intervertebral disc disorders with radiculopathy
+    specialty: Cơ xương khớp - Ngoại thần kinh
+    standard_stay_days: 5
+    must_not_miss: false
+    risk_scores: []
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Đau thắt lưng lan theo rễ thần kinh xuống chân, tê bì chi dưới, nghiệm pháp Lasègue (+) hoặc MRI xác nhận chèn ép rễ
+    indicated_labs:
+    - 2160-0
+    - 33914-3
+  - icd10: M54.5
+    title_vi: Đau thắt lưng cấp / cơ học
+    title_en: Low back pain
+    specialty: Cơ xương khớp
+    standard_stay_days: 3
+    must_not_miss: false
+    risk_scores: []
+    curb65_applicable: false
+    mandatory_diagnostic_criteria: Đau vùng cột sống thắt lưng tăng khi vận động, đã loại trừ dấu hiệu cờ đỏ thần kinh và nhiễm trùng
+    indicated_labs:
+    - 2160-0
+    - 1988-5
 

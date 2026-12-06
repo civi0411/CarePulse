@@ -65,10 +65,10 @@ data/patients/*
 !data/patients/seeds/
 data/patients/seeds/*
 !data/patients/seeds/clinical_cases.json
+!data/patients/seeds/speech_intake_samples.json
 
 !data/pharmacist/
 data/pharmacist/*
-!data/pharmacist/formulary_schema.sql
 !data/pharmacist/gold/
 !data/pharmacist/lookup/
 !data/pharmacist/lookup/*

@@ -1,0 +1,91 @@
+schema_version: 1.0.0
+condition_icd10: M51.1
+condition_name_vi: Thoát vị đĩa đệm cột sống thắt lưng có bệnh lý rễ thần kinh
+condition_name_en: Lumbar and other intervertebral disc disorders with radiculopathy
+must_not_miss: false
+syndrome_cluster: MSK_AUTOIMMUNE
+population:
+  age_min: 18
+  sex: ALL
+  high_risk_comorbidities:
+  - N18
+  - K25
+  - I48
+supporting_findings:
+  symptoms:
+  - symp-radicular-back-pain
+  - symp-lower-limb-numbness
+  physical_signs:
+  - sign-lasegue-positive
+lab_patterns:
+- loinc: 2160-0
+  direction: HIGH
+  threshold_value: 115.0
+  unit: umol/L
+- loinc: 33914-3
+  direction: LOW
+  threshold_value: 60.0
+  unit: mL/min/1.73m2
+disposition_criteria:
+  outpatient:
+    conditions: Đau rễ thần kinh không kèm yếu liệt tiến triển hoặc rối loạn cơ tròn, kiểm soát được bằng thuốc đường uống và phục hồi chức năng
+  inpatient_ward:
+    conditions: Đau dữ dội VAS >= 8 kháng trị nội khoa hoặc có thiếu hụt vận động tiến triển / hội chứng chùm đuôi ngựa cần hội chẩn Ngoại thần kinh khẩn
+prerequisite_workup:
+  stat:
+  - order_code: ORD-LAB-CREAT-EGFR
+    name: Định lượng Creatinine huyết thanh & ước tính eGFR trước khi dùng NSAID / Gabapentinoid
+    loinc: 2160-0
+    priority: ROUTINE
+  - order_code: ORD-IMG-MRI-LSPINE
+    name: Chụp MRI cột sống thắt lưng đánh giá mức độ chèn ép rễ thần kinh (nếu đau kéo dài > 4 tuần hoặc có dấu thần kinh khu trú)
+    loinc: 24804-7
+    priority: ROUTINE
+nursing_monitoring_orders:
+  procedure_id: qt11
+  nanda_code: '00132'
+  nanda_label: Đau cấp/mạn tính và hạn chế vận động do chèn ép rễ thần kinh thắt lưng
+  monitoring_schedule: Đánh giá điểm đau VAS, sức cơ gấp/duỗi bàn chân, cảm giác chi dưới và tình trạng tiểu tiện mỗi lần khám; hướng dẫn tư thế sinh hoạt giảm tải cột sống
+red_flags_alert:
+- Bí tiểu mới xuất hiện, tiểu không tự chủ hoặc mất cảm giác vùng yên ngựa -> Cấp cứu Ngoại thần kinh ngay (loại trừ hội chứng chùm đuôi ngựa)
+- Yếu liệt bàn chân / rơi bàn chân tiến triển nhanh -> Hội chẩn phẫu thuật giải ép khẩn
+discharge_criteria:
+- Giảm đau đạt VAS <= 3, đi lại độc lập an toàn, người bệnh nắm rõ dấu hiệu cờ đỏ chùm đuôi ngựa
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HIGH
+evidence:
+- source_id: SRC_BYT_MSK_2016
+  recommendation_grade: A
+candidate_orders:
+  outpatient_empiric:
+    description: Phác đồ bảo tồn đa mô thức ngoại trú cho thoát vị đĩa đệm chèn ép rễ (QĐ 361/QĐ-BYT)
+    regimen:
+    - drug_generic: Paracetamol
+      atc_code: N02BE01
+      dose: 500 mg
+      route: PO
+      frequency: Uống mỗi 6-8 giờ khi đau (tối đa 3g/ngày; giảm liều ở bệnh gan)
+    - drug_generic: Gabapentin
+      atc_code: N03AX12
+      dose: 300 mg
+      route: PO
+      frequency: Uống buổi tối, hiệu chỉnh liều bắt buộc nếu eGFR < 60 mL/phút
+    - drug_generic: Celecoxib
+      atc_code: M01AH01
+      dose: 200 mg
+      route: PO
+      frequency: Uống 1 lần/ngày sau ăn ngắn ngày (chống chỉ định khi eGFR < 45 hoặc đang dùng kháng đông Warfarin)
+  inpatient_ward_empiric:
+    description: Phác đồ kiểm soát đau cấp nội trú và bảo vệ niêm mạc dạ dày
+    regimen:
+    - drug_generic: Paracetamol
+      atc_code: N02BE01
+      dose: 1 g
+      route: IV
+      frequency: Truyền tĩnh mạch mỗi 8 giờ khi đau nhiều
+    - drug_generic: Gabapentin
+      atc_code: N03AX12
+      dose: 300 mg
+      route: PO
+      frequency: Uống 1-2 lần/ngày (chỉnh liều theo eGFR)

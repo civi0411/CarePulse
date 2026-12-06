@@ -24,10 +24,33 @@ class TaxonomyAndSyndromeLoader(IKGBlockLoader):
         return "taxonomy_and_syndrome"
 
     def load(self, graph: nx.MultiDiGraph, base_path: Path) -> None:
+        self._load_sources(graph, base_path)
         self._load_syndrome_clusters(graph, base_path)
         self._load_icd10_catalogue(graph, base_path)
         self._load_who_chapters(graph, base_path)
         self._load_specialty_packs(graph, base_path)
+
+    def _load_sources(self, G: nx.MultiDiGraph, base: Path) -> None:
+        path = base / "shared_standards" / "sources.yaml"
+        if not path.exists():
+            return
+        with open(path, encoding="utf-8") as f:
+            data = yaml.load(f, Loader=SafeLoader) or {}
+        for src in data.get("sources", []):
+            sid = str(src.get("id") or src.get("source_id") or "").strip()
+            if not sid:
+                continue
+            G.add_node(
+                sid,
+                node_type="GuidelineSource",
+                source_id=sid,
+                name_vi=src.get("title") or sid,
+                reference_code=src.get("reference_code", ""),
+                year=src.get("year"),
+                access=src.get("access", "local"),
+            )
+            if G.has_node("SPEC_Nội tổng quát"):
+                G.add_edge(sid, "SPEC_Nội tổng quát", key=f"SRC_ANCHOR_{sid}", relation="BELONGS_TO_SPECIALTY")
 
     def _load_syndrome_clusters(self, G: nx.MultiDiGraph, base: Path) -> None:
         path = base / "shared_standards" / "syndrome_cluster_taxonomy.yaml"
@@ -90,7 +113,7 @@ class TaxonomyAndSyndromeLoader(IKGBlockLoader):
                 G.add_edge(code, spec_id, key=f"SPEC_{code}", relation="BELONGS_TO_SPECIALTY")
 
     def _load_who_chapters(self, G: nx.MultiDiGraph, base: Path) -> None:
-        path = base / "shared_standards" / "syndrome_archetypes.yaml"
+        path = base / "shared_standards" / "who_icd10_chapter_guardrails.yaml"
         if not path.exists():
             return
         with open(path, encoding="utf-8") as f:
@@ -162,6 +185,23 @@ class TaxonomyAndSyndromeLoader(IKGBlockLoader):
                         if c_up not in G:
                             G.add_node(c_up, node_type="Condition")
                         G.add_edge(c_up, cl_id, key=f"CLUSTER_{c_up}_{cl_id}", relation="PART_OF_CLUSTER", cluster_name=cl.get("display_name_vi", cl_id))
+                    for lk_idx, lk in enumerate(cl.get("links", [])):
+                        src_c = str(lk.get("from") or lk.get("source") or "").strip().upper()
+                        dst_c = str(lk.get("to") or lk.get("target") or "").strip().upper()
+                        rel_t = str(lk.get("type") or lk.get("relation") or "SYNERGISTIC_RISK").strip().upper()
+                        if src_c and dst_c:
+                            if src_c not in G:
+                                G.add_node(src_c, node_type="Condition")
+                            if dst_c not in G:
+                                G.add_node(dst_c, node_type="Condition")
+                            G.add_edge(
+                                src_c,
+                                dst_c,
+                                key=f"CLU_LINK_{cl_id}_{lk_idx}_{src_c}_{dst_c}",
+                                relation=rel_t,
+                                mechanism=lk.get("mechanism") or lk.get("clinical_note", ""),
+                                cluster_id=cl_id,
+                            )
                 for cr in pack.get("conflict_resolutions", []):
                     cr_id = cr.get("conflict_id")
                     if not cr_id:

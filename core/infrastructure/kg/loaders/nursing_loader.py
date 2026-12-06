@@ -6,6 +6,7 @@ import json
 import logging
 from pathlib import Path
 import networkx as nx
+import yaml
 
 from core.infrastructure.kg.loaders.base import IKGBlockLoader
 
@@ -22,6 +23,35 @@ class NursingKGLoader(IKGBlockLoader):
     def load(self, graph: nx.MultiDiGraph, base_path: Path) -> None:
         self._load_nanda_nic_edges(graph, base_path)
         self._load_nanda_nic_noc_csvs(graph, base_path)
+        self._load_functional_modules(graph, base_path)
+
+    def _load_functional_modules(self, G: nx.MultiDiGraph, base_path: Path) -> None:
+        mod_path = base_path / "nurse" / "protocols" / "nursing_functional_modules.yaml"
+        if not mod_path.exists():
+            return
+        try:
+            with open(mod_path, encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+            for mod in data.get("functional_modules", data.get("modules", [])):
+                mid = str(mod.get("module_id") or mod.get("id") or "").strip()
+                if not mid:
+                    continue
+                G.add_node(
+                    mid,
+                    node_type="NursingProtocol",
+                    name_vi=mod.get("name_vi") or mod.get("title") or mid,
+                    domain=mod.get("domain", ""),
+                )
+                for nc in mod.get("nanda_codes", []):
+                    nid = str(nc).strip()
+                    if nid:
+                        if nid not in G:
+                            G.add_node(nid, node_type="NANDADiagnosis", display_name=nid)
+                        G.add_edge(mid, nid, key=f"MOD_NANDA_{mid}_{nid}", relation="TRIGGERS")
+                if G.has_node("SPEC_Nội tổng quát") and G.degree(mid) == 0:
+                    G.add_edge(mid, "SPEC_Nội tổng quát", key=f"MOD_SPEC_{mid}", relation="BELONGS_TO_SPECIALTY")
+        except Exception as e:
+            logger.warning("Failed loading nursing_functional_modules.yaml: %s", e)
 
     def _load_nanda_nic_edges(self, graph: nx.MultiDiGraph, base_path: Path) -> None:
         nursing_path = base_path / "nurse" / "protocols" / "nanda_nic_edges.json"
@@ -34,8 +64,8 @@ class NursingKGLoader(IKGBlockLoader):
                     icd10 = mapping["icd10"].upper()
                     nanda = mapping["nanda_code"]
                     graph.add_node(icd10, node_type="Condition", display_name=mapping.get("diagnosis_label"))
-                    graph.add_node(nanda, node_type="NursingProtocol", label=mapping.get("diagnosis_label"))
-                    graph.add_edge(icd10, nanda, key="TRIGGERS", relation="TRIGGERS")
+                    graph.add_node(nanda, node_type="NANDADiagnosis", display_name=mapping.get("diagnosis_label"), label=mapping.get("diagnosis_label"))
+                    graph.add_edge(icd10, nanda, key=f"TRIG_{icd10}_{nanda}", relation="TRIGGERS")
                     for task in mapping.get("nic_tasks", []):
                         t_id = task["task_id"]
                         graph.add_node(t_id, node_type="HourlyTask", description=task.get("action_description"))
@@ -81,6 +111,9 @@ class NursingKGLoader(IKGBlockLoader):
                             cd_map[row_id] = nid
                         if nid not in G:
                             G.add_node(nid, node_type="NANDADiagnosis", display_name=row.get("ten_chan_doan", nid), procedure=sub)
+                        else:
+                            G.nodes[nid]["node_type"] = "NANDADiagnosis"
+                            G.nodes[nid].setdefault("display_name", row.get("ten_chan_doan", nid))
                         for icd in icds:
                             G.add_edge(icd, nid, key=f"TRIG_NANDA_{icd}_{nid}", relation="TRIGGERS", procedure=sub)
                 mt_map: dict[str, str] = {}

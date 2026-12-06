@@ -33,35 +33,52 @@ class PharmacyKGLoader(IKGBlockLoader):
         ddi_path = base / "pharmacist" / "drug_interactions.yaml"
         if ddi_path.exists():
             with open(ddi_path, encoding="utf-8") as f:
-                for item in (yaml.load(f, Loader=SafeLoader) or {}).get("interactions", []):
+                for idx, item in enumerate((yaml.load(f, Loader=SafeLoader) or {}).get("interactions", [])):
                     d_a, d_b = item["drug_a"].lower(), item["drug_b"].lower()
+                    third = str(item.get("third_drug") or "").strip().lower()
                     G.add_node(d_a, node_type="Drug")
                     G.add_node(d_b, node_type="Drug")
-                    G.add_edge(
-                        d_a,
-                        d_b,
-                        key="INTERACTS_WITH",
-                        relation="INTERACTS_WITH",
-                        severity=item.get("severity", "MAJOR"),
-                        mechanism=item.get("mechanism", ""),
-                        management=item.get("management_advice", ""),
-                    )
+                    # Với tương tác bộ ba (Triple Whammy), ghi rõ điều kiện cần thuốc thứ 3 để không báo nhầm cặp 2 thuốc
+                    sev = "MODERATE" if third else item.get("severity", "MAJOR")
+                    mech = item.get("mechanism", "")
+                    if third:
+                        mech = f"[Cần đồng thời {third} — Triple Whammy] {mech}".strip()
+                    for src_d, dst_d in (((d_a, d_b), (d_b, d_a)) if d_a != d_b else ((d_a, d_b),)):
+                        edge_key = (
+                            f"INTERACTS_WITH_{idx}_{src_d}_{dst_d}"
+                            if G.has_edge(src_d, dst_d, key="INTERACTS_WITH") or third
+                            else "INTERACTS_WITH"
+                        )
+                        G.add_edge(
+                            src_d,
+                            dst_d,
+                            key=edge_key,
+                            relation="INTERACTS_WITH",
+                            severity=sev,
+                            raw_severity=item.get("severity", "MAJOR"),
+                            third_drug=third or None,
+                            clinical_effect=item.get("clinical_effect", ""),
+                            mechanism=mech,
+                            management=item.get("management_advice", ""),
+                        )
 
         renal_path = base / "pharmacist" / "renal_adjustments.yaml"
         if renal_path.exists():
             with open(renal_path, encoding="utf-8") as f:
-                for item in (yaml.load(f, Loader=SafeLoader) or {}).get("adjustments", []):
+                for idx, item in enumerate((yaml.load(f, Loader=SafeLoader) or {}).get("adjustments", [])):
                     drug, metric = item["drug"].lower(), item["metric"].lower()
+                    thresh = float(item.get("threshold", 50.0))
                     G.add_node(drug, node_type="Drug")
                     G.add_node(metric, node_type="OrganFunction")
                     G.add_edge(
                         drug,
                         metric,
-                        key="DOSE_ADJUSTED_FOR",
+                        key=f"DOSE_ADJUSTED_FOR_{thresh:g}_{idx}",
                         relation="DOSE_ADJUSTED_FOR",
-                        threshold=float(item.get("threshold", 50.0)),
+                        threshold=thresh,
                         action=item.get("action", "Adjust dose"),
                         new_dose=item.get("new_dose", ""),
+                        clinical_note=item.get("clinical_note", ""),
                     )
 
         allergy_path = base / "pharmacist" / "allergy_taxonomy.yaml"
@@ -97,9 +114,9 @@ class PharmacyKGLoader(IKGBlockLoader):
                     G.add_node(d_key, node_type="Drug")
                 G.nodes[d_key].update({
                     "node_type": "Drug",
-                    "name_vi": getattr(drug, "vietnamese_name", d_key),
+                    "name_vi": getattr(drug, "vi", None) or getattr(drug, "vietnamese_name", d_key),
                     "name_en": getattr(drug, "generic_name", d_key),
-                    "atc_code": getattr(drug, "atc_code", ""),
+                    "atc_code": getattr(drug, "atc", None) or getattr(drug, "atc_code", ""),
                     "source_id": "src-vn-duoc-thu-2022",
                 })
         except (ImportError, AttributeError) as e:
@@ -184,52 +201,82 @@ class PharmacyKGLoader(IKGBlockLoader):
             tgt = str(applies["interacting_drug"]).strip().lower()
             if tgt not in G:
                 G.add_node(tgt, node_type="Drug", name_en=tgt, name_vi=tgt)
-            G.add_edge(subj, tgt, **common)
+            G.add_edge(subj, tgt, alternatives=item.get("alternatives", []), **common)
+        elif "allergy_to" in applies:
+            al_cls = str(applies["allergy_to"]).strip().lower()
+            if al_cls not in G:
+                G.add_node(al_cls, node_type="DrugClass", name_vi=al_cls)
+            G.add_edge(subj, al_cls, allergy_to=al_cls, alternatives=item.get("alternatives", []), **common)
         elif "renal_egfr_lt" in applies or "renal_egfr_range" in applies:
             if "organ-kidney" not in G:
                 G.add_node("organ-kidney", node_type="OrganFunction", name_vi="Chức năng thận (eGFR)")
-            G.add_edge(subj, "organ-kidney", threshold=applies.get("renal_egfr_lt"), **common)
+            G.add_edge(
+                subj,
+                "organ-kidney",
+                threshold=applies.get("renal_egfr_lt"),
+                renal_egfr_range=applies.get("renal_egfr_range"),
+                alternatives=item.get("alternatives", []),
+                **common,
+            )
         elif applies.get("pregnancy") is True:
             if "state-pregnancy" not in G:
                 G.add_node("state-pregnancy", node_type="PhysiologicalState", name_vi="Thai kỳ")
-            G.add_edge(subj, "state-pregnancy", **common)
+            G.add_edge(subj, "state-pregnancy", alternatives=item.get("alternatives", []), **common)
+
+    @staticmethod
+    def _expand_icd_spec(raw_spec: str) -> list[str]:
+        """Mở rộng chuỗi mã ICD dạng 'J44/J45' hoặc 'K70-K74' thành từng tiền tố 3 ký tự."""
+        out: list[str] = []
+        for part in str(raw_spec or "").upper().split("/"):
+            part = part.strip()
+            if not part:
+                continue
+            if "-" in part:
+                s_code, e_code = [x.strip() for x in part.split("-", 1)]
+                if len(s_code) >= 3 and len(e_code) >= 3 and s_code[0] == e_code[0] and s_code[1:3].isdigit() and e_code[1:3].isdigit():
+                    letter = s_code[0]
+                    for num in range(int(s_code[1:3]), int(e_code[1:3]) + 1):
+                        out.append(f"{letter}{num:02d}")
+                    continue
+            out.append(part)
+        return out
 
     def _load_contraindications_iv_lactation_byt(self, G: nx.MultiDiGraph, base: Path) -> None:
         contra_path = base / "shared_standards" / "disease_contraindications.yaml"
         if contra_path.exists():
             with open(contra_path, encoding="utf-8") as f:
                 for grp in (yaml.load(f, Loader=SafeLoader) or {}).get("disease_contraindications", []):
-                    cond_code = str(grp.get("condition_icd10") or "").split("/")[0].split("-")[0].strip().upper()
-                    if not cond_code:
-                        continue
-                    if cond_code not in G:
-                        G.add_node(cond_code, node_type="Condition", name_vi=grp.get("condition_name_vi"))
-                    for drug in grp.get("absolute_contraindications", grp.get("contraindicated_drugs", [])):
-                        d_clean = str(drug.get("drug") if isinstance(drug, dict) else drug).strip().lower()
-                        if d_clean:
-                            if d_clean not in G:
-                                G.add_node(d_clean, node_type="Drug", name_en=d_clean, name_vi=d_clean)
-                            G.add_edge(
-                                cond_code,
-                                d_clean,
-                                key=f"CONTRA_{cond_code}_{d_clean}",
-                                relation="CONTRAINDICATED_IN",
-                                severity="ABSOLUTE",
-                                source_id="src-vn-duoc-thu-2022",
-                            )
-                    for drug in grp.get("relative_precautions", []):
-                        d_clean = str(drug.get("drug") if isinstance(drug, dict) else drug).strip().lower()
-                        if d_clean:
-                            if d_clean not in G:
-                                G.add_node(d_clean, node_type="Drug", name_en=d_clean, name_vi=d_clean)
-                            G.add_edge(
-                                cond_code,
-                                d_clean,
-                                key=f"PRECAUTION_{cond_code}_{d_clean}",
-                                relation="RELATIVE_PRECAUTION",
-                                severity="PRECAUTION",
-                                source_id="src-vn-duoc-thu-2022",
-                            )
+                    for cond_code in self._expand_icd_spec(str(grp.get("condition_icd10") or "")):
+                        if cond_code not in G:
+                            G.add_node(cond_code, node_type="Condition", name_vi=grp.get("condition_name_vi"))
+                        for drug in grp.get("absolute_contraindications", grp.get("contraindicated_drugs", [])):
+                            d_clean = str(drug.get("drug") if isinstance(drug, dict) else drug).strip().lower()
+                            if d_clean:
+                                if d_clean not in G:
+                                    G.add_node(d_clean, node_type="Drug", name_en=d_clean, name_vi=d_clean)
+                                G.add_edge(
+                                    cond_code,
+                                    d_clean,
+                                    key=f"CONTRA_{cond_code}_{d_clean}",
+                                    relation="CONTRAINDICATED_IN",
+                                    severity="ABSOLUTE",
+                                    reason=drug.get("reason", "") if isinstance(drug, dict) else "",
+                                    source_id="src-vn-duoc-thu-2022",
+                                )
+                        for drug in grp.get("relative_precautions", []):
+                            d_clean = str(drug.get("drug") if isinstance(drug, dict) else drug).strip().lower()
+                            if d_clean:
+                                if d_clean not in G:
+                                    G.add_node(d_clean, node_type="Drug", name_en=d_clean, name_vi=d_clean)
+                                G.add_edge(
+                                    cond_code,
+                                    d_clean,
+                                    key=f"PRECAUTION_{cond_code}_{d_clean}",
+                                    relation="RELATIVE_PRECAUTION",
+                                    severity="PRECAUTION",
+                                    reason=drug.get("reason", "") if isinstance(drug, dict) else "",
+                                    source_id="src-vn-duoc-thu-2022",
+                                )
 
         iv_path = base / "pharmacist" / "iv_compatibility.yaml"
         if iv_path.exists():
@@ -251,10 +298,14 @@ class PharmacyKGLoader(IKGBlockLoader):
                                     dst_d,
                                     key=f"IV_{src_d}_{dst_d}",
                                     relation="IV_INCOMPATIBLE_WITH",
+                                    rule_id=rule.get("rule_id", f"IV-{src_d}-{dst_d}"),
                                     status=rule.get("status", "INCOMPATIBLE"),
-                                    severity=rule.get("severity", "CRITICAL"),
-                                    mechanism=rule.get("mechanism", ""),
-                                    management=rule.get("management", ""),
+                                    severity=rule.get("severity") or rule.get("adult_severity", "CRITICAL"),
+                                    adult_severity=rule.get("adult_severity") or rule.get("severity", "CRITICAL"),
+                                    adult_message=rule.get("adult_message") or rule.get("mechanism", ""),
+                                    nursing_action=rule.get("nursing_action") or rule.get("management", ""),
+                                    mechanism=rule.get("mechanism") or rule.get("adult_message", ""),
+                                    management=rule.get("management") or rule.get("nursing_action", ""),
                                     age_dependent=rule.get("age_dependent", False),
                                     neonate_cutoff_days=rule.get("neonate_cutoff_days"),
                                     neonate_severity=rule.get("neonate_severity"),

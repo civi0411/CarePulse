@@ -222,8 +222,54 @@ def get_subgraph(
     }
 
 
-_CONDITION_REL_ALLOWLIST = {"HAS_CANDIDATE_DDX", "INDICATES_WORKUP", "REQUIRES_PREREQUISITE_WORKUP", "TRIGGERS"}
-_DRUG_REL_ALLOWLIST = {"INTERACTS_WITH", "BYT_5948_CONTRAINDICATED", "CONTRAINDICATED_IN", "ALTERS_LAB", "DOSE_ADJUSTED_FOR", "IV_INCOMPATIBLE_WITH"}
+_CONDITION_REL_ALLOWLIST = {
+    "HAS_CANDIDATE_DDX",
+    "INDICATES_WORKUP",
+    "REQUIRES_PREREQUISITE_WORKUP",
+    "MONITORED_BY",
+    "CONTRAINDICATED_IN",
+    "RELATIVE_PRECAUTION",
+    "CAUSAL_PROGRESSION",
+    "SYNERGISTIC_RISK",
+    "ACUTE_EMERGENCY_PIVOT",
+    "GERIATRIC_TRAP",
+    "TRIGGERS",
+}
+_DRUG_REL_ALLOWLIST = {
+    "INTERACTS_WITH",
+    "BYT_5948_CONTRAINDICATED",
+    "SAFETY_CONSTRAINT",
+    "ALTERS_LAB",
+    "DOSE_ADJUSTED_FOR",
+    "IV_INCOMPATIBLE_WITH",
+    "LACTATION_RISK",
+}
+
+
+def _normalize_drug_node(graph: nx.MultiDiGraph, raw_drug: str) -> Optional[str]:
+    clean = str(raw_drug or "").strip().lower()
+    if not clean:
+        return None
+    if graph.has_node(clean) and graph.nodes[clean].get("node_type") == "Drug":
+        return clean
+    try:
+        from core.infrastructure.kg.drug_normalizer import drug_normalizer
+
+        norm = drug_normalizer.normalize(raw_drug)
+        if norm.get("is_mapped") and norm.get("key"):
+            k = str(norm["key"]).lower()
+            if graph.has_node(k):
+                return k
+    except Exception as exc:
+        logger.debug("Subgraph drug normalization fallback for %s: %s", raw_drug, exc)
+    # Fallback: tách liều (VD: "warfarin 3mg" -> "warfarin")
+    head = clean.split()[0].strip(",;()")
+    if head and graph.has_node(head) and graph.nodes[head].get("node_type") == "Drug":
+        return head
+    for n, d in graph.nodes(data=True):
+        if d.get("node_type") == "Drug" and str(n).lower() == clean:
+            return str(n)
+    return None
 
 
 def get_patient_clinical_subgraph(
@@ -235,55 +281,91 @@ def get_patient_clinical_subgraph(
     condition_icds: Optional[List[str]] = None,
     max_nodes: int = 50,
 ) -> Dict[str, Any]:
-    """Trích xuất đồ thị cá thể hóa đa hạt giống có giới hạn bước nhảy & whitelist quan hệ cho ca đa bệnh lý."""
+    """Trích xuất đồ thị cá thể hóa đa hạt giống có phân bổ ngân sách nút công bằng giữa Bệnh, Triệu chứng và Thuốc."""
     active_meds = active_meds or []
     patient_nodes: Set[str] = set()
-    seeds = list(condition_icds or ([] if not condition_icd else [condition_icd]))
+    raw_seeds = list(condition_icds or ([] if not condition_icd else [condition_icd]))
+    seeds: List[str] = []
+    for raw_icd in raw_seeds:
+        c = str(raw_icd or "").strip().upper()
+        if not c:
+            continue
+        if c not in seeds:
+            seeds.append(c)
+        if "." in c:
+            prefix = c.split(".")[0]
+            if graph.has_node(prefix) and prefix not in seeds:
+                seeds.append(prefix)
+
+    all_drugs_raw = list(active_meds) + ([proposed_drug] if proposed_drug else [])
+    resolved_drugs: List[str] = []
+    for dr in all_drugs_raw:
+        dn = _normalize_drug_node(graph, dr)
+        if dn and dn not in resolved_drugs:
+            resolved_drugs.append(dn)
+
+    # Phân bổ hạn mức nút để NANDA/NIC của một bệnh không chiếm hết chỗ của Triệu chứng và Thuốc
+    reserve_drugs = min(16, len(resolved_drugs) * 3) if resolved_drugs else 0
+    reserve_syms = min(10, len(symptoms) * 2) if symptoms else 0
+    cond_cap = max(12, max_nodes - reserve_drugs - reserve_syms)
 
     for icd in seeds:
-        if len(patient_nodes) >= max_nodes:
+        if len(patient_nodes) >= cond_cap:
             break
         if icd and graph.has_node(icd):
             patient_nodes.add(icd)
+            nanda_added = 0
             for _, target, d in graph.out_edges(icd, data=True):
-                if d.get("relation") in _CONDITION_REL_ALLOWLIST:
+                rel = d.get("relation")
+                if rel in _CONDITION_REL_ALLOWLIST:
+                    if rel in ("CONTRAINDICATED_IN", "RELATIVE_PRECAUTION") and resolved_drugs and target not in resolved_drugs:
+                        continue
                     patient_nodes.add(target)
-                    if d.get("relation") == "TRIGGERS":
-                        for _, task, _ in graph.out_edges(target, data=True):
-                            patient_nodes.add(task)
-                            if len(patient_nodes) >= max_nodes:
-                                break
+                    if rel == "TRIGGERS" and nanda_added < 4:
+                        nanda_added += 1
+                        for _, task, _ in list(graph.out_edges(target, data=True))[:2]:
+                            if len(patient_nodes) < cond_cap:
+                                patient_nodes.add(task)
+                if len(patient_nodes) >= cond_cap:
+                    break
+
+    sym_cap = max_nodes - reserve_drugs
+    for s in symptoms:
+        if len(patient_nodes) >= sym_cap:
+            break
+        s_clean = s.strip().lower()
+        if not s_clean:
+            continue
+        for n, d in graph.nodes(data=True):
+            if d.get("node_type") in ("Symptom", "Evidence"):
+                name_vi = str(d.get("name_vi", "")).lower()
+                nid_low = str(n).lower()
+                exact_or_word = (
+                    s_clean == nid_low
+                    or s_clean == name_vi
+                    or (len(s_clean) >= 4 and (s_clean in name_vi or s_clean in nid_low))
+                )
+                if exact_or_word:
+                    patient_nodes.add(n)
+                    for _, lab, _ in list(graph.out_edges(n, data=True))[:3]:
+                        if len(patient_nodes) < sym_cap:
+                            patient_nodes.add(lab)
+                    break
+
+    for dn in resolved_drugs:
+        if len(patient_nodes) >= max_nodes:
+            break
+        patient_nodes.add(dn)
+        for _, target, ed in graph.out_edges(dn, data=True):
+            rel = ed.get("relation")
+            if rel in _DRUG_REL_ALLOWLIST:
+                if rel in ("BYT_5948_CONTRAINDICATED", "INTERACTS_WITH", "IV_INCOMPATIBLE_WITH") and target not in resolved_drugs:
+                    continue
+                patient_nodes.add(target)
                 if len(patient_nodes) >= max_nodes:
                     break
 
-    for s in symptoms:
-        if len(patient_nodes) >= max_nodes:
-            break
-        s_clean = s.lower()
-        for n, d in graph.nodes(data=True):
-            if d.get("node_type") in ("Symptom", "Evidence"):
-                if s_clean in str(d.get("name_vi", "")).lower() or s_clean in str(n).lower():
-                    patient_nodes.add(n)
-                    for _, lab, _ in graph.out_edges(n, data=True):
-                        patient_nodes.add(lab)
-                        if len(patient_nodes) >= max_nodes:
-                            break
-                    break
-
-    all_drugs = list(active_meds) + ([proposed_drug] if proposed_drug else [])
-    for drug in all_drugs:
-        if len(patient_nodes) >= max_nodes:
-            break
-        d_clean = drug.lower()
-        for n, d in graph.nodes(data=True):
-            if d.get("node_type") == "Drug" and d_clean in str(n).lower():
-                patient_nodes.add(n)
-                for _, target, ed in graph.out_edges(n, data=True):
-                    if not ed.get("relation") or ed.get("relation") in _DRUG_REL_ALLOWLIST:
-                        patient_nodes.add(target)
-                        if len(patient_nodes) >= max_nodes:
-                            break
-
+    proposed_norm = _normalize_drug_node(graph, proposed_drug) if proposed_drug else None
     viz_nodes = []
     for n in patient_nodes:
         if not graph.has_node(n):
@@ -291,8 +373,8 @@ def get_patient_clinical_subgraph(
         data = graph.nodes[n]
         n_type = data.get("node_type", "Unknown")
         cfg = NODE_TYPE_CONFIG.get(n_type, {"color": "#64748b", "size": 16, "label_vi": n_type})
-        label = data.get("name_vi") or data.get("label") or str(n)
-        is_warning = bool(proposed_drug and str(n).lower() == proposed_drug.lower())
+        label = data.get("name_vi") or data.get("display_name") or data.get("label") or str(n)
+        is_warning = bool(proposed_norm and str(n).lower() == proposed_norm.lower())
         viz_nodes.append({
             "id": str(n),
             "label": label[:32] + "..." if len(label) > 35 else label,
@@ -330,15 +412,21 @@ _RELATION_PRIORITY = {
     "SAFETY_CONSTRAINT": 92,
     "ALTERS_LAB": 85,
     "CONFLICT_RESOLUTION": 84,
+    "ACUTE_EMERGENCY_PIVOT": 83,
     "DOSE_ADJUSTED_FOR": 82,
     "INTERACTS_WITH": 80,
+    "GERIATRIC_TRAP": 79,
+    "SYNERGISTIC_RISK": 78,
+    "CAUSAL_PROGRESSION": 77,
     "RELATIVE_PRECAUTION": 76,
     "CLS_TRIGGERS_ACTION": 74,
     "LACTATION_RISK": 70,
     "NANDA_INTERVENTION": 65,
     "NOC_OUTCOME": 62,
     "EXECUTES_SOP": 60,
+    "SCHEDULES": 58,
     "REQUIRES_PREREQUISITE_WORKUP": 55,
+    "MONITORED_BY": 54,
     "INDICATES_WORKUP": 52,
     "HAS_CANDIDATE_DDX": 50,
     "TRIGGERS": 48,
@@ -412,13 +500,22 @@ def extract_pruned_graph_facts(
             meds.append(p_clean)
     allergy_set = {str(a).strip().lower() for a in (allergies or []) if a}
 
-    # Mở rộng ICD 3 ký tự nếu mã chi tiết chưa có nút trong KG
+    # Mở rộng cả mã ICD chi tiết (4 ký tự) VÀ mã nhóm 3 ký tự (để bắt CONTRAINDICATED_IN như I50 -> ibuprofen)
     expanded_icds: List[str] = []
     for icd in icds:
-        if graph.has_node(icd):
+        if graph.has_node(icd) and icd not in expanded_icds:
             expanded_icds.append(icd)
-        elif "." in icd and graph.has_node(icd.split(".")[0]):
-            expanded_icds.append(icd.split(".")[0])
+        if "." in icd:
+            prefix = icd.split(".")[0]
+            if graph.has_node(prefix) and prefix not in expanded_icds:
+                expanded_icds.append(prefix)
+
+    drug_nodes: List[str] = []
+    for d in meds:
+        dn = _normalize_drug_node(graph, d)
+        if dn and dn not in drug_nodes:
+            drug_nodes.append(dn)
+    proposed_norm = _normalize_drug_node(graph, proposed_drug) if proposed_drug else None
 
     # Tận dụng subgraph đa hạt giống sẵn có
     sub = get_patient_clinical_subgraph(
@@ -426,8 +523,8 @@ def extract_pruned_graph_facts(
         symptoms=list(symptoms or []),
         condition_icd=expanded_icds[0] if expanded_icds else None,
         condition_icds=expanded_icds,
-        active_meds=meds,
-        proposed_drug=proposed_drug,
+        active_meds=drug_nodes,
+        proposed_drug=proposed_norm,
         max_nodes=50,
     )
 
@@ -463,21 +560,14 @@ def extract_pruned_graph_facts(
                     _add_edge(u, v, ed)
 
     # 2. Quét cạnh thuốc <-> thuốc, dị ứng chéo 2 chặng (BELONGS_TO -> CROSS_REACTS_WITH), ALTERS_LAB, DOSE_ADJUSTED_FOR
-    drug_nodes: List[str] = []
-    for d in meds:
-        if graph.has_node(d):
-            drug_nodes.append(d)
-        else:
-            for n, nd in graph.nodes(data=True):
-                if nd.get("node_type") == "Drug" and d in str(n).lower():
-                    drug_nodes.append(str(n))
-                    break
-
+    drug_set = set(drug_nodes)
     for d_node in drug_nodes:
         for _, tgt, ed in graph.out_edges(d_node, data=True):
             rel = str(ed.get("relation") or "")
+            if rel in ("BYT_5948_CONTRAINDICATED", "INTERACTS_WITH", "IV_INCOMPATIBLE_WITH") and str(tgt) not in drug_set:
+                continue
             if rel in _RELATION_PRIORITY:
-                boost = 5 if (proposed_drug and d_node == proposed_drug.lower().strip()) else 0
+                boost = 5 if (proposed_norm and d_node == proposed_norm) else 0
                 _add_edge(d_node, str(tgt), ed, boost=boost)
                 if rel == "BELONGS_TO":
                     for _, cross_cls, cr_ed in graph.out_edges(tgt, data=True):
@@ -493,21 +583,38 @@ def extract_pruned_graph_facts(
                     for _, ed in graph.get_edge_data(a, b).items():
                         _add_edge(a, b, ed, boost=8)
 
-    # 3. Quét CONFLICT_RESOLUTION + lộ trình NANDA đang hoạt động từ bệnh nền
+    # 3. Quét CONFLICT_RESOLUTION (2 chặng qua SpecialtyHub), CONTRAINDICATED_IN & lộ trình NANDA từ bệnh nền
     nanda_seeds: Set[str] = {str(nc).strip() for nc in (nanda_codes or []) if nc and graph.has_node(str(nc).strip())}
     for icd in expanded_icds:
         for _, tgt, ed in graph.out_edges(icd, data=True):
             rel = str(ed.get("relation") or "")
-            if rel in ("CONFLICT_RESOLUTION", "HAS_CANDIDATE_DDX", "INDICATES_WORKUP", "REQUIRES_PREREQUISITE_WORKUP"):
+            if rel in ("CONTRAINDICATED_IN", "RELATIVE_PRECAUTION"):
+                if not drug_set or str(tgt) in drug_set:
+                    _add_edge(icd, str(tgt), ed, boost=8 if str(tgt) in drug_set else 0)
+            elif rel in (
+                "CONFLICT_RESOLUTION",
+                "ACUTE_EMERGENCY_PIVOT",
+                "GERIATRIC_TRAP",
+                "SYNERGISTIC_RISK",
+                "CAUSAL_PROGRESSION",
+                "HAS_CANDIDATE_DDX",
+                "INDICATES_WORKUP",
+                "REQUIRES_PREREQUISITE_WORKUP",
+                "MONITORED_BY",
+            ):
                 _add_edge(icd, str(tgt), ed, boost=4)
+            elif rel == "MANAGED_BY_HUB":
+                for _, cr_tgt, cr_ed in graph.out_edges(tgt, data=True):
+                    if cr_ed.get("relation") == "CONFLICT_RESOLUTION":
+                        _add_edge(str(tgt), str(cr_tgt), cr_ed, boost=3)
             elif rel in ("TRIGGERS", "MAPS_TO_NURSING"):
                 _add_edge(icd, str(tgt), ed, boost=2)
-                if graph.nodes.get(tgt, {}).get("node_type") == "NANDADiagnosis":
+                if graph.nodes.get(tgt, {}).get("node_type") in ("NANDADiagnosis", "NursingProtocol"):
                     nanda_seeds.add(str(tgt))
 
     for nid in nanda_seeds:
         for _, tgt, ed in graph.out_edges(nid, data=True):
-            if ed.get("relation") in ("NANDA_INTERVENTION", "NOC_OUTCOME", "EXECUTES_SOP"):
+            if ed.get("relation") in ("NANDA_INTERVENTION", "NOC_OUTCOME", "EXECUTES_SOP", "SCHEDULES"):
                 _add_edge(nid, str(tgt), ed, boost=3)
 
     ranked = sorted(

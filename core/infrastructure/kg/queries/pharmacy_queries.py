@@ -1,8 +1,30 @@
 """Truy vấn GraphRAG Dược lâm sàng (DDI, Chỉnh liều thận, Dị ứng chéo, IV, LactMed, QĐ 5948)."""
 from __future__ import annotations
 
+import logging
 from typing import Any, Dict, List, Optional
 import networkx as nx
+
+logger = logging.getLogger(__name__)
+
+
+def _resolve_drug_key(graph: nx.MultiDiGraph, raw: str) -> str:
+    clean = str(raw or "").strip().lower()
+    if not clean:
+        return ""
+    if graph.has_node(clean):
+        return clean
+    try:
+        from core.infrastructure.kg.drug_normalizer import drug_normalizer
+
+        norm = drug_normalizer.normalize(raw)
+        if norm.get("is_mapped") and norm.get("key"):
+            k = str(norm["key"]).lower()
+            if graph.has_node(k):
+                return k
+    except Exception as exc:
+        logger.debug("Drug key normalization fallback for %s: %s", raw, exc)
+    return clean
 
 
 def retrieve_drug_graph_facts(
@@ -12,7 +34,11 @@ def retrieve_drug_graph_facts(
 ) -> List[Dict[str, Any]]:
     """GraphRAG Retrieval cho Phân hệ Dược: Drug -> DrugClass -> Cross-Allergy / DDI / OrganFunction."""
     facts: List[Dict[str, Any]] = []
-    clean_keys = [k.lower().strip() for k in drug_keys if k]
+    clean_keys: List[str] = []
+    for raw_k in drug_keys:
+        rk = _resolve_drug_key(graph, raw_k)
+        if rk and rk not in clean_keys:
+            clean_keys.append(rk)
     allergy_set = {a.lower().strip() for a in (allergies or []) if a}
 
     for k in clean_keys:
@@ -54,12 +80,20 @@ def retrieve_drug_graph_facts(
                 })
             elif rel == "LACTATION_RISK":
                 facts.append({
-                    "source_id": edge_data.get("source_id", "SRC_NCBI_LACTMED_2023"),
+                    "source_id": edge_data.get("source_id", "SRC_NCBI_LACTMED_2024"),
                     "relation": "LACTATION_RISK",
                     "drug": k,
                     "risk_level": edge_data.get("risk_level"),
                     "rid_pct": edge_data.get("relative_infant_dose_pct"),
                     "text": f"Đánh giá cho con bú ({k}): Mức độ nguy cơ {edge_data.get('risk_level')}. {edge_data.get('summary', '')}",
+                })
+            elif rel == "SAFETY_CONSTRAINT" and target_cls in ("organ-kidney", "state-pregnancy"):
+                facts.append({
+                    "source_id": edge_data.get("source_id", "src-vn-duoc-thu-2022"),
+                    "relation": "SAFETY_CONSTRAINT",
+                    "drug": k,
+                    "severity": edge_data.get("severity", "MAJOR"),
+                    "text": f"Ràng buộc an toàn ({k} -> {target_cls}): {edge_data.get('mechanism', '')} Xử trí: {edge_data.get('management', '')}".strip(),
                 })
 
     for i in range(len(clean_keys)):
@@ -84,6 +118,14 @@ def retrieve_drug_graph_facts(
                         "drug_pair": [d1, d2],
                         "severity": "CRITICAL",
                         "text": f"Chống chỉ định tuyệt đối QĐ 5948/QĐ-BYT ({d1} ↔ {d2}): {edge_data.get('consequence', '')}. Xử trí: {edge_data.get('management', '')}",
+                    })
+                elif rel == "INTERACTS_WITH":
+                    facts.append({
+                        "source_id": edge_data.get("source_id", "src-pharmacist-safety-grid"),
+                        "relation": "INTERACTS_WITH",
+                        "drug_pair": [d1, d2],
+                        "severity": edge_data.get("severity", "MAJOR"),
+                        "text": f"Tương tác dược lý ({d1} ↔ {d2}, mức {edge_data.get('severity', 'MAJOR')}): {edge_data.get('mechanism', '')} Xử trí: {edge_data.get('management', '')}".strip(),
                     })
     return facts
 

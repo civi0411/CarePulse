@@ -157,12 +157,24 @@ class ParaclinicalTriggerLoader(IKGBlockLoader):
                         "cardiovascular": "CHEST_PAIN",
                         "respiratory": "ACUTE_DYSPNEA",
                         "abdominal": "ACUTE_ABDOMEN",
+                        "gastro_hepatic": "ACUTE_ABDOMEN",
                         "neuro": "STROKE_NEURO",
+                        "neuro_psych": "STROKE_NEURO",
                         "musculoskeletal": "MSK_AUTOIMMUNE",
+                        "msk_spine": "MSK_AUTOIMMUNE",
+                        "derm_scar": "MSK_AUTOIMMUNE",
+                        "renal_electrolyte": "METABOLIC_RENAL",
+                        "endocrine_metabolic": "METABOLIC_RENAL",
+                        "infection_immune": "SEPSIS_FEVER",
+                        "hematology_coag": "SEPSIS_FEVER",
+                        "oncology_paraneoplastic": "ACUTE_DYSPNEA",
+                        "obgyn_pediatric": "MATERNAL_OBSTETRIC",
                     }
                     cid = organ_cluster_map.get(organ_norm)
                     if cid and G.has_node(cid):
                         G.add_edge(organ_norm, cid, key=f"ORG_CLU_{organ_norm}_{cid}", relation="BELONGS_TO_CLUSTER")
+                    elif G.has_node("SPEC_Nội tổng quát"):
+                        G.add_edge(organ_norm, "SPEC_Nội tổng quát", key=f"ORG_SPEC_{organ_norm}", relation="BELONGS_TO_SPECIALTY")
         except Exception as e:
             logger.warning("Error loading imaging findings: %s", e)
 
@@ -184,6 +196,8 @@ class ParaclinicalTriggerLoader(IKGBlockLoader):
                     "FIND_LAB_AKI_DETECTED": "2160-0",
                     "FIND_LAB_HYPOGLYCEMIA_CRITICAL": "2345-7",
                     "FIND_LAB_THROMBOCYTOPENIA_CRITICAL": "777-3",
+                    "FIND_LAB_DENGUE_SEVERE_THROMBOCYTOPENIA": "777-3",
+                    "FIND_LAB_HYPERKALEMIA_CRITICAL": "2823-3",
                     "FIND_LAB_ANEMIA_CRITICAL": "718-7",
                     "FIND_LAB_TROPONIN_INFARCTION": "49563-0",
                     "FIND_LAB_HYPONATREMIA_CRITICAL": "2951-2",

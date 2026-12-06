@@ -32,11 +32,37 @@ def _load_findings_index() -> Dict[str, Dict[str, Any]]:
 
 
 @lru_cache(maxsize=1)
-def _load_icd10_who() -> Dict[str, Any]:
+def _load_icd10_who() -> Dict[str, Dict[str, Any]]:
+    idx: Dict[str, Dict[str, Any]] = {}
+    cat_path = _ROOT / "knowledge" / "shared_standards" / "icd10_catalogue.yaml"
+    if cat_path.exists():
+        cat_data = yaml.safe_load(cat_path.read_text(encoding="utf-8")) or {}
+        for cat in cat_data.get("categories", []):
+            for item in cat.get("codes", []):
+                code = str(item.get("icd10") or "").strip().upper()
+                if code:
+                    idx[code] = {
+                        "code": code,
+                        "title": item.get("title_vi") or item.get("title") or item.get("title_en") or code,
+                        "title_vi": item.get("title_vi") or item.get("title") or "",
+                        "title_en": item.get("title_en") or "",
+                        "category": cat.get("category", ""),
+                    }
     path = _ROOT / "data" / "compiled_kb" / "icd10_who.json"
-    if not path.exists():
-        return {}
-    return json.loads(path.read_text(encoding="utf-8")) or {}
+    if path.exists():
+        raw = json.loads(path.read_text(encoding="utf-8")) or {}
+        if isinstance(raw, list):
+            for row in raw:
+                if isinstance(row, dict):
+                    code = str(row.get("code") or row.get("icd10") or "").strip().upper()
+                    if code:
+                        idx.setdefault(code, row)
+        elif isinstance(raw, dict):
+            for k, v in raw.items():
+                code = str(k).strip().upper()
+                if code:
+                    idx.setdefault(code, v if isinstance(v, dict) else {"code": code, "title": str(v)})
+    return idx
 
 
 @lru_cache(maxsize=1)
@@ -128,7 +154,7 @@ class CanonicalEntityResolver:
         """Trích xuất mã thuốc chuẩn, ICD-10 và FIND_* từ văn bản tự do."""
         drugs: List[str] = []
         seen_d = set()
-        for tok in re.findall(r"[a-zA-ZÀ-ỹ0-9_-]{3,}(?:\s+[a-zA-ZÀ-ỹ0-9_-]{3,})?", text or ""):
+        for tok in re.findall(r"[a-zA-ZÀ-ỹ0-9_/-]{3,}(?:\s+[a-zA-ZÀ-ỹ0-9_/-]{3,})?", text or ""):
             res = DrugNormalizer.normalize(tok)
             if res.get("is_mapped") and res.get("key") and res["key"] not in seen_d:
                 seen_d.add(res["key"])

@@ -146,8 +146,24 @@ class ClinicalKnowledgeGraphService(BaseKnowledgeRetriever):
     def get_subgraph(self, focus_node: Optional[str] = None, depth: int = 1, max_nodes: int = 40, node_types: Optional[List[str]] = None) -> Dict[str, Any]:
         return subgraph_queries.get_subgraph(self.graph, focus_node=focus_node, depth=depth, max_nodes=max_nodes, node_types=node_types)
 
-    def get_patient_clinical_subgraph(self, symptoms: List[str], condition_icd: Optional[str] = "J18.9", active_meds: Optional[List[str]] = None, proposed_drug: Optional[str] = None) -> Dict[str, Any]:
-        return subgraph_queries.get_patient_clinical_subgraph(self.graph, symptoms=symptoms, condition_icd=condition_icd, active_meds=active_meds, proposed_drug=proposed_drug)
+    def get_patient_clinical_subgraph(
+        self,
+        symptoms: List[str],
+        condition_icd: Optional[str] = "J18.9",
+        active_meds: Optional[List[str]] = None,
+        proposed_drug: Optional[str] = None,
+        condition_icds: Optional[List[str]] = None,
+        max_nodes: int = 50,
+    ) -> Dict[str, Any]:
+        return subgraph_queries.get_patient_clinical_subgraph(
+            self.graph,
+            symptoms=symptoms,
+            condition_icd=condition_icd,
+            active_meds=active_meds,
+            proposed_drug=proposed_drug,
+            condition_icds=condition_icds,
+            max_nodes=max_nodes,
+        )
 
     def get_anomaly_pruned_facts(
         self,

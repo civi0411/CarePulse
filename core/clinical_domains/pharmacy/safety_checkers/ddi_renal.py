@@ -123,7 +123,7 @@ def _check_qd5948_and_ddinter(
                         "type": "DDI_TIER2_DDINTER",
                         "drug_pair": [proposed_drug, med],
                         "severity": "MAJOR" if lvl == "Major" else "MODERATE",
-                        "source_id": "DDInter-2.0",
+                        "source_id": "S-DDINTER",
                         "mechanism": mech,
                         "management": mgmt,
                     })

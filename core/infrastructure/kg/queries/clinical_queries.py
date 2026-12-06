@@ -169,23 +169,33 @@ def get_guideline_source_for_icd(graph: nx.MultiDiGraph, icd10: str) -> str:
     return "src-byt-inpatient-pathways-2026"
 
 
+def _icd_tuple(raw: str) -> tuple[str, int]:
+    clean = str(raw or "").strip().upper()
+    if not clean:
+        return ("", -1)
+    letter = clean[0]
+    digits = clean[1:3]
+    return (letter, int(digits) if digits.isdigit() else 0)
+
+
 def get_tier_c_chapter_fallback(graph: nx.MultiDiGraph, icd10: str) -> Dict[str, Any]:
     """Tra cứu gói tầm soát nền tảng & guardrails từ 21 Chương WHO ICD-10 trong KG."""
     code = (icd10 or "").strip().upper()
-    letter = code[0] if code else ""
-    for _, nd in graph.nodes(data=True):
-        if nd.get("node_type") != "WHOChapter":
-            continue
-        rng = str(nd.get("code_range") or "")
-        if "-" in rng and letter:
-            start, end = rng.split("-", 1)
-            if start and end and start[0] <= letter <= end[0]:
-                return {
-                    "chapter": nd.get("chapter"),
-                    "name_vi": nd.get("name_vi"),
-                    "baseline_workup": nd.get("baseline_workup", []),
-                    "safe_guardrails": nd.get("safe_guardrails", []),
-                }
+    c_tup = _icd_tuple(code)
+    if c_tup[0]:
+        for _, nd in graph.nodes(data=True):
+            if nd.get("node_type") != "WHOChapter":
+                continue
+            rng = str(nd.get("code_range") or "")
+            if "-" in rng:
+                start, end = rng.split("-", 1)
+                if start and end and _icd_tuple(start) <= c_tup <= _icd_tuple(end):
+                    return {
+                        "chapter": nd.get("chapter"),
+                        "name_vi": nd.get("name_vi"),
+                        "baseline_workup": nd.get("baseline_workup", []),
+                        "safe_guardrails": nd.get("safe_guardrails", []),
+                    }
     return {
         "chapter": "GENERAL",
         "name_vi": "Tổng quát nội khoa",

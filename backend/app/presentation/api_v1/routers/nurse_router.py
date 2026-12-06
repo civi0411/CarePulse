@@ -17,7 +17,7 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     threadId: str | None = None
     caseId: str | None = Field(default=None, max_length=32)
-    task: Literal["lookup", "care_plan"] | None = None
+    task: str | None = Field(default=None, max_length=64)
 
 
 class FeedbackRequest(BaseModel):

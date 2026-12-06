@@ -5,6 +5,7 @@ có dọn tệp tạm trong `finally`, và ghi sự kiện kiểm toán không c
 """
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 from functools import lru_cache
@@ -28,6 +29,8 @@ from capabilities.speech.domain.catalog import field_specs, load_catalog
 from capabilities.speech.domain.draft import FormDraft, Transcript
 from capabilities.speech.domain.outpatient_catalog import catalog as outpatient_form_layout
 from capabilities.speech.domain.result import DictationResult, FieldDecision
+from core.agents.outpatient_planner import build_outpatient_suggestions
+from core.domain.events import Actor, DomainEvent
 from core.domain.ports import Principal, resolve_port
 
 router = APIRouter(prefix="/api/v1/speech", tags=["8. Tiếp nhận Giọng nói (Speech Intake)"])
@@ -85,9 +88,20 @@ def speech_catalog() -> list[dict[str, Any]]:
     return [s.model_dump() for s in field_specs().values()]
 
 
+_SAMPLES_PATH = Path(__file__).resolve().parents[5] / "data" / "patients" / "seeds" / "speech_intake_samples.json"
+
+
+@lru_cache(maxsize=1)
+def _load_speech_samples() -> list[dict[str, Any]]:
+    if not _SAMPLES_PATH.exists():
+        return []
+    raw = json.loads(_SAMPLES_PATH.read_text(encoding="utf-8"))
+    return raw if isinstance(raw, list) else []
+
+
 @router.get("/samples")
 def speech_samples() -> list[dict[str, Any]]:
-    return []
+    return _load_speech_samples()
 
 
 @router.get("/outpatient/catalog")
@@ -158,12 +172,28 @@ def outpatient_suggestions(
     """Sinh gợi ý an toàn từ chính lõi CarePulse (không dùng TreatmentRag tách rời)."""
     _ = who
     record = reviewed_record(body)
-    return {
-        "run_id": f"cp-{body.case_id}",
-        "revision": "carepulse-v5.0",
-        "sections": [],
-        "record_summary": {"field_count": len(record)},
-    }
+    return build_outpatient_suggestions(record, body.draft.case_id)
+
+
+def _review_stats(decisions: list[FieldDecision], total_fields: int) -> dict[str, int]:
+    accepted = sum(1 for d in decisions if d.action == "accept")
+    edited = sum(1 for d in decisions if d.action == "edit")
+    rejected = sum(1 for d in decisions if d.action == "reject")
+    undecided = max(0, total_fields - len(decisions))
+    return {"accepted": accepted, "edited": edited, "rejected": rejected, "undecided": undecided}
+
+
+def _append_speech_event(event_type: str, case_id: str, who: Principal, payload: dict[str, Any]) -> None:
+    event_store = resolve_port("event_store")
+    event_store.append(
+        DomainEvent(
+            event_type=event_type,
+            aggregate_id=f"encounter-{case_id}",
+            aggregate_type="Encounter",
+            actor=Actor(user_id=who.user_id, role=who.role),
+            payload=payload,
+        )
+    )
 
 
 @router.post("/exports")
@@ -172,20 +202,22 @@ def export_speech_form(
     who: Principal = Depends(current_principal),
 ) -> dict[str, Any]:
     decisions = [FieldDecision.model_validate(d) for d in (body.review.get("decisions") or [])]
-    event_store = resolve_port("event_store")
-    event_store.append(
-        event_type="SPEECH_INTAKE_EXPORTED",
-        encounter_id=body.draft.case_id,
-        actor=who,
-        payload={"dictation_id": body.draft.dictation_id, "decision_count": len(decisions)},
+    _append_speech_event(
+        "SPEECH_INTAKE_EXPORTED",
+        body.draft.case_id,
+        who,
+        {"dictation_id": body.draft.dictation_id, "decision_count": len(decisions)},
     )
     return {
-        "case_id": body.draft.case_id,
-        "dictation_id": body.draft.dictation_id,
-        "verified_by": who.user_id,
-        "fields": [f.model_dump() for f in body.draft.fields],
-        "decisions": [d.model_dump() for d in decisions],
-        "elapsed_s": body.elapsed_s,
+        "form": {
+            "case_id": body.draft.case_id,
+            "dictation_id": body.draft.dictation_id,
+            "verified_by": who.user_id,
+            "fields": {f.name: f.model_dump() for f in body.draft.fields},
+            "decisions": [d.model_dump() for d in decisions],
+            "elapsed_s": body.elapsed_s,
+        },
+        "stats": _review_stats(decisions, len(body.draft.fields)),
     }
 
 
@@ -194,18 +226,21 @@ def export_outpatient_form(
     body: OutpatientExport,
     who: Principal = Depends(current_principal),
 ) -> dict[str, Any]:
-    event_store = resolve_port("event_store")
-    event_store.append(
-        event_type="SPEECH_OUTPATIENT_EXPORTED",
-        encounter_id=body.case_id,
-        actor=who,
-        payload={"decision_count": len(body.decisions)},
+    _append_speech_event(
+        "SPEECH_OUTPATIENT_EXPORTED",
+        body.draft.case_id,
+        who,
+        {"decision_count": len(body.review.decisions)},
     )
     return {
-        "case_id": body.case_id,
-        "dictation_id": body.dictation_id,
-        "verified_by": who.user_id,
-        "fields": [f.model_dump() for f in body.fields],
-        "decisions": [d.model_dump() for d in body.decisions],
-        "elapsed_s": body.elapsed_s,
+        "form": {
+            "case_id": body.draft.case_id,
+            "dictation_id": body.draft.dictation_id,
+            "verified_by": who.user_id,
+            "fields": {f.name: f.model_dump() for f in body.draft.fields},
+            "decisions": [d.model_dump() for d in body.review.decisions],
+            "outpatient": reviewed_record(body),
+            "plan": body.plan.model_dump() if body.plan else None,
+        },
+        "stats": _review_stats(body.review.decisions, len(body.draft.fields)),
     }

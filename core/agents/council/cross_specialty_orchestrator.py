@@ -88,19 +88,40 @@ class CrossSpecialtyOrchestrator:
         max_h = math.log2(len(vals))
         return round(raw_h / max_h, 4) if max_h > 0 else 0.0
 
-    def _extract_kg_conflicts(self, axes_active: set[str]) -> List[SpecialtyTradeOffCard]:
+    def _extract_kg_conflicts(self, axes_active: set[str], encounter: Optional[Encounter] = None) -> List[SpecialtyTradeOffCard]:
         cards: List[SpecialtyTradeOffCard] = []
+        allowed_hubs: set[str] = set()
+        if "cardiovascular" in axes_active:
+            allowed_hubs.add("cardiology")
+        if "acute" in axes_active:
+            allowed_hubs.add("icu_critical_care")
+        if "renal" in axes_active or "endocrine" in axes_active:
+            allowed_hubs.add("internal_medicine")
+        if encounter is not None:
+            if getattr(encounter, "age", 50) >= 65:
+                allowed_hubs.add("geriatrics")
+            if getattr(encounter, "age", 50) < 16:
+                allowed_hubs.add("pediatrics")
+            if getattr(encounter, "is_pregnant", False):
+                allowed_hubs.add("obgyn")
+            if any(str(c).startswith(("K", "S", "T", "M51")) for c in getattr(encounter, "comorbidities", [])):
+                allowed_hubs.add("surgery")
+
         G = self._get_kg()
         if G is not None:
             for u, v, d in G.edges(data=True):
                 if d.get("relation") == "CONFLICT_RESOLUTION":
+                    if allowed_hubs and str(u) not in allowed_hubs:
+                        continue
+                    sit = G.nodes.get(v, {}).get("clinical_situation") or d.get("conflict_axis") or "Xung đột điều trị đa chuyên khoa"
+                    strat = d.get("reconciled_strategy") or d.get("rule") or d.get("action") or ""
                     cards.append(
                         SpecialtyTradeOffCard(
                             conflict_id=f"KG-{u}-{v}",
                             specialty_a=str(u),
                             specialty_b=str(v),
-                            conflict_axis=str(d.get("conflict_axis") or "Xung đột điều trị đa chuyên khoa"),
-                            reconciled_strategy=str(d.get("reconciled_strategy") or d.get("action") or ""),
+                            conflict_axis=str(sit),
+                            reconciled_strategy=str(strat),
                             monitoring_thresholds=list(d.get("monitoring_thresholds") or []),
                             source_id=str(d.get("source_id") or "src-clinical-kg"),
                         )
@@ -179,7 +200,7 @@ class CrossSpecialtyOrchestrator:
                 free_form_debate_used=False,
             )
 
-        trade_offs = self._extract_kg_conflicts(set(axis_weights.keys()))
+        trade_offs = self._extract_kg_conflicts(set(axis_weights.keys()), encounter=encounter)
         fact_cat = {
             f"FACT-MDT-{i+1:02d}": f"{t.specialty_a} vs {t.specialty_b}: {t.reconciled_strategy}"
             for i, t in enumerate(trade_offs)

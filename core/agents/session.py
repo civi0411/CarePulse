@@ -492,7 +492,8 @@ class ClinicalProductSession:
                         for b in safety_summary.get("hard_blocks", [])
                     ]
                 },
-            }
+            },
+            allow_external_llm=False,
         )
 
         return {
@@ -523,6 +524,7 @@ class ClinicalProductSession:
         self,
         evidence_bundle: Optional[Dict[str, Any]] = None,
         llm_draft: Optional[str] = None,
+        allow_external_llm: bool = True,
     ) -> Dict[str, Any]:
         """Sinh tóm tắt giải trình lâm sàng gắn chặt ClaimPlan + Verifier V0–V4 (fallback code 100%)."""
         from core.agents.claim_plan import claim_plan_builder
@@ -554,6 +556,15 @@ class ClinicalProductSession:
             return " | ".join(f"[{fid}] {val}" for fid, val in ordered_facts)
 
         if not llm_draft:
+            if not allow_external_llm:
+                return {
+                    "text": _deterministic_summary(),
+                    "llm_used": False,
+                    "used_fallback": True,
+                    "verification_passed": True,
+                    "claims": [fid for fid, _ in ordered_facts],
+                    "claim_plan": plan.model_dump(),
+                }
             report = claim_plan_builder.synthesize_and_verify(
                 plan=plan,
                 fallback_fn=_deterministic_summary,

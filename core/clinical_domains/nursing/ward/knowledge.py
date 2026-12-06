@@ -11,7 +11,6 @@ import yaml
 ROOT = next((p for p in Path(__file__).resolve().parents if (p / "knowledge").exists()), Path(__file__).resolve().parents[4])
 K = ROOT / "knowledge"
 PATHWAY_FILE = K / "doctor" / "cap_clinical_pathway.yaml"
-GUIDELINE_FILE = K / "doctor" / "guidelines" / "cap_guideline_byt.yaml"
 
 
 def _yaml(path: Path) -> dict:
@@ -66,23 +65,6 @@ def pathways() -> dict[str, dict]:
     """Phác đồ theo ngày, khóa theo mã ICD-10. Hiện kho chỉ có phác đồ viêm phổi cộng đồng (J18.9)."""
     p = _yaml(PATHWAY_FILE)
     return {p["condition_code"]: p} if p.get("condition_code") else {}
-
-
-@lru_cache(maxsize=1)
-def interactions() -> list[dict]:
-    return _yaml(K / "pharmacist" / "drug_interactions.yaml").get("interactions", [])
-
-
-@lru_cache(maxsize=1)
-def renal_rules() -> list[dict]:
-    return _yaml(K / "pharmacist" / "renal_adjustments.yaml").get("adjustments", [])
-
-
-@lru_cache(maxsize=1)
-def allergy_taxonomy() -> tuple[dict[str, str], list[dict]]:
-    data = _yaml(K / "pharmacist" / "allergy_taxonomy.yaml")
-    classes = {c["drug"]: c["drug_class"] for c in data.get("classes", [])}
-    return classes, data.get("cross_reactions", [])
 
 
 @lru_cache(maxsize=1)

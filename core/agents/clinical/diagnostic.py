@@ -9,7 +9,7 @@ from __future__ import annotations
 from core.agents.base import BaseClinicalAgent
 from core.agents.context import AgentResult, ClinicalContext
 from core.agents.registry import AgentSpec, agent_registry
-from core.clinical_domains.doctor.nlp import clinical_nlp_extractor
+from core.clinical_domains.doctor.nlp import clinical_nlp_extractor, narrative_clinical_intake_engine
 from core.clinical_domains.doctor.hybrid_pipeline import FilterContext, get_hybrid_pipeline
 from core.clinical_domains.scoring import calculate_curb65, check_red_flags
 from core.clinical_domains.scoring import scoring_registry
@@ -29,7 +29,11 @@ class DiagnosticAgent(BaseClinicalAgent):
         ))
 
     def execute(self, context: ClinicalContext) -> AgentResult:
-        intake = ClinicalIntakeNormalizer.normalize(context, nlp_extractor=clinical_nlp_extractor)
+        intake = ClinicalIntakeNormalizer.normalize(
+            context,
+            nlp_extractor=clinical_nlp_extractor,
+            narrative_extractor=narrative_clinical_intake_engine,
+        )
         vitals = intake.vitals
         raw_symps = list(intake.positive_symptoms)
         parsed_labs = dict(intake.numeric_labs)
@@ -146,7 +150,16 @@ class DiagnosticAgent(BaseClinicalAgent):
                 task="ddx",
                 runtime_overrides={"icd10": prim_icd, "syndrome_cluster": top_cluster, "limit": 3},
             )
-            retrieved_evidence = [{"chunk_id": c.get("chunk_id"), "source_id": c.get("source_id"), "title": c.get("title"), "score": c.get("score")} for c in chunks[:3]]
+            retrieved_evidence = [
+                {
+                    "chunk_id": c.get("chunk_id"),
+                    "source_id": c.get("source_id"),
+                    "title": c.get("title"),
+                    "score": c.get("score"),
+                    "text": str(c.get("text") or "")[:360],
+                }
+                for c in chunks[:3]
+            ]
             retrieval_trace = trace.model_dump()
         except (ImportError, OSError, RuntimeError, ValueError) as exc:
             import logging

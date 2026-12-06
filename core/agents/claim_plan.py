@@ -7,12 +7,15 @@ Hiện thực cơ chế Grounding LLM thông qua ClaimPlan:
 """
 from __future__ import annotations
 
+import logging
 import re
 from typing import Any, Callable, Dict, List, Optional, Union
 from pydantic import BaseModel, Field
 
 from core.domain.evidence import EvidenceBundle
 from core.infrastructure.llm.verifier import MultiStagePostLLMVerifier, VerificationReport, post_llm_verifier
+
+logger = logging.getLogger("ClaimPlan")
 
 
 _PLACEHOLDER_RE = re.compile(r"\{\{([A-Z0-9\-_]+)(?::([^}]+))?\}\}")
@@ -36,6 +39,8 @@ class ClaimPlan(BaseModel):
     fact_catalog: Dict[str, str] = Field(default_factory=dict)
     critical_safety_facts: Dict[str, List[str]] = Field(default_factory=dict)
     disallowed_phi_names: List[str] = Field(default_factory=list)
+    allowed_drugs: Optional[List[str]] = None
+    uncertain_markers: List[str] = Field(default_factory=list)
 
 
 class ClaimPlanBuilder:
@@ -179,6 +184,8 @@ class ClaimPlanBuilder:
             critical_safety_facts=claim_plan.critical_safety_facts,
             disallowed_phi_names=claim_plan.disallowed_phi_names,
             deterministic_fallback_fn=fallback_fn,
+            allowed_drugs=claim_plan.allowed_drugs,
+            uncertain_markers=claim_plan.uncertain_markers or None,
         )
 
     @staticmethod

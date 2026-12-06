@@ -17,6 +17,7 @@ from backend.app.presentation.api_v1.routers.pharmacist_router import (
     router as pharmacist_router,
 )
 from backend.app.presentation.api_v1.routers.safety_router import router as safety_router
+from backend.app.presentation.api_v1.routers.speech_intake_router import router as speech_intake_router
 from backend.app.presentation.api_v1.routers.ward_router import router as ward_router
 from backend.app.presentation.api_v1.routers.workflow_router import router as workflow_router
 
@@ -50,6 +51,10 @@ OPENAPI_TAGS = [
         "name": "7. Kiểm toán, Kiến trúc & Hỗ trợ Đặc biệt",
         "description": "Append-Only Event Store phục vụ kiểm thảo & thanh tra y tế, trạng thái kiến trúc 6 Mặt phẳng và danh mục năng lực hỗ trợ lâm sàng đặc biệt.",
     },
+    {
+        "name": "8. Tiếp nhận Giọng nói (Speech Intake)",
+        "description": "Luồng Voice-to-Text ngoại trú: nhận dạng giọng nói / ca mẫu MOCK_*, trích xuất 53 trường có bằng chứng, gợi ý điều trị & soi an toàn Làn 1 (ClinLoop).",
+    },
 ]
 
 
@@ -62,6 +67,7 @@ def register_routers(app: FastAPI) -> None:
         care_plans_router,
         safety_router,
         collab_router,
+        speech_intake_router,
         events_router,
         system_router,
     ):

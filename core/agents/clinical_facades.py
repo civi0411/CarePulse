@@ -129,6 +129,11 @@ def warmup_clinical_core() -> None:
 
         _ = resolve_port("kg_service").graph
         resolve_port("drug_normalizer").normalize("ceftriaxone")
+        try:
+            vstore = resolve_port("vector_store")
+            _ = vstore.retrieval_mode
+        except Exception as exc:
+            log.debug("Vector store warm-up skipped: %s", exc)
         for item in ward.list_cases():
             cid = item["id"]
             ward_coordinator.enrich_case_record(ward.case(cid), ward.record(cid), ward.sheets[cid])

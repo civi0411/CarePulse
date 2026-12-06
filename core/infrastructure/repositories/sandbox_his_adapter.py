@@ -37,7 +37,7 @@ class SandboxHISAdapter(IHISReadPort):
         return list(getattr(enc, "imaging_reports", None) or [])
 
     def list_encounter_ids(self) -> List[str]:
-        return [e.encounter_id for e in self.repo.list_all()]
+        return [e.encounter_id for e in self.repo.list_encounters(limit=500)]
 
 
 sandbox_his_adapter = SandboxHISAdapter()

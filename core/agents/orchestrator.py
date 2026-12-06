@@ -137,10 +137,11 @@ class ClinicalOrchestrator:
             }
 
         elif stage in ["treatment", "orders", "3"]:
-            # Giai đoạn 3: Kê đơn & Phê duyệt y lệnh -> Chuẩn bị cho GATE_4
+            # Giai đoạn 3: Kê đơn, Thẩm định Dược & Kế hoạch Điều dưỡng -> Chuẩn bị cho GATE_4
             order_res = self.run_agent("therapeutic.order_builder", context)
             if order_res.status in ["ok", "warning"] and not context.proposed_orders:
                 context.proposed_orders = order_res.data.get("recommended_orders", [])
+            pharm_res = self.run_agent("pharmacist.safety_consultant", context)
             nurse_res = self.run_agent("therapeutic.nursing_planner", context)
             return {
                 "stage": "treatment",
@@ -148,7 +149,8 @@ class ClinicalOrchestrator:
                 "gate_name": GATE_MAPPING["GATE_4"],
                 "gate_status": enc_gates["GATE_4"].model_dump(),
                 "doctor_order_agent": order_res.model_dump(),
-                "nurse_planner_agent": nurse_res.model_dump()
+                "pharmacist_consultant_agent": pharm_res.model_dump(),
+                "nurse_planner_agent": nurse_res.model_dump(),
             }
 
         elif stage in ["monitoring", "4"]:

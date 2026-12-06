@@ -262,13 +262,13 @@ class WardService(WardSyncAndOrdersMixin, DiagnosisAndCLSCascadeMixin, Pharmacis
             raise OrderError("Chỉ in được khi y lệnh đã chính thức")
         audit_sha = self._compute_audit_sha256(c, s)
         self._audit("orders.exported", cid, who, {"format": "print", "version": s["version"], "audit_sha256": audit_sha})
-        if self._ai_store:
+        if self._ai_store and hasattr(self._ai_store, "record_audit_event"):
             try:
-                self._ai_store.log_audit_event(
+                self._ai_store.record_audit_event(
                     tenant_id="vinmec-cp", encounter_id=c.get("encounterId") or cid,
                     actor_role=ACTOR_ROLE.get(who.role, who.role), action_type="PRINT_EXPORT", proposal_hash=audit_sha.lower(),
                 )
-            except Exception as exc:
+            except (ValueError, RuntimeError, OSError) as exc:
                 logger.debug("ThinAIStore print audit skipped: %s", exc)
         return audit_sha
 
@@ -311,6 +311,8 @@ class WardService(WardSyncAndOrdersMixin, DiagnosisAndCLSCascadeMixin, Pharmacis
             prev = self.plans[cid]
             plan.update(version=(prev["version"] + 1) if prev else 1, savedAt=now(), orderVersion=self.sheets[cid]["version"])
             self.plans[cid] = plan
+            if self.store:
+                self.store.save_plan(cid, plan)
             for text in moved:
                 self._request(cid, who, text)
             self._audit("care_plan.saved", cid, who, {

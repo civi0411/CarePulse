@@ -111,7 +111,7 @@ def retrieve_for_order(client, embedder: Embedder, order_text: str, question: st
     for h in retrieve(client, embedder, f"{question}\n{context}\n{names_vi}".strip(), reranker, top_k=2,
                       name=name, drug_filter=[], doc_types=["guideline"]):
         candidates.setdefault(h["chunk_id"], h)
-    for h in sorted(candidates.values(), key=lambda h: h.get("rerank_score", 0.0), reverse=True):
+    for h in sorted(candidates.values(), key=lambda h: h.get("rerank_score", h.get("score", 0.0)), reverse=True):
         if len(picked) >= config.MAX_SOURCES:
             break
         picked.setdefault(h["chunk_id"], h)

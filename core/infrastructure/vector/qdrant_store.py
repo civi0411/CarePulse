@@ -45,32 +45,37 @@ VECTOR_DIM = 384
 
 _EMBED_MODEL = None
 _SPARSE_MODEL = None
+_EMBED_LOCK = threading.Lock()
 _LOCAL_QDRANT_CLIENTS: Dict[str, Any] = {}
 
 
 def get_embedding_model():
-    """Lấy hoặc khởi tạo FastEmbed dense model (lazy loading, INT8 ONNX)."""
+    """Lấy hoặc khởi tạo FastEmbed dense model (lazy loading, INT8 ONNX, thread-safe)."""
     global _EMBED_MODEL
     if _EMBED_MODEL is None:
-        try:
-            from fastembed import TextEmbedding
-            _EMBED_MODEL = TextEmbedding(EMBEDDING_MODEL_NAME)
-        except Exception as e:
-            logger.warning(f"FastEmbed dense initialization note: {e}")
-            _EMBED_MODEL = None
+        with _EMBED_LOCK:
+            if _EMBED_MODEL is None:
+                try:
+                    from fastembed import TextEmbedding
+                    _EMBED_MODEL = TextEmbedding(EMBEDDING_MODEL_NAME)
+                except Exception as e:
+                    logger.warning(f"FastEmbed dense initialization note: {e}")
+                    _EMBED_MODEL = None
     return _EMBED_MODEL
 
 
 def get_sparse_embedding_model():
-    """Lấy hoặc khởi tạo FastEmbed sparse model (lazy loading, BM25)."""
+    """Lấy hoặc khởi tạo FastEmbed sparse model (lazy loading, BM25, thread-safe)."""
     global _SPARSE_MODEL
     if _SPARSE_MODEL is None:
-        try:
-            from fastembed import SparseTextEmbedding
-            _SPARSE_MODEL = SparseTextEmbedding(SPARSE_MODEL_NAME)
-        except Exception as e:
-            logger.warning(f"FastEmbed sparse BM25 initialization note: {e}")
-            _SPARSE_MODEL = None
+        with _EMBED_LOCK:
+            if _SPARSE_MODEL is None:
+                try:
+                    from fastembed import SparseTextEmbedding
+                    _SPARSE_MODEL = SparseTextEmbedding(SPARSE_MODEL_NAME)
+                except Exception as e:
+                    logger.warning(f"FastEmbed sparse BM25 initialization note: {e}")
+                    _SPARSE_MODEL = None
     return _SPARSE_MODEL
 
 
@@ -125,15 +130,29 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
         if filters.get("proposed_drug") and filters.get("proposed_drug") not in drugs:
             drugs.append(filters.get("proposed_drug"))
 
-        allowed_payload_keys = {"source_id", "status", "condition_icd10", "access", "lang"}
+        allowed_payload_keys = {"source_id", "status", "condition_icd10", "access", "lang", "quy_trinh"}
         payload_filters = {k: v for k, v in filters.items() if k in allowed_payload_keys and v is not None}
+        payload_filters.setdefault("status", "current")
+
+        # Chuẩn hóa tên thuốc & tránh khóa cứng `should` trên miền doctor/nursing (vốn nhiều chunk không gắn nhãn drug)
+        norm_drugs: List[str] = []
+        if drugs and domain == "pharmacy":
+            try:
+                from core.infrastructure.kg.drug_normalizer import drug_normalizer
+                for d in drugs:
+                    r = drug_normalizer.normalize(d)
+                    canon = str(r["key"]).lower() if r.get("is_mapped") and r.get("key") else str(d).strip().lower()
+                    if canon and canon not in norm_drugs:
+                        norm_drugs.append(canon)
+            except Exception:
+                norm_drugs = [str(d).strip().lower() for d in drugs if d]
 
         hits = self.search_chunks(
             query=clean_query,
             domain=domain,
             doc_type=doc_type,
             doc_types=doc_types,
-            drugs=drugs or None,
+            drugs=norm_drugs or None,
             limit=top_k,
             filters=payload_filters or None,
         )
@@ -178,10 +197,11 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
 
             self.storage_path.mkdir(parents=True, exist_ok=True)
             resolved = str(self.storage_path.resolve())
-            client = _LOCAL_QDRANT_CLIENTS.get(resolved)
-            if client is None:
-                client = QdrantClient(path=resolved)
-                _LOCAL_QDRANT_CLIENTS[resolved] = client
+            with _EMBED_LOCK:
+                client = _LOCAL_QDRANT_CLIENTS.get(resolved)
+                if client is None:
+                    client = QdrantClient(path=resolved)
+                    _LOCAL_QDRANT_CLIENTS[resolved] = client
             self._client = client
             self._ensure_collection()
         except Exception as e:
@@ -291,14 +311,42 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
         vecs = self._embed_sparse_texts([query])
         return vecs[0] if vecs else None
 
+    def _purge_stale_domain_points(self, domain: str, valid_ids: set[str]) -> int:
+        """Xóa các point mồ côi của một domain không còn tồn tại trong bộ Gold Chunks hiện hành."""
+        if self._client is None:
+            return 0
+        try:
+            from qdrant_client import models
+
+            flt = models.Filter(must=[models.FieldCondition(key="domain", match=models.MatchValue(value=domain))])
+            existing: set[str] = set()
+            offset = None
+            while True:
+                pts, offset = self._client.scroll(
+                    collection_name=self.collection_name,
+                    scroll_filter=flt,
+                    limit=512,
+                    offset=offset,
+                    with_payload=False,
+                    with_vectors=False,
+                )
+                existing.update(str(p.id) for p in pts)
+                if offset is None:
+                    break
+            stale = list(existing - valid_ids)
+            if stale:
+                self._client.delete(
+                    collection_name=self.collection_name,
+                    points_selector=models.PointIdsList(points=stale),
+                )
+                logger.info("Purged %d stale %s points from %s", len(stale), domain, self.collection_name)
+            return len(stale)
+        except Exception as e:
+            logger.debug("Stale point cleanup skipped for %s: %s", domain, e)
+            return 0
+
     def ingest_doctor_knowledge(self) -> int:
-        """
-        Nạp toàn bộ tri thức Bác sĩ chuẩn hóa vào Qdrant (163+ chunks văn xuôi):
-        - 13 Gold Disease Cards (3 chunks/bệnh: DDx, CLS/Cờ đỏ, Phân tầng/Xuất viện)
-        - 23 Store B Recommendations (clinical_recommendations.yaml)
-        - 52 Order Sets (clinical_order_sets.yaml)
-        - 49 Clinical Conditions (clinical_conditions.json)
-        """
+        """Nạp đồng bộ toàn bộ tri thức Bác sĩ & Rào Liên cơ quan vào Qdrant (kèm dọn điểm mồ côi)."""
         if self._client is None:
             return 0
         from qdrant_client import models
@@ -309,6 +357,7 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
 
         batch_size = 64
         total = 0
+        valid_ids: set[str] = set()
         for i in range(0, len(chunks), batch_size):
             batch = chunks[i : i + batch_size]
             texts = [
@@ -324,6 +373,7 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             for b, txt, d_vec, s_vec in zip(batch, texts, dense_vectors, sparse_vectors):
                 cid = str(b.get("chunk_id") or uuid.uuid4())
                 pt_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"carepulse-doctor-{cid}"))
+                valid_ids.add(pt_id)
                 payload = dict(b)
                 payload["chunk_id"] = cid
                 payload["domain"] = "doctor"
@@ -336,46 +386,136 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                         values=s_vec.values.tolist(),
                     )
 
-                points.append(
-                    models.PointStruct(
-                        id=pt_id,
-                        vector=vector_dict,
-                        payload=payload,
-                    )
-                )
+                points.append(models.PointStruct(id=pt_id, vector=vector_dict, payload=payload))
 
             self._client.upsert(collection_name=self.collection_name, points=points)
             total += len(points)
 
+        self._purge_stale_domain_points("doctor", valid_ids)
+        self._gold_cache.pop("doctor", None)
+        self._gold_cache.pop("all", None)
         logger.info(f"Ingested {total} Doctor chunks into {self.collection_name}")
         return total
 
-    # Alias backwards compatibility
     ingest_doctor_disease_cards = ingest_doctor_knowledge
 
+    @staticmethod
+    def _classify_pharmacy_doc_type(d: Dict[str, Any]) -> str:
+        raw_dt = str(d.get("doc_type") or "drug_monograph").lower()
+        sid = str(d.get("source_id") or "").upper()
+        sec = str(d.get("section_type") or "").lower()
+        if "LACTMED" in sid or sec == "lactation" or raw_dt == "lactmed":
+            return "lactmed"
+        if "LIVERTOX" in sid or sec == "hepatotoxicity" or raw_dt == "livertox":
+            return "livertox"
+        if raw_dt in ("label", "monograph"):
+            return "drug_monograph"
+        return raw_dt
+
+    @staticmethod
+    def _extract_effective_year(d: Dict[str, Any], default: int = 2024) -> int:
+        if d.get("effective_year"):
+            try:
+                return int(d["effective_year"])
+            except (ValueError, TypeError):
+                pass
+        pub = str(d.get("published_date") or d.get("source_id") or "")
+        m = re.search(r"(20\d{2})", pub)
+        return int(m.group(1)) if m else default
+
+    def _build_curated_pharmacy_yaml_chunks(self) -> List[Dict[str, Any]]:
+        """Bổ sung chunks Dược chuẩn hóa từ iv_compatibility.yaml và lactation_safety.yaml."""
+        import yaml
+
+        out: List[Dict[str, Any]] = []
+        iv_path = REPO_ROOT / "knowledge" / "pharmacist" / "iv_compatibility.yaml"
+        if iv_path.exists():
+            iv_data = yaml.safe_load(iv_path.read_text(encoding="utf-8")) or {}
+            for idx, rule in enumerate(iv_data.get("iv_rules", iv_data.get("iv_compatibility_rules", []))):
+                da = str(rule.get("drug_a") or "").strip().lower()
+                b_list = [str(x).strip().lower() for x in (rule.get("drug_b_keywords") or ([rule.get("drug_b")] if rule.get("drug_b") else [])) if x]
+                rid = rule.get("rule_id") or f"IV-RULE-{idx+1}"
+                txt = (
+                    f"[Nguồn: Hướng dẫn Tương kỵ Đường truyền Tĩnh mạch Y-Site (2024) | Mục: An toàn Tiêm truyền]\n"
+                    f"Tương kỵ truyền tĩnh mạch ({rid}): {da} với {', '.join(b_list)}. "
+                    f"Cảnh báo người lớn ({rule.get('adult_severity', 'WARNING')}): {rule.get('adult_message', rule.get('mechanism', ''))}. "
+                    + (f"Cảnh báo sơ sinh <= {rule.get('neonate_cutoff_days', 28)} ngày ({rule.get('neonate_severity', 'CRITICAL')}): {rule.get('neonate_message', '')}. " if rule.get("age_dependent") else "")
+                    + f"Thực hành điều dưỡng bắt buộc: {rule.get('nursing_action', rule.get('management', ''))}."
+                )
+                out.append({
+                    "chunk_id": f"chk-pharm-iv-{rid}",
+                    "domain": "pharmacy",
+                    "doc_type": "guideline",
+                    "drug": da,
+                    "drugs_mentioned": [da] + b_list,
+                    "title": f"Tương kỵ Tĩnh mạch Y-Site: {da}",
+                    "section_title": "Tương kỵ Đường truyền Tĩnh mạch",
+                    "text": txt,
+                    "source_id": rule.get("source_id", "src-vn-duoc-thu-2022"),
+                    "status": "current",
+                    "access": "open",
+                    "effective_year": 2022,
+                })
+
+        lact_path = REPO_ROOT / "knowledge" / "shared_standards" / "lactation_safety.yaml"
+        if lact_path.exists():
+            ldata = yaml.safe_load(lact_path.read_text(encoding="utf-8")) or {}
+            for r in ldata.get("lactation_safety_rules", []):
+                rlvl = str(r.get("risk_level") or "").upper()
+                if rlvl not in ("CONTRAINDICATED", "CAUTION"):
+                    continue
+                dname = str(r.get("drug_name") or "").strip().lower()
+                if not dname:
+                    continue
+                txt = (
+                    f"[Nguồn: Cơ sở dữ liệu An toàn Cho con bú NCBI LactMed (2024) | Áp dụng: {dname}]\n"
+                    f"Phân tầng an toàn cho con bú của {dname}: {rlvl}. {r.get('summary', '')}"
+                )
+                out.append({
+                    "chunk_id": f"chk-pharm-lact-{dname.replace(' ', '_')}",
+                    "domain": "pharmacy",
+                    "doc_type": "lactmed",
+                    "drug": dname,
+                    "drugs_mentioned": [dname],
+                    "title": f"An toàn Cho con bú (LactMed): {dname}",
+                    "section_title": f"Mức nguy cơ: {rlvl}",
+                    "text": txt,
+                    "source_id": "SRC_NCBI_LACTMED_2024",
+                    "status": "current",
+                    "access": "open",
+                    "effective_year": 2024,
+                })
+        return out
+
     def ingest_pharmacy_gold_chunks(self) -> int:
-        """Nạp toàn bộ chunks Dược vào Qdrant sau khi lọc sạch PUA và chuẩn hóa OCR."""
+        """Nạp toàn bộ chunks Dược vào Qdrant (giữ nguyên lactmed/livertox, lọc rác PUA/stub, dọn điểm mồ côi)."""
         if self._client is None:
             return 0
         from qdrant_client import models
 
         pharm_gold = REPO_ROOT / "data" / "pharmacist" / "gold" / "chunks.jsonl"
-        if not pharm_gold.exists():
-            return 0
-
         chunks: List[Dict[str, Any]] = []
-        for line in pharm_gold.read_text(encoding="utf-8").splitlines():
-            if line.strip():
+        if pharm_gold.exists():
+            for line in pharm_gold.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
                 d = json.loads(line)
+                clean_body = PreEmbeddingSanitizer.sanitize_text(d.get("text") or "")
+                if not PreEmbeddingSanitizer.is_valid_chunk(clean_body, min_len=50):
+                    continue
                 d["domain"] = "pharmacy"
-                dtype = d.get("doc_type", "drug_monograph")
-                if dtype in ("label", "monograph"):
-                    dtype = "drug_monograph"
-                d["doc_type"] = dtype
+                d["doc_type"] = self._classify_pharmacy_doc_type(d)
+                d["text"] = clean_body
+                d["effective_year"] = self._extract_effective_year(d, default=2024)
                 chunks.append(d)
+
+        chunks.extend(self._build_curated_pharmacy_yaml_chunks())
+        if not chunks:
+            return 0
 
         batch_size = 64
         total = 0
+        valid_ids: set[str] = set()
         for i in range(0, len(chunks), batch_size):
             batch = chunks[i : i + batch_size]
             texts = [
@@ -389,18 +529,20 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             sparse_vectors = self._embed_sparse_texts(texts)
 
             points = []
-            for b, txt, d_vec, s_vec in zip(batch, texts, dense_vectors, sparse_vectors):
+            for b, _, d_vec, s_vec in zip(batch, texts, dense_vectors, sparse_vectors):
                 cid = str(b.get("chunk_id") or uuid.uuid4())
                 pt_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"carepulse-pharmacy-{cid}"))
-                payload = dict(b)
+                valid_ids.add(pt_id)
+                payload = {k: v for k, v in b.items() if k != "embed_text"}
                 payload["chunk_id"] = cid
                 payload["domain"] = "pharmacy"
                 payload["title"] = b.get("doc_title") or b.get("title") or "Dược thư Quốc gia"
                 payload["section_title"] = b.get("section_title") or ""
-                payload["text"] = PreEmbeddingSanitizer.sanitize_text(b.get("text") or "")
+                payload["text"] = b.get("text") or ""
                 payload["source_id"] = b.get("source_id") or "S-BYT-2147-2026"
                 payload["status"] = b.get("status", "current")
                 payload["access"] = b.get("access", "open")
+                payload["effective_year"] = b.get("effective_year", 2024)
 
                 vector_dict: Dict[str, Any] = {"dense": d_vec}
                 if s_vec is not None and hasattr(s_vec, "indices") and len(s_vec.indices) > 0:
@@ -409,27 +551,20 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                         values=s_vec.values.tolist(),
                     )
 
-                points.append(
-                    models.PointStruct(
-                        id=pt_id,
-                        vector=vector_dict,
-                        payload=payload,
-                    )
-                )
+                points.append(models.PointStruct(id=pt_id, vector=vector_dict, payload=payload))
 
             self._client.upsert(collection_name=self.collection_name, points=points)
             total += len(points)
 
+        self._purge_stale_domain_points("pharmacy", valid_ids)
+        self._gold_cache.pop("pharmacy", None)
+        self._gold_cache.pop("all", None)
         logger.info(f"Ingested {total} Pharmacy chunks into {self.collection_name}")
         return total
 
     def ingest_nursing_gold_chunks(self) -> int:
         """
-        Nạp chunks Điều dưỡng vào Qdrant với phân loại doc_type chuẩn:
-        - nursing_sop: chunks_m1.jsonl
-        - nursing_care_pathway: chunks_qt01/03/04.jsonl
-        - nic_handbook: chunks_sotay_nic.jsonl
-        - nanda_care_plan: chunks_ocr_nhap.jsonl (sau khi lọc bỏ các chunk rác < 120 ký tự)
+        Nạp chunks Điều dưỡng vào Qdrant (gắn đủ meta/ICD-10/CP03 và tách nháp OCR chưa kiểm chứng sang status='draft_ocr').
         """
         if self._client is None:
             return 0
@@ -438,6 +573,12 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
         nurse_gold = REPO_ROOT / "data" / "nurse" / "gold"
         if not nurse_gold.exists():
             return 0
+
+        qt_icd_map = {
+            "qt01": ["J44.1", "J44.9", "J18.9"],
+            "qt03": ["I50.9", "I21.9"],
+            "qt04": ["I21.9", "I20.0", "I25.1"],
+        }
 
         all_chunks: List[Dict[str, Any]] = []
         for jf in sorted(nurse_gold.glob("*.jsonl")):
@@ -450,6 +591,8 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                 d["source_file"] = fname
                 raw_text = d.get("text", "")
                 clean_text = PreEmbeddingSanitizer.sanitize_text(raw_text)
+                meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
+                is_unverified_ocr = d.get("trang_thai") == "nhap_ocr_chua_kiem" or meta.get("trang_thai") == "nhap_ocr_chua_kiem"
 
                 if "m1" in fname:
                     d["doc_type"] = "sop_procedure"
@@ -457,30 +600,40 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                     van_ban = d.get("nguon", {}).get("ma_van_ban", "Quy trình Điều dưỡng CP03")
                     d["title"] = f"Quy trình {van_ban}"
                     d["section_title"] = f"Mục {d.get('nguon', {}).get('muc', '1')}"
+                    d["cp03_codes"] = [van_ban]
                 elif "qt" in fname:
                     d["doc_type"] = "nursing_care_pathway"
                     d["source_id"] = "src-nurse-cp03"
                     d["title"] = d.get("title") or f"Lộ trình Chăm sóc {fname}"
+                    for qt_key, icd_list in qt_icd_map.items():
+                        if qt_key in fname:
+                            d["cp03_codes"] = [qt_key]
+                            d["icd10_codes"] = icd_list
+                            d["quy_trinh"] = qt_key
+                            break
                 elif "nic" in fname:
                     d["doc_type"] = "nic_handbook"
                     d["source_id"] = "src-nic-noc-7th"
                     d["title"] = d.get("title") or "Sổ tay Can thiệp Điều dưỡng NIC"
                 else:
-                    # chunks_ocr_nhap
                     if not PreEmbeddingSanitizer.is_valid_chunk(clean_text, min_len=120):
                         continue
                     d["doc_type"] = "nanda_care_plan"
                     d["source_id"] = "src-nanda-i-2023"
                     d["title"] = d.get("title") or "Kế hoạch Chăm sóc NANDA-I / NIC / NOC"
-                    d["section_title"] = d.get("meta", {}).get("ma_nanda") or ""
+                    d["section_title"] = meta.get("ma_nanda") or ""
+                    is_unverified_ocr = True
 
                 d["text"] = clean_text
-                d["status"] = d.get("status", "current")
+                d["is_ocr_draft"] = bool(is_unverified_ocr)
+                d["status"] = "draft_ocr" if is_unverified_ocr else d.get("status", "current")
                 d["access"] = d.get("access", "open")
+                d["effective_year"] = 2023
                 all_chunks.append(d)
 
         batch_size = 64
         total = 0
+        valid_ids: set[str] = set()
         for i in range(0, len(all_chunks), batch_size):
             batch = all_chunks[i : i + batch_size]
             texts = [
@@ -491,9 +644,10 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             sparse_vectors = self._embed_sparse_texts(texts)
 
             points = []
-            for b, txt, d_vec, s_vec in zip(batch, texts, dense_vectors, sparse_vectors):
+            for b, _, d_vec, s_vec in zip(batch, texts, dense_vectors, sparse_vectors):
                 cid = str(b.get("id") or b.get("chunk_id") or uuid.uuid4())
                 pt_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"carepulse-nursing-{cid}"))
+                valid_ids.add(pt_id)
                 payload = dict(b)
                 payload["chunk_id"] = cid
                 payload["domain"] = "nursing"
@@ -506,17 +660,14 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                         values=s_vec.values.tolist(),
                     )
 
-                points.append(
-                    models.PointStruct(
-                        id=pt_id,
-                        vector=vector_dict,
-                        payload=payload,
-                    )
-                )
+                points.append(models.PointStruct(id=pt_id, vector=vector_dict, payload=payload))
 
             self._client.upsert(collection_name=self.collection_name, points=points)
             total += len(points)
 
+        self._purge_stale_domain_points("nursing", valid_ids)
+        self._gold_cache.pop("nursing", None)
+        self._gold_cache.pop("all", None)
         logger.info(f"Ingested {total} Nursing chunks into {self.collection_name}")
         return total
 
@@ -540,23 +691,18 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
         drugs: Optional[List[str]] = None,
         doc_types: Optional[List[str]] = None,
         filter_spec: Optional[ClinicalFilterSpec] = None,
+        precomputed_query_vecs: Optional[Tuple[List[float], Any]] = None,
     ) -> List[Dict[str, Any]]:
         """
-        Tìm kiếm chunk tương đồng trong kho vector hợp nhất.
-        Hỗ trợ:
-        - Dual-Vector Hybrid Search (Dense + Sparse BM25 + RRF)
-        - Pre-Filtering đa chiều qua ClinicalFilterSpec
-        - Temporal Drift Compensation qua UnifiedRetrievalFabric
-        - Lost-in-the-Middle (LITM) Context Re-ranking
+        Tìm kiếm chunk tương đồng trong kho vector hợp nhất (trả về đúng thứ tự điểm giảm dần Top-K;
+        bên gọi xây dựng prompt LLM sẽ áp dụng LITM ở bước cuối để không làm rơi mất Rank 2/Rank 4).
         """
         norm_domain = self._normalize_domain(domain)
         qdrant_ok = False
-        # 1. Thử tìm kiếm vector qua Qdrant nếu client sẵn sàng
         if self._client is not None:
             try:
                 from qdrant_client import models
 
-                # Xây dựng Qdrant filter
                 if filter_spec is not None:
                     qdrant_filter = clinical_filter_engine.to_qdrant_filter(filter_spec)
                 else:
@@ -576,30 +722,40 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                         must_conditions.append(models.FieldCondition(key="doc_type", match=models.MatchAny(any=list(expanded_types))))
                     if filters:
                         for k, v in filters.items():
-                            if k not in ("domain", "doc_type", "doc_types", "drugs"):
-                                must_conditions.append(models.FieldCondition(key=k, match=models.MatchValue(value=v)))
+                            if k not in ("domain", "doc_type", "doc_types", "drugs") and v is not None:
+                                if isinstance(v, (list, tuple)):
+                                    must_conditions.append(models.FieldCondition(key=k, match=models.MatchAny(any=list(v))))
+                                else:
+                                    must_conditions.append(models.FieldCondition(key=k, match=models.MatchValue(value=v)))
 
                     should_conditions: Optional[List[Any]] = None
-                    if drugs:
-                        should_conditions = [
-                            models.FieldCondition(key="drug", match=models.MatchAny(any=drugs)),
-                            models.FieldCondition(key="drugs_mentioned", match=models.MatchAny(any=drugs)),
-                        ]
+                    if drugs and norm_domain in (None, "pharmacy"):
+                        norm_d = [str(d).strip().lower() for d in drugs if d]
+                        if norm_d:
+                            should_conditions = [
+                                models.FieldCondition(key="drug", match=models.MatchAny(any=norm_d)),
+                                models.FieldCondition(key="drugs_mentioned", match=models.MatchAny(any=norm_d)),
+                            ]
 
                     qdrant_filter = models.Filter(
                         must=must_conditions if must_conditions else None,
                         should=should_conditions if should_conditions else None,
                     ) if (must_conditions or should_conditions) else None
 
-                query_dense = self._embed_query(query)
-                query_sparse = self._embed_query_sparse(query)
+                if precomputed_query_vecs is not None:
+                    query_dense, query_sparse = precomputed_query_vecs
+                else:
+                    query_dense = self._embed_query(query)
+                    query_sparse = self._embed_query_sparse(query)
 
+                prefetch_k = max(limit * 4, 24)
                 prefetch_list = [
                     models.Prefetch(
                         query=query_dense,
                         using="dense",
                         filter=qdrant_filter,
-                        limit=limit * 2,
+                        limit=prefetch_k,
+                        score_threshold=0.18,
                     )
                 ]
                 if query_sparse is not None and hasattr(query_sparse, "indices") and len(query_sparse.indices) > 0:
@@ -611,11 +767,10 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                             ),
                             using="sparse",
                             filter=qdrant_filter,
-                            limit=limit * 2,
+                            limit=prefetch_k,
                         )
                     )
 
-                # Thực thi truy vấn Hybrid RRF hoặc Dense
                 try:
                     if len(prefetch_list) > 1:
                         res = self._client.query_points(
@@ -651,11 +806,7 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                     p = dict(pt.payload or {})
                     p["id"] = pt.id
                     raw_score = float(pt.score)
-                    source_year = p.get("effective_year") or p.get("year", 2024)
-                    try:
-                        yr_int = int(source_year)
-                    except (ValueError, TypeError):
-                        yr_int = 2024
+                    yr_int = self._extract_effective_year(p, default=2024)
                     t_weight = unified_retrieval_fabric.compute_temporal_weight(yr_int)
                     p["raw_score"] = raw_score
                     p["temporal_weight"] = t_weight
@@ -665,8 +816,8 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
 
                 if results:
                     self.last_retrieval_mode = "REAL_HYBRID"
-                    ordered = clinical_filter_engine.apply_litm(results)
-                    return ordered[:limit]
+                    results.sort(key=lambda x: x["effective_score"], reverse=True)
+                    return results[:limit]
             except Exception as e:
                 logger.debug(f"Qdrant vector search handled: {e}")
 
@@ -733,11 +884,18 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
             runtime_overrides=runtime_overrides,
         )
 
+        precomputed = (
+            (self._embed_query(query), self._embed_query_sparse(query))
+            if self._client is not None
+            else None
+        )
+
         def search_fn(current_spec: ClinicalFilterSpec) -> List[Dict[str, Any]]:
             return self.search_chunks(
                 query=query,
                 limit=current_spec.top_k,
                 filter_spec=current_spec,
+                precomputed_query_vecs=precomputed,
             )
 
         results, trace = clinical_filter_engine.execute_with_relaxation(search_fn, spec)
@@ -775,10 +933,7 @@ class UnifiedQdrantStore(BaseKnowledgeRetriever):
                         if line.strip():
                             d = json.loads(line)
                             d["domain"] = "pharmacy"
-                            dtype = d.get("doc_type", "drug_monograph")
-                            if dtype in ("label", "monograph"):
-                                dtype = "drug_monograph"
-                            d["doc_type"] = dtype
+                            d["doc_type"] = self._classify_pharmacy_doc_type(d)
                             d["title"] = d.get("doc_title") or d.get("title") or "Dược thư Quốc gia"
                             d["section_title"] = d.get("section_title") or ""
                             chunks.append(d)
@@ -838,12 +993,12 @@ def get_unified_vector_store() -> UnifiedQdrantStore:
 
 
 def peek_retrieval_mode() -> str:
-    """Kiểm tra nhanh chế độ truy xuất hiện tại mà không chặn I/O hoặc tranh khóa file Qdrant."""
+    """Kiểm tra nhanh chế độ truy xuất hiện tại mà không tranh khóa file Qdrant."""
     if _SINGLETON_STORE is not None:
         if _SINGLETON_STORE.retrieval_mode == "DEGRADED" or getattr(_SINGLETON_STORE, "last_retrieval_mode", "") == "DEGRADED":
             return "DEGRADED"
         return "REAL_HYBRID"
-    lock_file = DEFAULT_QDRANT_PATH / ".lock"
-    if not DEFAULT_QDRANT_PATH.exists() or lock_file.exists():
+    storage_db = DEFAULT_QDRANT_PATH / "collection" / DEFAULT_COLLECTION / "storage.sqlite"
+    if not DEFAULT_QDRANT_PATH.exists() or not storage_db.exists():
         return "DEGRADED"
     return "REAL_HYBRID"

@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react'
 import { Button } from '../components/ui/button'
 import type { Diagnosis } from '../lib/api'
 import type { RoleKey } from '../lib/roles'
+import { MarFiveRightsValidator } from '../domain/policies/marFiveRightsValidator'
+import { policyFor } from '../domain/policies/rolePolicy'
 import { ward, type Authority, type CarePlanState, type CaseRecord, type FiveRights, type NursingTaskItem, type Plan, type PlanPayload } from '../lib/ward'
 import { cn } from '../lib/utils'
 import { pingActivity } from '../lib/activity'
@@ -173,13 +175,7 @@ export function NursingTaskBoard({ cid, role, rec, sheetVersion, onToast, onChan
   const [holdTaskTarget, setHoldTaskTarget] = useState<NursingTaskItem | null>(null)
   const [holdReason, setHoldReason] = useState('')
   const [holding, setHolding] = useState(false)
-  const [fiveRights, setFiveRights] = useState<FiveRights>({
-    right_patient: true,
-    right_drug: true,
-    right_dose: true,
-    right_route: true,
-    right_time: true,
-  })
+  const [fiveRights, setFiveRights] = useState<FiveRights>(() => MarFiveRightsValidator.createInitial())
   const [secondNurse, setSecondNurse] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -195,12 +191,19 @@ export function NursingTaskBoard({ cid, role, rec, sheetVersion, onToast, onChan
 
   const complete = async () => {
     if (!activeTask) return
+    const check = MarFiveRightsValidator.validate(fiveRights, Boolean(activeTask.requires_double_check), dualSignEnforced, secondNurse)
+    if (!check.valid) {
+      setErr(check.errorMessage)
+      return
+    }
     setSubmitting(true)
     setErr(null)
     try {
       await ward.completeTask(cid, activeTask.task_id, fiveRights, secondNurse.trim() || undefined)
       onToast(`Đã ghi nhận thực hiện: ${activeTask.title}`)
       setActiveTask(null)
+      setFiveRights(MarFiveRightsValidator.createInitial())
+      setSecondNurse('')
       load()
       onChanged?.()
     } catch (e: unknown) {
@@ -384,9 +387,18 @@ export function NursingTaskBoard({ cid, role, rec, sheetVersion, onToast, onChan
                 </div>
               </div>
 
-              {!isDone && !isHeld && !isLocked && !isCancelled && role === 'nurse' && (
+              {!isDone && !isHeld && !isLocked && !isCancelled && policyFor(role).canRecordVitalsAndMar() && (
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <Button size="sm" className="min-h-[44px] px-4" onClick={() => { setActiveTask(t); setErr(null) }}>
+                  <Button
+                    size="sm"
+                    className="min-h-[44px] px-4"
+                    onClick={() => {
+                      setFiveRights(MarFiveRightsValidator.createInitial())
+                      setSecondNurse('')
+                      setActiveTask(t)
+                      setErr(null)
+                    }}
+                  >
                     <Check className="size-4 mr-1" /> Xác nhận 5 Đúng
                   </Button>
                   <Button
@@ -405,7 +417,14 @@ export function NursingTaskBoard({ cid, role, rec, sheetVersion, onToast, onChan
       </div>
 
       {holdTaskTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hoãn Cữ Thuốc Tại Giường"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+          onKeyDown={(e) => { if (e.key === 'Escape' && !holding) setHoldTaskTarget(null) }}
+          onClick={(e) => { if (e.target === e.currentTarget && !holding) setHoldTaskTarget(null) }}
+        >
           <div className="w-full max-w-md rounded-2xl border border-line bg-card p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
               <div>
@@ -441,7 +460,14 @@ export function NursingTaskBoard({ cid, role, rec, sheetVersion, onToast, onChan
       )}
 
       {activeTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bảng Kiểm 5 Đúng & Ghi Giờ Thực Hiện"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+          onKeyDown={(e) => { if (e.key === 'Escape' && !submitting) setActiveTask(null) }}
+          onClick={(e) => { if (e.target === e.currentTarget && !submitting) setActiveTask(null) }}
+        >
           <div className="w-full max-w-lg rounded-2xl border border-line bg-card p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
               <div>
@@ -503,7 +529,15 @@ export function NursingTaskBoard({ cid, role, rec, sheetVersion, onToast, onChan
               <Button variant="outline" onClick={() => setActiveTask(null)}>Hủy</Button>
               <Button
                 className="min-h-[44px]"
-                disabled={submitting || (dualSignEnforced && activeTask.requires_double_check && !secondNurse.trim())}
+                disabled={
+                  submitting ||
+                  !MarFiveRightsValidator.validate(
+                    fiveRights,
+                    Boolean(activeTask.requires_double_check),
+                    dualSignEnforced,
+                    secondNurse,
+                  ).valid
+                }
                 onClick={complete}
               >
                 {submitting ? 'Đang lưu...' : 'Xác Nhận Đã Thực Hiện'}
@@ -663,7 +697,7 @@ export function NursingPlan({ cid, role, version, onToast, onChanged }: { cid: s
           <PlanView plan={st.plan} />
         </section>
       )}
-      {!nurse && !st.plan && !st.locked && <p className="m-0 text-muted">Điều dưỡng chưa lưu kế hoạch. {role === 'doctor_order' ? 'Bác sĩ xem và góp ý sau khi có kế hoạch.' : 'Dược sĩ lâm sàng không tham gia kế hoạch điều dưỡng.'}</p>}
+      {!nurse && !st.plan && !st.locked && <p className="m-0 text-muted">Điều dưỡng chưa lưu kế hoạch. {policyFor(role).isDoctor ? 'Bác sĩ xem và góp ý sau khi có kế hoạch.' : 'Dược sĩ lâm sàng không tham gia kế hoạch điều dưỡng.'}</p>}
 
       {nurse && (
         <section className="rounded-2xl border border-line bg-card p-3">

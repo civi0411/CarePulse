@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from 'react'
 import { Button } from '../components/ui/button'
 import type { CareNote } from '../lib/api'
+import { policyFor } from '../domain/policies/rolePolicy'
 import type { RoleKey } from '../lib/roles'
 import { cn } from '../lib/utils'
 import { ward, type CaseRecord, type Sheet } from '../lib/ward'
@@ -71,67 +72,65 @@ export function UnifiedNursing({
 
   return (
     <div className="grid gap-3.5">
-      {/* Thanh 3 Phân khu Điều dưỡng rõ ràng */}
-      <section className="rounded-xl border border-line bg-card p-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="inline-flex flex-wrap rounded-xl bg-soft p-1 border border-line/60" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={subTab === 'mar'}
-              onClick={() => setSubTab('mar')}
-              className={cn(
-                'flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-all cursor-pointer min-h-[40px]',
-                subTab === 'mar' ? 'bg-card text-ink shadow-xs' : 'text-muted hover:text-ink',
-              )}
-            >
-              <Clock className="size-4 text-sky" />
-              <span>1. MAR 24h & Sinh hiệu</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={subTab === 'plan'}
-              onClick={() => setSubTab('plan')}
-              className={cn(
-                'flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-all cursor-pointer min-h-[40px]',
-                subTab === 'plan' ? 'bg-card text-ink shadow-xs' : 'text-muted hover:text-ink',
-              )}
-            >
-              <ClipboardList className="size-4 text-ok" />
-              <span>2. Kế hoạch NANDA & SOP</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={subTab === 'note'}
-              onClick={() => setSubTab('note')}
-              className={cn(
-                'flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-all cursor-pointer min-h-[40px]',
-                subTab === 'note' ? 'bg-card text-ink shadow-xs' : 'text-muted hover:text-ink',
-              )}
-            >
-              <NotebookPen className="size-4 text-sky" />
-              <span>3. Mẫu 37/BV2 – 38/BV2 (TT 32/2023)</span>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            {subTab === 'note' && (
-              <Button size="sm" variant="ghost" onClick={() => setNoteReloadKey((k) => k + 1)}>
-                <RefreshCw className="size-3.5 mr-1" /> Đồng bộ Y lệnh
-              </Button>
+      {/* Thanh 3 Phân khu Điều dưỡng gọn phẳng */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex flex-wrap rounded-xl bg-paper p-1 border border-line" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'mar'}
+            onClick={() => setSubTab('mar')}
+            className={cn(
+              'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-all cursor-pointer min-h-[36px]',
+              subTab === 'mar' ? 'bg-card text-ink shadow-xs' : 'text-muted hover:text-ink',
             )}
-          </div>
+          >
+            <Clock className="size-4 text-sky" />
+            <span>1. MAR 24h & Sinh hiệu</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'plan'}
+            onClick={() => setSubTab('plan')}
+            className={cn(
+              'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-all cursor-pointer min-h-[36px]',
+              subTab === 'plan' ? 'bg-card text-ink shadow-xs' : 'text-muted hover:text-ink',
+            )}
+          >
+            <ClipboardList className="size-4 text-ok" />
+            <span>2. Kế hoạch NANDA & SOP</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'note'}
+            onClick={() => setSubTab('note')}
+            className={cn(
+              'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-all cursor-pointer min-h-[36px]',
+              subTab === 'note' ? 'bg-card text-ink shadow-xs' : 'text-muted hover:text-ink',
+            )}
+          >
+            <NotebookPen className="size-4 text-sky" />
+            <span>3. Mẫu 37/BV2 – 38/BV2 (TT 32/2023)</span>
+          </button>
         </div>
-      </section>
+
+        {subTab === 'note' && (
+          <Button size="sm" variant="ghost" onClick={() => setNoteReloadKey((k) => k + 1)}>
+            <RefreshCw className="size-3.5 mr-1" /> Đồng bộ Y lệnh
+          </Button>
+        )}
+      </div>
 
       {/* Phân khu 1 (Mặc định): Thực hiện Y lệnh MAR 24h & Nhập Sinh hiệu / Foley tại giường */}
       {subTab === 'mar' && (
         <div className="grid gap-3.5">
-          <QuickBedsideVitalsBar key={cid} cid={cid} rec={rec} onToast={onToast} onChanged={onChanged} />
+          {policyFor(role).canRecordVitalsAndMar() && (
+            <QuickBedsideVitalsBar key={cid} cid={cid} rec={rec} onToast={onToast} onChanged={onChanged} />
+          )}
           <NursingTaskBoard cid={cid} role={role} rec={rec} sheetVersion={sheet.version} onToast={onToast} onChanged={onChanged} />
           {deviceLedgerEnabled && rec.clinicalBrief?.bedside_devices && rec.clinicalBrief.bedside_devices.length > 0 && (
             <section className="rounded-xl border border-line bg-card p-3.5 text-[12.5px]">

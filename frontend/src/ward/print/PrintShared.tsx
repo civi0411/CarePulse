@@ -1,4 +1,4 @@
-import type { CaseRecord, Sheet } from '../../lib/ward'
+import type { CaseRecord, NursingTaskItem, Sheet } from '../../lib/ward'
 
 export type TemplateId =
   | 'cls_order'
@@ -24,6 +24,7 @@ export const TEMPLATES: { id: TemplateId; title: string; subtitle: string }[] = 
 export interface PrintTemplateProps {
   rec: CaseRecord
   sheet: Sheet
+  tasks?: NursingTaskItem[]
   printedAt: string
   auditHash: string
 }

@@ -142,8 +142,29 @@ export function InpatientTreatmentSheetTemplate({ rec, sheet, printedAt, auditHa
   )
 }
 
-export function Mar24hChartTemplate({ rec, sheet, printedAt, auditHash }: PrintTemplateProps) {
+export function Mar24hChartTemplate({ rec, sheet, tasks = [], printedAt, auditHash }: PrintTemplateProps) {
   const drugOrders = sheet.lines.filter((l) => !l.removed && l.kind === 'drug')
+  const slots = ['08:00', '12:00', '16:00', '20:00']
+  const taskCell = (drugName: string, slot: string) => {
+    const matched = tasks.filter(
+      (t) =>
+        t.title.toLowerCase().includes(drugName.toLowerCase().split(' ')[0]) &&
+        (t.scheduled_time || '').startsWith(slot.slice(0, 2)),
+    )
+    if (!matched.length) return '[___]'
+    const t = matched[0]
+    if (t.status === 'COMPLETED') return '✓'
+    if (t.status === 'HELD') return 'HOÃN'
+    if (t.status === 'CANCELLED') return 'NGỪNG'
+    return '[___]'
+  }
+  const signerLabel = (drugName: string) => {
+    const done = tasks.find(
+      (t) => t.title.toLowerCase().includes(drugName.toLowerCase().split(' ')[0]) && t.status === 'COMPLETED',
+    )
+    if (!done) return 'ĐD: [___]'
+    return `ĐD: ${done.executed_by || 'Đã ký'}${done.double_check_nurse_id ? ` / ĐK: ${done.double_check_nurse_id}` : ''}`
+  }
   return (
     <div>
       <HospitalHeader formCode="JCI IPSG 1-3" formTitle="BẢNG MAR & CÔNG KHAI THUỐC 24 GIỜ" />
@@ -153,10 +174,9 @@ export function Mar24hChartTemplate({ rec, sheet, printedAt, auditHash }: PrintT
           <tr className="bg-neutral-100">
             <th className="border border-black p-1 text-center w-8">#</th>
             <th className="border border-black p-1 text-left">Tên thuốc, hàm lượng, đường dùng</th>
-            <th className="border border-black p-1 text-center w-16">08:00</th>
-            <th className="border border-black p-1 text-center w-16">12:00</th>
-            <th className="border border-black p-1 text-center w-16">16:00</th>
-            <th className="border border-black p-1 text-center w-16">20:00</th>
+            {slots.map((s) => (
+              <th key={s} className="border border-black p-1 text-center w-16">{s}</th>
+            ))}
             <th className="border border-black p-1 text-center w-24">ĐD Ký / Đối kiểm</th>
           </tr>
         </thead>
@@ -170,13 +190,14 @@ export function Mar24hChartTemplate({ rec, sheet, printedAt, auditHash }: PrintT
                   {[ln.dose, ln.route, ln.frequency].filter(Boolean).join(' · ') || '[___]'}
                 </div>
               </td>
-              <td className="border border-black p-1 text-center font-bold">✓</td>
-              <td className="border border-black p-1 text-center">[___]</td>
-              <td className="border border-black p-1 text-center">[___]</td>
-              <td className="border border-black p-1 text-center font-bold">✓</td>
+              {slots.map((slot) => (
+                <td key={slot} className="border border-black p-1 text-center font-bold">
+                  {taskCell(ln.drug, slot)}
+                </td>
+              ))}
               <td className="border border-black p-1 text-center text-[10px]">
-                ĐD: [___]
-                {ln.highAlert && <div className="font-bold text-danger">IPSG 3: Đã đối kiểm</div>}
+                {signerLabel(ln.drug)}
+                {ln.highAlert && <div className="font-bold text-danger">IPSG 3: Nguy cơ cao</div>}
               </td>
             </tr>
           ))}

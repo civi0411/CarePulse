@@ -1,9 +1,16 @@
 // Client cho backend/app/presentation/ward_api.py: hồ sơ ca minh họa, phiếu y lệnh, kế hoạch điều dưỡng.
 // Không lưu gì xuống trình duyệt: mọi trạng thái nằm ở backend (bộ nhớ, dữ liệu minh họa).
-import { ApiError, type CareNote, type Diagnosis } from './api'
+import {
+  applyAuthHeader,
+  getActingRole,
+  setActingRole,
+} from '../infrastructure/http/authTokenProvider'
+import { UnifiedHttpClient } from '../infrastructure/http/httpClient'
+import type { CareNote, Diagnosis } from './api'
 import type { RoleKey } from './roles'
 
-const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1/ward'
+export { getActingRole, setActingRole }
+export const setAuth = applyAuthHeader
 
 // known=false: mã không có trong danh mục ICD-10 của kho tri thức, title lấy từ hồ sơ
 export type Dx = { icd10: string; primary?: boolean; title: string; known?: boolean }
@@ -306,41 +313,13 @@ export type PlanPayload = {
   custom: string[]; reviewed: boolean
 }
 
-// Vai đang thao tác chỉ dùng để chọn token. Backend lấy danh tính và vai từ token đã ký, không từ body.
-// Token cấp bằng scripts/security/issue_dev_token.py, đặt trong frontend/.env.local (VITE_WARD_TOKEN_<VAI>),
-// chỉ dùng khi SSO chưa liên kết; giữ trong bộ nhớ trang, không lưu xuống trình duyệt.
-let actingRole: RoleKey = 'supervisor'
-export const getActingRole = () => actingRole
-export const setActingRole = (role: RoleKey) => { actingRole = role }
-const tokenFor = (role: RoleKey, path?: string): string | undefined => {
-  if (role === 'supervisor') {
-    const p = path || ''
-    if (p.includes('/exceptions') || p.includes('/pharmacist')) return import.meta.env.VITE_WARD_TOKEN_DOCTOR_DRUG
-    if (p.includes('/vitals') || p.includes('/tasks/') || p.endsWith('/careplan') || p.endsWith('/requests')) {
-      return import.meta.env.VITE_WARD_TOKEN_NURSE || import.meta.env.VITE_WARD_TOKEN_DOCTOR_ORDER
-    }
-    return import.meta.env.VITE_WARD_TOKEN_DOCTOR_ORDER
-  }
-  return import.meta.env[`VITE_WARD_TOKEN_${role.toUpperCase()}`]
-}
-// Token của vai đang thao tác (nếu có), dùng chung cho mọi API cần biết vai
-export const setAuth = (headers: Headers, path?: string) => {
-  const t = tokenFor(actingRole, path)
-  if (t) headers.set('Authorization', `Bearer ${t}`)
-}
-
+const wardHttp = new UnifiedHttpClient('/api/v1/ward')
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.body) headers.set('Content-Type', 'application/json')
-  setAuth(headers, `${init.method || 'GET'}:${path}`)
-  const res = await fetch(`${BASE}${path}`, { ...init, headers, cache: 'no-store', credentials: 'omit' })
-  if (!res.ok) {
-    const detail = await res.json().then((j) => (typeof j.detail === 'string' ? j.detail : 'Yêu cầu không hợp lệ')).catch(() => res.statusText)
-    throw new ApiError(res.status, detail)
-  }
-  return res.json() as Promise<T>
+  return wardHttp.request<T>(path, { ...init, headers })
 }
-const post = <T,>(path: string, body: unknown) => call<T>(path, { method: 'POST', body: JSON.stringify(body) })
+const post = <T,>(path: string, body: unknown) => wardHttp.postJson<T>(path, body)
 const p = (cid: string) => `/patients/${encodeURIComponent(cid)}`
 
 export type ClsEventRequest = {
@@ -447,15 +426,13 @@ export const STATUS_LABEL: Record<SheetStatus, string> = { draft: 'Bản nháp',
 export const KIND_LABEL: Record<LineKind, string> = { drug: 'Thuốc', lab: 'Xét nghiệm', monitor: 'Theo dõi', other: 'Khác' }
 
 // Cây NANDA-I · NOC · NIC của CP03 (backend/app/presentation/api_v1/routers/care_plans_router.py)
-const CP_BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1/care-plans'
-async function cp<T>(path: string): Promise<T> {
-  const res = await fetch(`${CP_BASE}${path}`, { cache: 'no-store', credentials: 'omit' })
-  if (!res.ok) throw new ApiError(res.status, 'Không tải được quy trình CP03')
-  return res.json() as Promise<T>
-}
+const cp03Http = new UnifiedHttpClient('/api/v1/care-plans')
 export const cp03 = {
-  list: () => cp<{ procedures: Cp03Procedure[] }>('').then((r) => r.procedures.filter((x) => x.so_hoa !== 'chua' && x.thu_muc)),
-  tree: (id: string) => cp<Cp03Tree>(`/${encodeURIComponent(id)}`),
+  list: () =>
+    cp03Http
+      .get<{ procedures: Cp03Procedure[] }>('', 'Không tải được quy trình CP03')
+      .then((r) => r.procedures.filter((x) => x.so_hoa !== 'chua' && x.thu_muc)),
+  tree: (id: string) => cp03Http.get<Cp03Tree>(`/${encodeURIComponent(id)}`, 'Không tải được quy trình CP03'),
 }
 // Gợi ý quy trình CP03 gần nhất theo mã ICD-10 chính. Điều dưỡng tự chọn lại nếu không phù hợp.
 export const CP03_BY_ICD: Record<string, string> = { 'J44.1': 'qt01', 'I50.9': 'qt03', 'I21.9': 'qt03', 'I20.0': 'qt04' }

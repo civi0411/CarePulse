@@ -23,6 +23,10 @@ import { Button } from '../components/ui/button'
 import { SlideDrawer, StatusBadge } from '../components/ui/clinical'
 import type { RoleKey } from '../lib/roles'
 import { cn } from '../lib/utils'
+import { GateLifecycleCalculator } from '../domain/policies/gateLifecycleCalculator'
+import { policyFor } from '../domain/policies/rolePolicy'
+import { AccessibleDialog } from '../presentation/design-system/AccessibleDialog'
+import { GateStepper } from '../presentation/design-system/GateStepper'
 import { ward, type CaseListItem } from '../lib/ward'
 import { Activity } from '../ward/Activity'
 import { ErrorNote } from '../ward/bits'
@@ -72,6 +76,8 @@ export function PatientWorkspace({
   const [clsSimOpen, setClsSimOpen] = useState(false)
   const [toolsOpen, setToolsOpen] = useState(false)
   const [discharging, setDischarging] = useState(false)
+  const [dischargeConfirmOpen, setDischargeConfirmOpen] = useState(false)
+  const policy = policyFor(role)
   const toolsRef = useRef<HTMLDivElement>(null)
 
   const head = cases?.find((c) => c.id === cid) ?? null
@@ -151,9 +157,9 @@ export function PatientWorkspace({
       <WorkspaceCtx.Provider value={ws}>
         <div className="flex min-h-0 flex-1 flex-col bg-bg">
           {/* Dải Thông Tin Bệnh Nhân Ghim + Thanh Tab */}
-          <header className="sticky top-0 z-10 border-b border-line bg-paper px-3 pt-2.5 sm:px-6 shrink-0">
+          <header className="sticky top-0 z-10 border-b border-line bg-paper px-3 pt-2 sm:px-6 shrink-0">
             <div className="mx-auto max-w-6xl">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <Button size="sm" variant="ghost" onClick={onBack} className="!px-2">
                     <ArrowLeft className="size-4" />
@@ -218,23 +224,27 @@ export function PatientWorkspace({
                     </Button>
                     {toolsOpen && (
                       <div className="absolute right-0 z-30 mt-1 w-60 rounded-xl border border-line bg-card p-1.5 text-[13px] shadow-lg">
-                        <button
-                          type="button"
-                          onClick={() => { setToolsOpen(false); setClsSimOpen(true) }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-ink hover:bg-soft cursor-pointer"
-                        >
-                          <TestTube className="size-4 text-sky" />
-                          <span>Mô phỏng LIS/PACS trả CLS</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={discharging}
-                          onClick={() => void handleDischarge()}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-ink hover:bg-soft cursor-pointer disabled:opacity-50"
-                        >
-                          <LogOut className="size-4 text-ok" />
-                          <span>{discharging ? 'Đang chốt xuất viện…' : 'Chốt Xuất viện & Mẫu 01'}</span>
-                        </button>
+                        {policy.canOrderCls() && (
+                          <button
+                            type="button"
+                            onClick={() => { setToolsOpen(false); setClsSimOpen(true) }}
+                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-ink hover:bg-soft cursor-pointer"
+                          >
+                            <TestTube className="size-4 text-sky" />
+                            <span>Mô phỏng LIS/PACS trả CLS</span>
+                          </button>
+                        )}
+                        {policy.canDischargePatient() && (
+                          <button
+                            type="button"
+                            disabled={discharging}
+                            onClick={() => { setToolsOpen(false); setDischargeConfirmOpen(true) }}
+                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-ink hover:bg-soft cursor-pointer disabled:opacity-50"
+                          >
+                            <LogOut className="size-4 text-ok" />
+                            <span>{discharging ? 'Đang chốt xuất viện…' : 'Chốt Xuất viện & Mẫu 01'}</span>
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -272,6 +282,12 @@ export function PatientWorkspace({
             </div>
           </header>
 
+          {rec && (
+            <GateStepper
+              gates={GateLifecycleCalculator.evaluate(rec, sheet, Boolean(head?.dischargedAt))}
+            />
+          )}
+
           {/* Nội dung chính rộng rãi (1 cột tập trung) */}
           <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-6xl p-4 sm:p-6">
@@ -283,7 +299,7 @@ export function PatientWorkspace({
                   </span>
                 </div>
               )}
-              {err && <ErrorNote msg={err} onClose={() => {}} />}
+              {err && <ErrorNote msg={err} onClose={reload} />}
               {!rec || !sheet ? (
                 !err && <p className="note m-0">Đang tải hồ sơ lâm sàng…</p>
               ) : (
@@ -374,6 +390,11 @@ export function PatientWorkspace({
               )
             })}
           </ul>
+          {(cases?.length ?? 0) > 60 && !bedFilter.trim() && (
+            <div className="border-t border-line bg-paper px-3 py-2 text-[11.5px] text-muted shrink-0">
+              Hiển thị 60 / {cases?.length ?? 0} ca đầu tiên — nhập tên, phòng hoặc ICD-10 để lọc toàn bộ.
+            </div>
+          )}
         </SlideDrawer>
 
         {printTemplate && rec && sheet && (
@@ -384,6 +405,32 @@ export function PatientWorkspace({
             initialTemplate={printTemplate}
           />
         )}
+
+        <AccessibleDialog
+          open={dischargeConfirmOpen}
+          title="Xác nhận Chốt Xuất viện (GATE 5)"
+          onClose={() => {
+            if (!discharging) setDischargeConfirmOpen(false)
+          }}
+        >
+          <p className="m-0 text-[13.5px] text-ink-2 leading-relaxed">
+            Thao tác này sẽ đóng đợt điều trị nội trú của người bệnh <b>{head?.label ?? cid}</b> và sinh Tổng kết bệnh án (Mẫu 01/BV-BYT). Bạn chắc chắn muốn tiếp tục?
+          </p>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="outline" disabled={discharging} onClick={() => setDischargeConfirmOpen(false)}>
+              Hủy
+            </Button>
+            <Button
+              disabled={discharging}
+              onClick={() => {
+                setDischargeConfirmOpen(false)
+                void handleDischarge()
+              }}
+            >
+              {discharging ? 'Đang xử lý…' : 'Xác nhận Xuất viện'}
+            </Button>
+          </div>
+        </AccessibleDialog>
 
         {clsSimOpen && (
           <ClsSimulationModal

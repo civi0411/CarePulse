@@ -24,7 +24,7 @@ const SCENARIOS: Scenario[] = [
     tier: 'TIER_A_CERTIFIED',
     modality: 'blood_lab',
     icon: TestTube,
-    color: 'text-rose-600 bg-rose-50 border-rose-200',
+    color: 'text-danger bg-danger-soft border-danger/30',
     clinicalImpact: 'Tự động tạm hoãn cữ Spironolactone/ACEi trên MAR; tạo chỉ định ECG khẩn; mở cảnh báo Dược lâm sàng.',
     event: {
       tier: 'TIER_A_CERTIFIED',
@@ -42,7 +42,7 @@ const SCENARIOS: Scenario[] = [
     tier: 'TIER_A_CERTIFIED',
     modality: 'ecg',
     icon: HeartPulse,
-    color: 'text-amber-600 bg-amber-50 border-amber-200',
+    color: 'text-warn bg-warn-soft border-warn/30',
     clinicalImpact: 'Phanh an toàn DDI chặn ngay kháng sinh Levofloxacin/Moxifloxacin (nguy cơ Xoắn đỉnh); gợi ý chuyển kháng sinh nhóm Beta-lactam.',
     event: {
       tier: 'TIER_A_CERTIFIED',
@@ -60,7 +60,7 @@ const SCENARIOS: Scenario[] = [
     tier: 'TIER_A_CERTIFIED',
     modality: 'imaging',
     icon: AlertTriangle,
-    color: 'text-red-600 bg-red-50 border-red-200',
+    color: 'text-danger bg-danger-soft border-danger/30',
     clinicalImpact: 'PIVOT Chẩn đoán sang Thủng tạng rỗng cấp cứu Ngoại khoa; rút lại (Retract) phác đồ nội khoa cũ; yêu cầu hội chẩn khẩn Ngoại.',
     event: {
       tier: 'TIER_A_CERTIFIED',
@@ -77,7 +77,7 @@ const SCENARIOS: Scenario[] = [
     tier: 'TIER_C_AI_MODEL',
     modality: 'imaging',
     icon: Cpu,
-    color: 'text-indigo-600 bg-indigo-50 border-indigo-200',
+    color: 'text-clinical-ai bg-clinical-ai-soft border-clinical-ai/30',
     clinicalImpact: 'Gợi ý từ AI (độ tin cậy 88%): đang chờ Bác sĩ xác nhận trước khi áp dụng chính thức.',
     event: {
       tier: 'TIER_C_AI_MODEL',
@@ -204,11 +204,11 @@ export function ClsSimulationModal({
           </div>
 
           {/* Scenario Details Box */}
-          <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3.5 text-[13px]">
-            <b className="text-indigo-950 flex items-center gap-1.5 font-bold mb-1">
-              <Stethoscope className="size-4 text-indigo-600" /> Tác động phân bổ lâm sàng (Deterministic 5-Way Fan-Out):
+          <div className="rounded-xl border border-clinical-ai/30 bg-clinical-ai-soft/50 p-3.5 text-[13px]">
+            <b className="text-clinical-ai flex items-center gap-1.5 font-bold mb-1">
+              <Stethoscope className="size-4 text-clinical-ai" /> Tác động phân bổ lâm sàng (Deterministic 5-Way Fan-Out):
             </b>
-            <p className="m-0 text-indigo-900 leading-relaxed">
+            <p className="m-0 text-ink leading-relaxed">
               {selected.clinicalImpact}
             </p>
           </div>
@@ -233,8 +233,8 @@ export function ClsSimulationModal({
                 <div className="space-y-1.5">
                   <span className="text-[12px] font-semibold text-danger block">Cảnh báo an toàn kích hoạt:</span>
                   {result.safety_alerts.map((al: { message?: string; title?: string }, i: number) => (
-                    <div key={i} className="text-[12.5px] bg-rose-50 text-rose-800 p-2 rounded-lg border border-rose-200 flex items-start gap-1.5">
-                      <ShieldAlert className="size-3.5 shrink-0 mt-0.5 text-rose-600" />
+                    <div key={i} className="text-[12.5px] bg-danger-soft text-danger p-2 rounded-lg border border-danger/30 flex items-start gap-1.5">
+                      <ShieldAlert className="size-3.5 shrink-0 mt-0.5 text-danger" />
                       <span>{al.message || al.title}</span>
                     </div>
                   ))}
@@ -255,8 +255,8 @@ export function ClsSimulationModal({
               )}
 
               {result.nursing_mar_diffs && result.nursing_mar_diffs.length > 0 && (
-                <div className="rounded-lg bg-amber-50/70 border border-amber-200 p-2.5 text-[12.5px] text-amber-900">
-                  <b className="block text-amber-950 mb-1">Chỉ thị Điều dưỡng MAR (Đích 2):</b>
+                <div className="rounded-lg bg-warn-soft/70 border border-warn/30 p-2.5 text-[12.5px] text-ink">
+                  <b className="block text-warn mb-1">Chỉ thị Điều dưỡng MAR (Đích 2):</b>
                   {result.nursing_mar_diffs.map((md: { instruction_type?: string; reason?: string }, i: number) => (
                     <p key={i} className="m-0 leading-snug">
                       • <b>{md.instruction_type}</b>: {md.reason}
@@ -275,7 +275,7 @@ export function ClsSimulationModal({
           </Button>
           <Button
             size="sm"
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium"
+            className="bg-clinical-ai hover:opacity-90 text-white font-medium"
             disabled={loading}
             onClick={handleSimulate}
           >

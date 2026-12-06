@@ -70,14 +70,19 @@ class DiseaseCardGuidelineLoader(IKGBlockLoader):
 
                 for sec_name, items in card.get("prerequisite_workup", {}).items():
                     if isinstance(items, list):
-                        for item in items:
-                            loinc = item.get("loinc")
-                            if loinc:
-                                if loinc not in G:
-                                    G.add_node(loinc, node_type="LabTest", name_vi=item.get("name", loinc))
+                        for w_idx, item in enumerate(items):
+                            workup_id = str(item.get("loinc") or item.get("order_code") or "").strip()
+                            if workup_id:
+                                if workup_id not in G:
+                                    G.add_node(
+                                        workup_id,
+                                        node_type="LabTest",
+                                        name_vi=item.get("name", workup_id),
+                                        modality=item.get("modality", "blood_lab" if item.get("loinc") else "imaging"),
+                                    )
                                 G.add_edge(
-                                    code, loinc,
-                                    key="REQUIRES_PREREQUISITE_WORKUP",
+                                    code, workup_id,
+                                    key=f"REQ_WORKUP_{sec_name}_{w_idx}_{workup_id}",
                                     relation="REQUIRES_PREREQUISITE_WORKUP",
                                     order_code=item.get("order_code"),
                                     priority=item.get("priority", "STAT"),
@@ -87,12 +92,23 @@ class DiseaseCardGuidelineLoader(IKGBlockLoader):
 
                 for group_key, grp_data in card.get("candidate_orders", {}).items():
                     if isinstance(grp_data, dict) and "regimen" in grp_data:
-                        for med in grp_data.get("regimen", []):
+                        for m_idx, med in enumerate(grp_data.get("regimen", [])):
                             drug_gen = str(med.get("drug_generic") or "").strip().lower()
                             if drug_gen:
                                 if drug_gen not in G:
                                     G.add_node(drug_gen, node_type="Drug", name_en=drug_gen, name_vi=drug_gen)
-                                G.add_edge(code, drug_gen, key="RECOMMENDS_INITIAL_ORDER", relation="RECOMMENDS_INITIAL_ORDER", group=group_key, route=med.get("route", "IV"), dose=med.get("dose", ""), frequency=med.get("frequency", ""), line=grp_data.get("line", "1st"))
+                                G.add_edge(
+                                    code,
+                                    drug_gen,
+                                    key=f"REC_INIT_{group_key}_{m_idx}_{drug_gen}",
+                                    relation="RECOMMENDS_INITIAL_ORDER",
+                                    group=group_key,
+                                    route=med.get("route", "IV"),
+                                    dose=med.get("dose", ""),
+                                    frequency=med.get("frequency", ""),
+                                    line=grp_data.get("line", "1st"),
+                                    contraindicated_if=med.get("contraindicated_if", []),
+                                )
 
                 # NANDA / CP03 links from Disease Card
                 nm = card.get("nursing_monitoring_orders") or {}
@@ -103,51 +119,4 @@ class DiseaseCardGuidelineLoader(IKGBlockLoader):
                     G.add_edge(code, nc, key=f"NANDA_DC_{code}_{nc}", relation="TRIGGERS", monitoring_schedule=nm.get("monitoring_schedule", ""), procedure_id=nm.get("procedure_id", ""))
             except Exception as e:
                 logger.warning("Error loading disease card %s: %s", card_path, e)
-
-    def _load_order_sets(self, G: nx.MultiDiGraph, base: Path) -> None:
-        order_sets_path = base / "doctor" / "clinical_order_sets.yaml"
-        if not order_sets_path.exists():
-            return
-        try:
-            with open(order_sets_path, encoding="utf-8") as f:
-                os_data = yaml.load(f, Loader=SafeLoader) or {}
-            for os_item in os_data.get("order_sets", []):
-                code = str(os_item.get("icd10") or "").strip().upper()
-                if not code:
-                    continue
-                if code not in G:
-                    G.add_node(code, node_type="Condition")
-                G.nodes[code].update({
-                    "name_vi": os_item.get("condition_name_vi", code),
-                    "name_en": os_item.get("condition_name_en", code),
-                    "organ_system": os_item.get("organ_system", "GENERAL"),
-                    "emergency_priority": os_item.get("emergency_priority", "ROUTINE"),
-                    "has_order_set": True,
-                })
-                for w in os_item.get("prerequisite_workup", []):
-                    w_code = w.get("code")
-                    if w_code:
-                        ntype = "ImagingFinding" if w.get("modality") in ("XRAY", "CT", "MRI", "ULTRASOUND", "ECG") else "LabTest"
-                        if w_code not in G:
-                            G.add_node(w_code, node_type=ntype, name_vi=w.get("name", w_code))
-                        G.add_edge(code, w_code, key=f"REQ_WORKUP_{code}_{w_code}", relation="REQUIRES_PREREQUISITE_WORKUP", mandatory=w.get("mandatory", True), timing=w.get("timing", "STAT"), rationale=w.get("rationale", ""))
-                for med in os_item.get("medications", []):
-                    drug_str = str(med.get("drug") or "").strip().lower()
-                    if drug_str:
-                        if drug_str not in G:
-                            G.add_node(drug_str, node_type="Drug", name_en=drug_str, name_vi=drug_str)
-                        G.add_edge(code, drug_str, key=f"REC_ORDER_{code}_{drug_str[:20]}", relation="RECOMMENDS_INITIAL_ORDER", dose=med.get("dose", ""), route=med.get("route", "PO"), frequency=med.get("frequency", ""), rationale=med.get("rationale", ""), atc_code=med.get("atc_code", ""), is_high_alert=med.get("is_high_alert", False))
-                nursing = os_item.get("nursing_profile", {})
-                nanda_code = nursing.get("nanda_code")
-                proc_id = nursing.get("procedure_id")
-                if nanda_code:
-                    if nanda_code not in G:
-                        G.add_node(nanda_code, node_type="NANDADiagnosis", label=nursing.get("nanda_label", nanda_code))
-                    G.add_edge(code, nanda_code, key=f"NANDA_{code}_{nanda_code}", relation="TRIGGERS", monitoring_schedule=nursing.get("monitoring_schedule", ""), positioning=nursing.get("positioning", ""), procedure_id=proc_id or "")
-                    if proc_id:
-                        if proc_id not in G:
-                            G.add_node(proc_id, node_type="SOPProcedure", name_vi=proc_id)
-                        G.add_edge(nanda_code, proc_id, key=f"SOP_{nanda_code}_{proc_id}", relation="EXECUTES_SOP")
-        except Exception as e:
-            logger.warning("Error loading clinical_order_sets.yaml: %s", e)
 

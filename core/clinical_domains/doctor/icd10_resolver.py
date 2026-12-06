@@ -55,6 +55,8 @@ TIER_B_PARENT_MAPPING: Dict[str, str] = {
     "N39": "N39.0",
     "I26": "I26.9",
     "O24": "O24.4",
+    "E05": "E05.0",
+    "A91": "A97.1",
 }
 
 
@@ -75,7 +77,7 @@ class ICD10HierarchyResolver:
         self._load_order_sets()
 
     def _load_archetypes(self) -> None:
-        arch_file = self.base_path / "shared_standards" / "syndrome_archetypes.yaml"
+        arch_file = self.base_path / "shared_standards" / "who_icd10_chapter_guardrails.yaml"
         if arch_file.exists():
             try:
                 with open(arch_file, encoding="utf-8") as f:
@@ -296,7 +298,7 @@ class ICD10HierarchyResolver:
         target_chapter = "DEFAULT"
         if letter in ("A", "B"):
             target_chapter = "I"
-        elif letter == "C" or (letter == "D" and digits <= 48):
+        elif letter == "C" or (letter == "D" and digits <= 49):
             target_chapter = "II"
         elif letter == "D" and digits >= 50:
             target_chapter = "III"

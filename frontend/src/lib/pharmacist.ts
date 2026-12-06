@@ -1,9 +1,7 @@
+import { resolveApiHref } from '../infrastructure/http/httpClient'
 // Client cho chatbox trợ lý dược sĩ: POST /api/v1/chat (vai Dược sĩ lâm sàng).
 // Nội dung chỉ đi trong thân request, không lưu hội thoại.
-const ROOT = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '')
-
-// Link máy chủ trả về dạng tương đối "/api/..." (vd bản lưu PDF mở theo trang): ghép gốc API như các request khác
-export const apiHref = (url: string) => (url.startsWith('/api/') ? ROOT + url : url)
+export const apiHref = resolveApiHref
 
 export type PharmSource = {
   n: number; source_id: string; title: string; section: string; page: number | null; url: string

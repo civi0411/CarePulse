@@ -26,14 +26,21 @@ export function StartCard() {
   const [pasteOpen, setPasteOpen] = useState(false);
   const [paste, setPaste] = useState("");
   const asr = Boolean(ctl.health?.asr);
+  const canMic = asr || ctl.hasBrowserSpeech;
 
   return (
     <div className="vf-start">
-      <button className="vf-rec-big" type="button" disabled={!asr} onClick={() => void ctl.startMic()}>
+      <button className="vf-rec-big" type="button" disabled={!canMic} onClick={() => void ctl.startMic()}>
         <span className="vf-rec-core" aria-hidden />
         <span>
-          <strong>{asr ? "Bắt đầu ghi âm buổi khám" : "Chưa bật nhận dạng giọng nói"}</strong>
-          <span>{asr ? "Trò chuyện như bình thường, phiếu được ghi ngay trong lúc nói." : "Chạy ca mẫu hoặc dán hội thoại bên dưới."}</span>
+          <strong>{canMic ? "Bắt đầu ghi âm buổi khám" : "Chưa bật nhận dạng giọng nói"}</strong>
+          <span>
+            {asr
+              ? "Trò chuyện như bình thường, phiếu được ghi ngay trong lúc nói."
+              : ctl.hasBrowserSpeech
+                ? "Dùng micro trình duyệt (vi-VN), hoặc chạy ca mẫu / dán hội thoại bên dưới."
+                : "Chạy ca mẫu hoặc dán hội thoại bên dưới."}
+          </span>
         </span>
       </button>
       <div className="vf-or">hoặc</div>

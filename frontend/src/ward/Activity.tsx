@@ -21,7 +21,7 @@ const time = (iso: string) => {
 export function useActivity(cid: string) {
   const [server, setServer] = useState<ActivityItem[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
-  const [, setTick] = useState(0)
+  const [tick, setTick] = useState(0)
   const load = useCallback(() => {
     ward.activity(cid).then((evs) => { setServer(evs.map(describe)); setErr(null) }).catch(() => setErr('Không tải được lịch sử thao tác'))
   }, [cid])
@@ -33,7 +33,7 @@ export function useActivity(cid: string) {
     const t = setInterval(() => { if (document.visibilityState === 'visible') load() }, 15_000)
     return () => { offA(); offS(); clearInterval(t) }
   }, [cid, load])
-  const items = useMemo(() => [...(server ?? []), ...sessionItems(cid)].sort((a, b) => b.at.localeCompare(a.at)), [server, cid])
+  const items = useMemo(() => [...(server ?? []), ...sessionItems(cid)].sort((a, b) => b.at.localeCompare(a.at)), [server, cid, tick])
   return { items, loading: server === null && !err, err, reload: load }
 }
 

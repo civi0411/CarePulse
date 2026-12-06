@@ -1,3 +1,4 @@
+import { ShieldCheck } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useVisit } from "../context";
 import { CHECKLIST_GROUPS } from "../lib/format";
@@ -79,7 +80,7 @@ export function Outpatient() {
             <button type="button" className="vf-btn" disabled={locked || !p.undecided} onClick={() => ctl.acceptAllDrafts()}
               title="Áp dụng cho các mục đã ghi còn chờ duyệt; quyết định và chỉnh sửa trước đó được giữ">Xác nhận tất cả</button>
             <button type="button" className="vf-btn primary" disabled={locked || !ctl.hasApprovedRecord} onClick={() => void ctl.generatePlan()}>
-              ◆ Cổng A · Chốt hồ sơ & đề xuất điều trị
+              <ShieldCheck size={14} /> Cổng A · Chốt hồ sơ & đề xuất điều trị
             </button>
           </div>
         </div>

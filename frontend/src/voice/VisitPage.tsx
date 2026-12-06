@@ -1,6 +1,6 @@
 // ClinLoop · Khám ngoại trú bằng giọng nói (khối thu nhận VoiceForm) nối với lưới an toàn Làn 1 của CarePulse.
 // Toàn bộ trạng thái lượt khám nằm trong VisitController (port nguyên từ VoiceForm); trang này chỉ là bố cục.
-import { ArrowLeft, Mic, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Clock, Mic, RotateCcw, ShieldCheck } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Conversation } from './components/Conversation'
 import { Console } from './components/Console'
@@ -23,10 +23,10 @@ export function VisitPage({ onBack }: { onBack: () => void }) {
 }
 
 const STEPS = [
-  { n: '①', label: 'Ghi phiếu bằng giọng nói' },
-  { n: '②', label: 'Bác sĩ duyệt hồ sơ' },
-  { n: '③', label: 'Gợi ý điều trị có phanh an toàn' },
-  { n: '④', label: 'Xuất hồ sơ có nguồn' },
+  { n: '1.', label: 'Ghi phiếu bằng giọng nói' },
+  { n: '2.', label: 'Bác sĩ duyệt hồ sơ' },
+  { n: '3.', label: 'Gợi ý điều trị có phanh an toàn' },
+  { n: '4.', label: 'Xuất hồ sơ có nguồn' },
 ]
 
 function Shell({ error, onBack }: { error: string | null; onBack: () => void }) {
@@ -35,7 +35,7 @@ function Shell({ error, onBack }: { error: string | null; onBack: () => void }) 
   const step = ctl.exported ? 3 : ctl.plan ? 2 : ctl.mode === 'done' ? 1 : 0
   const h = ctl.health
   const note = error
-    ?? (h?.cloud && !h.credentials ? 'VoiceForm chưa có khóa mô hình: không ghi âm được, phiếu được điền bằng luật trích xuất.' : null)
+    ?? (h?.cloud && !h.credentials ? 'Chưa cấu hình khóa mô hình đám mây: dùng chế độ hội thoại mẫu hoặc dán lời thoại để trích xuất tiền định.' : null)
   const p = ctl.reviewProgress
 
   return (
@@ -54,9 +54,9 @@ function Shell({ error, onBack }: { error: string | null; onBack: () => void }) 
           </label>
         </div>
         <div className="vf-row">
-          <span className="vf-badge teal">Khối thu nhận · VoiceForm</span>
+          <span className="vf-badge teal">CarePulse · Tiếp nhận Ngoại trú</span>
           <span className={`vf-badge ${s > BASELINE_S ? 'crit' : 'sky'}`} title="Thời gian lượt khám so với nhập EForm trung bình 8 phút 30 giây">
-            ⏱ {fmtClock(s)} / mốc EForm 08:30
+            <Clock size={12} /> {fmtClock(s)} / mốc EForm 08:30
           </span>
           <button type="button" className="vf-btn sm" onClick={() => ctl.newCase()}><RotateCcw size={13} /> Ca mới</button>
         </div>
@@ -89,7 +89,7 @@ function Shell({ error, onBack }: { error: string | null; onBack: () => void }) 
             </>
           )}
           <button className="vf-btn primary" type="button" disabled={!ctl.result || ctl.live || ctl.inflight || ctl.outpatientBusy || ctl.reviewEditing}
-            onClick={() => void ctl.exportForm()}>◆ Cổng B · Xuất hồ sơ</button>
+            onClick={() => void ctl.exportForm()}><ShieldCheck size={14} /> Cổng B · Xuất hồ sơ</button>
         </div>
       </footer>
     </div>

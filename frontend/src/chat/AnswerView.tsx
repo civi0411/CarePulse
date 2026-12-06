@@ -22,7 +22,7 @@ function Feedback({ id, onToast }: { id: string; onToast: (m: string) => void })
     setState('done')
     onToast(r === 'up' ? 'Cảm ơn, đã ghi nhận phản hồi' : 'Đã ghi nhận, câu trả lời sẽ được rà soát')
   }
-  if (state === 'done') return <span className="note">Đã gửi phản hồi. Cảm ơn chị.</span>
+  if (state === 'done') return <span className="note">Đã gửi phản hồi. Cảm ơn đồng nghiệp.</span>
   if (state === 'why') {
     return (
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Lý do chưa đúng">
@@ -90,7 +90,7 @@ function Lookup({ a, onAsk, onOpen, onToast }: { a: Found } & Omit<Props, 'a'>) 
 export function AnswerView({ a, onAsk, onOpen, onToast }: Props) {
   switch (a.kind) {
     case 'intro':
-      return <div className="answer" data-mod={a.module ?? undefined}><p className="m-0">Chào chị, tôi là trợ lý điều dưỡng: tra cứu quy trình kèm nguồn và gợi ý kế hoạch chăm sóc.</p></div>
+      return <div className="answer" data-mod={a.module ?? undefined}><p className="m-0">Chào đồng nghiệp, tôi là trợ lý điều dưỡng: tra cứu quy trình kèm nguồn và gợi ý kế hoạch chăm sóc.</p></div>
     case 'out_of_scope':
       return (
         <div className="answer" data-mod={a.module ?? undefined}>
@@ -109,7 +109,7 @@ export function AnswerView({ a, onAsk, onOpen, onToast }: Props) {
     case 'clarify':
       return (
         <div className="answer">
-          <p className="m-0">Tôi chưa chắc chị cần chức năng nào. Chị chọn giúp:</p>
+          <p className="m-0">Chưa rõ nhu cầu tra cứu. Vui lòng chọn chức năng phù hợp:</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {a.options.map((o) => (
               <Button key={o.task} size="sm" variant="outline" onClick={() => onAsk(a.question, o.task)}>{o.label}</Button>

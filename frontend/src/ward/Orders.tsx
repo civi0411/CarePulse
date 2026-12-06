@@ -4,6 +4,8 @@
 import { CircleSlash, ClipboardList, Download, FilePlus2, History, MessageSquare, Pencil, ShieldAlert, Trash2, Undo2, Workflow } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../components/ui/button'
+import { policyFor } from '../domain/policies/rolePolicy'
+import { AccessibleDialog } from '../presentation/design-system/AccessibleDialog'
 import type { RoleKey } from '../lib/roles'
 import { KIND_LABEL, signerOf, ward, type CaseRecord, type LineFields, type OrderLine, type Sheet, type SourceBrief } from '../lib/ward'
 import { cn } from '../lib/utils'
@@ -73,7 +75,7 @@ const OVERRIDE_REASONS = [
   { code: 'SPECIALIST_CONSENSUS', label: 'Đồng thuận liên chuyên khoa / Hội chẩn' },
 ]
 
-function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine; role: RoleKey; sources: Record<string, SourceBrief>; act: Act; cid: string; safetyVersion?: number }) {
+function LineCard({ l, role, sources, act, cid, sheetVersion, safetyVersion }: { l: OrderLine; role: RoleKey; sources: Record<string, SourceBrief>; act: Act; cid: string; sheetVersion: number; safetyVersion?: number }) {
   const [mode, setMode] = useState<'view' | 'edit' | 'comment' | 'remove' | 'override'>('view')
   const [text, setText] = useState('')
   const [overrideReason, setOverrideReason] = useState('BENEFIT_OUTWEIGHS_RISK')
@@ -94,7 +96,7 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
     )
   }
   return (
-    <li className={cn('answer !p-0', blocked && !l.overridden && 'is-error', l.overridden && 'border-amber-300 bg-amber-50/20')} data-mod="3">
+    <li className={cn('answer !p-0', blocked && !l.overridden && 'is-error', l.overridden && 'border-warn/40 bg-warn-soft/20')} data-mod="3">
       <div className="px-4 pt-3 pb-3 sm:pl-5">
         <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[12px]">
           <span className="code">{l.id}</span>
@@ -116,7 +118,7 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
         )}
         {l.reason && <p className="m-0 mt-0.5 text-[13.5px] text-muted">Lý do: {l.reason}</p>}
         {l.override_note && (
-          <p className="m-0 mt-1 text-[12.5px] text-amber-900 bg-amber-50/80 p-2 rounded-lg border border-amber-200">
+          <p className="m-0 mt-1 text-[12.5px] text-warn bg-warn-soft/60 p-2 rounded-lg border border-warn/30">
             <b>Ghi chú lâm sàng ghi đè:</b> {l.override_note} {l.overridden_by && <span className="text-muted font-normal">(BS: {l.overridden_by})</span>}
           </p>
         )}
@@ -169,14 +171,14 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
         <ConfirmPills confirm={l.confirm} me={role} />
         <div className="ml-auto flex flex-wrap gap-1.5">
           {signer && (mine ? (
-            <Button size="sm" variant="ghost" onClick={() => act(() => ward.confirm(cid, l.id, false), 'Đã bỏ xác nhận')}><Undo2 />Bỏ xác nhận</Button>
+            <Button size="sm" variant="ghost" onClick={() => act(() => ward.confirm(cid, l.id, false, sheetVersion), 'Đã bỏ xác nhận')}><Undo2 />Bỏ xác nhận</Button>
           ) : (
             <Button size="sm" disabled={!canConfirm} title={!canConfirm ? 'Dòng bị chặn: cần sửa dòng hoặc ghi đè có lý do' : undefined}
-              onClick={() => act(() => ward.confirm(cid, l.id), 'Đã xác nhận dòng')}>Xác nhận</Button>
+              onClick={() => act(() => ward.confirm(cid, l.id, true, sheetVersion), 'Đã xác nhận dòng')}>Xác nhận</Button>
           ))}
           {isDoctor ? <>
             {blocked && !l.overridden && (
-              <Button size="sm" variant="outline" className="border-rose-400 text-rose-700 hover:bg-rose-50" onClick={() => setMode(mode === 'override' ? 'view' : 'override')}>
+              <Button size="sm" variant="outline" className="border-danger/40 text-danger hover:bg-danger-soft" onClick={() => setMode(mode === 'override' ? 'view' : 'override')}>
                 <ShieldAlert className="size-3.5 mr-1" />Vẫn chỉ định có kiểm soát
               </Button>
             )}
@@ -189,27 +191,27 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
       </div>
 
       {mode === 'override' && (
-        <form className="grid gap-2 border-t border-rose-200 bg-rose-50/60 p-3 sm:px-5" onSubmit={async (e) => {
+        <form className="grid gap-2 border-t border-danger/30 bg-danger-soft/50 p-3 sm:px-5" onSubmit={async (e) => {
           e.preventDefault()
           if (!overrideNote.trim()) return
           const ok = await act(() => ward.overrideHardStop(cid, l.id, overrideReason, overrideNote.trim(), safetyVersion), 'Đã ghi đè phanh an toàn có lý do. Bác sĩ có thể xác nhận dòng.')
           if (ok) setMode('view')
         }}>
-          <div className="flex items-center gap-1.5 font-semibold text-rose-800 text-[13.5px]">
+          <div className="flex items-center gap-1.5 font-semibold text-danger text-[13.5px]">
             <ShieldAlert className="size-4" /> Vẫn chỉ định có kiểm soát (Tự động đẩy hồ sơ Dược sĩ hậu kiểm):
           </div>
-          <label className="grid gap-1 text-[13px] text-rose-900 font-medium">
+          <label className="grid gap-1 text-[13px] text-ink font-medium">
             Lý do chuyên môn khi vượt cảnh báo:
-            <select className="field text-ink bg-white" value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)}>
+            <select className="field text-ink bg-card" value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)}>
               {OVERRIDE_REASONS.map((r) => <option key={r.code} value={r.code}>{r.label}</option>)}
             </select>
           </label>
-          <label className="grid gap-1 text-[13px] text-rose-900 font-medium">
+          <label className="grid gap-1 text-[13px] text-ink font-medium">
             Ghi chú lâm sàng / Biên bản hội chẩn (bắt buộc, tối thiểu 5 ký tự):
-            <textarea className="field min-h-16 text-[14px] text-ink bg-white" placeholder="Nhập căn cứ chuyên môn, cân nhắc lợi ích/nguy cơ..." value={overrideNote} maxLength={1000} onChange={(e) => setOverrideNote(e.target.value)} required autoFocus />
+            <textarea className="field min-h-16 text-[14px] text-ink bg-card" placeholder="Nhập căn cứ chuyên môn, cân nhắc lợi ích/nguy cơ..." value={overrideNote} maxLength={1000} onChange={(e) => setOverrideNote(e.target.value)} required autoFocus />
           </label>
           <div className="flex gap-2">
-            <Button type="submit" size="sm" variant="default" className="bg-rose-600 hover:bg-rose-700 text-white font-semibold" disabled={overrideNote.trim().length < 5}>Ký Ghi Đè Phanh An Toàn</Button>
+            <Button type="submit" size="sm" variant="default" className="bg-danger hover:opacity-90 text-white font-semibold" disabled={overrideNote.trim().length < 5}>Ký Ghi Đè Phanh An Toàn</Button>
             <Button type="button" size="sm" variant="outline" onClick={() => setMode('view')}>Hủy</Button>
           </div>
         </form>
@@ -221,7 +223,7 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
             onSubmit={(f, reason) => {
               const changes: Partial<LineFields> = {}
               for (const k of ['drug', 'dose', 'route', 'frequency', 'duration', 'text', 'reason'] as const) if (f[k] !== l[k]) changes[k] = f[k]
-              return act(() => ward.editLine(cid, l.id, changes, reason), 'Đã lưu sửa và soát lại. Dược sĩ cần xác nhận lại dòng này')
+              return act(() => ward.editLine(cid, l.id, changes, reason, sheetVersion), 'Đã lưu sửa và soát lại. Dược sĩ cần xác nhận lại dòng này')
             }} />
         </div>
       )}
@@ -231,7 +233,7 @@ function LineCard({ l, role, sources, act, cid, safetyVersion }: { l: OrderLine;
           if (!text.trim()) return
           const ok = mode === 'comment'
             ? await act(() => ward.comment(cid, l.id, text), signer ? 'Đã gửi góp ý và xác nhận dòng' : 'Đã gửi góp ý cho bác sĩ')
-            : await act(() => ward.removeLine(cid, l.id, text), 'Đã bỏ dòng')
+            : await act(() => ward.removeLine(cid, l.id, text, sheetVersion), 'Đã bỏ dòng')
           if (ok) setMode('view')
         }}>
           <label className="grid gap-1 text-[13px] text-muted">
@@ -259,7 +261,7 @@ function Requests({ sheet, role, cid, act }: { sheet: Sheet; role: RoleKey; cid:
           <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-card px-3 py-2 text-[14px]">
             <span className="code">{r.id}</span><span className="min-w-0 flex-1">{r.text}
               {r.authority.matched.length > 0 && <span className="block text-[12px] text-muted">Cần y lệnh vì có: {r.authority.matched.join(', ')}</span>}</span>
-            {r.status === 'open' ? (role === 'doctor_order' ? <>
+            {r.status === 'open' ? (policyFor(role).canResolveNurseRequests() ? <>
               <Button size="sm" onClick={() => act(() => ward.resolve(cid, r.id, true), 'Đã thêm thành dòng y lệnh. Cần bác sĩ, dược sĩ xác nhận lại')}>Thêm vào y lệnh</Button>
               <Button size="sm" variant="outline" onClick={() => act(() => ward.resolve(cid, r.id, false), 'Đã từ chối đề nghị')}>Không chỉ định</Button>
             </> : <span className="text-[12.5px] text-muted">Chờ bác sĩ</span>)
@@ -354,6 +356,22 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
         ) : null}
         {s.blocked > 0 && <p className="m-0 mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-danger"><ShieldAlert className="size-4" aria-hidden />{s.blocked} dòng bị luật an toàn chặn: chưa thể chốt y lệnh.</p>}
         <div className="mt-3 flex flex-wrap items-center gap-2">
+          {!official && canWriteOrders && s.lines > 0 && s.fullyConfirmed < s.lines && (
+            <Button
+              size="sm"
+              onClick={() =>
+                act(
+                  () =>
+                    ward
+                      .confirmAllSafe(cid, 3000, sheet.version, sheet.safety_version)
+                      .then((res) => res.sheet),
+                  'Đã xác nhận toàn bộ dòng an toàn',
+                )
+              }
+            >
+              Xác nhận tất cả dòng an toàn
+            </Button>
+          )}
           {!official && canWriteOrders && (
             <Button
               size="sm"
@@ -393,7 +411,7 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
 
         {statOpen && !official && canWriteOrders && (
           <form
-            className="mt-3 grid gap-2 rounded-xl border border-rose-300 bg-rose-50/70 p-3 text-[13px]"
+            className="mt-3 grid gap-2 rounded-xl border border-danger/35 bg-danger-soft/50 p-3 text-[13px]"
             onSubmit={async (e) => {
               e.preventDefault()
               if (!statReason.trim()) return
@@ -404,10 +422,10 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
               if (ok) setStatOpen(false)
             }}
           >
-            <label className="grid gap-1 font-medium text-rose-900">
+            <label className="grid gap-1 font-medium text-danger">
               Lý do cấp cứu kích hoạt Y lệnh khẩn (STAT):
               <input
-                className="field bg-white text-ink"
+                className="field bg-card text-ink"
                 value={statReason}
                 onChange={(e) => setStatReason(e.target.value)}
                 required
@@ -416,7 +434,7 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
             </label>
             <div className="flex justify-end gap-2">
               <Button type="button" size="sm" variant="outline" onClick={() => setStatOpen(false)}>Hủy</Button>
-              <Button type="submit" size="sm" className="bg-rose-600 text-white hover:bg-rose-700" disabled={!statReason.trim()}>
+              <Button type="submit" size="sm" className="bg-danger text-white hover:opacity-90" disabled={!statReason.trim()}>
                 Xác nhận kích hoạt STAT
               </Button>
             </div>
@@ -431,17 +449,22 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
         </div>
       )}
       {sheet.homeMedsOutside.length > 0 && (
-        <div className="rounded-2xl border border-line bg-paper px-4 py-3 text-[14px]">
-          <b>Thuốc đang dùng chưa có trong phiếu:</b> {sheet.homeMedsOutside.join('; ')}.
-          <span className="text-muted"> AI không tự tiếp tục hay tạm ngưng thuốc ngoài phác đồ; bác sĩ quyết định.</span>
-        </div>
+        <details className="rounded-xl border border-line bg-paper px-3.5 py-2.5 text-[13px]">
+          <summary className="cursor-pointer font-semibold text-ink">
+            Thuốc ngoại viện đang dùng chưa đưa vào phiếu ({sheet.homeMedsOutside.length})
+          </summary>
+          <p className="m-0 mt-1.5 text-ink-2">
+            {sheet.homeMedsOutside.join('; ')}.{' '}
+            <span className="text-muted">AI không tự tiếp tục hay tạm ngưng thuốc ngoài phác đồ; bác sĩ quyết định.</span>
+          </p>
+        </details>
       )}
       <ErrorNote msg={err} onClose={() => setErr(null)} />
       {hasIvToPoHardExclusion && (
-        <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-[13.5px] text-rose-800">
-          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-rose-600" aria-hidden />
+        <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-danger/40 bg-danger-soft p-3.5 text-[13.5px] text-ink">
+          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
           <div>
-            <b className="font-semibold text-rose-900">CHỐNG CHỈ ĐỊNH XUỐNG THANG KHÁNG SINH UỐNG (IV-to-PO Hard Exclusion):</b>
+            <b className="font-semibold text-danger">CHỐNG CHỈ ĐỊNH XUỐNG THANG KHÁNG SINH UỐNG (IV-to-PO Hard Exclusion):</b>
             <p className="m-0 mt-0.5">Người bệnh có chẩn đoán nhiễm trùng sâu hoặc nguy cơ cao (Viêm nội tâm mạc / Áp xe sâu / Viêm xương tủy / Cấy ghép). Bắt buộc duy trì kháng sinh đường truyền tĩnh mạch đủ thời gian điều trị theo QĐ 5642/QĐ-BYT & Hướng dẫn Sanford.</p>
           </div>
         </div>
@@ -449,40 +472,35 @@ export function Orders({ cid, role, sheet, rec, onSheet, onToast }: {
       <Requests sheet={sheet} role={role} cid={cid} act={act} />
 
       <ol className="m-0 grid list-none gap-3 p-0">
-        {lines.map((l) => <LineCard key={`${l.id}-${l.rev}`} l={l} role={role} sources={sheet.sources} act={act} cid={cid} safetyVersion={sheet.safety_version} />)}
+        {lines.map((l) => <LineCard key={`${l.id}-${l.rev}`} l={l} role={role} sources={sheet.sources} act={act} cid={cid} sheetVersion={sheet.version} safetyVersion={sheet.safety_version} />)}
       </ol>
       {!lines.length && <p className="m-0 rounded-2xl border border-dashed border-line-2 px-4 py-6 text-center text-muted">Chưa có dòng y lệnh nào.{!canWriteOrders && ' Chờ bác sĩ viết y lệnh kê.'}</p>}
 
       {canWriteOrders && (adding ? (
         <LineForm initial={{ kind: 'drug', drug: '', dose: '', route: '', frequency: '', duration: '', text: '', reason: '' }} needReason={false}
           submitLabel="Thêm dòng (bác sĩ tự xác nhận)" onCancel={() => setAdding(false)}
-          onSubmit={(f) => act(() => ward.addLine(cid, f), 'Đã thêm dòng y lệnh')} />
+          onSubmit={(f) => act(() => ward.addLine(cid, f, sheet.version), 'Đã thêm dòng y lệnh')} />
       ) : (
         <div><Button variant="outline" onClick={() => setAdding(true)}><FilePlus2 />Thêm dòng y lệnh</Button></div>
       ))}
-      {inspectFhir && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-xl border border-line bg-card p-5 shadow-2xl">
-            <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
-              <div>
-                <h3 className="m-0 text-[16px] font-bold text-ink">Gói dữ liệu liên thông HL7 FHIR R4</h3>
-                <p className="note m-0 mt-0.5">Chuẩn dữ liệu trao đổi y lệnh và xét nghiệm với hệ thống HIS.</p>
-              </div>
-              <button type="button" onClick={() => setInspectFhir(null)} className="ghost p-1" aria-label="Đóng">
-                ✕
-              </button>
-            </div>
-            <div className="mt-3 flex-1 overflow-y-auto">
-              <pre className="p-3 bg-paper rounded-lg border border-line overflow-x-auto text-[11.5px] font-mono text-ink-2">
-                {JSON.stringify(inspectFhir, null, 2)}
-              </pre>
-            </div>
-            <div className="mt-3 pt-2 border-t border-line flex justify-end">
-              <Button size="sm" onClick={() => setInspectFhir(null)}>Đóng</Button>
-            </div>
-          </div>
+      <AccessibleDialog
+        open={Boolean(inspectFhir)}
+        title="Gói dữ liệu liên thông HL7 FHIR R4"
+        subtitle="Chuẩn dữ liệu trao đổi y lệnh và xét nghiệm với hệ thống HIS."
+        maxWidthClass="max-w-2xl"
+        onClose={() => setInspectFhir(null)}
+      >
+        <div className="max-h-[65vh] overflow-y-auto">
+          <pre className="m-0 rounded-lg border border-line bg-paper p-3 font-mono text-[11.5px] text-ink-2 overflow-x-auto">
+            {JSON.stringify(inspectFhir, null, 2)}
+          </pre>
         </div>
-      )}
+        <div className="mt-3 flex justify-end border-t border-line pt-2.5">
+          <Button size="sm" onClick={() => setInspectFhir(null)}>
+            Đóng
+          </Button>
+        </div>
+      </AccessibleDialog>
     </div>
   )
 }

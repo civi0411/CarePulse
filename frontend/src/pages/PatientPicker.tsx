@@ -1,5 +1,5 @@
 // Bảng Điều Phối Khoa Phòng (Ward Census Board — chuẩn Data-Dense Clinical Table theo từng bệnh nhân).
-import { AlertCircle, ChevronRight, Mic, Search } from 'lucide-react'
+import { AlertCircle, ArrowRight, ChevronRight, Search } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../components/ui/button'
 import { StatusBadge } from '../components/ui/clinical'
@@ -34,18 +34,19 @@ export function PatientPicker({
   cases,
   error,
   onRetry,
+  role,
   onOpen,
-  onOpenVisit,
+  onOpenPharmacy,
 }: {
   cases: CaseListItem[] | null
   error?: string | null
   onRetry?: () => void
   role: RoleKey
   onOpen: (cid: string) => void
-  onOpenVisit?: () => void
+  onOpenPharmacy?: () => void
 }) {
   const [q, setQ] = useState('')
-  const [f, setF] = useState<FilterKey>('all')
+  const [f, setF] = useState<FilterKey>(role === 'doctor_drug' ? 'exceptions' : 'all')
   const [sysFilter, setSysFilter] = useState<string>('ALL')
   const [page, setPage] = useState(1)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -87,6 +88,10 @@ export function PatientPicker({
   }, [cases, q, f, sysFilter])
 
   useEffect(() => {
+    setF(role === 'doctor_drug' ? 'exceptions' : 'all')
+  }, [role])
+
+  useEffect(() => {
     setPage(1)
   }, [q, f, sysFilter])
 
@@ -103,36 +108,31 @@ export function PatientPicker({
         {/* Tóm tắt Khoa phòng & Chỉ số An toàn */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="m-0 text-[20px] font-bold text-ink">Bảng Điều phối Khoa phòng</h1>
+            <h1 className="m-0 text-[20px] font-bold text-ink">
+              {role === 'doctor_drug'
+                ? 'Hàng đợi Thẩm định Dược & Ngoại lệ (NĐ 131)'
+                : role === 'nurse'
+                  ? 'Bảng Điều phối Điều dưỡng · MAR 24h & Chăm sóc'
+                  : 'Bảng Điều phối Khoa phòng'}
+            </h1>
             <p className="m-0 mt-0.5 text-[13px] text-muted tabular-nums">
-              Đang theo dõi {counts.all} hồ sơ người bệnh · Ưu tiên xử lý ca có cảnh báo Đỏ hoặc chờ ký duyệt
+              {role === 'doctor_drug'
+                ? `Đang theo dõi ${counts.all} hồ sơ · ${counts.exceptions} ca có ngoại lệ Dược · ${counts.blocked} ca chặn đỏ`
+                : `Đang theo dõi ${counts.all} hồ sơ người bệnh · Ưu tiên xử lý ca có cảnh báo Đỏ hoặc chờ ký duyệt`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge tone="danger">Chặn đỏ: {counts.blocked}</StatusBadge>
             <StatusBadge tone="warn">Chờ duyệt: {counts.pending}</StatusBadge>
             <StatusBadge tone="ok">Ổn định: {counts.stable}</StatusBadge>
+            {onOpenPharmacy && counts.exceptions > 0 && (
+              <Button size="sm" variant="outline" onClick={onOpenPharmacy}>
+                <span>Hàng đợi NĐ 131 ({counts.exceptions})</span>
+                <ArrowRight className="size-3.5" />
+              </Button>
+            )}
           </div>
         </div>
-
-        {/* ClinLoop: lối vào phòng khám ngoại trú ghi phiếu bằng giọng nói (khối thu nhận VoiceForm) */}
-        {onOpenVisit && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky/30 bg-sky-soft/60 px-4 py-3">
-            <div className="flex min-w-0 items-start gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-sky text-white"><Mic className="size-4" /></span>
-              <div className="min-w-0">
-                <p className="m-0 text-[14px] font-semibold text-ink">Phòng khám Ngoại thần kinh – Cột sống · Khám bằng giọng nói</p>
-                <p className="m-0 text-[12.5px] text-muted">
-                  Phiếu tự ghi trong lúc khám, mỗi ô có câu nói nguồn · bác sĩ duyệt từng ô · gợi ý thuốc đi qua lưới an toàn 6 lớp trước khi hiển thị
-                </p>
-              </div>
-            </div>
-            <Button size="sm" onClick={onOpenVisit}>
-              <Mic className="size-3.5" />
-              <span>Bắt đầu lượt khám</span>
-            </Button>
-          </div>
-        )}
 
         {/* Thanh Tìm kiếm & 4 Bộ lọc */}
         <div className="flex flex-wrap items-center gap-2.5">

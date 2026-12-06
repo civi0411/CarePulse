@@ -4,6 +4,7 @@
  * Imperative engines (replay pacing, microphone chunking) live here, outside React; components subscribe through
  * `useSyncExternalStore` and re-render on every `emit()`. Speaker labels are display-only — the server receives text
  * only (ADR 06). Every value stays a draft until the doctor accepts or edits it (invariant 1). */
+import { WebSpeechAdapter } from "../../infrastructure/audio/webSpeechAdapter";
 import { api } from "../api";
 import type {
   Action, CellValue, Decision, DictationResult, Entry, ExportResponse, FieldSpec, Health, OutpatientCatalog,
@@ -815,9 +816,16 @@ export class VisitController {
     this.emit();
   }
 
+  private speechAdapter = new WebSpeechAdapter();
+
+  get hasBrowserSpeech(): boolean {
+    return WebSpeechAdapter.isSupported();
+  }
+
   /* ================================================================ live microphone */
 
   async startMic() {
+    if (!this.health?.asr && this.hasBrowserSpeech) return this.startBrowserSpeech();
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true, echoCancellation: true } });
@@ -922,7 +930,46 @@ export class VisitController {
     }
   }
 
+  private startBrowserSpeech() {
+    if (!WebSpeechAdapter.isSupported()) return this.notice("Trình duyệt chưa hỗ trợ nhận dạng giọng nói.");
+    if (!this.begin("mic")) return;
+    this.asrModel = "browser-speech";
+    this.liveLabel = "Đang nghe (trình duyệt vi-VN)";
+    let interimTurn: Turn | null = null;
+    const started = this.speechAdapter.start({
+      elapsed: () => this.elapsed(),
+      isMicActive: () => this.mode === "mic",
+      onInterim: (txt, t) => {
+        if (!interimTurn) {
+          interimTurn = this.addTurn({ text: txt, pending: true, start_s: t, end_s: t });
+        } else {
+          this.touchTurn(interimTurn, { text: txt });
+        }
+        this.emit();
+      },
+      onFinal: (txt, t, confidence) => {
+        if (interimTurn) {
+          this.touchTurn(interimTurn, { text: txt, pending: false, end_s: t, confidence });
+          interimTurn = null;
+        } else {
+          this.addTurn({ text: txt, start_s: t, end_s: t, confidence });
+        }
+        this.scheduleExtract();
+        this.emit();
+      },
+      onNotice: (msg) => this.notice(msg),
+      onEnded: () => this.end(),
+    });
+    if (!started) this.end();
+    this.emit();
+  }
+
   private stopMic(discard = false) {
+    if (this.speechAdapter.active) {
+      this.speechAdapter.stop(discard);
+      if (!discard) this.end();
+      return;
+    }
     const m = this.mic;
     if (!m) return;
     m.closing = true;

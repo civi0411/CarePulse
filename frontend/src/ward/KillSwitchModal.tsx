@@ -113,7 +113,7 @@ export function KillSwitchModal({
         <div className="flex items-start justify-between border-b border-line px-5 py-3.5 bg-paper">
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-rose-100 text-rose-700">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-danger-soft text-danger">
                 <ShieldAlert className="size-4" />
               </span>
               <h3 className="m-0 font-display text-[17px] font-bold text-ink">
@@ -151,7 +151,7 @@ export function KillSwitchModal({
                     key={key}
                     className={cn(
                       'flex flex-col gap-2.5 p-3.5 rounded-xl border transition-colors',
-                      enabled ? 'border-line bg-card' : 'border-amber-300 bg-amber-50/30'
+                      enabled ? 'border-line bg-card' : 'border-warn/40 bg-warn-soft/35'
                     )}
                   >
                     <div className="flex items-start justify-between gap-3">

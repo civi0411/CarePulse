@@ -4,7 +4,7 @@ import { FileText, Printer, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '../components/ui/button'
-import type { CaseRecord, NursingTaskItem, Sheet } from '../lib/ward'
+import { ward, type CaseRecord, type NursingTaskItem, type Sheet } from '../lib/ward'
 import { cn } from '../lib/utils'
 import {
   ClsOrderTemplate,
@@ -25,7 +25,7 @@ export { safe, TEMPLATES, type TemplateId }
 export function PrintTemplatesModal({
   rec,
   sheet,
-  tasks: _tasks = [],
+  tasks = [],
   initialTemplate = 'inpatient_treatment_sheet',
   onClose,
 }: {
@@ -36,6 +36,14 @@ export function PrintTemplatesModal({
   onClose: () => void
 }) {
   const [selected, setSelected] = useState<TemplateId>(initialTemplate)
+  const [liveTasks, setLiveTasks] = useState<NursingTaskItem[]>(tasks)
+  useEffect(() => {
+    if (tasks.length) {
+      setLiveTasks(tasks)
+      return
+    }
+    ward.tasks(rec.id).then(setLiveTasks).catch(() => {})
+  }, [rec.id, tasks])
   const printedAt = useMemo(() => new Date().toLocaleString('vi-VN', { hour12: false }), [])
   const serverHash = sheet.audit_sha256 || rec.audit_sha256 || ''
   const [offlineHash, setOfflineHash] = useState('')
@@ -55,7 +63,7 @@ export function PrintTemplatesModal({
 
   const auditHash = serverHash || offlineHash || '[___]'
 
-  const props = { rec, sheet, printedAt, auditHash }
+  const props = { rec, sheet, tasks: liveTasks, printedAt, auditHash }
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex flex-col bg-black/60 backdrop-blur-sm lg:p-6 p-2 print:static print:bg-white print:p-0">
@@ -66,7 +74,14 @@ export function PrintTemplatesModal({
             <b className="text-[15px] text-ink">Trung Tâm Xuất Bản Y Khoa & Biểu Mẫu Chuẩn (CarePulse Print Engine)</b>
           </div>
           <div className="flex items-center gap-2">
-            <Button size="sm" onClick={() => window.print()} className="bg-primary text-white font-semibold">
+            <Button
+              size="sm"
+              onClick={() => {
+                void ward.printed(rec.id).catch(() => {})
+                window.print()
+              }}
+              className="bg-primary text-white font-semibold"
+            >
               <Printer className="size-4 mr-1.5" /> In Bản Này (Ctrl+P)
             </Button>
             <button type="button" onClick={onClose} className="ghost p-1 rounded-lg" aria-label="Đóng">

@@ -1,6 +1,5 @@
 /* ClinLoop · khám ngoại trú bằng giọng nói. Dùng token màu của CarePulse (index.css), mọi class có tiền tố vf-. */
-.vf-root { --ink-draft: #1d4ed8; display: flex; flex-direction: column; min-height: 0; flex: 1; background: var(--bg); }
-:root.dark .vf-root { --ink-draft: #7dd3fc; }
+.vf-root { --ink-draft: var(--sky-ink); display: flex; flex-direction: column; min-height: 0; flex: 1; background: var(--bg); }
 
 .vf-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .vf-row.between { justify-content: space-between; }
@@ -25,10 +24,8 @@
 .vf-badge.warn { background: var(--warn-soft); color: var(--warn); }
 .vf-badge.crit { background: var(--danger-soft); color: var(--danger); }
 .vf-badge.sky { background: var(--sky-soft); color: var(--sky-ink); }
-.vf-badge.teal { background: #ccfbf1; color: #0f766e; }
-.vf-badge.violet { background: #f5f3ff; color: #6d28d9; }
-:root.dark .vf-badge.teal { background: #0b2e2b; color: #5eead4; }
-:root.dark .vf-badge.violet { background: #1d1533; color: #c4b5fd; }
+.vf-badge.teal { background: var(--mint-soft); color: var(--mint); }
+.vf-badge.violet { background: var(--clinical-ai-soft); color: var(--clinical-ai); }
 
 .vf-alert { border-radius: 10px; padding: 9px 12px; font-size: 13px; margin: 8px 0; border: 1px solid transparent; }
 .vf-alert.crit { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
@@ -58,10 +55,8 @@
 .vf-turns-scroll.is-idle { display: grid; place-items: center; }
 .vf-turns { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .vf-turn { display: flex; flex-direction: column; max-width: 94%; border-radius: 12px; padding: 7px 11px; animation: vf-rise .3s ease; background: var(--soft); align-self: flex-start; }
-.vf-turn.vf-patient { align-self: flex-end; background: #fffdf5; border: 1px solid #f5e9c8; }
-.vf-turn.vf-relative { align-self: flex-end; background: #fdf4ff; border: 1px solid #f0d9f7; }
-:root.dark .vf-turn.vf-patient { background: #2a2410; border-color: #4a3d16; }
-:root.dark .vf-turn.vf-relative { background: #2a1530; border-color: #4a2556; }
+.vf-turn.vf-patient { align-self: flex-end; background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 25%, transparent); }
+.vf-turn.vf-relative { align-self: flex-end; background: var(--clinical-ai-soft); border: 1px solid color-mix(in srgb, var(--clinical-ai) 25%, transparent); }
 .vf-turn.pending { opacity: .6; font-style: italic; }
 .vf-turn.failed { border: 1px solid var(--danger); }
 .vf-turn.has-audio { cursor: pointer; }
@@ -72,7 +67,7 @@
 .vf-caret { display: inline-block; width: 7px; height: 14px; background: var(--ink-2); vertical-align: -2px; margin-left: 2px; animation: vf-blink 1s infinite; }
 .vf-flag-low { margin-left: 6px; font-size: 10.5px; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 0 6px; }
 .vf-captured { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.vf-cap { font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 0; background: #dbeafe; color: #1d4ed8; cursor: pointer; }
+.vf-cap { font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 0; background: var(--sky-soft); color: var(--sky-ink); cursor: pointer; }
 .vf-cap.on { outline: 2px solid var(--sky); }
 .vf-cap.accept, .vf-cap.edit { background: var(--ok-soft); color: var(--ok); }
 .vf-cap.reject { background: var(--soft); color: var(--muted); text-decoration: line-through; }
@@ -102,8 +97,7 @@
 
 /* the printed sheet */
 .vf-sheet-scroll { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
-.vf-sheet { background: #fffef9; border: 1px solid var(--line-2); border-radius: 12px; padding: 14px 18px; }
-:root.dark .vf-sheet { background: #141d2b; }
+.vf-sheet { background: var(--paper); border: 1px solid var(--line-2); border-radius: 12px; padding: 14px 18px; }
 .vf-sheet-head { display: flex; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--ink-2); padding-bottom: 8px; }
 .vf-sheet-head h1 { margin: 0; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
 .vf-sheet-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }

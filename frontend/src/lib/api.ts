@@ -1,7 +1,10 @@
-import { setAuth, type Finding, type SourceBrief } from './ward'
+import { applyAuthHeader } from '../infrastructure/http/authTokenProvider'
+import { API_ROOT as ROOT, ApiError, UnifiedHttpClient } from '../infrastructure/http/httpClient'
+import type { Finding, SourceBrief } from './ward'
 // Client cho backend (backend/app/presentation/nurse_api.py). Nhận luồng sự kiện AG-UI qua SSE.
 // Không lưu câu hỏi, câu trả lời hay kế hoạch xuống trình duyệt (localStorage/sessionStorage): đóng tab là mất.
-const BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1/nurse'
+const nurseHttp = new UnifiedHttpClient('/api/v1/nurse')
+export { ApiError }
 
 export type Citation = {
   n: number; chunkId: string; sourceId: string; docCode: string; docTitle: string
@@ -97,25 +100,21 @@ export const FEEDBACK_REASONS: { code: FeedbackReason; label: string }[] = [
   { code: 'wrong_content', label: 'Nội dung sai' }, { code: 'unclear', label: 'Khó hiểu' },
 ]
 
-export class ApiError extends Error {
-  constructor(public status: number, message: string) { super(message) }
-}
-
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers)
   if (init.body) headers.set('Content-Type', 'application/json')
-  setAuth(headers)
-  const res = await fetch(`${BASE}${path}`, { ...init, headers, cache: 'no-store', credentials: 'omit' })
+  applyAuthHeader(headers, path)
+  const res = await fetch(`${ROOT}/api/v1/nurse${path}`, { ...init, headers, cache: 'no-store', credentials: 'omit' })
   if (!res.ok) {
     const detail = await res.json().then((j) => (typeof j.detail === 'string' ? j.detail : 'Yêu cầu không hợp lệ')).catch(() => res.statusText)
     throw new ApiError(res.status, detail)
   }
   return res
 }
-const getJSON = async <T,>(path: string) => (await call(path)).json() as Promise<T>
+const getJSON = async <T,>(path: string) => nurseHttp.get<T>(path)
 
 // caseId: ngữ cảnh ca đã gắn (chỉ mã ca, máy chủ tự tra hồ sơ). Không gửi dữ liệu hồ sơ từ trình duyệt.
-const API_ROOT = (import.meta.env.VITE_API_BASE ?? '').replace(/\/$/, '') + '/api/v1'
+const API_ROOT = `${ROOT}/api/v1`
 
 export async function sendUnifiedChat(
   params: {
@@ -131,7 +130,7 @@ export async function sendUnifiedChat(
   signal?: AbortSignal,
 ): Promise<Record<string, unknown> | null> {
   const headers = new Headers({ 'Content-Type': 'application/json' })
-  setAuth(headers)
+  applyAuthHeader(headers, '/chat')
   const res = await fetch(`${API_ROOT}/chat`, {
     method: 'POST',
     headers,

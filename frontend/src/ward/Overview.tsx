@@ -15,7 +15,8 @@ import { useState } from 'react'
 import { Button } from '../components/ui/button'
 import { CollapsiblePanel, StatusBadge } from '../components/ui/clinical'
 import { cn } from '../lib/utils'
-import { ward, type CaseRecord, type DoubleFaultAlert } from '../lib/ward'
+import { policyFor } from '../domain/policies/rolePolicy'
+import { getActingRole, ward, type CaseRecord, type DoubleFaultAlert } from '../lib/ward'
 import type { WorkTab } from './tabs'
 import { CoverageBar, ErrorNote, FalsificationCard, FeedbackThumb, RejectedOptionsCard, Sources } from './bits'
 import { ClsWorkspace } from './cls/ClsWorkspace'
@@ -51,6 +52,7 @@ export function Overview({
   onOpenTab?: (t: WorkTab) => void
   onOpenAssistant?: () => void
 }) {
+  const policy = policyFor(getActingRole())
   const dx = rec.diagnoses.find((d) => d.primary) ?? rec.diagnoses[0]
   const sdx = rec.structured_diagnosis
   const radar = rec.clinical_radar
@@ -162,9 +164,11 @@ export function Overview({
               <h2 className="m-0 flex items-center gap-2 text-[15px] font-bold text-ink">
                 <Stethoscope className="size-4 text-sky" /> Chẩn đoán & Bệnh sử
               </h2>
-              <Button size="sm" variant="outline" onClick={() => setEditDxOpen(true)}>
-                <Pencil className="size-3.5" /> Sửa chẩn đoán
-              </Button>
+              {policy.canEditDiagnosis() && (
+                <Button size="sm" variant="outline" onClick={() => setEditDxOpen(true)}>
+                  <Pencil className="size-3.5" /> Sửa chẩn đoán
+                </Button>
+              )}
             </div>
 
             <div className="mt-3 grid gap-2 text-[13.5px]">
@@ -207,17 +211,19 @@ export function Overview({
                 {rec.department && (
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     <span className="text-[12px] text-muted">Khoa điều trị nội viện: <b className="text-ink">{rec.department}</b></span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTransferDept(radar?.transfer_recommendation?.target_department || 'Nội Tổng hợp')
-                        setTransferReason(radar?.transfer_recommendation?.rationale || '')
-                        setTransferOpen(true)
-                      }}
-                      className="text-[12px] font-medium text-sky-ink hover:underline cursor-pointer"
-                    >
-                      Chuyển khoa SBAR →
-                    </button>
+                    {policy.canTransferDepartment() && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTransferDept(radar?.transfer_recommendation?.target_department || 'Nội Tổng hợp')
+                          setTransferReason(radar?.transfer_recommendation?.rationale || '')
+                          setTransferOpen(true)
+                        }}
+                        className="text-[12px] font-medium text-sky-ink hover:underline cursor-pointer"
+                      >
+                        Chuyển khoa SBAR →
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -281,16 +287,16 @@ export function Overview({
           <ClsWorkspace rec={rec} />
         </div>
 
-        {/* CỘT PHẢI (5/12): AI NHẬN XÉT & ĐỀ XUẤT (Tách biệt rõ ràng, gọn tối đa 4 ý) */}
-        <aside className="lg:col-span-5 rounded-xl border border-sun bg-sun-soft/35 p-4 grid gap-3" aria-label="Nhận xét và đề xuất của AI">
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-sun/60">
+        {/* CỘT PHẢI (5/12): AI NHẬN XÉT & ĐỀ XUẤT (Progressive Disclosure 3 tầng, không gây ngộp cảnh báo) */}
+        <aside className="lg:col-span-5 rounded-xl border border-clinical-ai/30 bg-card p-4 grid gap-3" aria-label="Nhận xét và đề xuất của AI">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-line">
             <div className="flex items-center gap-2">
-              <span className="grid size-7 place-items-center rounded-lg bg-sun-soft border border-sun text-ink">
+              <span className="grid size-7 place-items-center rounded-lg bg-clinical-ai-soft border border-clinical-ai/30 text-clinical-ai">
                 <Bot className="size-4" aria-hidden />
               </span>
               <div>
                 <h2 className="m-0 text-[15px] font-bold text-ink">AI Nhận xét Ca này</h2>
-                <p className="m-0 text-[11.5px] text-muted">Tổng hợp từ tri thức chuẩn · BS quyết định cuối</p>
+                <p className="m-0 text-[11.5px] text-muted">Tổng hợp Làn 2 · Chuyên gia y tế chốt cuối</p>
               </div>
             </div>
             {topRegimen && (
@@ -325,20 +331,6 @@ export function Overview({
                 </div>
               ))}
 
-              {radar?.stale_by_intervention && radar.stale_by_intervention.length > 0 && (
-                <div className="rounded-lg border border-warn/35 bg-card p-2.5 text-[12.5px] text-ink-2">
-                  <b className="text-warn">Cần làm lại CLS:</b>{' '}
-                  {radar.stale_by_intervention.map((s) => s.name).join(', ')} (đã thay đổi sau dùng thuốc)
-                </div>
-              )}
-
-              {radar?.cross_specialty_consult?.mdt_triggered && (
-                <div className="rounded-lg border border-sky/35 bg-card p-2.5 text-[12.5px] text-ink-2">
-                  <b className="text-sky-ink">Gợi ý hội chẩn:</b>{' '}
-                  {radar.cross_specialty_consult.trade_offs[0]?.reconciled_strategy || radar.cross_specialty_consult.trigger_reasons.join(', ')}
-                </div>
-              )}
-
               {rdEnabled && radar?.prescribing_cascades?.slice(0, 1).map((ca) => (
                 <div key={ca.cascade_id} className="rounded-lg border border-danger/40 bg-card p-2.5 text-[12.5px]">
                   <b className="text-danger">Chặn xoắn ốc kê đơn ({ca.culprit_drug}):</b>{' '}
@@ -346,26 +338,49 @@ export function Overview({
                 </div>
               ))}
 
-              {rdEnabled && radar?.early_warning && (
-                <div className="rounded-lg border border-warn/45 bg-card p-2.5 text-[12.5px]">
-                  <b className="text-warn">Cảnh báo sớm diễn tiến [Thử nghiệm Tier C] ({Math.round(radar.early_warning.probability * 100)}%):</b>{' '}
-                  <span className="text-ink-2">
-                    {radar.early_warning.shap_top_features.join(' · ')} — {radar.early_warning.suggested_action}
-                  </span>
-                </div>
-              )}
-
-              {rdEnabled && radar?.conformal_gate?.abstain_diagnosis && (
-                <div className="rounded-lg border border-line bg-card p-2.5 text-[12px] text-ink-2">
-                  <b className="text-ink">Độ bất định chẩn đoán cao [Thử nghiệm]:</b> {radar.conformal_gate.clinician_notice}
-                </div>
-              )}
-
-              {radar?.transfer_recommendation && (
-                <div className="rounded-lg border border-sky/45 bg-card p-2.5 text-[12.5px]">
-                  <b className="text-sky-ink">Đề xuất chuyển khoa ({radar.transfer_recommendation.target_department}):</b>{' '}
-                  <span className="text-ink-2">{radar.transfer_recommendation.rationale}</span>
-                </div>
+              {(radar?.stale_by_intervention?.length ||
+                radar?.cross_specialty_consult?.mdt_triggered ||
+                (rdEnabled && radar?.early_warning) ||
+                (rdEnabled && radar?.conformal_gate?.abstain_diagnosis) ||
+                radar?.transfer_recommendation) && (
+                <CollapsiblePanel
+                  title="Tín hiệu theo dõi thêm (Làn 2)"
+                  defaultOpen={false}
+                >
+                  <div className="grid gap-2">
+                    {radar?.stale_by_intervention && radar.stale_by_intervention.length > 0 && (
+                      <div className="rounded-lg border border-warn/35 bg-card p-2.5 text-[12.5px] text-ink-2">
+                        <b className="text-warn">Cần làm lại CLS:</b>{' '}
+                        {radar.stale_by_intervention.map((s) => s.name).join(', ')} (đã thay đổi sau dùng thuốc)
+                      </div>
+                    )}
+                    {radar?.cross_specialty_consult?.mdt_triggered && (
+                      <div className="rounded-lg border border-sky/35 bg-card p-2.5 text-[12.5px] text-ink-2">
+                        <b className="text-sky-ink">Gợi ý hội chẩn:</b>{' '}
+                        {radar.cross_specialty_consult.trade_offs[0]?.reconciled_strategy || radar.cross_specialty_consult.trigger_reasons.join(', ')}
+                      </div>
+                    )}
+                    {rdEnabled && radar?.early_warning && (
+                      <div className="rounded-lg border border-warn/45 bg-card p-2.5 text-[12.5px]">
+                        <b className="text-warn">Cảnh báo sớm diễn tiến [Tier C] ({Math.round(radar.early_warning.probability * 100)}%):</b>{' '}
+                        <span className="text-ink-2">
+                          {radar.early_warning.shap_top_features.join(' · ')} — {radar.early_warning.suggested_action}
+                        </span>
+                      </div>
+                    )}
+                    {rdEnabled && radar?.conformal_gate?.abstain_diagnosis && (
+                      <div className="rounded-lg border border-line bg-card p-2 text-[12px] text-ink-2">
+                        <b className="text-ink">Độ bất định chẩn đoán cao:</b> {radar.conformal_gate.clinician_notice}
+                      </div>
+                    )}
+                    {radar?.transfer_recommendation && (
+                      <div className="rounded-lg border border-sky/45 bg-card p-2.5 text-[12.5px]">
+                        <b className="text-sky-ink">Đề xuất chuyển khoa ({radar.transfer_recommendation.target_department}):</b>{' '}
+                        <span className="text-ink-2">{radar.transfer_recommendation.rationale}</span>
+                      </div>
+                    )}
+                  </div>
+                </CollapsiblePanel>
               )}
             </div>
           )}
@@ -408,7 +423,7 @@ export function Overview({
 
           {/* 4. Nút hành động 1 chạm */}
           <div className="flex flex-wrap gap-2 pt-1">
-            {topRegimen && (
+            {policy.canSignOrders() && topRegimen && (
               <Button
                 size="sm"
                 disabled={applyingId === topRegimen.option_id}
@@ -417,7 +432,7 @@ export function Overview({
                 {applyingId === topRegimen.option_id ? 'Đang áp dụng…' : 'Áp dụng vào Y lệnh'}
               </Button>
             )}
-            {firstDf && firstEvi && (
+            {policy.canOrderCls() && firstDf && firstEvi && (
               <Button
                 size="sm"
                 variant="outline"
@@ -525,7 +540,14 @@ export function Overview({
 
       {/* Modal Sửa Chẩn đoán Chính */}
       {editDxOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={(e) => { if (e.target === e.currentTarget && !savingDx) setEditDxOpen(false) }}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Cập nhật Chẩn đoán Chính"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onKeyDown={(e) => { if (e.key === 'Escape' && !savingDx) setEditDxOpen(false) }}
+          onClick={(e) => { if (e.target === e.currentTarget && !savingDx) setEditDxOpen(false) }}
+        >
           <form onSubmit={(e) => void submitDiagnosis(e)} className="w-full max-w-md rounded-xl border border-line bg-card p-5 shadow-2xl grid gap-3">
             <div className="flex items-center justify-between">
               <h3 className="m-0 text-[16px] font-bold text-ink">Cập nhật Chẩn đoán Chính</h3>
@@ -554,7 +576,14 @@ export function Overview({
 
       {/* Modal Chuyển khoa Nội bộ SBAR */}
       {transferOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={(e) => { if (e.target === e.currentTarget && !transferring) setTransferOpen(false) }}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Chuyển khoa Nội bộ SBAR"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onKeyDown={(e) => { if (e.key === 'Escape' && !transferring) setTransferOpen(false) }}
+          onClick={(e) => { if (e.target === e.currentTarget && !transferring) setTransferOpen(false) }}
+        >
           <form
             onSubmit={async (e) => {
               e.preventDefault()

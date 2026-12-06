@@ -21,6 +21,7 @@ from core.domain.encounter import (
     Encounter,
     LabValue,
     MicrobiologyAST,
+    PriorTreatmentFailure,
     ServiceRequest,
     VitalSigns,
 )
@@ -85,6 +86,10 @@ class SqliteEncounterRepository(EncounterRepository):
                 """)
             # Tự động nâng cấp cột cho bảng patient_labs nếu thiếu
             has_labs = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='patient_labs'").fetchone())
+            has_orders = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='clinical_orders'").fetchone())
+            has_mar = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='medication_administration_records'").fetchone())
+            has_notes = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='nursing_care_notes'").fetchone())
+            order_seq = 0
             if has_labs:
                 lab_cols = [c[1] for c in conn.execute("PRAGMA table_info(patient_labs)").fetchall()]
                 if "text_value" not in lab_cols:
@@ -97,10 +102,12 @@ class SqliteEncounterRepository(EncounterRepository):
                     conn.execute("ALTER TABLE patient_labs ADD COLUMN specimen_type TEXT DEFAULT 'blood'")
             conn.commit()
 
-            # Tự động nạp dữ liệu hạt giống nếu cơ sở dữ liệu trống và là DB mặc định
+            # Tự động đồng bộ dữ liệu hạt giống nếu DB trống hoặc thiếu đợt khám / MAR chuẩn từ clinical_cases.json
             if self.db_path == DEFAULT_PATIENTS_DB_PATH and DEFAULT_SEEDS_PATH.exists():
-                cursor = conn.execute("SELECT COUNT(*) as cnt FROM encounters")
-                if cursor.fetchone()["cnt"] == 0:
+                cnt = conn.execute("SELECT COUNT(*) as cnt FROM encounters").fetchone()["cnt"]
+                has_mar_tbl = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='medication_administration_records'").fetchone())
+                mar_cnt = conn.execute("SELECT COUNT(*) as cnt FROM medication_administration_records").fetchone()["cnt"] if has_mar_tbl else 10
+                if cnt < 100 or mar_cnt < 10:
                     self._seed_from_json(conn)
 
     def _seed_from_json(self, conn: sqlite3.Connection) -> None:
@@ -112,6 +119,10 @@ class SqliteEncounterRepository(EncounterRepository):
             has_dr = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='diagnostic_reports'").fetchone())
             has_ast = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='microbiology_ast'").fetchone())
             has_labs = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='patient_labs'").fetchone())
+            has_orders = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='clinical_orders'").fetchone())
+            has_mar = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='medication_administration_records'").fetchone())
+            has_notes = bool(conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='nursing_care_notes'").fetchone())
+            order_seq = 0
 
             for p in data.get("patients", []):
                 pid = p.get("patient_id")
@@ -255,6 +266,62 @@ class SqliteEncounterRepository(EncounterRepository):
                                     unit, reference_range, flag, modality, specimen_type
                                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                             """, (eid, lcode, tname, val_num, txt_val, unit, lval.get("reference_range"), flag, modality, specimen))
+
+                    if has_orders:
+                        date_prefix = str(admitted_at)[:10] if len(str(admitted_at)) >= 10 else "2026-11-18"
+                        for ord_item in enc.get("orders", []):
+                            order_seq += 1
+                            oid = ord_item.get("id") or f"ord-{eid}-{order_seq}"
+                            order_type = ord_item.get("order_type") or ord_item.get("kind", "medication")
+                            item_name = ord_item.get("item_name") or ord_item.get("drug") or ord_item.get("item", "")
+                            is_active = ord_item.get("status") == "active" or ord_item.get("is_verified", False) is True
+                            order_status = "GATE4_SIGNED" if is_active else "DRAFT"
+                            conn.execute("""
+                                INSERT OR REPLACE INTO clinical_orders (
+                                    order_id, encounter_id, order_type, item_name, dosage, route,
+                                    frequency, instructions, status
+                                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            """, (
+                                oid,
+                                eid,
+                                order_type,
+                                item_name,
+                                ord_item.get("dose", ""),
+                                ord_item.get("route", ""),
+                                ord_item.get("frequency", ""),
+                                ord_item.get("instructions") or ord_item.get("note", ""),
+                                order_status,
+                            ))
+                            if has_mar and enc_type in ("inpatient", "emergency") and is_active and order_type == "medication":
+                                conn.execute("DELETE FROM medication_administration_records WHERE order_id = ?", (oid,))
+                                conn.execute("""
+                                    INSERT INTO medication_administration_records (
+                                        order_id, scheduled_time, administered_time, nurse_id, status_5_rights, actual_dose, notes
+                                    ) VALUES (?, ?, ?, ?, 'PASSED', ?, 'Đã thực hiện đúng y lệnh 5 Đúng, người bệnh dung nạp tốt.')
+                                """, (
+                                    oid,
+                                    f"{date_prefix}T08:00:00+07:00",
+                                    f"{date_prefix}T08:05:00+07:00",
+                                    enc.get("primary_nurse", "ĐD. Trưởng ca"),
+                                    ord_item.get("dose", "1 liều"),
+                                ))
+
+                    if has_notes and enc_type == "inpatient":
+                        date_prefix = str(admitted_at)[:10] if len(str(admitted_at)) >= 10 else "2026-11-18"
+                        conn.execute("""
+                            INSERT OR IGNORE INTO nursing_care_notes (
+                                note_id, encounter_id, shift_date, shift_type, nurse_name,
+                                dien_bien_benh, can_thiep_cham_soc, danh_gia_luong_gia
+                            ) VALUES (?, ?, ?, 'morning', ?, ?, ?, ?)
+                        """, (
+                            f"note-{eid}-d1-m",
+                            eid,
+                            date_prefix,
+                            enc.get("primary_nurse", "ĐD. Trưởng ca"),
+                            "Người bệnh tỉnh, tiếp xúc tốt, theo dõi sát dấu hiệu sinh tồn.",
+                            "Thực hiện y lệnh thuốc theo lịch MAR 24h (đảm bảo 5 Đúng), kiểm tra đường truyền và hướng dẫn nghỉ ngơi.",
+                            "Người bệnh hợp tác tốt, chưa ghi nhận phản ứng bất thường.",
+                        ))
 
             conn.commit()
         except Exception as e:
@@ -724,6 +791,17 @@ class SqliteEncounterRepository(EncounterRepository):
         else:
             dept_id = "internal_medicine_general"
 
+        ptf_raw = d.get("prior_treatment_failure")
+        ptf = PriorTreatmentFailure(**ptf_raw) if isinstance(ptf_raw, dict) else None
+        raw_prev = d.get("previous_labs") or {}
+        prev_labs = {}
+        if isinstance(raw_prev, dict):
+            for pk, pv in raw_prev.items():
+                if isinstance(pv, (int, float)):
+                    prev_labs[pk] = pv
+                elif isinstance(pv, dict) and isinstance(pv.get("value"), (int, float)):
+                    prev_labs[pk] = pv["value"]
+
         enc = Encounter(
             encounter_id=d.get("encounter_id", ""),
             patient_id=d.get("patient_id", ""),
@@ -738,6 +816,7 @@ class SqliteEncounterRepository(EncounterRepository):
             trimester=trimester,
             is_lactating=is_lactating,
             comorbidities=comorbidities,
+            prior_treatment_failure=ptf,
             allergy_details=allergy_details,
             genetic_traits=genetic_traits,
             chief_complaint=d.get("chief_complaint", ""),
@@ -746,8 +825,11 @@ class SqliteEncounterRepository(EncounterRepository):
             active_medications=d.get("active_medications", []),
             allergies=d.get("allergies", []),
             lab_results=lab_results,
+            previous_labs=prev_labs,
             primary_diagnosis=primary_diag,
             differential_diagnoses=diff_diags,
+            pk_tail_watch=d.get("pk_tail_watch"),
+            bedside_devices=list(d.get("bedside_devices") or []),
             orders=orders,
             service_requests=service_requests,
             diagnostic_reports=diagnostic_reports,

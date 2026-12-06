@@ -127,6 +127,35 @@ class DischargeAgent(BaseClinicalAgent):
             follow_up_instructions.insert(0, "Tái khám làm lại xét nghiệm đông máu INR tại Khoa Tim mạch sau 7 ngày.")
             source_ids.append("src-vn-warfarin-guide")
 
+        # Kiểm tra Phanh An toàn Dược tiền định (DeterministicSafetyGrid) cho đơn thuốc xuất viện
+        from core.clinical_domains.pharmacy.safety_grid import safety_grid
+
+        egfr_raw = context.lab_results.get("egfr")
+        if isinstance(egfr_raw, dict):
+            egfr_raw = egfr_raw.get("value")
+        egfr_val = float(egfr_raw) if isinstance(egfr_raw, (int, float)) else None
+
+        safe_discharge_orders = []
+        discharge_safety_warnings: list[str] = []
+        running_meds = list(context.active_medications)
+        for d_ord in discharge_orders:
+            d_name = str(d_ord.get("thuoc") or "").strip()
+            if not d_name:
+                continue
+            d_chk = safety_grid.check_drug_safety(proposed_drug=d_name, active_meds=running_meds, egfr=egfr_val)
+            a_chk = safety_grid.check_allergy(drug=d_name, allergies=context.allergies)
+            if d_chk.get("hard_blocks") or a_chk.get("blocks"):
+                for hb in d_chk.get("hard_blocks", []):
+                    discharge_safety_warnings.append(f"Đã chặn thuốc xuất viện {d_name}: {hb.get('mechanism', '')}")
+                for ab in a_chk.get("blocks", []):
+                    discharge_safety_warnings.append(f"Đã chặn thuốc xuất viện {d_name} do dị ứng {ab.get('allergy', '')}")
+                continue
+            for w in d_chk.get("warnings", []):
+                discharge_safety_warnings.append(f"Lưu ý thuốc xuất viện {d_name}: {w.get('action') or w.get('mechanism', '')}")
+            safe_discharge_orders.append(d_ord)
+            if d_name not in running_meds:
+                running_meds.append(d_name)
+
         discharge_summary = {
             "form_standard": "Mẫu số 01/BV-BYT (Thông tư 32/2023/TT-BYT)",
             "patient_id": context.patient_id,
@@ -134,7 +163,8 @@ class DischargeAgent(BaseClinicalAgent):
             "admission_diagnosis": admit_diag,
             "discharge_diagnosis": disch_diag,
             "treatment_summary": treatment_summary,
-            "discharge_orders": discharge_orders,
+            "discharge_orders": safe_discharge_orders,
+            "discharge_safety_warnings": discharge_safety_warnings,
             "follow_up_instructions": follow_up_instructions,
             "requires_gate": "GATE_5"
         }
@@ -143,6 +173,7 @@ class DischargeAgent(BaseClinicalAgent):
             agent_id=self.agent_id,
             status="ok",
             data=discharge_summary,
+            warnings=discharge_safety_warnings,
             provenance={
                 "source_ids": source_ids,
                 "confidence": 0.98,

@@ -144,6 +144,14 @@ def build_clinical_brief(c: dict) -> dict:
     if not enc:
         dx_list = c.get("diagnoses") or []
         p_dx = next((d for d in dx_list if d.get("primary")), dx_list[0] if dx_list else {"icd10": "J18.9", "dataTitle": "Viêm phổi"})
+        raw_labs = c.get("labs") if isinstance(c.get("labs"), dict) else {}
+        mapped_labs = {
+            k: (v.get("value") if isinstance(v, dict) else v)
+            for k, v in raw_labs.items()
+            if (v.get("value") if isinstance(v, dict) else v) is not None
+        }
+        if "33914-3" in mapped_labs and "egfr" not in mapped_labs:
+            mapped_labs["egfr"] = mapped_labs["33914-3"]
         enc = Encounter(
             encounter_id=enc_id,
             patient_id=c.get("patientId") or enc_id,
@@ -155,7 +163,7 @@ def build_clinical_brief(c: dict) -> dict:
             bed_number=c.get("bed"),
             chief_complaint=c.get("chiefComplaint") or "",
             vitals=dict(c.get("vitals") or {}),
-            lab_results={"egfr": c["labs"].get("33914-3", 60.0)} if isinstance(c.get("labs"), dict) else {},
+            lab_results=mapped_labs,
             active_medications=list(c.get("homeMeds") or []),
             allergies=list(c.get("allergies") or []),
             comorbidities=[d["icd10"] for d in dx_list if not d.get("primary") and d.get("icd10")],

@@ -19,17 +19,22 @@ class WardClinicalActionsMixin:
     @staticmethod
     def _evaluate_conformal_uncertainty(c: dict, enriched_labs: List[dict], stale_items: List[dict]) -> Dict[str, Any]:
         gate = HierarchicalMondrianConformalGate(alpha=0.10)
-        cal_records = [
-            {"syndrome_cluster": "GENERAL", "age_group": "ELDERLY" if int(c.get("age") or 0) >= 65 else "ADULT", "severity_tier": "MODERATE", "true_prob": 0.85}
-            for _ in range(32)
-        ]
-        gate.fit_calibration(cal_records)
         dx_list = c.get("diagnoses") or []
         primary = next((d for d in dx_list if d.get("primary")), dx_list[0] if dx_list else {})
         p_icd = str(primary.get("icd10") or "GENERAL")
-        conf = 0.88 if len(enriched_labs) >= 3 and not stale_items else (0.68 if enriched_labs else 0.45)
+        vitals_count = len([v for v in (c.get("vitals") or {}).values() if v is not None])
+        evidence_ratio = min(0.94, 0.45 + 0.08 * min(len(enriched_labs), 4) + 0.03 * min(vitals_count, 4) - 0.12 * min(len(stale_items), 2))
+        secondary_probs: Dict[str, float] = {}
+        rem = round(max(0.04, 1.0 - evidence_ratio), 2)
+        others = [str(d.get("icd10")) for d in dx_list if d.get("icd10") and d.get("icd10") != p_icd]
+        if others:
+            share = round(rem / len(others), 2)
+            for oc in others:
+                secondary_probs[oc] = max(0.02, share)
+        else:
+            secondary_probs["UNRESOLVED_DIFFERENTIAL"] = rem
         decision = gate.evaluate(
-            {p_icd: conf, "DIFFERENTIAL_ALTERNATIVE": round(max(0.05, 1.0 - conf), 2)},
+            {p_icd: round(evidence_ratio, 2), **secondary_probs},
             syndrome_cluster="GENERAL",
             age_group="ELDERLY" if int(c.get("age") or 0) >= 65 else "ADULT",
             severity_tier="MODERATE",
@@ -120,13 +125,16 @@ class WardClinicalActionsMixin:
                 if not ln.get("removed") and ln.get("origin") == "ai" and ln.get("kind") == "drug":
                     ln.update(removed=True, removeReason=f"Thay thế theo phương án {chosen.get('strategy_label', option_id)}")
             for rec_ord in chosen.get("recommended_orders") or []:
-                drug_name = str(rec_ord.get("drug") or rec_ord.get("drug_name") or "").strip()
+                drug_name = str(rec_ord.get("thuoc") or rec_ord.get("drug") or rec_ord.get("drug_name") or "").strip()
                 if drug_name:
                     orders.add_line(sheet, c, who_p, {
-                        "kind": "drug", "drug": drug_name, "dose": str(rec_ord.get("dose") or rec_ord.get("dosage") or ""),
-                        "route": str(rec_ord.get("route") or "IV"), "frequency": str(rec_ord.get("frequency") or ""),
+                        "kind": "drug",
+                        "drug": drug_name,
+                        "dose": str(rec_ord.get("lieu") or rec_ord.get("dose") or rec_ord.get("dosage") or ""),
+                        "route": str(rec_ord.get("duong_dung") or rec_ord.get("route") or "IV"),
+                        "frequency": str(rec_ord.get("tan_suat") or rec_ord.get("frequency") or ""),
                         "duration": str(rec_ord.get("duration") or ""),
-                        "reason": str(chosen.get("clinical_rationale") or chosen.get("strategy_label") or ""),
+                        "reason": str(rec_ord.get("ly_do") or chosen.get("clinical_rationale") or chosen.get("strategy_label") or ""),
                     }, origin="doctor")
             ward_svc._audit("orders.regimen_applied", actual_cid, who_p, {"optionId": option_id, "lines": len(orders.active(sheet))})
             ward_svc._after(actual_cid, before)

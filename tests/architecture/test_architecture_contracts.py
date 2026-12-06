@@ -901,7 +901,7 @@ def test_contract_13_who_icd10_3tier_hierarchy_and_syndrome_archetypes():
     3. Tầng C (TIER_C_SYNDROME): Bất kỳ mã ICD-10 nào ngoài danh mục cốt lõi thuộc 21 chương WHO ICD-10
        đều phải rơi về Syndrome Archetype tương ứng với bộ xét nghiệm cơ bản (CBC, Creatinine, Electrolytes, Glucose, ECG)
        và thông báo hội chẩn chuyên khoa bắt buộc.
-    4. 100% 21 chương WHO ICD-10 đều được định nghĩa đầy đủ trong knowledge/shared_standards/syndrome_archetypes.yaml.
+    4. 100% 21 chương WHO ICD-10 đều được định nghĩa đầy đủ trong knowledge/shared_standards/who_icd10_chapter_guardrails.yaml.
     """
     import yaml
     from core.clinical_domains.doctor.icd10_resolver import ICD10HierarchyResolver
@@ -932,9 +932,9 @@ def test_contract_13_who_icd10_3tier_hierarchy_and_syndrome_archetypes():
     assert any("Creatinine" in str(o) or "creatinine" in str(o).lower() for o in res_c.baseline_workup)
     assert res_c.disclaimer is not None
 
-    # 4. Kiểm tra đầy đủ 21 chương WHO ICD-10 trong syndrome_archetypes.yaml
-    arch_path = ROOT / "knowledge" / "shared_standards" / "syndrome_archetypes.yaml"
-    assert arch_path.exists(), "Thiếu file syndrome_archetypes.yaml"
+    # 4. Kiểm tra đầy đủ 21 chương WHO ICD-10 trong who_icd10_chapter_guardrails.yaml
+    arch_path = ROOT / "knowledge" / "shared_standards" / "who_icd10_chapter_guardrails.yaml"
+    assert arch_path.exists(), "Thiếu file who_icd10_chapter_guardrails.yaml"
     arch_data = yaml.safe_load(arch_path.read_text(encoding="utf-8")) or {}
     all_archetypes = arch_data.get("syndrome_archetypes", [])
     who_chapters = [c for c in all_archetypes if c.get("chapter") != "DEFAULT"]
@@ -1537,6 +1537,44 @@ def test_contract_32_unified_schema_and_single_organ_taxonomy():
                 for loinc, item in labs.items():
                     if isinstance(item, dict):
                         assert "flag" in item, f"{enc.get('encounter_id')} lab {loinc} missing 'flag'"
+
+
+def test_contract_33_zero_legacy_voiceform_and_real_kg_outpatient_planner():
+    """Contract 33: Cấm tái xuất hiện thư mục voiceform/formulary.db và cấm hardcode thuốc trong outpatient_planner."""
+    from core.agents.outpatient_planner import build_outpatient_suggestions
+    from core.infrastructure.kg.entity_resolver import entity_resolver
+
+    assert not (ROOT / "voiceform").exists(), "Legacy voiceform/ directory must not exist at repo root"
+    assert not (ROOT / "data" / "pharmacist" / "formulary_schema.sql").exists(), "Orphan formulary_schema.sql must be removed"
+    assert not (ROOT / "knowledge" / "shared_standards" / "syndrome_archetypes.yaml").exists(), (
+        "Chapter guardrails must be named who_icd10_chapter_guardrails.yaml"
+    )
+
+    planner_src = (ROOT / "core" / "agents" / "outpatient_planner.py").read_text(encoding="utf-8")
+    for banned_drug in ("Paracetamol 500mg", "Gabapentin 300mg", "Ibuprofen 400mg"):
+        assert banned_drug not in planner_src, f"outpatient_planner.py must not hardcode {banned_drug!r}"
+
+    # Entity resolver resolves ICD-10 directly from canonical catalogue
+    j18 = entity_resolver.resolve_icd10("J18.9")
+    assert j18 is not None and "viêm phổi" in str(j18.get("title", "")).lower()
+
+    # Outpatient planner resolves M51.1 from Disease Card and Warfarin DDI vetoes NSAID on M54.5
+    res_m51 = build_outpatient_suggestions(
+        {"chief_complaint": "Đau thắt lưng lan xuống chân trái", "mri_report_text": "Thoát vị đĩa đệm L4-L5 chèn ép rễ", "egfr": 82},
+        "MOCK_CONTRACT_01",
+    )
+    assert res_m51["record_summary"]["icd10_match"] == "M51.1"
+    meds_m51 = next(s for s in res_m51["sections"] if s["section"] == "medication")
+    assert meds_m51["status"] == "ready" and len(meds_m51["items"]) >= 2
+
+    res_warfarin = build_outpatient_suggestions(
+        {"chief_complaint": "Đau thắt lưng cấp", "home_medications": ["Warfarin 5mg"], "egfr": 42},
+        "MOCK_CONTRACT_02",
+    )
+    assert res_warfarin["record_summary"]["icd10_match"] == "M54.5"
+    meds_w = next(s for s in res_warfarin["sections"] if s["section"] == "medication")
+    assert all("ibuprofen" not in it["text"].lower() for it in meds_w["items"])
+
 
 
 

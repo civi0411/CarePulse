@@ -17,8 +17,8 @@ class EncounterBlackboard(BaseModel):
     """Bảng đen trạng thái đợt khám lâm sàng."""
     encounter_id: str = "enc-V2611-0042-01"
     patient_id: str = "V2611-0042"
-    patient_name: Optional[str] = "Nguyễn Văn An"
-    age: int = 67
+    patient_name: Optional[str] = None
+    age: int = 50
     gender: str = "male"
     is_pregnant: bool = False
     trimester: Optional[int] = None
@@ -114,7 +114,14 @@ class EncounterBlackboard(BaseModel):
         )
 
     def to_context(self) -> ClinicalContext:
-        """Chuyển đổi ngược về ClinicalContext tương thích các hàm cũ."""
+        """Chuyển đổi ngược về ClinicalContext, bảo toàn các báo cáo CLS đa phương thức."""
+        merged_meta = copy.deepcopy(self.metadata)
+        if self.diagnostic_reports and "diagnostic_reports" not in merged_meta:
+            merged_meta["diagnostic_reports"] = copy.deepcopy(self.diagnostic_reports)
+        if self.service_requests and "service_requests" not in merged_meta:
+            merged_meta["service_requests"] = copy.deepcopy(self.service_requests)
+        if self.microbiology_ast and "microbiology_ast" not in merged_meta:
+            merged_meta["microbiology_ast"] = copy.deepcopy(self.microbiology_ast)
         return ClinicalContext(
             patient_id=self.patient_id,
             encounter_id=self.encounter_id,
@@ -138,7 +145,7 @@ class EncounterBlackboard(BaseModel):
             treatment_day=self.treatment_day,
             proposed_orders=copy.deepcopy(self.proposed_orders),
             previous_labs=copy.deepcopy(self.previous_labs),
-            metadata=copy.deepcopy(self.metadata)
+            metadata=merged_meta,
         )
 
     def set_result(self, agent_id: str, result: AgentResult) -> None:

@@ -197,7 +197,3 @@ class InMemoryEncounterRepository(EncounterRepository):
     def list_encounters(self, limit: int = 50) -> List[Encounter]:
         return [copy.deepcopy(e) for e in list(self._storage.values())[:limit]]
 
-
-# Singleton instance dùng chung
-encounter_repository: EncounterRepository = InMemoryEncounterRepository()
-

@@ -43,12 +43,28 @@ def _build_multi_option_proposals(
         or any((o.get("atc_code") or "").startswith("J01") for o in primary_orders)
     )
 
+    wisca_syn = "CAP_INPATIENT" if diag_code.startswith("J18") else ("UTI_PYELONEPHRITIS" if diag_code.startswith("N39") else "")
+
+    def _compute_wisca_ci(orders_subset: List[Dict[str, Any]], fallback_ci: Optional[List[float]]) -> Optional[List[float]]:
+        if not is_infectious:
+            return None
+        if wisca_syn and orders_subset:
+            try:
+                from core.clinical_domains.doctor.wisca import wisca_engine
+                d_names = [str(x.get("thuoc") or x.get("drug_name") or "").split()[0].lower() for x in orders_subset if x.get("thuoc") or x.get("drug_name")]
+                res = wisca_engine.compute_coverage(wisca_syn, d_names)
+                if res.get("status") == "COMPUTED" and res.get("ci_95"):
+                    return list(res["ci_95"])
+            except Exception as exc:
+                logger.debug("WISCA coverage computation fallback for %s: %s", wisca_syn, exc)
+        return fallback_ci
+
     # Phương án 1: Đầu tay chuẩn BYT
     opt1 = RegimenOption(
         option_id="OPTION_1",
         strategy_label="Phương án 1 · Đầu tay Chuẩn Bộ Y Tế (Khuyến cáo chính)",
         recommended_orders=primary_orders,
-        wisca_coverage_range=[0.82, 0.91] if is_infectious else None,
+        wisca_coverage_range=_compute_wisca_ci(primary_orders, [0.80, 0.90] if is_infectious else None),
         safety_tier="TIER_2_MONITOR" if has_warnings else "TIER_1_SAFE",
         clinical_rationale=f"Phác đồ đầu tay theo hướng dẫn Bộ Y tế cho {card.get('condition_name_vi', diag_code) if card else (diag_code or 'chẩn đoán hiện tại')} ({renal_note}).",
         guideline_source_id=guideline_id,
@@ -71,7 +87,7 @@ def _build_multi_option_proposals(
         option_id="OPTION_2",
         strategy_label="Phương án 2 · Bảo tồn Thận & Tối giản Đa thuốc",
         recommended_orders=opt2_orders,
-        wisca_coverage_range=[0.76, 0.86] if is_infectious else None,
+        wisca_coverage_range=_compute_wisca_ci(opt2_orders, [0.74, 0.85] if is_infectious else None),
         safety_tier="TIER_1_SAFE",
         clinical_rationale=f"Tối giản số lượng thuốc đồng thời, ưu tiên điều chỉnh liều hoặc giãn khoảng cách theo {renal_note}.",
         guideline_source_id=guideline_id,
@@ -233,7 +249,13 @@ def _retrieve_order_evidence_cached(diag_code: str, diag_title: str) -> tuple[li
             runtime_overrides={"icd10": diag_code, "limit": 3},
         )
         evidence = [
-            {"chunk_id": c.get("chunk_id"), "source_id": c.get("source_id"), "title": c.get("title"), "score": c.get("score")}
+            {
+                "chunk_id": c.get("chunk_id"),
+                "source_id": c.get("source_id"),
+                "title": c.get("title"),
+                "score": c.get("score"),
+                "text": str(c.get("text") or "")[:360],
+            }
             for c in chunks[:3]
         ]
         return evidence, trace.model_dump()
@@ -308,20 +330,26 @@ class OrderBuilderAgent(BaseClinicalAgent):
                             "tier": "TIER_A_GOLD_CARD",
                         })
                 else:
-                    if day == 1:
-                        orders = [
-                            {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh tĩnh mạch kinh nghiệm diệt phế cầu", "tier": "TIER_A_GOLD_CARD"},
-                            {"thuoc": "Azithromycin 500mg IV", "lieu": "500mg", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Kháng sinh Macrolide bao phủ vi khuẩn không điển hình", "tier": "TIER_A_GOLD_CARD"},
-                            {"thuoc": "Natri Clorid 0.9% 500ml", "lieu": "500ml", "duong_dung": "IV", "toc_do_truyen": "40 giọt/phút", "ly_do": "Bù dịch đẳng trương do sốt cao", "tier": "TIER_A_GOLD_CARD"}
-                        ]
-                        if has_afib:
-                            orders.append({"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông Rung nhĩ", "tier": "TIER_A_GOLD_CARD"})
-                    else:
-                        orders = [
-                            {"thuoc": "Ceftriaxone 2g IV", "lieu": "2g", "duong_dung": "IV", "tan_suat": "1 lần/ngày", "ly_do": "Duy trì kháng sinh tĩnh mạch", "tier": "TIER_A_GOLD_CARD"}
-                        ]
-                        if has_afib:
-                            orders.append({"thuoc": "Warfarin 2mg", "lieu": "2mg", "duong_dung": "PO", "tan_suat": "1 viên uống 18:00", "ly_do": "Duy trì chống đông", "tier": "TIER_A_GOLD_CARD"})
+                    card_cap = load_disease_card("J18.9")
+                    builder_cap = InitialOrdersBuilder(safety_grid=self.safety_grid)
+                    cap_res = builder_cap.build(
+                        condition_icd10="J18.9",
+                        disposition="INPATIENT_WARD",
+                        active_meds=context.active_medications,
+                        allergies=context.allergies,
+                        egfr=egfr,
+                    )
+                    orders = [
+                        {
+                            "thuoc": to.get("drug_generic", ""),
+                            "lieu": to.get("dose", ""),
+                            "duong_dung": to.get("route", "IV"),
+                            "tan_suat": to.get("frequency", ""),
+                            "ly_do": to.get("reason", f"Phác đồ chuẩn từ thẻ bệnh {(card_cap or {}).get('condition_name_vi', 'J18.9')}"),
+                            "tier": "TIER_A_GOLD_CARD",
+                        }
+                        for to in cap_res.treatment_orders
+                    ]
             else:
                 card = load_disease_card(diag_code)
                 if card:
@@ -332,7 +360,7 @@ class OrderBuilderAgent(BaseClinicalAgent):
                         disposition=disp,
                         active_meds=context.active_medications,
                         allergies=context.allergies,
-                        egfr=egfr if egfr is not None else 90.0,
+                        egfr=egfr,
                     )
                     orders = []
                     for to in initial_res.treatment_orders:
@@ -350,23 +378,14 @@ class OrderBuilderAgent(BaseClinicalAgent):
                             orders = tier_b_orders
                             order_tier = "TIER_B_BROAD"
                             extra_warnings.append(
-                                f"BROAD_SUGGESTION / REQUIRE_PHYSICIAN_VERIFY: Mã bệnh '{diag_code}' nằm ngoài 13 Gold Cards; chỉ gợi ý nhóm hoạt chất, Bác sĩ bắt buộc xác minh liều lượng."
+                                f"BROAD_SUGGESTION / REQUIRE_PHYSICIAN_VERIFY: Mã bệnh '{diag_code}' chỉ có gợi ý nhóm hoạt chất khung, Bác sĩ bắt buộc xác minh liều lượng."
                             )
                         else:
                             spec_name = card.get("specialty", "Đa khoa")
-                            orders = [
-                                {
-                                    "thuoc": "Natri Clorid 0.9% 500ml",
-                                    "lieu": "500ml",
-                                    "duong_dung": "IV",
-                                    "tan_suat": "Truyền tĩnh mạch duy trì 30-40 giọt/phút",
-                                    "ly_do": f"Chăm sóc hỗ trợ cơ bản theo phân khoa {spec_name} trong khi chờ Bác sĩ chuyên khoa khám",
-                                    "tier": "TIER_C_ARCHETYPE",
-                                }
-                            ]
+                            orders = []
                             order_tier = "TIER_C_ARCHETYPE"
                             extra_warnings.append(
-                                f"Mã bệnh '{diag_code}' áp dụng gói chăm sóc khung an toàn; cần bác sĩ chuyên khoa {spec_name} hội chẩn y lệnh đích."
+                                f"Mã bệnh '{diag_code}' chưa có phác đồ thuốc chi tiết trong thẻ bệnh; không tự sinh dịch truyền giả định, yêu cầu Bác sĩ chuyên khoa {spec_name} chỉ định trực tiếp."
                             )
                 else:
                     tier_b_orders = _load_tier_b_broad_suggestions(diag_code)
@@ -374,22 +393,13 @@ class OrderBuilderAgent(BaseClinicalAgent):
                         orders = tier_b_orders
                         order_tier = "TIER_B_BROAD"
                         extra_warnings.append(
-                            f"BROAD_SUGGESTION / REQUIRE_PHYSICIAN_VERIFY: Mã bệnh '{diag_code}' nằm ngoài 13 Gold Cards; chỉ gợi ý nhóm hoạt chất, Bác sĩ bắt buộc xác minh liều lượng."
+                            f"BROAD_SUGGESTION / REQUIRE_PHYSICIAN_VERIFY: Mã bệnh '{diag_code}' chỉ có gợi ý nhóm hoạt chất khung, Bác sĩ bắt buộc xác minh liều lượng."
                         )
                     else:
-                        orders = [
-                            {
-                                "thuoc": "Natri Clorid 0.9% 500ml",
-                                "lieu": "500ml",
-                                "duong_dung": "IV",
-                                "tan_suat": "Truyền tĩnh mạch duy trì 30-40 giọt/phút",
-                                "ly_do": "Chăm sóc hỗ trợ cơ bản đa khoa trong khi chờ Bác sĩ chuyên khoa khám",
-                                "tier": "TIER_C_ARCHETYPE",
-                            }
-                        ]
+                        orders = []
                         order_tier = "TIER_C_ARCHETYPE"
                         extra_warnings.append(
-                            f"Chưa có phác đồ điều trị chi tiết cho mã bệnh '{diag_code}'. Đã khởi tạo y lệnh dịch truyền hỗ trợ cơ bản và đề xuất hội chẩn chuyên khoa."
+                            f"Chưa có phác đồ điều trị chuẩn hóa cho mã bệnh '{diag_code}'. AI không tự bịa y lệnh thuốc/dịch truyền; Bác sĩ chỉ định trực tiếp."
                         )
 
         hard_blocks = []
@@ -403,7 +413,7 @@ class OrderBuilderAgent(BaseClinicalAgent):
             check_drug = self.safety_grid.check_drug_safety(
                 proposed_drug=drug_name,
                 active_meds=active_meds,
-                egfr=egfr if egfr is not None else 90.0
+                egfr=egfr,
             )
             for ro in check_drug.get("rejected_options", []):
                 rejected_options.append(ro)

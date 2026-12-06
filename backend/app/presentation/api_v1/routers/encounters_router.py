@@ -1,10 +1,12 @@
 """Encounters Router."""
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
+from backend.app.presentation.api_v1.auth import current_principal
 from backend.app.presentation.api_v1.routers.workflow_router import ApproveGateRequest
 from core.agents.clinical_facades import encounter_facade
 from core.agents.orchestrator import orchestrator
 from core.agents.turn_engine import CLSEvent
+from core.domain.ports import Principal
 
 router = APIRouter(prefix="/api/v1/encounters", tags=["6. Ca bệnh EMR & Cổng Kiểm soát Con người"])
 
@@ -55,16 +57,21 @@ def get_encounter_gates(encounter_id: str):
 
 
 @router.post("/{encounter_id}/gates/{gate_id}/approve")
-def approve_encounter_gate(encounter_id: str, gate_id: str, req: ApproveGateRequest):
-    """Phê duyệt một Human Gate gắn liền với Encounter ID cụ thể."""
+def approve_encounter_gate(
+    encounter_id: str,
+    gate_id: str,
+    req: ApproveGateRequest,
+    who: Principal = Depends(current_principal),
+):
+    """Phê duyệt một Human Gate gắn liền với Encounter ID cụ thể (bắt buộc xác thực Principal)."""
     try:
         updated_gate = orchestrator.approve_gate(
             gate_id=gate_id,
-            actor_role=req.actor_role,
-            actor_id=req.actor_id,
+            actor_role=who.role,
+            actor_id=who.user_id,
             payload=req.payload,
             override_reason=req.override_reason,
-            encounter_id=encounter_id
+            encounter_id=encounter_id,
         )
         return {"status": "success", "encounter_id": encounter_id, "gate": updated_gate.model_dump()}
     except KeyError as ke:

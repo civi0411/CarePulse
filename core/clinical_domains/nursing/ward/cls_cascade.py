@@ -28,18 +28,72 @@ class DiagnosisAndCLSCascadeMixin:
             logger.debug("Failed syncing updated diagnosis to EncounterRepository: %s", e)
 
     def _apply_cls_diffs(self, cid: str, name: str, tier: str, code: str, result: Any, who: Principal) -> None:
+        sheet = self.sheets.get(cid) or {}
         for o in result.order_diffs:
+            action = str(getattr(o, "action", "ADD_NEW") or "ADD_NEW").upper()
+            drug_target = str(getattr(o, "drug_name", getattr(o, "drug", "")) or "").strip()
+            reason_txt = f"Đề xuất từ CLS {name}: {getattr(o, 'reason', '')}".strip()
             try:
-                self.act(
-                    cid, "add", who,
-                    fields={
-                        "kind": "drug", "drug": getattr(o, "drug_name", getattr(o, "drug", "")),
-                        "dose": "", "route": "", "frequency": "", "duration": "", "text": "",
-                        "reason": f"Đề xuất từ CLS {name}: {o.reason}",
-                    },
-                )
-            except (OSError, RuntimeError, ValueError) as exc:
-                logger.warning("ThinAIStore write skipped during CLS event: %s", exc)
+                if action in ("DISCONTINUE", "STOP", "HOLD"):
+                    matched_line = next(
+                        (
+                            ln for ln in (sheet.get("lines") or [])
+                            if not ln.get("removed")
+                            and drug_target
+                            and drug_target.lower() in str(ln.get("drug") or ln.get("text") or "").lower()
+                        ),
+                        None,
+                    )
+                    if matched_line:
+                        self.act(cid, "remove", who, line_id=matched_line["id"], reason=reason_txt)
+                    else:
+                        sheet.setdefault("cls_safety_directives", []).append({
+                            "action": action,
+                            "target": drug_target,
+                            "reason": reason_txt,
+                        })
+                elif action in ("ADJUST_DOSE", "STEP_DOWN"):
+                    matched_line = next(
+                        (
+                            ln for ln in (sheet.get("lines") or [])
+                            if not ln.get("removed")
+                            and drug_target
+                            and drug_target.lower() in str(ln.get("drug") or "").lower()
+                        ),
+                        None,
+                    )
+                    new_dose = str(getattr(o, "new_dose", getattr(o, "dose", "")) or "")
+                    new_route = str(getattr(o, "new_route", getattr(o, "route", "")) or "")
+                    if matched_line and (new_dose or new_route):
+                        changes = {}
+                        if new_dose:
+                            changes["dose"] = new_dose
+                        if new_route:
+                            changes["route"] = new_route
+                        self.act(cid, "edit", who, line_id=matched_line["id"], fields=changes, reason=reason_txt)
+                    elif drug_target:
+                        self.act(
+                            cid, "add", who,
+                            fields={
+                                "kind": "drug", "drug": drug_target,
+                                "dose": new_dose, "route": new_route or ("PO" if action == "STEP_DOWN" else ""),
+                                "frequency": str(getattr(o, "frequency", "") or ""),
+                                "duration": "", "text": "", "reason": reason_txt,
+                            },
+                        )
+                elif drug_target:
+                    self.act(
+                        cid, "add", who,
+                        fields={
+                            "kind": "drug", "drug": drug_target,
+                            "dose": str(getattr(o, "new_dose", getattr(o, "dose", "")) or ""),
+                            "route": str(getattr(o, "new_route", getattr(o, "route", "")) or ""),
+                            "frequency": str(getattr(o, "frequency", "") or ""),
+                            "duration": "", "text": "", "reason": reason_txt,
+                        },
+                    )
+            except (OSError, RuntimeError, ValueError, OrderError) as exc:
+                logger.warning("CLS order diff skipped during CLS event (%s %s): %s", action, drug_target, exc)
 
         for m_diff in getattr(result, "nursing_mar_diffs", []):
             if m_diff.instruction_type == "AUTO_HOLD_DOSE" and m_diff.drug_name:

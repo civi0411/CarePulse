@@ -123,12 +123,12 @@ def build_service(settings: Settings) -> DictationService:
             from capabilities.speech.adapters.asr.faster_whisper import FasterWhisperStt
 
             stt = FasterWhisperStt(
-                model_size_or_path=settings.asr_model,
+                model=settings.asr_model,
                 device=settings.asr_device,
                 compute_type=settings.asr_compute_type,
                 beam_size=settings.asr_beam_size,
                 vad_filter=settings.asr_vad_filter,
-                download_root=settings.models_dir,
+                lexicon=lexicon,
             )
         if settings.llm_base_url and settings.llm_model:
             from capabilities.speech.adapters.extract.llm import OpenAICompatibleChat
@@ -139,7 +139,7 @@ def build_service(settings: Settings) -> DictationService:
                 model=settings.llm_model,
                 timeout_s=settings.llm_timeout_s,
                 temperature=settings.llm_temperature,
-                extra_allowed_hosts=settings.llm_allowed_hosts,
+                allowed_hosts=settings.llm_allowed_hosts,
                 allow_cloud=False,
             )
 
@@ -150,12 +150,12 @@ def build_service(settings: Settings) -> DictationService:
     elif settings.extractor_mode == "llm":
         from capabilities.speech.adapters.extract.llm import LlmExtractor
 
-        extractor = LlmExtractor(chat=chat)
+        extractor = LlmExtractor(client=chat)
         spoken_extractor = SpokenExtractor(chat=chat)
     else:
         from capabilities.speech.adapters.extract.llm import LlmExtractor
 
-        extractor = RulesThenLlmExtractor(rules=rules, llm=LlmExtractor(chat=chat))
+        extractor = RulesThenLlmExtractor(rules=rules, llm=LlmExtractor(client=chat))
         spoken_extractor = SpokenExtractor(chat=chat)
 
     return DictationService(

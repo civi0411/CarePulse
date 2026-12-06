@@ -32,7 +32,10 @@ class PharmacistConsultantAgent(ClinicalAgent):
 
         orders = blackboard.proposed_orders
         active_meds = blackboard.active_medications
-        egfr = blackboard.lab_results.get("egfr", 60.0)
+        raw_egfr = blackboard.lab_results.get("egfr")
+        egfr = float(raw_egfr) if isinstance(raw_egfr, (int, float)) else None
+        if egfr is None and orders:
+            warnings.append("UNVERIFIED_RENAL: Chưa có chỉ số eGFR trong hồ sơ — cần kiểm tra Creatinine/eGFR trước khi chốt liều thuốc thải trừ qua thận.")
 
         order_drugs: list[str] = []
         for order in orders:

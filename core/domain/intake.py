@@ -105,6 +105,7 @@ class ClinicalIntakeNormalizer:
         cls,
         context: Any,
         nlp_extractor: Optional[Any] = None,
+        narrative_extractor: Optional[Any] = None,
     ) -> NormalizedClinicalIntake:
         """Chuẩn hóa ClinicalContext thành NormalizedClinicalIntake, bảo toàn S+, S-, lab định tính và FIND_*."""
         pos_symps = list(getattr(context, "symptoms", []) or [])
@@ -123,6 +124,29 @@ class ClinicalIntakeNormalizer:
                     pos_symps.remove(ns)
 
         numeric_labs, qualitative_labs = cls._extract_labs(getattr(context, "lab_results", {}) or {})
+        vitals_dict: Dict[str, Any] = dict(getattr(context, "vitals", {}) or {})
+        allergies_list: List[str] = list(getattr(context, "allergies", []) or [])
+        comorb_list: List[str] = list(getattr(context, "comorbidities", []) or [])
+        meds_list: List[str] = list(getattr(context, "active_medications", []) or [])
+
+        # Bóc tách thêm sinh hiệu, xét nghiệm, bệnh nền, dị ứng và thuốc nội dòng qua cổng narrative_extractor truyền vào
+        if chief and narrative_extractor is not None:
+            nar = narrative_extractor.parse_note(chief)
+            for vk, vv in (nar.get("inline_vitals") or {}).items():
+                vitals_dict.setdefault(vk, vv)
+            for lk, lv in (nar.get("inline_labs") or {}).items():
+                numeric_labs.setdefault(lk, float(lv))
+            for cm in nar.get("comorbidities") or []:
+                if cm not in comorb_list:
+                    comorb_list.append(cm)
+            for al in nar.get("allergies") or []:
+                if al not in allergies_list:
+                    allergies_list.append(al)
+            for hm in nar.get("home_medications_atc") or []:
+                m_name = hm.get("drug") if isinstance(hm, dict) else str(hm)
+                if m_name and m_name not in meds_list:
+                    meds_list.append(m_name)
+
         meta = getattr(context, "metadata", {}) or {}
         imaging_findings = cls._extract_imaging_findings(meta)
 
@@ -148,11 +172,11 @@ class ClinicalIntakeNormalizer:
             numeric_labs=numeric_labs,
             qualitative_labs=qualitative_labs,
             imaging_findings=imaging_findings,
-            vitals=dict(getattr(context, "vitals", {}) or {}),
-            allergies=list(getattr(context, "allergies", []) or []),
+            vitals=vitals_dict,
+            allergies=allergies_list,
             allergy_details=list(getattr(context, "allergy_details", []) or []),
-            comorbidities=list(getattr(context, "comorbidities", []) or []),
-            active_medications=list(getattr(context, "active_medications", []) or []),
+            comorbidities=comorb_list,
+            active_medications=meds_list,
             genetic_traits=dict(getattr(context, "genetic_traits", {}) or {}),
         )
 

@@ -46,11 +46,12 @@ def unified_chat(req: UnifiedChatRequest, who: Principal | None = Depends(option
     """
     if req.role == "supervisor":
         lower_msg = req.message.lower()
-        pharm_kw = ("tương tác", "ddi", "egfr", "clcr", "chỉnh liều", "bhyt", "5948", "dị ứng chéo", "y-site", "y site", "thuốc")
-        nurse_kw = ("quy trình", "sop", "nanda", "chăm sóc", "mẫu 37", "37/bv2", "tiêm", "truyền", "cách ly", "rửa tay", "foley")
-        if any(k in lower_msg for k in nurse_kw) and not any(k in lower_msg for k in ("tương tác", "ddi", "egfr", "chẩn đoán", "curb")):
+        dx_kw = ("chẩn đoán", "phân biệt", "ddx", "curb", "qsofa", "news2", "phân tầng", "nhập viện", "xuất viện")
+        pharm_kw = ("tương tác", "ddi", "egfr", "clcr", "chỉnh liều", "bhyt", "5948", "dị ứng chéo", "y-site", "y site", "tương kỵ")
+        nurse_kw = ("quy trình", "sop", "nanda", "chăm sóc", "mẫu 37", "37/bv2", "38/bv2", "mẫu 09", "cách ly", "rửa tay", "vệ sinh tay", "foley", "mar ")
+        if any(k in lower_msg for k in nurse_kw) and not any(k in lower_msg for k in (*pharm_kw, *dx_kw)):
             canonical = "nurse"
-        elif any(k in lower_msg for k in pharm_kw):
+        elif any(k in lower_msg for k in pharm_kw) and not any(k in lower_msg for k in dx_kw):
             canonical = "pharmacist"
         else:
             canonical = "doctor"

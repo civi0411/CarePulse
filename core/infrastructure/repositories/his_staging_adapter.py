@@ -369,5 +369,5 @@ class HisStagingAdapter(IHISReadPort):
 
     def list_encounter_ids(self) -> List[str]:
         """Liệt kê mã đợt khám trong view `v_cp_encounter_context` (chỉ đọc SELECT)."""
-        rows = self.query_staging_view("SELECT encounter_id FROM v_cp_encounter_context ORDER BY encounter_id")
+        rows = self.query_staging_view("v_cp_encounter_context", (), "1=1 ORDER BY encounter_id")
         return [str(r.get("encounter_id") or "") for r in rows if r.get("encounter_id")]

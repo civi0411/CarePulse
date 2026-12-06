@@ -30,11 +30,11 @@ _CCCD_RE = re.compile(r"\b\d{12}\b")
 _EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 _BHYT_RE = re.compile(r"\b[A-Z]{2}\d{13}\b")
 _THINKING_RE = re.compile(r"<thinking>(.*?)</thinking>", re.DOTALL | re.IGNORECASE)
-# Thuật ngữ xác định cực tính phủ định & cấm đoán lâm sàng
+# Thuật ngữ xác định cực tính phủ định & cấm đoán lâm sàng (không gồm từ trung tính như 'cảnh báo'/'bình thường')
 _NEGATION_POLARITY_TERMS = {
     "không", "chưa", "không có", "âm tính", "tránh", "ngừng",
     "chống chỉ định", "chống chỉ định tuyệt đối", "chặn", "chặn cứng", "cấm",
-    "cảnh báo", "loại trừ", "dừng", "bình thường",
+    "loại trừ", "dừng",
 }
 # Chữ ngoài Latin mà model đôi khi chèn giữa câu (Kirin, Do Thái, Ả Rập, Devanagari, Thái, Hàn, Nhật, Hán).
 # Không chặn chữ Hy Lạp: thuật ngữ dược có α, β, µ.

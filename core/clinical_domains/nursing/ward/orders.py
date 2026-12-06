@@ -145,16 +145,16 @@ def step_down(case: dict) -> dict:
     if case.get("s_aureus_bacteremia") or case.get("staph_aureus_bacteremia"):
         hard_exclusions.append("Nhiễm khuẩn huyết do Tụ cầu vàng (S. aureus bacteremia)")
 
-    temp = v.get("temp", 37.0)
-    hr = v.get("hr", 80)
-    sbp = v.get("sbp", 120)
-    rr = v.get("rr", 20)
-    spo2 = v.get("spo2", 98)
+    temp = v.get("temp")
+    hr = v.get("hr")
+    sbp = v.get("sbp")
+    rr = v.get("rr")
+    spo2 = v.get("spo2")
 
     items = [
-        ("Nhiệt độ ≤ 37,8 °C", temp <= 37.8),
-        ("Mạch < 100 lần/phút, HA tâm thu ≥ 90 mmHg", hr < 100 and sbp >= 90),
-        ("Nhịp thở ≤ 24 lần/phút, SpO₂ ≥ 90%", rr <= 24 and spo2 >= 90),
+        ("Nhiệt độ ≤ 37,8 °C", temp is not None and temp <= 37.8),
+        ("Mạch < 100 lần/phút, HA tâm thu ≥ 90 mmHg", hr is not None and sbp is not None and hr < 100 and sbp >= 90),
+        ("Nhịp thở ≤ 24 lần/phút, SpO₂ ≥ 90%", rr is not None and spo2 is not None and rr <= 24 and spo2 >= 90),
         ("CRP giảm ≥ 50% so với lúc vào viện", bool(crp is not None and crp0 and crp <= crp0 * 0.5)),
     ]
     for excl in hard_exclusions:

@@ -8,11 +8,15 @@ Không lưu câu hỏi, y lệnh hay câu trả lời ở bất cứ đâu (docs
 """
 from __future__ import annotations
 
+import logging
+
 from core.infrastructure.llm import client as llm
 from ..rag import bhyt, contraindicated, engine as _engine_mod, interactions, renal
 from ..rag.drugs import BY_KEY, detect
 from ..rag.retrieve import retrieve_for_order
 from . import answer, evidence
+
+logger = logging.getLogger(__name__)
 
 
 class PharmacistAssistant:
@@ -129,10 +133,18 @@ class PharmacistAssistant:
             fact_cat: dict[str, str] = {}
             crit_facts: dict[str, list[str]] = {}
             for i, f in enumerate(facts, 1):
-                fid = f.get("fact_id") or f.get("source_id") or f"FACT-{i}"
+                fid = f.get("fact_id") or f"{f.get('source_id', 'FACT')}-{i}"
                 fact_cat[fid] = f.get("text", "")
                 if "chống chỉ định" in f.get("text", "").lower() or "chặn" in f.get("text", "").lower():
                     crit_facts[fid] = ["chống chỉ định"]
+            for j, h in enumerate(hits, 1):
+                fact_cat[f"FACT-PASSAGE-{j}"] = str(h.get("text") or "")
+            try:
+                from core.infrastructure.kg.service import kg_service
+                for k_idx, kf in enumerate(kg_service.retrieve_drug_graph_facts(found), 1):
+                    fact_cat[f"FACT-KG-{k_idx}"] = str(kf.get("text") or "")
+            except Exception as exc:
+                logger.debug("KG facts enrichment skipped in PharmacistAssistant.ask: %s", exc)
             report = post_llm_verifier.verify_or_fallback(
                 res["answer"],
                 fact_catalog=fact_cat,

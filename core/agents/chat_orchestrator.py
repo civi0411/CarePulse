@@ -139,13 +139,13 @@ class UnifiedChatOrchestrator:
                 },
             )
 
-        if role == "pharmacist" or (not include_rag and route.task.id in ("drug_interaction_check", "med_order", "case_safety")):
+        if role == "pharmacist" or route.task.id in ("drug_interaction_check", "med_order", "case_safety"):
             return (
                 200,
                 self._run_pharmacist_agent(
                     clean_text=clean_text,
                     order=order,
-                    encounter_id=encounter_id,
+                    encounter_id=cid,
                     patient_id=patient_id,
                     task_id=route.task.id if route.task else "drug_interaction_check",
                     include_rag=include_rag,
@@ -157,7 +157,7 @@ class UnifiedChatOrchestrator:
                 200,
                 self._run_doctor_agent(
                     clean_text=clean_text,
-                    encounter_id=encounter_id,
+                    encounter_id=cid,
                     patient_id=patient_id,
                     task_id=route.task.id if route.task else "case_diagnosis",
                 ),
@@ -233,15 +233,19 @@ class UnifiedChatOrchestrator:
         from core.infrastructure.kg.service import kg_service
 
         norm = drug_normalizer.normalize(text)
-        if norm and kg_service.graph.has_node(norm):
-            return norm
+        if isinstance(norm, dict) and norm.get("is_mapped") and norm.get("key"):
+            k = str(norm["key"]).lower()
+            if kg_service.graph.has_node(k):
+                return k
         lower = text.lower()
-        for tok in re.findall(r"[a-zA-ZÀ-ỹ0-9_-]{4,}", lower):
+        for tok in re.findall(r"[a-zA-ZÀ-ỹ0-9_/-]{4,}", lower):
             if kg_service.graph.has_node(tok) and kg_service.graph.nodes[tok].get("node_type") == "Drug":
                 return tok
             mapped = drug_normalizer.normalize(tok)
-            if mapped and kg_service.graph.has_node(mapped):
-                return mapped
+            if isinstance(mapped, dict) and mapped.get("is_mapped") and mapped.get("key"):
+                mk = str(mapped["key"]).lower()
+                if kg_service.graph.has_node(mk):
+                    return mk
         return None
 
     def _build_patient_graph_rag(
@@ -314,12 +318,32 @@ class UnifiedChatOrchestrator:
             allergies=allergies,
         )
 
-        # Đi qua cùng một EvidenceBundle -> ClaimPlan -> Verifier (Zero-PHI)
+        # Đi qua cùng một EvidenceBundle -> ClaimPlan -> Verifier (Zero-PHI), giàu ngữ cảnh Sinh hiệu + Lab + Rào cơ quan
+        bundle_payload = bundle.model_dump()
+        if enc is not None:
+            bundle_payload["vitals"] = enc.vitals.to_dict() if hasattr(enc.vitals, "to_dict") else dict(enc.vitals or {})
+            bundle_payload["labs"] = {
+                k: (v.get("value") if isinstance(v, dict) else getattr(v, "value", v))
+                for k, v in (getattr(enc, "lab_results", {}) or {}).items()
+            }
         plan = claim_plan_builder.build_from_evidence_bundle(
-            bundle=bundle,
+            bundle=bundle_payload,
             encounter_id=str(cid or ""),
             patient_name=patient_name,
         )
+        if enc is not None:
+            try:
+                from core.clinical_domains.organ_intelligence.emergent_guard import cross_organ_conflict_engine
+                organ_res = cross_organ_conflict_engine.evaluate(
+                    condition_icds=condition_icds,
+                    labs=bundle_payload.get("labs") or {},
+                    active_meds=active_meds,
+                )
+                for c_idx, conf in enumerate(organ_res or [], 1):
+                    c_msg = conf.get("clinical_guidance") or conf.get("message") or str(conf)
+                    plan.fact_catalog[f"FACT-ORGAN-{c_idx:02d}"] = str(c_msg)
+            except Exception as exc:
+                logger.debug("Organ conflict evaluation skipped in GraphRAG: %s", exc)
         ordered = sorted(plan.fact_catalog.items(), key=lambda kv: kv[0])
 
         def _det_summary() -> str:
@@ -350,13 +374,60 @@ class UnifiedChatOrchestrator:
         patient_id: Optional[str],
         clean_text: str,
     ) -> Tuple[Any, EncounterBlackboard]:
-        enc = encounter_repository.get_by_id(encounter_id) if encounter_id else None
+        enc = None
+        actual_ward_cid: Optional[str] = None
+        if encounter_id:
+            enc = encounter_repository.get_by_id(encounter_id)
+            if enc is None:
+                try:
+                    actual_ward_cid = ward._resolve_cid(encounter_id)
+                    w_case = ward.case(actual_ward_cid)
+                    if w_case and w_case.get("encounterId"):
+                        enc = encounter_repository.get_by_id(w_case["encounterId"])
+                except Exception:
+                    actual_ward_cid = None
+            else:
+                try:
+                    actual_ward_cid = ward._resolve_cid(encounter_id)
+                except Exception:
+                    actual_ward_cid = None
+
         if enc:
-            bb = EncounterBlackboard.from_encounter(enc, chief_complaint_override=clean_text)
+            orig_cc = getattr(enc, "chief_complaint", "") or ""
+            merged_cc = f"{orig_cc}. {clean_text}".strip(". ") if orig_cc and clean_text not in orig_cc else (orig_cc or clean_text)
+            bb = EncounterBlackboard.from_encounter(enc, chief_complaint_override=merged_cc)
+            bb.metadata["chat_question"] = clean_text
+            if actual_ward_cid:
+                try:
+                    sheet = ward.sheets.get(actual_ward_cid) or ward.sheet(actual_ward_cid)
+                    for ln in sheet.get("lines") or []:
+                        if not ln.get("removed") and ln.get("drug") and ln["drug"] not in bb.active_medications:
+                            bb.active_medications.append(ln["drug"])
+                    w_case = ward.case(actual_ward_cid)
+                    if isinstance(w_case.get("vitals"), dict):
+                        bb.vitals.update({k: v for k, v in w_case["vitals"].items() if v is not None})
+                except Exception as exc:
+                    logger.debug("Ward sheet merge skipped for %s: %s", actual_ward_cid, exc)
+            try:
+                priors = [
+                    e for e in encounter_repository.get_by_patient_id(enc.patient_id)
+                    if getattr(e, "encounter_id", None) != enc.encounter_id
+                ]
+                if priors:
+                    bb.metadata["prior_encounters"] = priors
+            except Exception as exc:
+                logger.debug("Prior encounters lookup skipped for %s: %s", enc.patient_id, exc)
         else:
+            age_m = re.search(r"(\d{1,3})\s*(?:tuổi|t\b)", clean_text, re.IGNORECASE)
+            parsed_age = int(age_m.group(1)) if age_m and 0 < int(age_m.group(1)) <= 120 else 45
+            is_female = bool(re.search(r"\b(nữ|bà|chị|thai phụ|mang thai|cho con bú)\b", clean_text, re.IGNORECASE))
             bb = EncounterBlackboard(
                 encounter_id=encounter_id or "enc-default",
                 patient_id=patient_id or "patient-default",
+                age=parsed_age,
+                gender="female" if is_female else "male",
+                is_pregnant=bool(re.search(r"\b(thai phụ|mang thai|có thai)\b", clean_text, re.IGNORECASE)),
+                is_lactating=bool(re.search(r"\b(cho con bú|đang bú mẹ)\b", clean_text, re.IGNORECASE)),
                 chief_complaint=clean_text,
             )
         return enc, bb

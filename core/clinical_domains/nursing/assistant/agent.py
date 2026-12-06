@@ -159,11 +159,22 @@ class NurseAssistant:
             route = self.router.route(q, CASE if case_tools is not None else GENERAL, chosen=task)
             intent = route.task.id if route.task else CLARIFY
             view = route.task.view if route.task else None
-            if route.task is None and case_tools is not None and not task:
-                offline_view = case_tools.route(q)
-                if offline_view:
-                    view = offline_view
-                    intent = offline_view
+            if route.task is None and not task:
+                if case_tools is not None:
+                    offline_view = case_tools.route(q)
+                    if offline_view:
+                        view = offline_view
+                        intent = offline_view
+                if not view:
+                    q_low = q.lower()
+                    if any(w in q_low for w in ("xin chào", "chào bạn", "hello", "bạn là ai")):
+                        intent = "greeting"
+                    elif any(w in q_low for w in ("nanda", "nic", "noc", "kế hoạch chăm sóc", "chẩn đoán điều dưỡng")):
+                        intent = "care_plan"
+                    elif any(w in q_low for w in ("quy trình", "sop", "vệ sinh tay", "rửa tay", "cách ly", "tiêm", "truyền", "thông tiểu", "foley", "5 đúng")):
+                        intent = "lookup"
+                    elif role is not None and len(q_low.split()) >= 3:
+                        intent = "general_question"
             module = INTENT_MODULE.get(intent)
             rec.intent, rec.module, rec.route_confidence = intent, module, route.confidence
             yield _ev("STEP_FINISHED", stepName="classify", intent=intent, module=module, confidence=route.confidence,

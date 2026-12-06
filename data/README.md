@@ -16,9 +16,9 @@
 4. **`*/gold/`, `*/lookup/`, `nurse/templates/`, `compiled_kb/` — Tài sản Tri thức Dẫn xuất Sạch**
    - `doctor/gold/`, `pharmacist/gold/`, `nurse/gold/`: Chunks sạch đã lọc PHI/PUA, có `source_id`.
    - `nurse/templates/`: Mẫu phiếu `MS: 09/BV-01` dùng cho Safe Mode (tách khỏi `evals/datasets/`).
-   - `pharmacist/lookup/`, `pharmacist/formulary.db`, `compiled_kb/`: Từ điển/bảng tra tất định biên dịch sẵn (`qd5948_drug_map.json` kèm `SHA-256`, `icd10_who.json`). Sinh lại qua `uv run python scripts/build_compiled_kb.py`.
+   - `pharmacist/lookup/`, `compiled_kb/`: Từ điển/bảng tra tất định biên dịch sẵn (`qd5948_drug_map.json` kèm `SHA-256`, `icd10_who.json`, `ddinter.sqlite`). Sinh lại qua `uv run python scripts/build_compiled_kb.py`.
 5. **`vector_store/` — Chỉ mục Tìm kiếm Dẫn xuất**
-   - `qdrant_local/`: 1 Qdrant Local duy nhất (Dual-Vector Dense + Sparse BM25, phân vùng theo metadata `domain: doctor | pharmacy | nurse`). Là build artifact có thể dựng lại từ `gold/` + `knowledge/`.
+   - `qdrant_local/`: 1 Qdrant Local duy nhất (Dual-Vector Dense + Sparse BM25, phân vùng theo metadata `domain: doctor | pharmacy | nursing`). Là build artifact có thể dựng lại từ `gold/` + `knowledge/`.
 
 ---
 - Tri thức y khoa chuẩn hóa (< 2 MB, Git-controlled): xem [`knowledge/README.md`](../knowledge/README.md).

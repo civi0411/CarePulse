@@ -1,16 +1,10 @@
 """Database Seeding & Synchronization Script for CarePulse.
 
-Populates relational databases from SSOT source files:
+Populates relational database from SSOT source file:
 1. data/patients/patients.db:
    - DDL: data/patients/schema.sql
    - Source: data/patients/seeds/clinical_cases.json
    - Tables: patients, encounters, patient_vitals, patient_labs, patient_diagnoses, clinical_orders
-2. data/pharmacist/formulary.db:
-   - DDL: data/pharmacist/formulary_schema.sql
-   - Sources: knowledge/shared_standards/drug_catalogue.yaml,
-              data/pharmacist/lookup/bhyt_tt20_2022.json,
-              data/pharmacist/lookup/qd5948_ccd.json
-   - Tables: hospital_formulary, bhyt_reimbursement, qd5948_contraindications
 """
 
 from __future__ import annotations
@@ -19,8 +13,6 @@ import json
 import logging
 from pathlib import Path
 import sqlite3
-import sys
-import yaml
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("DatabaseSeeder")
@@ -30,13 +22,6 @@ PATIENTS_DIR = REPO_ROOT / "data" / "patients"
 PATIENTS_DB_PATH = PATIENTS_DIR / "patients.db"
 PATIENTS_SCHEMA_PATH = PATIENTS_DIR / "schema.sql"
 CLINICAL_CASES_PATH = PATIENTS_DIR / "seeds" / "clinical_cases.json"
-
-PHARMACIST_DIR = REPO_ROOT / "data" / "pharmacist"
-FORMULARY_DB_PATH = PHARMACIST_DIR / "formulary.db"
-FORMULARY_SCHEMA_PATH = PHARMACIST_DIR / "formulary_schema.sql"
-DRUG_CATALOGUE_PATH = REPO_ROOT / "knowledge" / "shared_standards" / "drug_catalogue.yaml"
-BHYT_PATH = PHARMACIST_DIR / "lookup" / "bhyt_tt20_2022.json"
-CCD_PATH = PHARMACIST_DIR / "lookup" / "qd5948_ccd.json"
 
 
 def seed_patients_db() -> int:
@@ -56,6 +41,8 @@ def seed_patients_db() -> int:
     with open(PATIENTS_SCHEMA_PATH, "r", encoding="utf-8") as f:
         schema_sql = f.read()
 
+    if PATIENTS_DB_PATH.exists():
+        PATIENTS_DB_PATH.unlink()
     PATIENTS_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(PATIENTS_DB_PATH)
     conn.execute("PRAGMA foreign_keys = ON;")
@@ -181,6 +168,71 @@ def seed_patients_db() -> int:
                         "normal",
                     ))
                     labs_inserted += 1
+
+            # Multimodal CLS: Service Requests, Diagnostic Reports, Microbiology AST
+            for sr in enc.get("service_requests", []):
+                cursor.execute("""
+                    INSERT OR REPLACE INTO service_requests (
+                        request_id, encounter_id, service_code, service_name, modality,
+                        category, priority, specimen_source, clinical_indication,
+                        ordered_by, ordered_at, status
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    sr.get("request_id"),
+                    eid,
+                    sr.get("service_code", ""),
+                    sr.get("service_name", ""),
+                    sr.get("modality", "blood_lab"),
+                    sr.get("category"),
+                    sr.get("priority", "ROUTINE"),
+                    sr.get("specimen_source"),
+                    sr.get("clinical_indication"),
+                    sr.get("ordered_by"),
+                    sr.get("ordered_at"),
+                    sr.get("status", "ORDERED"),
+                ))
+
+            for dr in enc.get("diagnostic_reports", []):
+                dr_json = json.dumps(dr.get("data_json", {}), ensure_ascii=False) if dr.get("data_json") else None
+                cursor.execute("""
+                    INSERT OR REPLACE INTO diagnostic_reports (
+                        report_id, encounter_id, request_id, modality, report_title,
+                        technique, findings, impression, recommendation, performer_name,
+                        reported_at, data_json
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    dr.get("report_id"),
+                    eid,
+                    dr.get("request_id"),
+                    dr.get("modality", "imaging"),
+                    dr.get("report_title", ""),
+                    dr.get("technique"),
+                    dr.get("findings", ""),
+                    dr.get("impression", ""),
+                    dr.get("recommendation"),
+                    dr.get("performer_name"),
+                    dr.get("reported_at"),
+                    dr_json,
+                ))
+
+            for ast in enc.get("microbiology_ast", []):
+                cursor.execute("""
+                    INSERT INTO microbiology_ast (
+                        encounter_id, request_id, specimen, organism_name, colony_count,
+                        antibiotic_name, mic_value, mic_unit, interpretation, guideline_standard
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    eid,
+                    ast.get("request_id"),
+                    ast.get("specimen", ""),
+                    ast.get("organism_name", ""),
+                    ast.get("colony_count"),
+                    ast.get("antibiotic_name", ""),
+                    ast.get("mic_value"),
+                    ast.get("mic_unit", "mg/L"),
+                    ast.get("interpretation", "S"),
+                    ast.get("guideline_standard", "CLSI M100"),
+                ))
 
             # Diagnoses
             for d in enc.get("diagnoses", []):
@@ -319,110 +371,9 @@ def seed_patients_db() -> int:
     return encounters_inserted
 
 
-def seed_formulary_db() -> int:
-    """Build and populate data/pharmacist/formulary.db."""
-    logger.info(f"--- Seeding Formulary Database: {FORMULARY_DB_PATH} ---")
-    if not FORMULARY_SCHEMA_PATH.exists():
-        logger.error(f"Formulary schema not found: {FORMULARY_SCHEMA_PATH}")
-        return 0
-
-    with open(FORMULARY_SCHEMA_PATH, "r", encoding="utf-8") as f:
-        schema_sql = f.read()
-
-    FORMULARY_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(FORMULARY_DB_PATH)
-    conn.executescript(schema_sql)
-    cursor = conn.cursor()
-
-    drugs_inserted = 0
-    bhyt_inserted = 0
-    ccd_inserted = 0
-
-    # 1. Hospital Formulary from drug_catalogue.yaml
-    if DRUG_CATALOGUE_PATH.exists():
-        with open(DRUG_CATALOGUE_PATH, "r", encoding="utf-8") as f:
-            cat_data = yaml.safe_load(f) or {}
-
-        for d in cat_data.get("drugs", []):
-            d_key = d.get("key", "")
-            gen_name = d.get("generic_name", d_key)
-            atc = d.get("atc_code", "UNKNOWN")
-            brands = d.get("brand_names", [gen_name])
-            routes = d.get("routes", ["ORAL"])
-            is_high_alert = 1 if d_key in ("warfarin", "heparin", "insulin", "enoxaparin", "potassium-chloride") else 0
-
-            for brand in brands:
-                drug_id = f"DRUG-{atc}-{brand.upper()[:6]}"
-                cursor.execute("""
-                    INSERT OR REPLACE INTO hospital_formulary (
-                        drug_id, brand_name, generic_name, atc_code, dosage_form,
-                        strength, route, is_high_alert, is_active
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
-                """, (
-                    drug_id,
-                    brand.title(),
-                    gen_name,
-                    atc,
-                    "Viên / Lọ tiêm",
-                    "Tiêu chuẩn",
-                    ", ".join(routes),
-                    is_high_alert,
-                ))
-                drugs_inserted += 1
-
-    # 2. BHYT Reimbursement from bhyt_tt20_2022.json
-    if BHYT_PATH.exists():
-        with open(BHYT_PATH, "r", encoding="utf-8") as f:
-            bhyt_data = json.load(f)
-        for row in bhyt_data.get("rows", []):
-            if isinstance(row, dict) and "name" in row:
-                cursor.execute("""
-                    INSERT INTO bhyt_reimbursement (
-                        atc_code, generic_name, hospital_rank_eligibility, reimbursement_rate, clinical_conditions
-                    ) VALUES (?, ?, ?, ?, ?)
-                """, (
-                    row.get("group", "UNKNOWN"),
-                    row.get("name", ""),
-                    "Hạng Đặc biệt, I, II, III",
-                    1.0,
-                    f"Trang {row.get('page', 0)} TT20/2022/TT-BYT",
-                ))
-                bhyt_inserted += 1
-
-    # 3. Contraindicated combinations from qd5948_ccd.json
-    if CCD_PATH.exists():
-        with open(CCD_PATH, "r", encoding="utf-8") as f:
-            ccd_data = json.load(f)
-        for pair in ccd_data.get("pairs", []):
-            if isinstance(pair, dict) and "a" in pair and "b" in pair:
-                pair_id = f"CCD-{pair.get('stt', ccd_inserted+1):03d}"
-                cursor.execute("""
-                    INSERT OR REPLACE INTO qd5948_contraindications (
-                        pair_id, drug_a, drug_b, severity_level, clinical_consequence, action_required
-                    ) VALUES (?, ?, ?, ?, ?, ?)
-                """, (
-                    pair_id,
-                    pair.get("a"),
-                    pair.get("b"),
-                    "CONTRAINDICATED",
-                    pair.get("consequence", "Tương tác nguy hiểm"),
-                    pair.get("management", "DO_NOT_COMBINE"),
-                ))
-                ccd_inserted += 1
-
-    conn.commit()
-    conn.close()
-
-    logger.info(
-        f"Formulary DB Seeded Successfully: {drugs_inserted} drugs, {bhyt_inserted} BHYT records, {ccd_inserted} contraindications."
-    )
-    return drugs_inserted
-
-
 def main() -> None:
     seed_patients_db()
-    seed_formulary_db()
-    logger.info("All Databases Seeded and Organized Cleanly in data/!")
+    logger.info("Patients Database Seeded and Synchronized Cleanly in data/patients/!")
 
 
 if __name__ == "__main__":

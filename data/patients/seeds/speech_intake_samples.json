@@ -1,0 +1,96 @@
+[
+  {
+    "id": "mock_l4_l5_01",
+    "case_id": "MOCK_V2T_001",
+    "style": "Khám ngoại trú Cột sống",
+    "topic": "Đau thắt lưng lan chân trái · Thoát vị đĩa đệm L4-L5 (M51.1)",
+    "turns": [
+      {
+        "segment_id": "s1",
+        "speaker": "Bác sĩ",
+        "start_s": 0.0,
+        "end_s": 3.5,
+        "text": "Bệnh nhân đến khám vì đau thắt lưng lan xuống chân trái khoảng ba tuần, đau VAS 6."
+      },
+      {
+        "segment_id": "s2",
+        "speaker": "Bệnh nhân",
+        "start_s": 3.5,
+        "end_s": 7.0,
+        "text": "Tôi có tê mặt ngoài cẳng chân trái, đi lại khó nhưng không rối loạn cơ tròn."
+      },
+      {
+        "segment_id": "s3",
+        "speaker": "Bác sĩ",
+        "start_s": 7.0,
+        "end_s": 10.5,
+        "text": "Tiền sử không dị ứng thuốc, chưa dùng thuốc giảm đau gì ở nhà, eGFR gần nhất 82."
+      },
+      {
+        "segment_id": "s4",
+        "speaker": "Bác sĩ",
+        "start_s": 10.5,
+        "end_s": 14.2,
+        "text": "MRI cột sống thắt lưng: thoát vị đĩa đệm L4-L5 chèn ép rễ L5 trái."
+      }
+    ]
+  },
+  {
+    "id": "mock_ddi_warfarin_02",
+    "case_id": "MOCK_V2T_002",
+    "style": "Cảnh báo DDI & Chỉnh liều thận",
+    "topic": "Đau thắt lưng cấp (M54.5) trên nền dùng Warfarin & eGFR 42",
+    "turns": [
+      {
+        "segment_id": "s1",
+        "speaker": "Bác sĩ",
+        "start_s": 0.0,
+        "end_s": 4.0,
+        "text": "Bệnh nhân 68 tuổi khám vì đau thắt lưng cấp VAS 7, không tê yếu chân, không bí tiểu."
+      },
+      {
+        "segment_id": "s2",
+        "speaker": "Bệnh nhân",
+        "start_s": 4.0,
+        "end_s": 8.0,
+        "text": "Tôi đang uống warfarin 5mg mỗi ngày vì rung nhĩ, không dị ứng thuốc."
+      },
+      {
+        "segment_id": "s3",
+        "speaker": "Bác sĩ",
+        "start_s": 8.0,
+        "end_s": 11.5,
+        "text": "Xét nghiệm gần nhất eGFR 42 ml/phút, cân nặng 60 kg."
+      }
+    ]
+  },
+  {
+    "id": "mock_cap_opd_03",
+    "case_id": "MOCK_V2T_003",
+    "style": "Khám ngoại trú Hô hấp",
+    "topic": "Ho đờm sốt nhẹ · Viêm phổi cộng đồng ngoại trú (J18.9)",
+    "turns": [
+      {
+        "segment_id": "s1",
+        "speaker": "Bác sĩ",
+        "start_s": 0.0,
+        "end_s": 4.0,
+        "text": "Bệnh nhân 45 tuổi khám vì sốt 38.4 độ và ho khạc đờm vàng ba ngày nay, không khó thở."
+      },
+      {
+        "segment_id": "s2",
+        "speaker": "Bệnh nhân",
+        "start_s": 4.0,
+        "end_s": 7.5,
+        "text": "Tiền sử khỏe mạnh, không dị ứng penicillin, hiện không dùng thuốc gì tại nhà."
+      },
+      {
+        "segment_id": "s3",
+        "speaker": "Bác sĩ",
+        "start_s": 7.5,
+        "end_s": 11.0,
+        "text": "Chẩn đoán ban đầu viêm phổi cộng đồng mức độ nhẹ điều trị ngoại trú, SpO2 97%, eGFR 92."
+      }
+    ]
+  }
+]

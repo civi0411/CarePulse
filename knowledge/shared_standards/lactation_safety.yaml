@@ -688,7 +688,7 @@ lactation_safety_rules:
   evidence_level: B
   verified_by: Clinical Pharmacist Panel (LactMed Curated)
 - drug_name: Prednisolone
-  risk_level: CONTRAINDICATED
+  risk_level: COMPATIBLE
   summary: Summary of Use during Lactation Amounts of prednisolone in breastmilk are
     very low. No adverse effect have been reported in breastfed infants with maternal
     use of any corticosteroid during breastfeeding. Although it is often recommended
@@ -697,7 +697,7 @@ lactation_safety_rules:
   evidence_level: B
   verified_by: Clinical Pharmacist Panel (LactMed Curated)
 - drug_name: Prednisone
-  risk_level: CONTRAINDICATED
+  risk_level: COMPATIBLE
   summary: Summary of Use during Lactation Amounts of prednisone in breastmilk are
     very low. No adverse effect have been reported in breastfed infants with maternal
     use of any corticosteroid during breastfeeding. Although it is often recommended
@@ -706,7 +706,7 @@ lactation_safety_rules:
   evidence_level: B
   verified_by: Clinical Pharmacist Panel (LactMed Curated)
 - drug_name: Pregabalin
-  risk_level: CONTRAINDICATED
+  risk_level: CAUTION
   summary: Summary of Use during Lactation Limited data indicate that amounts of pregabalin
     in breastmilk are low and one infant breastfed for 3 months with no discernable
     adverse effects. Pharmacokinetic model predicted that a maternal dosage of 150

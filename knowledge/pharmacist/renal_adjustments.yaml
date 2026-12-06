@@ -55,11 +55,29 @@ adjustments:
   - drug: "metformin"
     metric: "egfr"
     relation: "DOSE_ADJUSTED_FOR"
+    threshold: 30.0
+    unit: "mL/min/1.73m2"
+    action: "CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI khi eGFR < 30"
+    new_dose: "eGFR < 30: CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI (ngưng thuốc ngay)"
+    clinical_note: "Tích lũy mạnh ở suy thận nặng gây toan acid lactic đe dọa tử vong."
+
+  - drug: "metformin"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
     threshold: 45.0
     unit: "mL/min/1.73m2"
-    action: "Giới hạn liều hoặc chống chỉ định"
-    new_dose: "eGFR 30-44: Liều tối đa 1000mg/ngày; eGFR < 30: CHỐNG CHỈ ĐỊNH TUYỆT ĐỐI"
-    clinical_note: "Tích lũy gây toan acid lactic đe dọa tử vong."
+    action: "Giảm liều tối đa và không khởi trị mới ở eGFR 30-44"
+    new_dose: "eGFR 30-44: Liều tối đa 1000mg/ngày, theo dõi sát chức năng thận mỗi 3-6 tháng"
+    clinical_note: "Cân nhắc lợi ích/nguy cơ ở CKD giai đoạn 3b; tạm ngưng trước chụp cản quang hoặc khi thiếu oxy mô."
+
+  - drug: "gentamicin"
+    metric: "egfr"
+    relation: "DOSE_ADJUSTED_FOR"
+    threshold: 60.0
+    unit: "mL/min/1.73m2"
+    action: "Kéo dài khoảng cách liều và theo dõi nồng độ thuốc (TDM)"
+    new_dose: "eGFR 40-59: mỗi 36h; eGFR 20-39: mỗi 48h; eGFR < 20: chỉnh theo TDM"
+    clinical_note: "Aminoglycoside thải trừ qua lọc cầu thận, nguy cơ độc thận và độc tai tiền đình-ốc tai."
 
   # 5. Thuốc Giảm đau - Hạ sốt
   - drug: "paracetamol"

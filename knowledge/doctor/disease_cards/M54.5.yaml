@@ -1,0 +1,76 @@
+schema_version: 1.0.0
+condition_icd10: M54.5
+condition_name_vi: Đau thắt lưng cấp / cơ học không đặc hiệu
+condition_name_en: Low back pain
+must_not_miss: false
+syndrome_cluster: MSK_AUTOIMMUNE
+population:
+  age_min: 18
+  sex: ALL
+  high_risk_comorbidities:
+  - N18
+  - K25
+  - I48
+supporting_findings:
+  symptoms:
+  - symp-low-back-pain
+  physical_signs:
+  - sign-paraspinal-tenderness
+lab_patterns:
+- loinc: 2160-0
+  direction: HIGH
+  threshold_value: 115.0
+  unit: umol/L
+- loinc: 1988-5
+  direction: HIGH
+  threshold_value: 10.0
+  unit: mg/L
+disposition_criteria:
+  outpatient:
+    conditions: Đau thắt lưng cơ học không có dấu hiệu cờ đỏ (sốt, sụt cân, chấn thương nặng, yếu liệt hoặc bí tiểu)
+  inpatient_ward:
+    conditions: Đau thắt lưng kèm sốt nghi viêm đốt sống đĩa đệm, gãy xẹp đốt sống cấp hoặc đau bất động hoàn toàn
+prerequisite_workup:
+  stat:
+  - order_code: ORD-LAB-CREAT-EGFR
+    name: Định lượng Creatinine huyết thanh & ước tính eGFR trước khi kê NSAID
+    loinc: 2160-0
+    priority: ROUTINE
+nursing_monitoring_orders:
+  procedure_id: qt11
+  nanda_code: '00132'
+  nanda_label: Đau cấp vùng thắt lưng liên quan căng cơ cạnh sống / thoái hóa cột sống
+  monitoring_schedule: Theo dõi VAS, duy trì vận động nhẹ nhàng trong giới hạn chịu đựng, tránh nằm bất động kéo dài và tránh mang vác nặng
+red_flags_alert:
+- Xuất hiện bí tiểu, tê vùng yên ngựa hoặc yếu hai chân -> Khám cấp cứu ngay
+- Đau lưng kèm sốt cao hoặc sụt cân không rõ nguyên nhân -> Tầm soát nhiễm trùng cột sống / bệnh lý ác tính
+discharge_criteria:
+- Giảm đau VAS <= 3, tự sinh hoạt đi lại được, nắm rõ cách dùng thuốc giảm đau an toàn sau ăn
+version: 1.0.0
+effective_from: '2026-01-01'
+confidence_level: HIGH
+evidence:
+- source_id: SRC_BYT_MSK_2016
+  recommendation_grade: A
+candidate_orders:
+  outpatient_empiric:
+    description: Phác đồ giảm đau bậc thang ngoại trú cho đau thắt lưng cấp (QĐ 361/QĐ-BYT)
+    regimen:
+    - drug_generic: Paracetamol
+      atc_code: N02BE01
+      dose: 500 mg
+      route: PO
+      frequency: Uống mỗi 6-8 giờ khi đau (tối đa 3g/ngày)
+    - drug_generic: Ibuprofen
+      atc_code: M01AE01
+      dose: 400 mg
+      route: PO
+      frequency: Uống sau ăn tối đa 2-3 lần/ngày ngắn ngày (chống chỉ định khi eGFR < 45, loét dạ dày hoặc dùng kèm Warfarin)
+  inpatient_ward_empiric:
+    description: Phác đồ giảm đau nội trú đau thắt lưng cấp nặng
+    regimen:
+    - drug_generic: Paracetamol
+      atc_code: N02BE01
+      dose: 500 mg - 1 g
+      route: PO
+      frequency: Mỗi 6-8 giờ (tối đa 3g/ngày)

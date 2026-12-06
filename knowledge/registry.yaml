@@ -15,7 +15,7 @@ last_updated: "2026-11-27"
 #   - data/ai_state/    : thin_ai_state.db (Append-only EventStore + Zero-PHI Audit + Proposals TTL + Idempotency)
 #   - data/compiled_kb/ : Từ điển biên dịch tất định (qd5948_drug_map.json SHA-256, icd10_who.json)
 #   - data/vector_store/: 1 Qdrant Local duy nhất (lọc metadata domain: doctor | pharmacy | nurse)
-#   - data/pharmacist/  : Hospital formulary.db, lookup/ (DDInter, TT 20/2022, QĐ 5948), gold/, bronze/
+#   - data/pharmacist/  : lookup/ (DDInter, TT 20/2022, QĐ 5948), gold/, bronze/
 #   - data/nurse/       : gold/ (chunks_*.jsonl), templates/ (Safe Mode MS 09/BV-01), bronze/
 #   - data/doctor/      : gold/ (chunks.jsonl)
 # Trụ cột 4 — DATASETS & EVALS (datasets/ & evals/ — ngoại tuyến, cấm core/ đọc trực tiếp lúc runtime)
@@ -44,7 +44,10 @@ domains:
       - loinc_decay_and_mar_invalidation.yaml
       - retrieval_filter_profiles.yaml
       - syndrome_cluster_taxonomy.yaml
-      - syndrome_archetypes.yaml  # 21 WHO ICD-10 chapter guardrails (Tier C fallback)
+      - who_icd10_chapter_guardrails.yaml  # 21 WHO ICD-10 chapter guardrails (Tier C fallback)
+      - cross_organ_conflicts.yaml
+      - functional_organic_redflags.yaml
+      - iatrogenic_and_cascades.yaml
 
   specialty_packs:
     name: "Departmental Specialty Hub Packs"
@@ -76,6 +79,16 @@ domains:
       - symptom_lexicon.yaml
       - bayesian_lr_catalogue.yaml
       - syndrome_archetypes.yaml  # 30 core clinical syndrome archetypes across 10 specialties
+      - criteria/curb65_psi_criteria.yaml
+      - disease_cards/            # Canonical ICD-10 disease cards
+
+  intake_forms:
+    name: "Structured Clinical Intake Form Schemas"
+    path: "knowledge/intake_forms"
+    scope: "53-field grounded speech-to-record intake form specifications"
+    runtime_tier: "CORE_KNOWLEDGE_GRAPH"
+    files:
+      - neuro_spine_opd.v1.json
 
   pharmacist:
     name: "Clinical Pharmacist Medication Safety Grid"
